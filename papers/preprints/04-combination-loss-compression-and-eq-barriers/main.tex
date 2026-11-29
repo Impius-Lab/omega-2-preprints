@@ -1,0 +1,1158 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+\pdfstringdefDisableCommands{%
+  \def\omega{omega}\def\tau{tau}\def\ell{l}\def\Delta{Delta}\def\theta{theta}%
+  \def\Phi{Phi}\def\Omega{Omega}\def\Z{Z}\def\Q{Q}\def\R{R}\def\C{C}\def\F{F}%
+  \def\le{<=}\def\ge{>=}\def\otimes{x}\def\oplus{+}\def\to{->}\def\infty{inf}%
+  \def\mathrm#1{#1}\def\operatorname#1{#1}\def\mathbf#1{#1}%
+}
+
+\sloppy
+\emergencystretch=1.5em
+\hbadness=10000
+\vbadness=10000
+\allowdisplaybreaks
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Operators and macros
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\nul}{nullity}
+\DeclareMathOperator{\GR}{GR}
+\DeclareMathOperator{\SR}{SR}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\Split}{Split}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\DKL}{D_{\mathrm{KL}}}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Rul}{\underline{R}}
+\newcommand{\Qcoord}{Q_{\mathrm{coord}}}
+\newcommand{\Qtor}{Q_{\mathrm{toric}}}
+\newcommand{\Fbal}{F^{\mathrm{bal}}}
+\newcommand{\Tstar}{T^*}
+\newcommand{\CW}{CW}
+\newcommand{\one}{\mathbf{1}}
+
+\title[Orbit-Equivariant Vertex Switching and Unpooled Laser Certificates]{Orbit-Equivariant Vertex Switching, Unpooled Wreath-Orbit Eighth- and Sixteenth-Power Laser Certificates ($\omega \le 2.371193407$, $\omega_{\ell^*=5} \le 2.371196091$), and Rectangular Border-Apolarity Barriers for Coppersmith--Winograd Core Tensors}
+
+\author[Aguentil H.]{Houssem Aguentil}
+\address{Impius-Lab}
+\email{2aghous94@gmail.com}
+
+\subjclass[2020]{Primary 68Q17, 15A69; Secondary 14N07, 90C26, 94A17}
+\keywords{Matrix multiplication exponent, Coppersmith--Winograd tensor, laser method, combination loss, asymmetric hashing, wreath product, marginal entropy duality, asymptotic spectrum of tensors, quantum functionals, geometric rank, Koszul flattenings, border apolarity}
+
+\begin{document}
+
+\begin{abstract}
+All upper bounds on the matrix multiplication exponent $\omega$ below $2.3725$ rely on compensating \emph{combination loss} across high tensor powers of the Coppersmith--Winograd tensor $\CW_q$ via asymmetric hashing~\cite{DWZ23,WXXZ24,ADV+25,Dup+26}. Pushing the unfolded recursive laser program from the fourth power $\CW_5^{\otimes 4}$ ($\ell^* = 3$, $17{,}808$ raw parameters) to the eighth power $\CW_5^{\otimes 8}$ ($\ell^* = 4$, $4{,}842{,}060$ raw parameters) and the sixteenth power $\CW_5^{\otimes 16}$ ($\ell^* = 5$, $5{,}207{,}789{,}652$ raw parameters across $3^{16} = 43{,}046{,}721$ chunk sequences) has hitherto required distributed multi-accelerator search or appeared intractable on single-GPU memory, while leaving open whether algebraic or border-rank degenerations of the level-$2$ exceptional core tensor $E_q \in \F^{2q} \otimes \F^{2q} \otimes \F^{q^2+2}$ can bypass recursive combination-loss accounting from below. This monograph resolves both questions:
+\begin{enumerate}
+\item \textbf{Part~I: Global $S_3$ and $B_{2^{\ell-1}}$ wreath-orbit compression, $S_3$-orbit-equivariant vertex switching, unpooled $B_{16}$ wreath closure ($B = 30$), and eighth-power ($\omega \le 2.371193407$) and sixteenth-power ($\omega_{\ell^*=5} \le 2.371196091$) laser certificates.} We prove a global $S_3$-root-equivariant $6 \to 1$ reduction across all unfolded depths $\ell^* \ge 2$ without concavity assumptions ($179 \to 29$, $12{,}887 \to 2{,}147$, $3{,}519{,}215 \to 586{,}535$, and $3{,}993{,}435{,}359 \to 665{,}572{,}559$ degrees of freedom at $\ell^* = 2,3,4,5$), paired with the \emph{Hexagonal Split Marginal-Rigidity Theorem} ($\nul M_{\mathrm{marg}}(\Split(s)) = 0 \iff \min(s_X, s_Y, s_Z) = 1$, eliminating $15/21$, $39/105$, $87/465$ iterative Sinkhorn loops at $\ell = 3,4,5$) and \emph{Strategy-3 $B_{2^{\ell-1}}$ Wreath-Orbit Compression}: quotienting $\{0,1,2\}^{2^{\ell-1}}$ by $B_{2^{\ell-1}} = B_{2^{\ell-2}} \wr S_2$ collapses chunk spaces to $M_1 = 3$, $M_\ell = \binom{M_{\ell-1}+1}{2} = (6, 21, 231, 26{,}796)$ orbits (maximum sum-buckets $2, 5, 35, 2{,}682$), preserves exact Kronecker closure under $\alpha(u) = \alpha(s - u)$ even across $B = 30$ $2\mathrm{D}$ $(\text{parent } Z, \text{split-asymmetry})$ child banks \emph{and} unpooled boundary zero-shape child distributions (\texttt{c\_zero4}), satisfies $H(\beta) = H(P) + \sum_\omega e(\omega)P(\omega)$, and compresses $\CW_5^{\otimes 16}$ by $277.1\times$ ($5{,}207{,}789{,}652 \to 18{,}795{,}787$ canonical parameters). We further prove strict Jensen--Shannon concavity of $\Omega$ in $A_T$, $S_3$-orbit-equivariant vertex escape from isosceles $\operatorname{Fix}(\Z_2)$ stabilizer saddles ($N_{\mathrm{orb}}(\ell) = (4^{\ell-1}-1)/3 = (1,5,21,85)$), and unconditional Palais transverse boundary stability ($\nabla^2_\perp\Omega \succ 0$ whenever $\omega > 2$) of $\operatorname{Fix}(B_{2^{\ell-1}} \times \Z_2)$. Using AXIOM~V5.1 proof-carrying kernel co-design and diagonal-RMSprop-whitened offloaded L-BFGS ($3{,}261.5\,\mathrm{MiB} < 3.6\,\mathrm{GiB}$ peak single-GPU VRAM), outward-rounded $128$-bit ($\mathrm{Q15.112}$) interval certification over $D = 2^{30}$ establishes the $q = 6 \to q = 5$ second-power crossover ($2.374326067 < 2.374539978$), $\omega \le 2.371316817 < 2.371339$~\cite{ADV+25} on $\CW_5^{\otimes 4}$, an eighth-power global record on $\CW_5^{\otimes 8}$ (capturing $89.87\%$ of the~\cite{ADV+25}$\to$\cite{Dup+26} gap; $B_8$-wreath bound $\le 2.371193652$, $89.72\%$),
+\[
+\omega \;\le\; \frac{37\,257\,141\,476\,211\,941\,245\,424\,602\,704\,028\,293}{15\,712\,400\,925\,169\,278\,302\,710\,900\,096\,011\,187} \;\le\; \frac{2\,371\,193\,407}{10^9} \;=\; 2.371193407,
+\]
+and an unpooled sixteenth-power Coppersmith--Winograd bound on $\CW_5^{\otimes 16}$ ($B = 30$ $2\mathrm{D}$ banks $+ 25{,}338$ unpooled \texttt{c\_zero4} overrides, zero residual $A_T$ ties, slashing Stage~2's $83.33\%$ \texttt{Bank~7} bottleneck $21.51\times$ to $\le 3.87\%$ across $30/30$ active banks and capturing $88.22\%$ of~\cite{ADV+25}$\to$\cite{Dup+26}),
+\[
+\omega_{\ell^*=5} \;\le\; \frac{626\,162\,500\,198\,939\,994\,110\,872\,800\,042\,013}{264\,070\,315\,648\,635\,703\,703\,222\,987\,553\,518} \;\le\; \frac{2\,371\,196\,091}{10^9} \;=\; 2.371196091.
+\]
+\item \textbf{Part~II: Constructive rectangular degenerations and unconditional border-apolarity barriers on $E_q$, $E_q^{\otimes 2}$, and $\Tstar(q)$.} We determine the exact coordinate, toric, and geometric rank laws $\Qcoord(E_q) = \max(q+1, \lfloor 4q/3\rfloor)$, $\Qtor(E_q^{\otimes 2}) = 4q^2 - 1$, and $\GR(E_q^{\otimes 2}) \in [4q^2-1, 4q^2]$, construct non-monomial $\Z$ restrictions $E_q \ge_{\Z} \langle a,2,c\rangle$ ($a+c \le q+1$), $\Q(i)$ Bell-pencil gadgets, and $7$-cube/$9$-sector toric packings on symmetrized $\Tstar(q)$ slashing the standalone level-$2$ exponent at $q = 5$ past Sch\"onhage's diagonal floor $2.515181$ to $2.430728$. On the dual side, we compute the full $\Delta_2$ quantum spectrum $F^\theta(E_q) = (2q)^{1-\theta_2}(q^2+2)^{\theta_2}$, establish fractional ghost-block quantum isospectrality and the inner-dimension-stratified minimax $\Phi_{\Delta_2}(q,\tau;\beta)$, prove the all-$(q,N)$ \emph{Symmetric-Syzygy $p=1$ Koszul Boundary Theorem} $\rk K_1^{(0)}(E_q^{\otimes N}) \le (2q)^{2N}-1$ (ruling out $\langle q^2, 4, q^2\rangle$ on $E_q^{\otimes 2}$ across all border depths), and combine a $5$-variable rational Farkas dual with a $3$-way H\"older residual inequality and KL-dual hyperplanes to prove \emph{unconditionally} that every $N = 2$ border degeneration $E_q^{\otimes 2} \unrhd \bigoplus_k \langle a_k, b_k, c_k\rangle$ satisfies $\omega^* \ge 2.34194 > 2.3349$ at $q = 5$ and $\omega^* \ge 2.34123 > 2.3349$ at $q = 6$, strictly above the Ambainis--Filmus--Le~Gall second-power barrier~\cite{AFL15}.
+\end{enumerate}
+\end{abstract}
+
+\maketitle
+
+% ===========================================================================
+\section{Introduction, Historical Architecture, and Main Results}\label{sec:intro}
+% ===========================================================================
+
+Let $\omega := \inf\{\tau \in \R : R(\langle n,n,n\rangle) = O(n^\tau)\}$ denote the exponent of matrix multiplication, where $\langle a,b,c\rangle \in \F^{ab} \otimes \F^{bc} \otimes \F^{ca}$ is the bilinear matrix multiplication tensor and $R(\cdot)$ (respectively $\Rul(\cdot)$) denotes tensor rank (respectively border rank)~\cite{Str69,Sch81,BCS97,Bla13,Lan17}. For thirty-five years following Coppersmith and Winograd's introduction of the tensor $\CW_q$ and the Salem--Spencer laser method ($\omega < 2.375477$ at $q = 6$)~\cite{Str87,CW90}, every improvement on $\omega$ analyzed higher Kronecker powers $\CW_q^{\otimes 2^{\ell^*-1}}$ via symmetric recursive constituent values $V_\tau(T)$~\cite{Sto10,VW12,LG14,AVW21}. In 2015, Ambainis, Filmus, and Le~Gall~\cite{AFL15} proved that any analysis treating intermediate constituent tensors solely through their standalone symmetrized values $V_\tau$ is unconditionally blocked at $\omega \ge 2.3725$ across all powers (and at $\omega \ge 2.3349$ on the second power $\CW_5^{\otimes 2}$, inside a wider coherent-merging floor of $2.3078$; cf.\ universal and irreversibility barriers~\cite{AW18,Alm19,CVZ21,CVZ23}).
+
+In 2023, Duan, Wu, and Zhou~\cite{DWZ23} identified the mechanism enforcing the $2.3725$ barrier---\emph{combination loss}: when a composite constituent $T$ in $\CW_q^{\otimes 2^\ell}$ splits into left and right children $(T_L, T_R)$ of shapes $u$ and $s_T - u$, forcing both children to commit independently to symmetric diagonal or matrix-block outputs destroys the joint combinatorial freedom of their zeroed $Z$-blocks (\emph{$Z$-holes}). By introducing asymmetric hashing---retaining shared $Z$-blocks while requiring uniqueness on fewer legs, repairing broken copies via random permutations, and delaying child split commitments through unfolded chunk distributions---the modern asymmetric laser chain~\cite{DWZ23,WXXZ24,ADV+25,Dup+26} broke $2.3725$ decisively:
+\[
+2.3728596~\text{\cite{AVW21}} \;\longrightarrow\; 2.371866~\text{\cite{DWZ23}} \;\longrightarrow\; 2.371552~\text{\cite{WXXZ24}} \;\longrightarrow\; 2.371339~\text{\cite{ADV+25}} \;\longrightarrow\; 2.371177~\text{\cite{Dup+26}}.
+\]
+
+Yet unfolding the recursive split tree across depths $\ell^* = 2, 3, 4, \dots$ ($\CW_q^{\otimes 2^{\ell^*-1}}$) triggers a super-exponential explosion in optimization and certification complexity. In the full asymmetric formulation of Alman et al.~\cite{ADV+25} and Dupont et al.~\cite{Dup+26} (Equation~11 of~\cite{Dup+26}), every level-$\ell$ positive constituent branches across all $|S_3| = 6$ role-assignment regions $(L_1, L_2, L_3)$ and all integer split compositions $u + (s_T - u) = s_T$, while every non-trivial split distribution incurs a maximum-entropy penalty $\widehat{P}(\alpha) = H_{\max}(\mathrm{marg}(\alpha)) - H(\alpha)$ over product marginals. Moving from the fourth power $\ell^* = 3$ ($12{,}887$ degrees of freedom; $17{,}808$ raw entries) to the eighth power $\ell^* = 4$ ($3{,}519{,}215$ degrees of freedom; $4{,}842{,}060$ raw entries) rendered classical sequential quadratic programming (SNOPT) infeasible~\cite{ADV+25} and motivated GPU-accelerated first-order solvers coupled with evolutionary code search~\cite{Dup+26}. At the sixteenth power $\ell^* = 5$ ($\CW_q^{\otimes 16}$), the unreduced tree reaches $5{,}207{,}789{,}652$ raw entries ($3{,}993{,}435{,}359$ degrees of freedom) and chunk distributions live over $3^{16} = 43{,}046{,}721$ ternary sequences (maximum bucket $|\mathcal{C}_{5,16}| = 5{,}196{,}627$), so raw sequence-space evaluation exceeds $20.8\,\mathrm{GB}$ before optimizer moments are allocated; consequently, no sixteenth-power asymmetric combination-loss bound has previously been certified.
+
+At the same time, a fundamental structural question arises at the base of the hierarchy ($\ell = 2$). The single non-monomial constituent of $\CW_q^{\otimes 2}$ is the \emph{level-$2$ exceptional core tensor}
+\begin{equation}\label{eq:eq-intro}
+E_q \;:=\; T_{(1,1,2)}(\CW_q) \;\in\; \F^{2q} \otimes \F^{2q} \otimes \F^{q^2+2},
+\end{equation}
+supported on $2q^2 + 2q$ coordinate triples: two rank-$q$ corner identity slices $c_0, c_1$ and $q^2$ rank-$2$ off-corner hyperbolic slices $f_{i,j} = L_i \otimes R_j + R_j \otimes L_i$. In Coppersmith and Winograd's original Lemma~\cite{CW90}, $E_q$ is evaluated by symmetrizing $\Tstar(q) := E_q \otimes \pi(E_q) \otimes \pi^2(E_q)$ and applying a secondary Salem--Spencer hash to obtain $V_\tau^{\mathrm{CW90}}(E_q) = 2^{2/3} q^\tau (q^{3\tau} + 2)^{1/3}$. Because the balanced quantum functional~\cite{CVZ23,SDW26} satisfies $\Fbal(E_q) = [4q^2(q^2+2)]^{1/3}$---whose counterfactual reversible substitution into level~$2$ would yield $\omega \approx 2.32233$ at $q = 5$ and $2.32789$ at $q = 6$, well below both $2.371177$ and~\cite{AFL15}'s $2.3349$---one must ask whether \emph{direct} border degenerations, $1$-parameter subgroup (toric) degenerations, or non-monomial $\Q(i)/\R$ rectangular matrix-block packings on $E_q$, $E_q^{\otimes 2}$, or $\Tstar(q)$ can beat $V_\tau^{\mathrm{CW90}}(E_q)$ or pierce $2.3349$ without multi-level hashing.
+
+\subsection{Summary of Main Theorems}\label{subsec:main-theorems}
+
+This paper develops a unified algebraic, polyhedral, and interval-certified theory answering both questions across two complementary parts. All computer-assisted proofs and exhaustive censuses are verified from raw definitions on a single CPU thread by a standalone zero-dependency Python~3.12 standard-library engine (\texttt{verify\_paper4.py}, $18$ theorem gates \texttt{P1}--\texttt{P10} and \texttt{Q1}--\texttt{Q8}) paired with a $14.050\,\mathrm{MiB}$ ($14{,}732{,}667$-byte $< 14.5\,\mathrm{MiB}$) losslessly compressed dyadic certificate bundle (\texttt{l4\_q5\_dyadic.bin.zlib}, \texttt{OVP5}~v4).
+
+\begin{theorem}[Global $S_3$ Reduction, Wreath-Orbit Compression, Orbit Vertex Escape, and Unpooled Closure; Theorems~\ref{thm:global-s3}, \ref{thm:wreath-compression}, \ref{thm:zhole-fibers}, \ref{thm:hex-rigidity}, \ref{thm:js-concavity}, \ref{thm:orbit-vertex}, \ref{thm:palais-stability}, and~\ref{thm:unpooled-b16-closure}]\label{thm:intro-A}
+For every base parameter $q \ge 2$ and every unfolded depth $\ell^* \ge 2$ of the asymmetric recursive laser program~\cite[Eq.~11]{Dup+26}:
+\begin{enumerate}
+\item \textbf{Non-concave $6 \to 1$ root-equivariant reduction and role-crease defect bound.} Without assuming concavity of the retained-exponent functional, every canonical Region-$0$ vector $\theta_0$ pushes forward losslessly to $\tilde{\Theta} = (\frac{1}{6}\one_6, (\phi_{\pi_r}(\theta_0))_{r=0}^5)$ with $\Omega(\tilde{\Theta}) = \Omega_{\mathrm{1reg}}(\theta_0)$, while every asymmetric $6$-root-region tuple $\Theta = (A_G, (\theta_r)_{r=0}^5)$ satisfies $\min_{r : A_G^{(r)}>0} \Omega_{\mathrm{1reg}}(\tilde{\theta}_r) \le \Omega(\Theta) + (\sum_r A_G^{(r)} \Delta_{\mathrm{role}}(\tilde{\theta}_r)) / (\sum_r A_G^{(r)} M_{\mathrm{1reg}}(\tilde{\theta}_r))$ (vanishing identically at $\ell^* = 2$ and on crease-balanced KKT points $\Delta_{\mathrm{role}} = 0$). Sequence-tree parameters compress by $6\times$ at every depth: $258 \to 43$ ($\ell^*=2$), $17{,}808 \to 2{,}968$ ($\ell^*=3$), $4{,}842{,}060 \to 807{,}010$ ($\ell^*=4$), and $5{,}207{,}789{,}652 \to 867{,}964{,}942$ ($\ell^*=5$).
+\item \textbf{$Z$-hole fiber laws and Hexagonal Split Rigidity.} Across $\ell \ge 2$, the root marginal linear map on $\mathcal{S}_\ell$ has nullity $\binom{2^\ell - 1}{2}$, root interior $Z$-hole fibers have cardinality $|\mathcal{F}_{\ell,k}^{(Z)}| = 2^\ell - k - 1$ ($1 \le k \le 2^\ell - 2$, with unique top singleton $(1,1,2^\ell-2)$), and internal positive shapes $s = (s_X, s_Y, s_Z) \in \mathcal{S}_\ell^+$ ($\ell \ge 3$) satisfy:
+\begin{align*}
+\max_{k} |\mathcal{G}_{s,k}^{(Z)}| = 1 &\iff \min(s_X, s_Y) = 1 \quad (2^{\ell+1} - 5 = 11, 27, 59 \text{ at } \ell = 3,4,5),\\
+\nul M_{\mathrm{marg}}(\Split(s)) = 0 &\iff \min(s_X, s_Y, s_Z) = 1 \quad (3\cdot 2^\ell - 9 = 15, 39, 87 \text{ at } \ell = 3,4,5).
+\end{align*}
+On every marginal-rigid shape, $\widehat{P}_{\Split(s)}(\alpha) \equiv 0$ identically; on all remaining domains, positive-rational Factored-KL duality bounds $\widehat{P}(\alpha)$ soundly in $O(|\mathcal{D}|)$ arithmetic operations with zero iterative Sinkhorn loops.
+\item \textbf{Strategy-3 $B_{2^{\ell-1}}$ wreath-orbit compression and unpooled $2\mathrm{D}$ split-context $B_{16}$ closure.} Quotienting $\{0,1,2\}^{2^{\ell-1}}$ by $B_{2^{\ell-1}} = B_{2^{\ell-2}} \wr S_2$ yields $M_1 = 3$ and $M_\ell = \binom{M_{\ell-1}+1}{2} = (6, 21, 231, 26{,}796)$ orbits across $\ell = 2,3,4,5$ (maximum sum-buckets $2, 5, 35, 2{,}682$; $\sum_{\omega \in \mathcal{O}_{\ell,a}} 2^{e(\omega)} = |\mathcal{C}_{\ell,a}|$, compressing $3^{16} = 43{,}046{,}721$ sequences by $1{,}606.5\times$ at $\ell = 5$). Under split complement symmetry $\alpha^{(r)}(u) = \alpha^{(r)}(s - u)$, concatenated leg distributions remain strictly $B_{2^{\ell-1}}$-invariant \emph{both} across $2\mathrm{D}$ $(\text{parent } Z, \text{split-asymmetry})$ child banks ($\mathrm{bank}_r(s_5 - u) = \mathrm{bank}_r(u)$, $B = 30$) \emph{and} across all $38{,}880$ unpooled boundary zero-shape child slots (\texttt{c\_zero4}, $562{,}752$ entries / $523{,}872$ DOFs), satisfying $H(\beta) = H(P) + \sum_{\omega} e(\omega)P(\omega)$ and reducing canonical parameters to $603{,}340$ at $\ell^* = 4$ and $(822{,}193;\, 3{,}838{,}123;\, 5{,}044{,}495;\, 14{,}695{,}471;\, 18{,}314{,}587;\, 18{,}795{,}787)$ across $B \in \{1, 6, 8, 24, 30\}$ and $B = 30 + 25{,}338\text{ \texttt{c\_zero4}}$ at $\ell^* = 5$.
+\item \textbf{Jensen--Shannon $A_T$ concavity, $S_3$-orbit vertex escape, and Palais $\omega > 2$ transverse stability.} On every conditioning fiber $a$ coupling boundary mass $p_a z_a > 0$ to interior mixture $W_a \bar{x}_a(A_T)$, the surplus $J_a(\bar{x}_a)$ has strictly positive curvature $\frac{W_a}{\ln 2}\sum_c \frac{p_a z_{a,c}\,\delta_c^2}{\bar{x}_{a,c}(p_a z_{a,c} + W_a \bar{x}_{a,c})} > 0$, rendering $\Omega$ strictly concave in $A_T$. On the $2^{\ell-1}-1$ isosceles $S_3$-orbits inside $N_{\mathrm{orb}}(\ell) = \frac{4^{\ell-1}-1}{3} = (1,5,21,85)$, equal splitting across stabilizer-paired branches $\{r_1, r_1'\}$ lies in $\operatorname{Fix}(\Z_2)$ ($\nabla_{\mathrm{tan}}\Omega_\gamma(\frac{1}{2}) = 0$), whereas simultaneous $S_3$-orbit-equivariant vertex switching preserves $T_1 = T_2 = T_3$ and $R_{\ell,1} = R_{\ell,2} = R_{\ell,3}$ identically and strictly lowers $\Omega$ whenever $\beta^{(r_1)} \neq \beta^{(r_1')}$. Conversely, under $G_\ell = B_{2^{\ell-1}} \times \Z_2$, Palais evenness forces $\nabla_\perp \Omega = 0$ on $\operatorname{Fix}(G_\ell)$, while on every active root boundary zero-shape $s \in \mathcal{S}_{\ell^*}^0$ whenever $\gamma_Y + \gamma_Z \le \frac{2}{3}$ and $\omega > 2$, within-orbit zero-sum perturbations satisfy $\frac{d^2\mathcal{L}}{d\varepsilon^2}\big|_{\varepsilon=0} < \frac{\alpha_0(s)}{\ln 2}\frac{2 - \omega}{3}\sum_{\mathbf{c} \in \omega_{\mathrm{orb}}}\frac{(\delta\beta_{\mathbf{c}})^2}{\bar{\beta}_{\mathbf{c}}} < 0$, proving $\Omega_{\mathrm{1reg}}(\bar{\beta} + \varepsilon\delta\beta_\perp) > \Omega_{\mathrm{1reg}}(\bar{\beta})$ across all three root boundary zero-shape families.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Second-, Fourth-, Eighth-, and Sixteenth-Power Certified Bounds; Theorems~\ref{thm:l2-crossover}, \ref{thm:l3-cert}, \ref{thm:l4-cert}, and~\ref{thm:l5-cert}]\label{thm:intro-B}
+Evaluated in exact rational and outward-rounded $128$-bit ($\mathrm{Q15.112}$) integer interval arithmetic over dyadic simplex denominator $D = 2^{30} = 1{,}073{,}741{,}824$:
+\begin{enumerate}
+\item \textbf{Level $\ell^* = 2$ ($\CW_q^{\otimes 2}$, $q \in \{4,5,6\}$) and $q = 6 \to q = 5$ crossover.} Exact rational certificates establish $\omega_2^{\mathrm{Eq11}}(4) \le \frac{1\,191\,090\,877}{5\times 10^8} = 2.382181754$, $\omega_2^{\mathrm{Eq11}}(6) \le \frac{1\,187\,269\,989}{5\times 10^8} = 2.374539978$, and $\omega_2^{\mathrm{Eq11}}(5) \le \frac{2\,374\,326\,067}{10^9} = 2.374326067$, reversing the standalone~\cite{CW90} ordering $\omega^{\mathrm{CW90}}(6) < \omega^{\mathrm{CW90}}(5)$ via KKT boundary saturation ($\mu_{(1,1,2)}^* \approx 1.31\times 10^{-7}$ at $q=6$ vs.\ $5.55\times 10^{-5}$ at $q=5$).
+\item \textbf{Level $\ell^* = 3$ ($\CW_5^{\otimes 4}$, $17{,}808$ unreduced parameters).} An explicit dyadic certificate proves
+\[
+\omega \;\le\; \frac{2\,371\,316\,817}{10^9} \;=\; 2.371316817 \;<\; 2.371339~\text{\cite{ADV+25}}.
+\]
+\item \textbf{Level $\ell^* = 4$ ($\CW_5^{\otimes 8}$, $807{,}010$ canonical / $4{,}842{,}060$ raw sequence parameters and $603{,}340$ canonical / $3{,}620{,}040$ $6$-region $B_8$ orbit parameters).} Pairing AXIOM~V5.1 $S_3$-orbit-equivariant tie-breaking with diagonal-RMSprop-whitened L-BFGS ($86/105 = 81.90\%$ role-switched shapes $[19,20,16,18,14,18]$, zero ties) advances across Stages~1--3 ($2.371203938 \to 2.371200311 \to 2.371194332$) to certify the $B_8$-wreath bound $\omega_{\mathrm{wreath}} \le \frac{18\,628\,576\,122\,205\,644\,920\,263\,815\,415\,066\,076}{7\,856\,201\,921\,318\,689\,380\,078\,882\,651\,122\,895} \le \frac{2\,371\,193\,652}{10^9} = 2.371193652$ ($89.72\%$~\cite{ADV+25}$\to$\cite{Dup+26} capture) and the unconstrained sequence global champion (whitened-L-BFGS Q-ALM polish $+$ $1$-ULP dyadic simplex rounding gaining $-2.45\times 10^{-7}$):
+\begin{equation}\label{eq:intro-l4-rat}
+\omega \;\le\; \frac{37\,257\,141\,476\,211\,941\,245\,424\,602\,704\,028\,293}{15\,712\,400\,925\,169\,278\,302\,710\,900\,096\,011\,187} \;\le\; \frac{2\,371\,193\,407}{10^9} \;=\; 2.371193407,
+\end{equation}
+improving on~\cite{ADV+25} by $-1.45593\times 10^{-4}$ ($89.87\% = \frac{145\,593}{162\,000}$ of the gap to~\cite{Dup+26}'s $2.371177$) and capturing $88.27\%$ ($\frac{123\,410}{139\,817}$) of the $\ell^* = 3 \to$~\cite{Dup+26} cluster gain.
+\item \textbf{Level $\ell^* = 5$ ($\CW_5^{\otimes 16}$, $B = 30$ $2\mathrm{D}$ split-context banks $+ 25{,}338$ unpooled {\normalfont\texttt{c\_zero4}} overrides, $18{,}795{,}787$ canonical / $112{,}774{,}722$ $6$-region $B_{16}$ orbit parameters representing $5{,}207{,}789{,}652$ raw parameters).} Advancing beyond Stage~2 ($B = 8$, $2.371206841$) and Stage~3 ($B = 24$, $2.371198834$, $9{,}126.0\,\mathrm{MB}$ VRAM) via $2\mathrm{D}$ $(\text{parent } Z, \text{split-asymmetry})$ bank stratification, unpooled boundary zero-leaves, and host-offloaded whitened L-BFGS ($3{,}261.5\,\mathrm{MiB} < 3.6\,\mathrm{GiB}$ peak single-GPU VRAM, $382/465$ switched shapes, zero residual ties) slashes maximum single-bank share $21.51\times$ to $3.87\%$ across $30/30$ active banks and certifies
+\begin{equation}\label{eq:intro-l5-rat}
+\omega_{\ell^*=5} \;\le\; \frac{626\,162\,500\,198\,939\,994\,110\,872\,800\,042\,013}{264\,070\,315\,648\,635\,703\,703\,222\,987\,553\,518} \;\le\; \frac{2\,371\,196\,091}{10^9} \;=\; 2.371196091,
+\end{equation}
+closing $60.9\%$ of Stage~3's $\ell^* = 5 - \ell^* = 4$ gap and capturing $88.22\%$ ($\frac{142\,909}{162\,000}$) of~\cite{ADV+25}$\to$\cite{Dup+26}.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Historical progression of Coppersmith--Winograd power-line bounds and exact rational/interval milestones certified in Part~I (\texttt{verify\_paper4.py} gates \texttt{P4}--\texttt{P10}).}\label{tab:cw-history}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Reference / Certificate & Power & $\ell^*$ & Raw (Canon.) Params & Certified $\omega$ \\
+\midrule
+Coppersmith--Winograd~\cite{CW90} ($q=6$) & $\CW_6^{\otimes 1}$ & $1$ & $4$ & $2.375477$ \\
+Coppersmith--Winograd~\cite{CW90} ($q=5$) & $\CW_5^{\otimes 1}$ & $1$ & $4$ & $2.375538$ \\
+Duan--Wu--Zhou~\cite{DWZ23} (level $2$) & $\CW_5^{\otimes 2}$ & $2$ & --- & $2.374631$ \\
+\textbf{Thm.~\ref{thm:l2-crossover} ($\ell^*=2$, $q=6$)} & $\CW_6^{\otimes 2}$ & $2$ & $258$ ($43$) & $\mathbf{2.374539978}$ \\
+\textbf{Thm.~\ref{thm:l2-crossover} ($\ell^*=2$, $q=5$)} & $\CW_5^{\otimes 2}$ & $2$ & $258$ ($43$) & $\mathbf{2.374326067}$ \\
+Stothers~\cite{Sto10} / V.\ Williams~\cite{VW12} & $\CW_5^{\otimes 4}, \CW_5^{\otimes 8}$ & $3, 4$ & --- & $2.373689$/$2.372873$ \\
+Le~Gall~\cite{LG14} / Alman--V.\ Williams~\cite{AVW21} & $\CW_5^{\otimes 16}, \CW_5^{\otimes 32}$ & $5, 6$ & --- & $2.3728639$/$2.3728596$ \\
+Ambainis--Filmus--Le~Gall~\cite{AFL15} barrier & Standalone $V_\tau$ & $\forall\,\ell^*$ & --- & $\ge 2.3725$ (barrier) \\
+Duan--Wu--Zhou~\cite{DWZ23} & $\CW_5^{\otimes 8}$ & $4$ & --- & $2.371866$ \\
+V.\ Williams--Xu--Xu--Zhou~\cite{WXXZ24} & $\CW_5^{\otimes 4}$ & $3$ & --- & $2.371552$ \\
+Alman et al.~\cite{ADV+25} & $\CW_5^{\otimes 4}$ & $3$ & $17{,}808$ & $2.371339$ \\
+\textbf{Thm.~\ref{thm:l3-cert} ($\ell^*=3$, $q=5$)} & $\CW_5^{\otimes 4}$ & $3$ & $17{,}808$ ($2{,}968$) & $\mathbf{2.371316817}$ \\
+Stages~2--3 ($\ell^*{=}5$, $B{=}8, 24$) & $\CW_5^{\otimes 16}$ & $5$ & $5{,}207{,}789{,}652$ ($5.04\text{M}$/$14.70\text{M}$) & $2.371206841$/$198834$ \\
+Stages~1--3 ($\ell^*{=}4$, $q{=}5$) & $\CW_5^{\otimes 8}$ & $4$ & $4{,}842{,}060$ ($807\text{K}$/$603\text{K}$) & $2.371203938$/$200311$/$194332$ \\
+\textbf{Thm.~\ref{thm:l5-cert} ($\ell^*{=}5$, $B{=}30{+}\text{\texttt{c\_zero4}}$)} & $\CW_5^{\otimes 16}$ & $5$ & $5{,}207{,}789{,}652$ ($18{,}795{,}787$) & $\mathbf{2.371196091}$ \\
+\textbf{Thm.~\ref{thm:l4-cert} ($\ell^*{=}4$, Stage-4 wreath)} & $\CW_5^{\otimes 8}$ & $4$ & $4{,}842{,}060$ ($603{,}340$) & $\mathbf{2.371193652}$ \\
+\textbf{Thm.~\ref{thm:l4-cert} ($\ell^*{=}4$, Stage-4 seq.)} & $\CW_5^{\otimes 8}$ & $4$ & $4{,}842{,}060$ ($807{,}010$) & $\mathbf{2.371193407}$ \\
+Dupont et al.~\cite{Dup+26} (cluster campaign) & $\CW_5^{\otimes 8}$ & $4$ & $4{,}842{,}060$ & $2.371177$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Subrank, Geometric Rank, and Constructive Rectangular Synthesis on $E_q$, $E_q^{\otimes 2}$, and $\Tstar(q)$; Theorems~\ref{thm:subrank-gr}--\ref{thm:tstar-packings}]\label{thm:intro-C}
+Let $E_q \in \F^{2q} \otimes \F^{2q} \otimes \F^{q^2+2}$ be the level-$2$ core tensor~\eqref{eq:eq-intro}:
+\begin{enumerate}
+\item \textbf{Single- and two-copy diagonal laws.} For all $q \ge 1$, $\Qcoord(E_q) = \max(q+1, \lfloor 4q/3\rfloor)$ (exhibiting a K\"onig matching jump $8 > 7$ at $q = 6$), $\GR(E_q) = 2q$, and $\Qcoord(E_q^{\otimes N}) \le \lfloor (2(2q)^N + 2^N)/3\rfloor$. For all $q \ge 2$, $\Qtor(E_q) = 2q - 1$, entangled Two-Staircase~$+$~$1$-Bridge weights achieve $\Qtor(E_q^{\otimes 2}) = 4q^2 - 1 > (2q-1)^2 + 2$, and projective-line minor coprimality over $\F_{10007}[t]$ proves $\GR(E_q^{\otimes 2}) \in [4q^2 - 1, 4q^2]$ ($2 \le q \le 5$; $\GR(E_1^{\otimes 2}) = 4$).
+\item \textbf{Toric/monomial DAG structure, $\Z/\Q(i)$ gadgets, and $\Tstar(q)$ packings.} Single-block toric and monomial degenerations on $E_q$ coincide ($\mathrm{Toric}_{K=1}(E_q) = \mathrm{Monomial}_{K=1}(E_q)$, locking inner dimension $b = 1$ when $\max(a,c) \ge 2$), whereas multi-block toric feasibility decouples into a bipartite DAG achieving $W_{\mathrm{tor}}(q,2/3) = 2q^{2/3} + (q-1)^{4/3} > W_{\mathrm{mon}}(q,2/3)$. Non-monomial basis merges yield $E_q \ge_{\Z} \langle a,2,c\rangle$ for all $a + c \le q + 1$ ($E_3 \ge_{\Z} \langle 2,2,2\rangle$), $\Q(i)$ Bell-pencil contractions achieve $E_2^{\otimes 2} \ge_{\Q(i)} \langle 1,1,2\rangle^{\oplus 6} \oplus \Delta_2 \oplus \langle 0,0,1\rangle$ ($6\cdot 2^{2/3} + 2 \approx 11.5244 > 11$), and $7$-cube/$9$-sector toric degenerations on $\Tstar(q)$ slash the standalone level-$2$ exponent at $q = 5$ past Sch\"onhage's $(2q)^{3\tau/2}$ floor ($2.515181$) to $\omega^* \in [2.43072805, 2.43072809]$ ($2.42575409$ at $q = 6$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Quantum Spectrum, Symmetric-Syzygy Koszul Obstruction, and Unconditional $N = 2$ Barrier; Theorems~\ref{thm:quantum-spectrum}, \ref{thm:koszul-k1}, and~\ref{thm:n2-afl15}]\label{thm:intro-D}
+Across all complex border degenerations of $E_q$ and $E_q^{\otimes 2}$:
+\begin{enumerate}
+\item \textbf{Full $\Delta_2$ quantum spectrum and stratified minimax.} For every $\theta = (\theta_0, \theta_1, \theta_2) \in \Delta_2$ and $q \ge 1$, $F^\theta(E_q) = (2q)^{1-\theta_2}(q^2+2)^{\theta_2}$. Because the fractional ghost block $\langle \sqrt{q^2+2},\, \frac{2q}{\sqrt{q^2+2}},\, \sqrt{q^2+2}\rangle$ ($b_{\mathrm{ghost}} \in (1,2)$) is quantum-isospectral to $E_q$ across all $\theta \in \Delta_2$, unrestricted $\Delta_2$ spectral bounds cannot beat $\Fbal(E_q)^{3\tau/2}$ even on asymmetric $E_q^{\otimes N}$. Stratifying by per-copy inner dimension $\beta = (\max_k b_k)^{1/N}$ at the saddle point $\theta^*(\tau) = (1-\tau, 1-\tau, 2\tau-1)$ ($\tau \in [2/3, 1]$) yields
+\[
+\Phi_{\Delta_2}(q, \tau; \beta) \;:=\; \inf_{\theta \in \Delta_2}\; \sup_{b \le \beta}\; \frac{F^\theta(E_q)}{F^\theta(\langle a,b,c\rangle)}(abc)^\tau \;=\; \beta^{3\tau-2} (2q)^{2-2\tau} (q^2+2)^{2\tau-1},
+\]
+forcing $\omega^* > 2.3349$ on $E_q^{\otimes 2}$ whenever $\max_k b_k \le 3$ ($q \in \{5,6\}$).
+\item \textbf{Symmetric-Syzygy $p = 1$ Koszul Boundary Theorem.} Because $E_q^{\otimes N} \in \Sym^2(\C^D) \otimes \C^{D_2}$ ($D = (2q)^N$) is $(0 \leftrightarrow 1)$-symmetric, the identity endomorphism $I_D$ lies in $\ker K_1^{(0)}(E_q^{\otimes N})$, forcing $\rk_{\C} K_1^{(0)}(E_q^{\otimes N}) \le D^2 - 1 = (2q)^{2N} - 1$ (with equality $4q^2 - 1$ at $N = 1$). Lower semicontinuity and direct-sum additivity of $K_1^{(0)}$ rule out $\langle 2,2,2\rangle$ on $E_2$ ($16 > 15$), $\langle q,2,q\rangle$ on $E_q$ ($4q^2 > 4q^2 - 1$), and the $b = 4$ ghost blocks $\langle q^2, 4, q^2\rangle$ on $E_q^{\otimes 2}$ ($16q^4 > 16q^4 - 1$) across all border depths $h \ge 0$.
+\item \textbf{Unconditional $N = 2$ barrier above $2.3349$~\cite{AFL15}.} Every complex border degeneration $E_q^{\otimes 2} \unrhd \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$ ($K \ge 1$, $b_k \ge 1$, arbitrary depth $h \ge 0$) satisfies
+\[
+\sum_{k=1}^K (a_k b_k c_k)^{2.3349/3} \;\le\; \begin{cases} 435 & (q = 5),\\ 769 & (q = 6), \end{cases}
+\qquad\Longrightarrow\qquad
+\omega^* \;\ge\; \begin{cases} 2.34194 \;>\; 2.3349 & (q = 5),\\ 2.34123 \;>\; 2.3349 & (q = 6). \end{cases}
+\]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Organization of the Monograph}\label{subsec:org}
+Part~I (Sections~\ref{sec:program-s3}--\ref{sec:l3-l4-ouroboros}) develops the symmetry- and wreath-orbit-compressed combination-loss theory and co-designed eighth- and sixteenth-power certifications: Section~\ref{sec:program-s3} formulates the unfolded program, proves global $S_3$ reduction (Theorem~\ref{thm:global-s3}), Factored-KL / $\mathrm{Q15.112}$ interval soundness (Theorem~\ref{thm:kl-q112}), and Strategy-3 $B_{2^{\ell-1}}$ wreath-orbit compression (Theorem~\ref{thm:wreath-compression}); Section~\ref{sec:combinatorics-rigidity} proves the $Z$-hole fiber laws, discrete tomography, and Hexagonal Split Marginal Rigidity; Section~\ref{sec:l2-crossover} proves the Gibbs identity and $q = 6 \to q = 5$ second-power crossover; and Section~\ref{sec:l3-l4-ouroboros} proves strict Jensen--Shannon $A_T$ concavity, $S_3$-orbit-equivariant vertex escape from isosceles $\operatorname{Fix}(\Z_2)$ saddles (Theorem~\ref{thm:orbit-vertex}), Palais $\omega > 2$ transverse stability, and unpooled $2\mathrm{D}$ split-context $B_{16}$ closure (Theorem~\ref{thm:unpooled-b16-closure}), presents the four-stage Ouroboros-$\omega$ $+$ AXIOM~V5.1 co-design pipeline, and certifies $\ell^* = 3$ ($2.371316817$), Stage-4 $\ell^* = 4$ ($2.371193407$ sequence / $2.371193652$ wreath), and Stage-4 $\ell^* = 5$ ($B = 30 + \text{\texttt{c\_zero4}}$, $2.371196091$). Part~II (Sections~\ref{sec:subrank-gr}--\ref{sec:koszul-afl15}) establishes the constructive rectangular degenerations and unconditional apolarity barriers on $E_q$, $E_q^{\otimes 2}$, and $\Tstar(q)$. Appendix~\ref{app:verifier} documents the \texttt{OVP5}~v4 binary bundle and $25$-mutant verification suite.
+
+% ===========================================================================
+\part{Symmetry-Compressed Higher-Power Combination-Loss Certificates}\label{part:one}
+% ===========================================================================
+
+% ===========================================================================
+\section{The Unfolded Higher-Power Laser Program, Global \texorpdfstring{$S_3$}{S3} Reduction, and Outward-Rounded Interval Calculus}\label{sec:program-s3}
+% ===========================================================================
+
+\subsection{Coppersmith--Winograd Tensor Powers, Chunk Spaces, and Equation 11}\label{subsec:cw-eq11}
+
+For an integer $q \ge 2$, the Coppersmith--Winograd tensor~\cite{CW90} in $(X, Y, Z)$-graded coordinates $X_0 = \{x_0\}$, $X_1 = \{x_1, \dots, x_q\}$, $X_2 = \{x_{q+1}\}$ (and analogously $Y_0, Y_1, Y_2$ and $Z_0, Z_1, Z_2$) is
+\begin{equation}\label{eq:cw-def}
+\CW_q \;=\; x_0 \otimes y_0 \otimes z_2 \;+\; x_0 \otimes y_2 \otimes z_0 \;+\; x_2 \otimes y_0 \otimes z_0 \;+\; \sum_{i=1}^q \bigl(x_0 \otimes y_i \otimes z_i + x_i \otimes y_0 \otimes z_i + x_i \otimes y_i \otimes z_0\bigr),
+\end{equation}
+of border rank $\Rul(\CW_q) = q + 2$~\cite{CW90,BCS97}. In the $N$-th Kronecker power $\CW_q^{\otimes N}$ with $N = 2^{\ell^* - 1}$ ($\ell^* \ge 2$), each variable block on leg $W \in \{X, Y, Z\}$ is indexed by a ternary string $\mathbf{w} = (w_1, \dots, w_N) \in \{0, 1, 2\}^N$, and every constituent tensor $T_{\mathbf{i}, \mathbf{j}, \mathbf{k}}$ satisfies coordinatewise $\mathbf{i} + \mathbf{j} + \mathbf{k} = (2, \dots, 2)$. Grouping constituents at recursive level $\ell \in \{2, \dots, \ell^*\}$ ($m_\ell := 2^{\ell - 1}$ factors of $\CW_q$, index sum $S_\ell := 2^\ell$) by their scalar degree-sum triple yields the shape simplex
+\begin{equation}\label{eq:shape-simplex}
+\mathcal{S}_\ell \;:=\; \bigl\{s = (s_X, s_Y, s_Z) \in \Z_{\ge 0}^3 : s_X + s_Y + s_Z = 2^\ell\bigr\}, \qquad |\mathcal{S}_\ell| = \binom{2^\ell + 2}{2},
+\end{equation}
+partitioned into \emph{strictly positive shapes} $\mathcal{S}_\ell^+ := \{s \in \mathcal{S}_\ell : \min(s_X, s_Y, s_Z) \ge 1\}$ ($|\mathcal{S}_\ell^+| = \binom{2^\ell - 1}{2}$) and \emph{boundary zero-shapes} $\mathcal{S}_\ell^0 := \mathcal{S}_\ell \setminus \mathcal{S}_\ell^+$ ($|\mathcal{S}_\ell^0| = 3\cdot 2^\ell$).
+
+\begin{definition}[Base-$3$ chunk buckets and involutive digit-complement flip]\label{def:chunks}
+At level $\ell \ge 2$ ($m_\ell = 2^{\ell-1}$ digits), for each sum $a \in \{0, \dots, 2^\ell\}$, the \emph{chunk space} $\mathcal{C}_{\ell, a} := \{\mathbf{c} \in \{0,1,2\}^{m_\ell} : \sum_{t=1}^{m_\ell} c_t = a\}$ has cardinality given by the trinomial coefficient $[t^a](1 + t + t^2)^{2^{\ell-1}}$:
+\begin{equation}\label{eq:chunk-poly}
+|\mathcal{C}_{\ell, a}| \;=\; \sum_{k=0}^{\lfloor a/2\rfloor} \frac{m_\ell!}{k!\,(a - 2k)!\,(m_\ell - a + k)!}, \qquad \sum_{a=0}^{2^\ell} |\mathcal{C}_{\ell, a}|\, t^a \;=\; (1 + t + t^2)^{2^{\ell-1}}.
+\end{equation}
+For $\mathbf{c} \in \mathcal{C}_{\ell, a}$, let $\kappa_\ell(\mathbf{c}) := |\{t : c_t = 1\}|$ count its width-$q$ middle blocks, and let $\iota_\ell : \mathcal{C}_{\ell, a} \xrightarrow{\sim} \mathcal{C}_{\ell, 2^\ell - a}$ denote the involutive digit-complement map $\iota_\ell(c_1, \dots, c_{m_\ell}) := (2 - c_1, \dots, 2 - c_{m_\ell})$. Observe that $\kappa_\ell(\iota_\ell(\mathbf{c})) = \kappa_\ell(\mathbf{c})$ identically since $2 - 1 = 1$.
+\end{definition}
+
+In a boundary zero-shape $s \in \mathcal{S}_\ell^0$, at least one leg $w_0 \in \{0, 1, 2\}$ satisfies $s_{w_0} = 0$, forcing $\mathbf{c}^{(w_0)} = (0, \dots, 0)$ and locking the remaining two legs $(w_1, w_2)$ via $\mathbf{c}^{(w_2)} = \iota_\ell(\mathbf{c}^{(w_1)})$. Thus $T_s$ is already a direct sum of rectangular matrix blocks parametrized by a single chunk distribution $\beta_{T, w_1} \in \Delta(\mathcal{C}_{\ell, s_{w_1}})$, contributing leaf matrix logarithm
+\begin{equation}\label{eq:zero-leaf-m}
+\mathcal{M}_\ell^{\mathrm{zero}}(s, \beta_{T, w_1}) \;:=\; H(\beta_{T, w_1}) \;+\; \Bigl(\sum_{\mathbf{c} \in \mathcal{C}_{\ell, s_{w_1}}} \beta_{T, w_1}(\mathbf{c})\,\kappa_\ell(\mathbf{c})\Bigr)\log_2 q
+\end{equation}
+exclusively onto leg $w_0$ (where $H(p) := -\sum_i p_i \log_2 p_i$ denotes base-$2$ Shannon entropy). At the base level $\ell = 2$ ($S_2 = 4$), the three positive shapes $\mathcal{S}_2^+ = \{(1,1,2), (1,2,1), (2,1,1)\}$ are permutations of $E_q$; on $s \in \mathcal{S}_2^+$ with $s_{w_{\mathrm{two}}} = 2$, a scalar split parameter $\mu_T \in [0, \frac{1}{2}]$ induces leg chunk distributions $(\mu_T, 1 - 2\mu_T, \mu_T)$ on $\mathcal{C}_{2,2} = \{02, 11, 20\}$ (for $w = w_{\mathrm{two}}$) and $(\frac{1}{2}, \frac{1}{2})$ on $\mathcal{C}_{2,1} = \{01, 10\}$ (for $w \neq w_{\mathrm{two}}$), contributing retained entropy $H(\mu_T, \mu_T, 1 - 2\mu_T)$ on $w_{\mathrm{two}}$ (and $1$ on $w \neq w_{\mathrm{two}}$) alongside matrix logarithms $2\mu_T \log_2 q$ on $w_{\mathrm{two}}$ and $(1 - 2\mu_T)\log_2 q$ on $w \neq w_{\mathrm{two}}$.
+
+At each internal level $\ell \in \{3, \dots, \ell^*\}$, a positive constituent $T$ of shape $s \in \mathcal{S}_\ell^+$ chooses:
+\begin{itemize}
+\item a region-mixing weight vector $A_T = (A_T^{(0)}, \dots, A_T^{(5)}) \in \Delta_5$ over the six role permutations $S_3 = \{\tau_0, \dots, \tau_5\}$ ordering $(L_1, L_2, L_3)$ of $\{X, Y, Z\}$;
+\item for each region $r \in \{0, \dots, 5\}$, a split distribution $\alpha_T^{(r)} \in \Delta(\Split(s))$ over $\Split(s) := \{u \in \mathcal{S}_{\ell-1} : u \le s \text{ coordinatewise}\}$; and
+\item recursive child parameters $\theta_{T, r, u}$ for every $u \in \Split(s)$, yielding child leg chunk distributions $\beta_{T, r, u, W} \in \Delta(\mathcal{C}_{\ell-1, u_W})$.
+\end{itemize}
+Cartesian concatenation $(\mathbf{c}_L, \mathbf{c}_R) \mapsto \mathbf{c}_L \Vert \mathbf{c}_R \in \mathcal{C}_{\ell, s_W}$ pushes $\alpha_T^{(r)}$ and the pairs $(u, s - u)$ forward to $\beta_{T, W}^{(r)} \in \Delta(\mathcal{C}_{\ell, s_W})$, mixed across regions via $\beta_{T, W} = \sum_{r=0}^5 A_T^{(r)} \beta_{T, W}^{(r)}$. In region $r$ with role permutation $\tau_r = (l_1, l_2, l_3)$, the three retained-exponent leg components are
+\begin{equation}\label{eq:three-role-components}
+\begin{aligned}
+e_{T, r, l_1} &= H\bigl(\mathrm{marg}_{l_1}(\alpha_T^{(r)})\bigr) - \widehat{P}_{\Split(s)}(\alpha_T^{(r)}),\\
+e_{T, r, l_2} &= H(\beta_{T, l_2}^{(r)}) - \eta_{T, r, l_2}, \qquad
+e_{T, r, l_3} = H(\beta_{T, l_3}^{(r)}) - \eta_{T, r, l_3},
+\end{aligned}
+\end{equation}
+where $\widehat{P}_{\mathcal{D}}(\alpha) := \max_{\tilde{\alpha} \in \Delta(\mathcal{D}) : \mathrm{marg}(\tilde{\alpha}) = \mathrm{marg}(\alpha)} H(\tilde{\alpha}) - H(\alpha)$ is the marginal-entropy penalty, and the conditional leg entropies $\eta_{T, r, l_2}, \eta_{T, r, l_3}$ sum over both left and right children via symmetrized weights $w_u^{(r)} := \alpha_T^{(r)}(u) + \alpha_T^{(r)}(s - u)$ (satisfying $\sum_{u \in \Split(s)} w_u^{(r)} = 2$):
+\begin{equation}\label{eq:eta-def}
+\begin{aligned}
+\eta_{T, r, l_2} &= \sum_{\substack{u \in \Split(s)\\ u_{l_3} = 0}} w_u^{(r)}\, H(\beta_{T, r, u, l_2}) \;+\; \sum_{j=0}^{2^{\ell-1}} W_{j}^{(l_2)}\, H\!\Biggl(\frac{1}{W_j^{(l_2)}} \sum_{\substack{u \in \Split(s)\\ u_{l_3} > 0,\, u_{l_2} = j}} w_u^{(r)}\, \beta_{T, r, u, l_2}\Biggr),\\
+\eta_{T, r, l_3} &= \sum_{\substack{u \in \Split(s)\\ \min(u_{l_1}, u_{l_2}) = 0}} w_u^{(r)}\, H(\beta_{T, r, u, l_3}) \;+\; \sum_{k=0}^{2^{\ell-1}} W_{k}^{(l_3)}\, H\!\Biggl(\frac{1}{W_k^{(l_3)}} \sum_{\substack{u \in \Split(s)\\ u_{l_1}, u_{l_2} > 0,\, u_{l_3} = k}} w_u^{(r)}\, \beta_{T, r, u, l_3}\Biggr),
+\end{aligned}
+\end{equation}
+with fiber totals $W_j^{(l_2)} := \sum_{u : u_{l_3}>0, u_{l_2}=j} w_u^{(r)}$ and $W_k^{(l_3)} := \sum_{u : u_{l_1},u_{l_2}>0, u_{l_3}=k} w_u^{(r)}$. At the global root $\ell = \ell^*$ with root weights $A_G \in \Delta_5$ and root distributions $\alpha_G^{(r_{\mathrm{root}})} \in \Delta(\mathcal{S}_{\ell^*})$, the retained root exponent is $E_G = \sum_{r=0}^5 A_G^{(r)} \min_{W \in \{X,Y,Z\}} T_{r, W}$ (defined by~\eqref{eq:three-role-components}--\eqref{eq:eta-def} with $w_s^{(r)} = \alpha_G^{(r)}(s)$ on $\mathcal{S}_{\ell^*}$), each intermediate level $\ell \in \{3, \dots, \ell^*\}$ contributes $E_\ell = \sum_{r_{\mathrm{phys}}=0}^5 \min_{W} E_{\ell, r_{\mathrm{phys}}, W}$, leaf level $2$ contributes $E_2 = \min_W E_{2, W}$, and leaf matrix dimensions accumulate into $M_{\mathrm{total}} = \min_W M_W$. By~\cite[Thm.~4.1]{ADV+25} and~\cite[Eq.~11]{Dup+26}, whenever $M_{\mathrm{total}}(\Theta) > 0$,
+\begin{equation}\label{eq:master-omega-ratio}
+\omega \;\le\; \Omega(\Theta) \;:=\; \frac{2^{\ell^* - 1} \log_2(q + 2) \;-\; \bigl(E_G(\Theta) + \sum_{\ell=3}^{\ell^*} E_\ell(\Theta) + E_2(\Theta)\bigr)}{M_{\mathrm{total}}(\Theta)}.
+\end{equation}
+
+\subsection{Global Non-Concave \texorpdfstring{$S_3$}{S3}-Root-Equivariant \texorpdfstring{$6 \to 1$}{6 -> 1} Dimensional Reduction}\label{subsec:global-s3}
+
+A subtle pitfall in symmetric reductions of~\eqref{eq:master-omega-ratio} is that the difference of entropies $H(\mathrm{marg}_{l_1}(\alpha)) - \widehat{P}(\alpha) = 2H(\alpha) - H_{\max}(\mathrm{marg}(\alpha))$ is generally \emph{neither convex nor concave} in $\alpha$, so Jensen's inequality cannot average distinct subtrees across $S_3$ orbits inside a single region. Crucially, however, the six \emph{global root regions} $r_{\mathrm{root}} \in \{0, \dots, 5\}$ interact exclusively through convex linear combinations inside $E_G$, $E_\ell$, $E_2$, and $M_W$, without nonlinear mixing of distributions across distinct root regions.
+
+\begin{theorem}[Global $S_3$-Root-Equivariant $6 \to 1$ Reduction and Role-Crease Defect Bound]\label{thm:global-s3}
+Let $\ell^* \ge 2$ and $q \ge 2$. For any canonical Region-$0$ subtree $\theta_0$, define its intermediate role-crease gap $\Delta_{\mathrm{role}}(\theta_0) := \sum_{\ell=3}^{\ell^*} \bigl(\frac{1}{3}\sum_{j=1}^3 R_{\ell, j}(\theta_0) - \min_{j \in \{1,2,3\}} R_{\ell, j}(\theta_0)\bigr) \ge 0$ (which vanishes identically at $\ell^* = 2$ and at every crease-balanced point). Let $\Theta = (A_G, \theta_0, \dots, \theta_5)$ be any feasible unreduced parameter tuple for~\eqref{eq:master-omega-ratio} with $\Omega(\Theta) \ge 0$ and $M_{\mathrm{1reg}}(\tilde{\theta}_r) > 0$ whenever $A_G^{(r)} > 0$, where $\tilde{\theta}_r := \phi_{\pi_r}^{-1}(\theta_r)$ denotes each root region's canonicalized Region-$0$ pullback. Then:
+\begin{enumerate}
+\item \textbf{Multi-region role-crease defect bound:} there exists an active root region $r^* \in \{0, \dots, 5\}$ ($A_G^{(r^*)} > 0$) whose $S_3$-equivariant pushforward $\tilde{\Theta} := \bigl(\frac{1}{6}\one_6,\, (\phi_{\pi_r}(\tilde{\theta}_{r^*}))_{r=0}^5\bigr)$ satisfies, with zero concavity hypotheses,
+\[
+\Omega(\tilde{\Theta}) \;=\; \Omega_{\mathrm{1reg}}(\tilde{\theta}_{r^*}) \;\le\; \Omega(\Theta) \;+\; \frac{\sum_{r=0}^5 A_G^{(r)} \Delta_{\mathrm{role}}(\tilde{\theta}_r)}{\sum_{r=0}^5 A_G^{(r)} M_{\mathrm{1reg}}(\tilde{\theta}_r)};
+\]
+in particular, $\Omega(\tilde{\Theta}) \le \Omega(\Theta)$ holds with zero defect whenever $\ell^* = 2$, whenever every active root region is crease-balanced ($\Delta_{\mathrm{role}}(\tilde{\theta}_r) = 0$), or whenever a common role $j_\ell^* \in \{1,2,3\}$ minimizes all six physical internal region sums at each $\ell \in \{3, \dots, \ell^*\}$, whereas anti-aligned creases ($\Delta_{\mathrm{role}} > 0$) at $\ell^* \ge 3$ realize strict inequality $\Omega(\Theta) < \min_{r : A_G^{(r)}>0} \Omega_{\mathrm{1reg}}(\tilde{\theta}_r)$;
+\item \textbf{Exact $S_3$-pushforward equivalence:} for any canonical Region-$0$ vector $\theta_0$ with $M_{\mathrm{1reg}}(\theta_0) > 0$, on $\tilde{\Theta} = (\frac{1}{6}\one_6, (\phi_{\pi_r}(\theta_0))_{r=0}^5)$ all leg-wise minima collapse symmetrically ($\min_W E_{\ell, p, W} = \frac{1}{6}\min_{j \in \{1,2,3\}} R_{\ell, j}(\theta_0)$, $E_{2, X} = E_{2, Y} = E_{2, Z}$, and $M_X = M_Y = M_Z$), reducing~\eqref{eq:master-omega-ratio} identically to $\Omega(\tilde{\Theta}) = \Omega_{\mathrm{1reg}}(\theta_0)$; and
+\item \textbf{Exact $6 \to 1$ dimensional compression:} the raw parameter count $N_{\mathrm{raw}}(\ell^*)$ and simplex degree-of-freedom count $N_{\mathrm{DOF}}(\ell^*)$ compress to $N_{\mathrm{raw}}(\ell^*)/6$ and $(N_{\mathrm{DOF}}(\ell^*) - 5)/6$ across all depths (Table~\ref{tab:param-census}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In the asymmetric hashing derivation of~\cite[§4]{ADV+25} and~\cite[§2]{Dup+26}, a single recursive hashing pass in canonical Region~$0$ ($\tau_0 = (X, Y, Z)$) produces root leg exponents $(T_{0,X}, T_{0,Y}, T_{0,Z})$, internal role sums $(R_{\ell, 1}, R_{\ell, 2}, R_{\ell, 3})$ across $\ell \in \{3, \dots, \ell^*\}$, leaf entropies $(e_{2,X}, e_{2,Y}, e_{2,Z})$, and leaf matrix logarithms $(m_X, m_Y, m_Z)$, which are symmetrized over $\CW_q^{\otimes 2^{\ell^*-1}}$ by pushing $\theta_0$ forward across all six permutations $\sigma \in S_3$ with uniform weight $A_G = \frac{1}{6}\one_6$. For~(2), on any pushed-forward tuple $\tilde{\Theta} = (\frac{1}{6}\one_6, (\phi_\sigma(\theta_0))_{\sigma \in S_3})$:
+\begin{itemize}
+\item By $S_3$-equivariance of chunk concatenation, base-$3$ digit complement $\iota_\ell$ ($\kappa_\ell \circ \iota_\ell = \kappa_\ell$), and marginal-entropy penalty $\widehat{P}$, every root region $\sigma \in S_3$ achieves the identical root minimum $\min_W T_{\sigma, W} = \min_W T_{0, W}$, so $E_G(\tilde{\Theta}) = \min_W T_{0, W}$.
+\item Summing over $\sigma \in S_3$ averages leaf legs symmetrically: $E_{2, W}(\tilde{\Theta}) = \frac{1}{3}\sum_{W'} e_{2, W'}(\theta_0)$ and $M_W(\tilde{\Theta}) = \frac{1}{3}\sum_{W'} m_{W'}(\theta_0) > 0$ for all $W \in \{X, Y, Z\}$.
+\item At each internal level $\ell \in \{3, \dots, \ell^*\}$, as $\sigma$ ranges over $S_3$, the composite physical permutation $\tau_{\mathrm{phys}} = \sigma \circ \tau_{\mathrm{local}}$ visits each physical region $p \in \{0, \dots, 5\}$ bijectively, giving $(E_{\ell, p, \tau_p(1)}, E_{\ell, p, \tau_p(2)}, E_{\ell, p, \tau_p(3)})(\tilde{\Theta}) = \frac{1}{6}(R_{\ell, 1}, R_{\ell, 2}, R_{\ell, 3})(\theta_0)$ and hence $E_\ell(\tilde{\Theta}) = \min_{j \in \{1,2,3\}} R_{\ell, j}(\theta_0)$.
+\end{itemize}
+Thus $\Omega(\tilde{\Theta}) = \Omega_{\mathrm{1reg}}(\theta_0)$ identically, proving~(2). For~(1), let $\tilde{\Theta}^{[r]}$ denote the $S_3$-orbit generated by $\tilde{\theta}_r = \phi_{\pi_r}^{-1}(\theta_r)$. Because $A_G^{(r)}$ enters linearly outside every nonlinear entropy evaluation,
+\begin{align}
+M_{\mathrm{total}}(\Theta) &= \min_{W \in \{X,Y,Z\}} \sum_{r=0}^5 A_G^{(r)} m_W^{(r)}(\theta_r) \;\le\; \sum_{r=0}^5 A_G^{(r)} \Bigl(\frac{1}{3}\sum_W m_W^{(r)}(\theta_r)\Bigr) \;=\; \sum_{r=0}^5 A_G^{(r)} M_{\mathrm{1reg}}(\tilde{\theta}_r),\label{eq:s3-m-ub}\\
+E_2(\Theta) &= \min_{W \in \{X,Y,Z\}} \sum_{r=0}^5 A_G^{(r)} e_{2,W}^{(r)}(\theta_r) \;\le\; \sum_{r=0}^5 A_G^{(r)} \Bigl(\frac{1}{3}\sum_W e_{2,W}^{(r)}(\theta_r)\Bigr) \;=\; \sum_{r=0}^5 A_G^{(r)} E_2(\tilde{\Theta}^{[r]}),\label{eq:s3-e2-ub}
+\end{align}
+while $E_G(\Theta) = \sum_{r=0}^5 A_G^{(r)} E_G(\tilde{\Theta}^{[r]})$, and at each $\ell \in \{3, \dots, \ell^*\}$, bounding $\min_W E_{\ell, p, W}(\Theta) \le \frac{1}{3}\sum_W E_{\ell, p, W}(\Theta)$ across $p \in \{0, \dots, 5\}$ yields $E_\ell(\Theta) \le \sum_{r=0}^5 A_G^{(r)} \frac{1}{3}\sum_{j=1}^3 R_{\ell, j}(\tilde{\theta}_r) = \sum_{r=0}^5 A_G^{(r)} [E_\ell(\tilde{\Theta}^{[r]}) + \Delta_{\mathrm{role},\ell}(\tilde{\theta}_r)]$ (with zero slack when a common role $j_\ell^*$ minimizes all six physical sums). Substituting $2^{\ell^*-1}\log_2(q+2) = E(\Theta) + \Omega(\Theta) M_{\mathrm{total}}(\Theta)$ ($\Omega(\Theta) \ge 0$) and $2^{\ell^*-1}\log_2(q+2) - E(\tilde{\Theta}^{[r]}) = \Omega_{\mathrm{1reg}}(\tilde{\theta}_r) M_{\mathrm{1reg}}(\tilde{\theta}_r)$ gives $\sum_{r=0}^5 A_G^{(r)} (\Omega_{\mathrm{1reg}}(\tilde{\theta}_r) - \Omega(\Theta)) M_{\mathrm{1reg}}(\tilde{\theta}_r) \le \sum_{r=0}^5 A_G^{(r)} \Delta_{\mathrm{role}}(\tilde{\theta}_r)$, from which choosing $r^*$ minimizing $\Omega_{\mathrm{1reg}}(\tilde{\theta}_r)$ over $\{r : A_G^{(r)} > 0\}$ proves~(1). Gate~\texttt{P2} (mutant~\texttt{M19}) verifies both the $\ell^* = 2$ zero-defect bound and an explicit $\ell^* = 3$ anti-aligned sharpness witness on $s_* = (1,3,4)$ ($A_T = e_0$ on $A_3$, $A_T = e_2$ on $S_3 \setminus A_3$, giving $\Omega(\Theta) = 4.129867 < 4.350268 = \min_r \Omega_{\mathrm{1reg}}(\tilde{\theta}_r) \le 4.463259$).
+
+Finally, the recursive parameter counts $N_{\mathrm{DOF}}(\ell^*)$ and $N_{\mathrm{raw}}(\ell^*)$ follow from the node recurrences
+\[
+\begin{aligned}
+d_{\mathrm{zero}}(\ell, s) &= |\mathcal{C}_{\ell, s_{w_1}}| - 1, \qquad r_{\mathrm{zero}}(\ell, s) = |\mathcal{C}_{\ell, s_{w_1}}|, \qquad d_{\mathrm{pos}}(2, s) = r_{\mathrm{pos}}(2, s) = 1,\\
+d_{\mathrm{pos}}(\ell, s) &= 5 + 6(|\Split(s)| - 1) + 6\sum_{u \in \Split(s)} d(\ell - 1, u),\\
+r_{\mathrm{pos}}(\ell, s) &= 6 + 6|\Split(s)| + 6\sum_{u \in \Split(s)} r(\ell - 1, u),
+\end{aligned}
+\]
+with root totals $N_{\mathrm{DOF}}(\ell^*) = 5 + 6\bigl(|\mathcal{S}_{\ell^*}| - 1 + \sum_{s \in \mathcal{S}_{\ell^*}} d(\ell^*, s)\bigr)$ and $N_{\mathrm{raw}}(\ell^*) = 6 + 6\bigl(|\mathcal{S}_{\ell^*}| + \sum_{s \in \mathcal{S}_{\ell^*}} r(\ell^*, s)\bigr)$, whose canonical Region-$0$ restrictions equal $(N_{\mathrm{DOF}}(\ell^*) - 5)/6$ and $N_{\mathrm{raw}}(\ell^*)/6$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Recursive tree parameter counts before and after the $S_3$-root-equivariant $6 \to 1$ reduction across unfolded depths $\ell^* = 2, 3, 4, 5$ (\texttt{verify\_paper4.py} gate \texttt{P1}).}\label{tab:param-census}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ccrrrrr@{}}
+\toprule
+Depth $\ell^*$ & Power & $|\mathcal{S}_{\ell^*}|$ & Unreduced DOF & Canonical DOF & Unreduced Raw & Canonical Raw \\
+\midrule
+$2$ & $\CW_q^{\otimes 2}$ & $15$ & $179$ & $29$ & $258$ & $43$ \\
+$3$ & $\CW_q^{\otimes 4}$ & $45$ & $12{,}887$ & $2{,}147$ & $17{,}808$ & $2{,}968$ \\
+$4$ & $\CW_q^{\otimes 8}$ & $153$ & $3{,}519{,}215$ & $586{,}535$ & $4{,}842{,}060$ & $807{,}010$ \\
+$5$ & $\CW_q^{\otimes 16}$ & $561$ & $3{,}993{,}435{,}359$ & $665{,}572{,}559$ & $5{,}207{,}789{,}652$ & $867{,}964{,}942$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zero-Loop Factored-KL Duality and Outward-Rounded \texorpdfstring{$\mathrm{Q15.112}$}{Q15.112} Interval Soundness}\label{subsec:kl-q112}
+
+During optimization, the maximum-entropy term $H_{\max}(\mathrm{marg}(\alpha))$ in $\widehat{P}_{\mathcal{D}}(\alpha)$ is approximated via iterative Sinkhorn--Knopp scaling~\cite{Dup+26}. In rigorous certification, however, any finite-iteration primal Sinkhorn iterate is only \emph{approximately} marginally feasible. We eliminate iterative loops entirely via convex conjugate duality.
+
+\begin{theorem}[Positive-Rational Factored-KL Dual and Outward-Rounded $\mathrm{Q15.112}$ Soundness]\label{thm:kl-q112}
+Let $\mathcal{D} \subseteq \{0, \dots, S\}^3$ be any finite set of integer triples, let $\alpha \in \Delta(\mathcal{D})$ have marginals $(m_X, m_Y, m_Z)$, and let $w_X, w_Y, w_Z : \{0, \dots, S\} \to \Q_{>0}$ be arbitrary positive rational dual multipliers with partition sum $Z(w) := \sum_{(i,j,k) \in \mathcal{D}} w_X(i) w_Y(j) w_Z(k) > 0$. Then:
+\begin{enumerate}
+\item \textbf{Exact zero-loop upper bound.} Defining the product distribution $q_w(i,j,k) := w_X(i) w_Y(j) w_Z(k) / Z(w)$ on $\mathcal{D}$, every $\tilde{\alpha} \in \Delta(\mathcal{D})$ with $\mathrm{marg}(\tilde{\alpha}) = (m_X, m_Y, m_Z)$ satisfies
+\begin{equation}\label{eq:factored-kl-ub}
+H(\tilde{\alpha}) - H(\alpha) \;\le\; \log_2 Z(w) \;-\; \sum_{W \in \{X,Y,Z\}} \sum_{k=0}^S m_W(k) \log_2 w_W(k) \;-\; H(\alpha),
+\end{equation}
+with equality at the dual optimum whenever $\supp(\alpha)$ is interior to an exposed face.
+\item \textbf{$96$-bit / $\mathrm{Q15.112}$ outward-rounded interval soundness.} Let $p, q \in \Z_{>0}$ satisfy $\frac{p}{q} = 2^e \cdot m$ with $e \in \Z$ and $m \in [\frac{3}{4}, \frac{3}{2})$, so $z := \frac{|m - 1|}{m + 1} \in [0, \frac{1}{5}]$. Setting $z_{\mathrm{lo}} := \lfloor 2^{96} z\rfloor$, $z_{\mathrm{hi}} := z_{\mathrm{lo}} + 1$, and summing $22$ odd terms ($k = 0, \dots, 21$, degree $43$) of $\ln m = \pm 2\sum_{k \ge 0} z^{2k+1}/(2k+1)$ with floor/ceiling $96$-bit shifts and $+2\cdot 2^{-96}$ tail enclosure yields strictly valid integer bounds $\ln_{\mathrm{lo}} \le 2^{96}\ln m \le \ln_{\mathrm{hi}}$ (since $2 \sum_{k \ge 22} 5^{-(2k+1)}/(2k+1) < \frac{2}{45}\cdot \frac{5^{-45}}{1 - 1/25} < 2^{-110} \ll 2^{-95}$). Dividing by the certified $96$-bit enclosure $\mathrm{LN2\_LO\_96} \le 2^{96}\ln 2 \le \mathrm{LN2\_HI\_96}$ produces $\mathrm{Q15.112}$ integer bounds $\ell_{\mathrm{lo}}(p,q) \le 2^{112}\log_2(p/q) \le \ell_{\mathrm{hi}}(p,q)$ of width $< 2^{-88}$, from which outward-rounded integer divisions certify $B_{\mathrm{hi}} \ge 2^{112} B$, $E_{\mathrm{lo}} \le 2^{112} E_{\mathrm{total}}$, $M_{\mathrm{lo}} \le 2^{112} M_{\mathrm{total}}$, and $\omega \le (B_{\mathrm{hi}} - E_{\mathrm{lo}}) / M_{\mathrm{lo}}$ with zero floating-point operations.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), since $\tilde{\alpha}$ and $\alpha$ share the marginals $(m_X, m_Y, m_Z)$, expanding $-\sum_{t \in \mathcal{D}} \tilde{\alpha}(t) \log_2 q_w(t)$ gives $\log_2 Z(w) - \sum_{W, k} m_W(k)\log_2 w_W(k)$, so the right-hand side of~\eqref{eq:factored-kl-ub} minus $(H(\tilde{\alpha}) - H(\alpha))$ equals $-\sum_{t \in \mathcal{D}} \tilde{\alpha}(t)\log_2 q_w(t) - H(\tilde{\alpha}) = \DKL(\tilde{\alpha} \,\|\, q_w) \ge 0$ by Gibbs' inequality. Taking the supremum over $\tilde{\alpha}$ proves $\widehat{P}_{\mathcal{D}}(\alpha) \le \mathrm{RHS}\eqref{eq:factored-kl-ub}$. For (2), at each odd denominator $2k+1 \in \{1, 3, \dots, 43\}$, inductive induction on $0 \le \mathrm{cur\_lo} \le 2^{96} z^{2k+1} \le \mathrm{cur\_hi}$ shows $\sum_{k=0}^{21} \lfloor \mathrm{cur\_lo}/(2k+1)\rfloor \le 2^{96}\sum_{k=0}^{21} z^{2k+1}/(2k+1)$ while $\sum_{k=0}^{21} \lceil \mathrm{cur\_hi}/(2k+1)\rceil + 1$ strictly exceeds $2^{96}\bigl(\sum_{k=0}^{21} z^{2k+1}/(2k+1) + R_{22}(z)\bigr)$ because $2^{96}\cdot 2 R_{22}(1/5) < 2^{96}\cdot 1.38\times 10^{-33} < 1.1\times 10^{-4} < 2$. Outward sign-aware division by $[\mathrm{LN2\_LO\_96}, \mathrm{LN2\_HI\_96}]$ preserves inclusion at every step.
+\end{proof}
+
+\begin{remark}[Full-$6$ vs.\ $1$-region $\mathrm{Q15.112}$ floor ulps and two-tier anchor acceleration]\label{rem:full6-ulp}
+Over exact real or $\Q$ arithmetic, Theorem~\ref{thm:global-s3}(2) gives $\Omega_{\mathrm{full6}}(\tilde{\Theta}) = \Omega_{\mathrm{1reg}}(\theta_0)$. Under fixed-point integer floor accumulation $\lfloor x\rfloor$, summing six floor-rounded root regions satisfies $6\lfloor x/6\rfloor \le \lfloor x\rfloor \le 6\lfloor x/6\rfloor + 5$, introducing a conservative outward gap of $< 10^{-25}$ on $\Omega_{\mathrm{full6}}$. For large wreath-orbit trees ($\ell^* \in \{4, 5\}$), gate~\texttt{P1} and gates~\texttt{P6}--\texttt{P9} pair this calculus with a certified $262{,}144$-anchor ($z \le \frac{1}{524\,289} < 2^{-19}$, $2$-term Taylor remainder $< 4\cdot 2^{-98}$) outward $\mathrm{Q15.112}$ lookup table that replaces $210$-bit $\ln 2$ divisions by pre-enclosed $\log_2 e$ multiply-shifts while agreeing with Safe-Rust rational evaluation within $< 10^{-26}$.
+\end{remark}
+
+\subsection{Strategy-3 \texorpdfstring{$B_{2^{\ell-1}}$}{B\_\{2\^\{l-1\}\}} Wreath-Orbit Compression, Cross-Bank Kronecker Closure, and Division-Free Orbit Entropy}\label{subsec:wreath-compression}
+
+Even after $6 \to 1$ root reduction (Theorem~\ref{thm:global-s3}), advancing to the sixteenth power $\CW_5^{\otimes 16}$ ($\ell^* = 5$) confronts $867{,}964{,}942$ canonical parameters and ternary chunk spaces $\{0,1,2\}^{16}$ of size $3^{16} = 43{,}046{,}721$ (maximum bucket $|\mathcal{C}_{5,16}| = 5{,}196{,}627$). We overcome this barrier via the iterated binary-tree automorphism wreath group $B_1 := \{e\}$ and $B_{2^{\ell-1}} := B_{2^{\ell-2}} \wr S_2 = (B_{2^{\ell-2}} \times B_{2^{\ell-2}}) \rtimes S_2$ acting on $\{0,1,2\}^{2^{\ell-1}} = \{0,1,2\}^{2^{\ell-2}} \times \{0,1,2\}^{2^{\ell-2}}$ by recursive half-permutations $(\sigma_L, \sigma_R) \in B_{2^{\ell-2}}^2$ and the top-level half-swap $\tau(\mathbf{c}_L, \mathbf{c}_R) := (\mathbf{c}_R, \mathbf{c}_L)$.
+
+\begin{theorem}[Strategy-3 $B_{2^{\ell-1}}$ Wreath-Orbit Compression, Cross-Bank Closure, and Orbit Entropy Law]\label{thm:wreath-compression}
+For every recursion level $\ell \ge 2$:
+\begin{enumerate}
+\item \textbf{Orbit recurrence, binary-power sizes, and involutive reversal.} The set $\mathcal{O}_\ell = \bigsqcup_{a=0}^{2^\ell} \mathcal{O}_{\ell,a}$ of $B_{2^{\ell-1}}$-orbits on $\{0,1,2\}^{2^{\ell-1}}$ is in canonical bijection with unordered pairs $\{\omega_L, \omega_R\} \subseteq \mathcal{O}_{\ell-1}$ ($\mathcal{O}_1 = \{0,1,2\}$, $M_1 = 3$), satisfying
+\begin{equation}\label{eq:wreath-recurrence}
+M_\ell \;=\; |\mathcal{O}_\ell| \;=\; \binom{M_{\ell-1} + 1}{2}, \qquad (M_2, M_3, M_4, M_5) \;=\; (6, 21, 231, 26{,}796),
+\end{equation}
+with maximum sum-bucket sizes $\max_a |\mathcal{O}_{\ell,a}| = (2, 5, 35, 2{,}682)$. Each orbit $\omega = \{\omega_L, \omega_R\} \in \mathcal{O}_{\ell,a}$ ($a = a(\omega_L) + a(\omega_R)$) has exact cardinality $|\omega| = 2^{e(\omega)}$ where $e(\{\omega_L, \omega_L\}) = 2e(\omega_L)$ and $e(\{\omega_L, \omega_R\}) = 1 + e(\omega_L) + e(\omega_R)$ ($\omega_L \neq \omega_R$), middle-block count $\kappa_\ell(\omega) = \kappa_{\ell-1}(\omega_L) + \kappa_{\ell-1}(\omega_R)$, polynomial conservation $\sum_{\omega \in \mathcal{O}_{\ell,a}} 2^{e(\omega)} = |\mathcal{C}_{\ell,a}| = [t^a](1 + t + t^2)^{2^{\ell-1}}$ ($9, 81, 6{,}561, 43{,}046{,}721$ total sequences), and involutive digit-complement bijection $\iota_{\ell,a} : \mathcal{O}_{\ell,a} \xrightarrow{\sim} \mathcal{O}_{\ell, 2^\ell - a}$ preserving $e$ and $\kappa_\ell$.
+\item \textbf{Exact Kronecker closure across distinct child parameter banks.} Let $s \in \mathcal{S}_\ell^+$, $r \in S_3$, and let $u \mapsto T[u, r] \in \{0, \dots, B - 1\}$ be \emph{any} (not necessarily complement-symmetric) routing of splits $u \in \Split(s)$ to $B_{2^{\ell-2}}$-invariant child leg distributions $\beta_{T[u,r], W}$. Whenever $\alpha^{(r)}(u) = \alpha^{(r)}(s - u)$ for all $u \in \Split(s)$, the concatenated leg distribution
+\[
+\beta_W^{(r)}(\mathbf{c}_L \Vert \mathbf{c}_R) \;:=\; \sum_{u \in \Split(s)} \alpha^{(r)}(u)\,\beta_{T[u,r], W}(\mathbf{c}_L)\,\beta_{T[s-u,r], W}(\mathbf{c}_R)
+\]
+is strictly $B_{2^{\ell-1}}$-invariant, with orbit totals $P_W^{(r)}(\omega^*) := \sum_{\mathbf{c} \in \omega^*} \beta_W^{(r)}(\mathbf{c})$ given exactly in orbit space by
+\begin{equation}\label{eq:wreath-conv}
+P_W^{(r)}(\omega^*) \;=\; \sum_{u \in \Split(s)} \alpha^{(r)}(u) \sum_{\substack{(\omega_L, \omega_R) \in \mathcal{O}_{\ell-1, u_W} \times \mathcal{O}_{\ell-1, s_W - u_W}\\ \{\omega_L, \omega_R\} = \omega^*}} P_{T[u,r], W}(\omega_L)\,P_{T[s-u,r], W}(\omega_R).
+\end{equation}
+\item \textbf{Exact division-free orbit Shannon and fiber entropy identities.} Every $B_{2^{\ell-1}}$-invariant distribution $\beta$ on $\mathcal{C}_{\ell,a}$ with orbit vector $P \in \Delta(\mathcal{O}_{\ell,a})$ ($\beta(\mathbf{c}) = 2^{-e(\omega)}P(\omega)$ for $\mathbf{c} \in \omega$) satisfies
+\begin{equation}\label{eq:orbit-entropy}
+H(\beta) \;=\; H(P) \;+\; \sum_{\omega \in \mathcal{O}_{\ell,a}} e(\omega)\,P(\omega),
+\end{equation}
+and every unnormalized conditioning fiber sum $S_G(\omega) = \sum_{u \in G} w_u P_u(\omega)$ of weight $W_G = \sum_\omega S_G(\omega) > 0$ satisfies $W_G H(\beta_G / W_G) = W_G \log_2 W_G - \sum_\omega S_G(\omega)\log_2 S_G(\omega) + \sum_\omega e(\omega) S_G(\omega)$ (Table~\ref{tab:wreath-census}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), under $B_{2^{\ell-1}} = (B_{2^{\ell-2}} \times B_{2^{\ell-2}}) \rtimes S_2$, concatenations $\mathbf{c}_L \Vert \mathbf{c}_R$ and $\mathbf{c}'_L \Vert \mathbf{c}'_R$ lie in the same $B_{2^{\ell-1}}$-orbit iff $\{\omega(\mathbf{c}_L), \omega(\mathbf{c}_R)\} = \{\omega(\mathbf{c}'_L), \omega(\mathbf{c}'_R)\}$, establishing~\eqref{eq:wreath-recurrence}. Diagonal pairs $\{\omega_L, \omega_L\}$ contain $|\omega_L|^2 = 2^{2e(\omega_L)}$ sequences while off-diagonal pairs $\{\omega_L, \omega_R\}$ ($\omega_L \neq \omega_R$) contain $2|\omega_L||\omega_R| = 2^{1 + e(\omega_L) + e(\omega_R)}$ sequences; summing over $\mathcal{O}_{\ell,a}$ partitions $\mathcal{C}_{\ell,a}$, and digit complementation $c_t \mapsto 2 - c_t$ commutes with coordinate permutations.
+
+For~(2), each summand $\beta_{T[u,r], W}(\mathbf{c}_L)\beta_{T[s-u,r], W}(\mathbf{c}_R)$ is invariant under $B_{2^{\ell-2}} \times B_{2^{\ell-2}}$ regardless of whether $T[u,r] = T[s-u,r]$. Applying the top-level half-swap $\tau(\mathbf{c}_L, \mathbf{c}_R) = (\mathbf{c}_R, \mathbf{c}_L)$ and re-indexing $u' := s - u \in \Split(s)$ yields
+\[
+\beta_W^{(r)}(\mathbf{c}_R \Vert \mathbf{c}_L) \;=\; \sum_{u' \in \Split(s)} \alpha^{(r)}(s - u')\,\beta_{T[u',r], W}(\mathbf{c}_L)\,\beta_{T[s-u',r], W}(\mathbf{c}_R) \;=\; \beta_W^{(r)}(\mathbf{c}_L \Vert \mathbf{c}_R)
+\]
+whenever $\alpha^{(r)}(s - u') = \alpha^{(r)}(u')$ (verified in exact \texttt{Fraction} arithmetic across all $1{,}016$ sum-$7$ sequences in $\{0,1,2\}^8$ with $T[u,r] \neq T[s-u,r]$ in gate~\texttt{P7}, alongside an asymmetric $\alpha(u) \neq \alpha(s-u)$ counterexample breaking $\tau$-invariance, mutant~\texttt{M20}). Summing over $\mathbf{c}_L \Vert \mathbf{c}_R \in \omega^*$ gives~\eqref{eq:wreath-conv}. For~(3), substituting $\beta(\mathbf{c}) = 2^{-e(\omega)}P(\omega)$ across all $2^{e(\omega)}$ elements of $\omega$ gives $-\sum_\omega 2^{e(\omega)}(2^{-e(\omega)}P(\omega))(\log_2 P(\omega) - e(\omega)) = H(P) + \sum_\omega e(\omega)P(\omega)$ (gate~\texttt{P1}, mutant~\texttt{M21}).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Strategy-3 $B_{2^{\ell-1}}$ wreath-orbit compression across $\ell = 2, 3, 4, 5$ (\texttt{verify\_paper4.py} gate \texttt{P1}).}\label{tab:wreath-census}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}ccrrrrrr@{}}
+\toprule
+Level $\ell$ & Power & Sequences $3^{2^{\ell-1}}$ & Orbits $M_\ell$ & $\max_a |\mathcal{O}_{\ell,a}|$ & Unreduced Raw & Canon.\ Seq & Canon.\ Wreath \\
+\midrule
+$2$ & $\CW_q^{\otimes 2}$ & $9$ & $6$ & $2$ & $258$ & $43$ & $39$ \\
+$3$ & $\CW_q^{\otimes 4}$ & $81$ & $21$ & $5$ & $17{,}808$ & $2{,}968$ & $2{,}550$ \\
+$4$ & $\CW_q^{\otimes 8}$ & $6{,}561$ & $231$ & $35$ & $4{,}842{,}060$ & $807{,}010$ & $603{,}340$ \\
+$5$ ($B{=}8$) & $\CW_q^{\otimes 16}$ & $43{,}046{,}721$ & $26{,}796$ & $2{,}682$ & $5{,}207{,}789{,}652$ & $867{,}964{,}942$ & $5{,}044{,}495$ \\
+$5$ ($B{=}24$) & $\CW_q^{\otimes 16}$ & $43{,}046{,}721$ & $26{,}796$ & $2{,}682$ & $5{,}207{,}789{,}652$ & $867{,}964{,}942$ & $14{,}695{,}471$ \\
+$5$ ($B{=}30{+}\text{\texttt{c\_zero4}}$) & $\CW_q^{\otimes 16}$ & $43{,}046{,}721$ & $26{,}796$ & $2{,}682$ & $5{,}207{,}789{,}652$ & $867{,}964{,}942$ & $18{,}795{,}787$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Z-Hole Fiber Combinatorics, Discrete Tomography, and the Hexagonal Split Marginal-Rigidity Theorem}\label{sec:combinatorics-rigidity}
+% ===========================================================================
+
+The power of asymmetric combination-loss recovery is governed by two coupled combinatorial structures: (i) the cardinalities of $Z$-hole conditioning fibers in~\eqref{eq:eta-def}, where singleton fibers suffer \emph{zero} concave Jensen entropy loss ($H(\beta) - H(\beta) = 0$) whereas multi-element fibers enable cross-constituent alignment; and (ii) the kernel of the $3$-way marginal projection $M_{\mathrm{marg}}$ on $\mathcal{S}_\ell$ and on each clipped split domain $\Split(s) \subseteq \mathcal{S}_{\ell-1}$.
+
+\begin{theorem}[Root and Internal $Z$-Hole Fiber Laws Across All Depths]\label{thm:zhole-fibers}
+Let $\ell \ge 2$ and $S_\ell = 2^\ell$, $H_\ell = 2^{\ell - 1}$.
+\begin{enumerate}
+\item \textbf{Root interior $Z$-hole fibers.} For each $k \in \{1, \dots, 2^\ell\}$, the root interior $Z$-fiber $\mathcal{F}_{\ell, k}^{(Z)} := \{s \in \mathcal{S}_\ell^+ : s_Z = k\}$ has exact cardinality
+\begin{equation}\label{eq:root-z-fiber}
+|\mathcal{F}_{\ell, k}^{(Z)}| \;=\; \max(0,\; 2^\ell - k - 1).
+\end{equation}
+In particular, $\mathcal{F}_{\ell, 2^\ell-1}^{(Z)} = \mathcal{F}_{\ell, 2^\ell}^{(Z)} = \emptyset$, there is a \emph{unique} root interior singleton fiber at $k = 2^\ell - 2$ given by $(1, 1, 2^\ell - 2)$, and there are $2^\ell - 3$ multi-shape interior fibers ($1, 5, 13, 29$ at $\ell = 2, 3, 4, 5$; of these, $0, 5, 13, 29$ carry tunable $Z$-splits since $\mathcal{F}_{2,1}^{(Z)} = \{(1,2,1),(2,1,1)\}$ has fixed $(\frac{1}{2}, \frac{1}{2})$ $Z$-legs).
+\item \textbf{Internal clipped-interval law, total split count, and width-$1$ singletons.} Fix $\ell \ge 3$ and $s = (s_X, s_Y, s_Z) \in \mathcal{S}_\ell^+$. For each $k \in \{\max(0, s_Z - H_\ell), \dots, \min(H_\ell, s_Z)\}$, the internal $Z$-conditioning fiber $\mathcal{G}_{s, k}^{(Z)} := \{u \in \Split(s) : u_X > 0,\, u_Y > 0,\, u_Z = k\}$ has exact cardinality
+\begin{equation}\label{eq:clipped-interval}
+|\mathcal{G}_{s, k}^{(Z)}| \;=\; \max\bigl(0,\; \min(s_X,\, H_\ell - k - 1) - \max(1,\, H_\ell - k - s_Y) + 1\bigr).
+\end{equation}
+Consequently, $\max_k |\mathcal{G}_{s, k}^{(Z)}| \le 1$ (every internal $Z$-fiber of $s$ is a singleton or empty) if and only if $\min(s_X, s_Y) = 1$, which holds for exactly $2^{\ell+1} - 5$ positive shapes ($11, 27, 59$ out of $21, 105, 465$ at $\ell = 3, 4, 5$). Moreover, the total number of split children summed across all positive shapes at level $\ell \ge 2$ is
+\begin{equation}\label{eq:total-split-sum}
+\sum_{s \in \mathcal{S}_\ell^+} |\Split(s)| \;=\; \binom{2^{\ell-1} + 2}{2}^2 \;-\; 3(2^{\ell-1} + 1)^2 \;+\; 3 \;=\; 12,\; 153,\; 1{,}785,\; 22{,}545 \quad (\ell = 2,3,4,5).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), $(s_X, s_Y, k) \in \mathcal{S}_\ell^+$ iff $s_X \ge 1$, $s_Y \ge 1$, and $s_X + s_Y = 2^\ell - k$, so $s_X$ ranges freely over $\{1, \dots, 2^\ell - k - 1\}$, proving~\eqref{eq:root-z-fiber}. For (2), $(u_X, u_Y, k) \in \mathcal{G}_{s, k}^{(Z)}$ iff $1 \le u_X \le s_X$, $1 \le u_Y \le s_Y$, $0 \le s_Z - k \le H_\ell$, and $u_X + u_Y = H_\ell - k$. Eliminating $u_Y = H_\ell - k - u_X \in [1, s_Y]$ restricts $u_X$ to $[\max(1, H_\ell - k - s_Y),\, \min(s_X, H_\ell - k - 1)]$, giving~\eqref{eq:clipped-interval}. If $\min(s_X, s_Y) = 1$, say $s_X = 1$, then $\min(s_X, H_\ell - k - 1) \le 1 \le \max(1, H_\ell - k - s_Y)$, so $|\mathcal{G}_{s,k}^{(Z)}| \le 1$ for all $k$. Conversely, suppose $s_X \ge 2$ and $s_Y \ge 2$ ($H_\ell \ge 4$). If $s_Z \ge H_\ell - 3$, setting $k_\star := \max(0, H_\ell - 3)$ yields $H_\ell - k_\star = 3$ and $0 \le s_Z - k_\star \le 2H_\ell - 4 - (H_\ell - 3) = H_\ell - 1 \le H_\ell$, so both $(1, 2, k_\star)$ and $(2, 1, k_\star)$ lie in $\mathcal{G}_{s, k_\star}^{(Z)}$; if instead $s_Z < H_\ell - 3$, setting $k_\star := s_Z$ gives $H_\ell - s_Z \ge 4$ and $s_X + s_Y - (H_\ell - s_Z) = H_\ell \ge 4$, so $[\max(1, H_\ell - s_Z - s_Y),\, \min(s_X, H_\ell - s_Z - 1)]$ has cardinality $\ge 2$. Counting $\{s \in \mathcal{S}_\ell^+ : \min(s_X, s_Y) = 1\}$ by inclusion-exclusion gives $(2^\ell - 2) + (2^\ell - 2) - 1 = 2^{\ell+1} - 5$. Finally, $\sum_{s \in \mathcal{S}_\ell^+} |\Split(s)|$ counts ordered pairs $(u, v) \in \mathcal{S}_{\ell-1}^2$ with $u + v \in \mathcal{S}_\ell^+$; subtracting from $\binom{H_\ell+2}{2}^2$ the three events $\{u_W = v_W = 0\}$ of size $(H_\ell + 1)^2$ each and adding back the $3$ pairwise intersections $\{u = v = H_\ell e_{W'}\}$ yields~\eqref{eq:total-split-sum}.
+\end{proof}
+
+We now characterize the exact linear-algebraic nullity of the marginal map $M_{\mathrm{marg}}(\mathcal{D}) : \R^{\mathcal{D}} \to \R^{S+1} \oplus \R^{S+1} \oplus \R^{S+1}$ sending $x \mapsto \bigl(\sum_{u: u_X=i} x_u,\, \sum_{u: u_Y=j} x_u,\, \sum_{u: u_Z=k} x_u\bigr)$ both on the full simplex $\mathcal{S}_\ell$ and on every clipped hexagon $\Split(s)$.
+
+\begin{theorem}[Root Discrete Tomography and Hexagonal Split Marginal-Rigidity Theorem]\label{thm:hex-rigidity}
+Let $\ell \ge 2$ and $H_\ell = 2^{\ell-1}$.
+\begin{enumerate}
+\item \textbf{Full-simplex nullity.} On $\mathcal{S}_\ell$, the marginal map has rank $3\cdot 2^\ell$ ($12, 24, 48, 96$ at $\ell = 2, 3, 4, 5$) and exact nullity
+\begin{equation}\label{eq:root-nullity}
+\nul M_{\mathrm{marg}}(\mathcal{S}_\ell) \;=\; \binom{2^\ell - 1}{2} \;=\; |\mathcal{S}_\ell^+| \qquad (3, 21, 105, 465 \text{ at } \ell = 2, 3, 4, 5).
+\end{equation}
+\item \textbf{Hexagonal Split Marginal-Rigidity Theorem.} For every $\ell \ge 2$ and every strictly positive shape $s = (s_X, s_Y, s_Z) \in \mathcal{S}_\ell^+$,
+\begin{equation}\label{eq:hex-rigidity-iff}
+\nul M_{\mathrm{marg}}\bigl(\Split(s)\bigr) \;=\; 0 \quad\Longleftrightarrow\quad \min(s_X, s_Y, s_Z) \;=\; 1.
+\end{equation}
+At $\ell = 2$, all $3$ positive shapes are marginal-rigid; for every $\ell \ge 3$, exactly $3\cdot 2^\ell - 9$ out of $\binom{2^\ell - 1}{2}$ positive shapes are marginal-rigid ($15/21$, $39/105$, $87/465$ at $\ell = 3, 4, 5$), on which $\widehat{P}_{\Split(s)}(\alpha) \equiv 0$ identically for all $\alpha \in \Delta(\Split(s))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Identify $u = (u_X, u_Y, H_\ell - u_X - u_Y) \in \mathcal{S}_{\ell-1}$ with lattice points $(u_X, u_Y) \in \Z^2$ satisfying $u_X \ge 0$, $u_Y \ge 0$, and $u_X + u_Y \le H_\ell$; a vector $z \in \ker M_{\mathrm{marg}}(\mathcal{D})$ is a function $z : \mathcal{D} \to \R$ whose vertical ($u_X = c$), horizontal ($u_Y = c$), and anti-diagonal ($u_X + u_Y = c$) line sums all vanish.
+
+For (1), each interior point $(i, j, k) \in \mathcal{S}_\ell^+$ ($i, j, k \ge 1$) supports the elementary $6$-point hexagonal trade plaquette
+\begin{equation}\label{eq:hex-plaquette}
+\begin{aligned}
+\Gamma_{i, j} \;:=\;& e_{(i+1, j, k-1)} - e_{(i, j+1, k-1)} + e_{(i-1, j+1, k)}\\
+&- e_{(i-1, j, k+1)} + e_{(i, j-1, k+1)} - e_{(i+1, j-1, k)} \;\in\; \ker M_{\mathrm{marg}}(\mathcal{S}_\ell).
+\end{aligned}
+\end{equation}
+Under lexicographic order on $(u_X, u_Y)$, the $\binom{S_\ell - 1}{2}$ plaquettes $\Gamma_{i,j}$ have distinct leading vertices $(i+1, j, k-1)$ covering $\{(u_X, u_Y) : u_X \ge 2,\, u_Y \ge 1,\, u_X + u_Y \le S_\ell\}$ and are therefore linearly independent. Conversely, if $z \in \ker M_{\mathrm{marg}}(\mathcal{S}_\ell)$ vanishes on all $\binom{S_\ell - 1}{2}$ points with $u_X \ge 2, u_Y \ge 1$, then all remaining nonzero support lies in $\{0, 1\} \times \Z \cup \{(u_X, 0)\}$: first $(0, S_\ell)$ is isolated on $u_Y = S_\ell$; descending $c = S_\ell, S_\ell - 1, \dots, 1$, on $u_X + u_Y = c$ only $(0, c)$ and $(1, c-1)$ remain, while $(0, c)$ is isolated on $u_Y = c$, forcing $z(0, c) = z(1, c-1) = 0$; finally vertical line $u_X = c$ ($c \ge 2$) forces $z(c, 0) = 0$ and $u_Y = 0$ forces $z(0, 0) = 0$. Hence $\nul M_{\mathrm{marg}}(\mathcal{S}_\ell) = \binom{S_\ell - 1}{2}$.
+
+For (2), suppose first that $\min(s_X, s_Y, s_Z) = 1$; by $S_3$-symmetry assume $s_X = 1$, so $\Split(s) \subseteq \{0, 1\} \times \Z$. Sweeping $u_Y = y$ downward from $\min(H_\ell, s_Y)$ for any $z \in \ker M_{\mathrm{marg}}(\Split(s))$, on anti-diagonal $u_X + u_Y = y + 1$ the only candidate points in $\{0, 1\} \times \Z$ are $(1, y)$ and $(0, y+1)$, with $z(0, y+1) = 0$ already established at step $y+1$; thus $z(1, y) = 0$, and the horizontal sum at $u_Y = y$ then forces $z(0, y) = 0$. Inducting downward gives $z \equiv 0$. Conversely, if $s_X, s_Y, s_Z \ge 2$ ($\ell \ge 3$, $H_\ell \ge 4$), the integer box $[1, s_X - 1] \times [1, s_Y - 1] \times [1, s_Z - 1]$ is non-empty with coordinate sum spanning $[3,\, 2H_\ell - 3] \ni H_\ell$, so there exists $(i, j, k) \in \mathcal{S}_{\ell-1}^+$ with $i + 1 \le s_X$, $j + 1 \le s_Y$, $k + 1 \le s_Z$, placing $\supp(\Gamma_{i,j}) \subseteq \Split(s)$ and proving $\nul M_{\mathrm{marg}}(\Split(s)) \ge 1$. Inclusion-exclusion counts $|\{s \in \mathcal{S}_\ell^+ : \min(s) = 1\}| = 3(2^\ell - 2) - 3 = 3\cdot 2^\ell - 9$.
+\end{proof}
+
+\begin{remark}[Separation of width-$1$ $Z$-singletons and hexagonal marginal rigidity]\label{rem:witness-251}
+Theorems~\ref{thm:zhole-fibers}(2) and~\ref{thm:hex-rigidity}(2) govern distinct stages of~\eqref{eq:three-role-components}--\eqref{eq:eta-def}: at $\ell = 3$, the shape $s = (2, 5, 1)$ satisfies $\min(s_X, s_Y) = 2 > 1$ (possessing the $2$-element $Z$-conditioning fiber $\mathcal{G}_{(2,5,1), 1}^{(Z)} = \{(1,2,1), (2,1,1)\}$), yet $\min(s_X, s_Y, s_Z) = s_Z = 1$, so $\Split((2,5,1))$ is $100\%$ marginal-rigid ($\nul = 0$). Table~\ref{tab:combinatorics} compiles all verified invariants across $\ell = 2, 3, 4, 5$.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\caption{Combinatorial and marginal-rigidity invariants across unfolded levels $\ell = 2, 3, 4, 5$, verified via live exact rational RREF across all $594$ positive shapes in $0.58\,\mathrm{s}$ (\texttt{verify\_paper4.py} gate \texttt{P3}).}\label{tab:combinatorics}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$\ell$ & $S_\ell = 2^\ell$ & $|\mathcal{S}_\ell|$ & $|\mathcal{S}_\ell^+| = \nul(\mathcal{S}_\ell)$ & $\sum_{s} |\Split(s)|$ & Tunable $Z$-Fibers & Width-$1$ $Z$ & Rigid Shapes \\
+\midrule
+$2$ & $4$ & $15$ & $3$ & $12$ & $0$ & $3 / 3$ ($100.0\%$) & $3 / 3$ ($100.0\%$) \\
+$3$ & $8$ & $45$ & $21$ & $153$ & $5$ & $11 / 21$ ($52.4\%$) & $15 / 21$ ($71.4\%$) \\
+$4$ & $16$ & $153$ & $105$ & $1{,}785$ & $13$ & $27 / 105$ ($25.7\%$) & $39 / 105$ ($37.1\%$) \\
+$5$ & $32$ & $561$ & $465$ & $22{,}545$ & $29$ & $59 / 465$ ($12.7\%$) & $87 / 465$ ($18.7\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Multi-\texorpdfstring{$q$}{q} Second-Power Frontier, Gibbs Equivalence, and KKT Proof of the \texorpdfstring{$q = 6 \to q = 5$}{q=6 -> q=5} Crossover}\label{sec:l2-crossover}
+% ===========================================================================
+
+In Coppersmith and Winograd's level-$1$/level-$2$ standalone value analysis~\cite{CW90}, $q = 6$ ($\omega^{\mathrm{CW90}}(6) \approx 2.37547691$) strictly beats $q = 5$ ($\omega^{\mathrm{CW90}}(5) \approx 2.37553744$), yet every modern higher-power record~\cite{Sto10,VW12,LG14,AVW21,DWZ23,WXXZ24,ADV+25,Dup+26} switches to $q = 5$. We prove that this parameter crossover already occurs at the second power $\ell^* = 2$ inside Equation~11 and explain its exact analytical mechanism.
+
+\begin{proposition}[Algebraic Gibbs Identity Connecting Equation 11 to $V_\tau^{\mathrm{CW90}}(E_q)$]\label{prop:gibbs-id}
+For any $q \ge 2$ and $\tau > 0$, let $W := q^{3\tau}$ and define the Gibbs split fraction $\mu^*_{\mathrm{CW90}}(q, \tau) := \frac{1}{W + 2} \in (0, \frac{1}{2})$. When a level-$2$ positive shape $s \in \mathcal{S}_2^+$ is evaluated standalone (without root singleton conditional-entropy cancellation), its combined exponent-plus-matrix contribution at $\mu = \mu^*_{\mathrm{CW90}}$ satisfies identically
+\begin{equation}\label{eq:gibbs-id}
+2 + H(\mu, \mu, 1 - 2\mu) + (2 - 2\mu)\log_2 W \;\Big|_{\mu = \frac{1}{W+2}} \;=\; \log_2\bigl(4 W (W + 2)\bigr) \;=\; \log_2\!\bigl(V_\tau^{\mathrm{CW90}}(E_q)^3\bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Exponentiating base $2$, the left-hand side of~\eqref{eq:gibbs-id} equals $4 \cdot \mu^{-2\mu} (1 - 2\mu)^{-(1 - 2\mu)} W^{2 - 2\mu} = 4 \cdot (W / \mu)^{2\mu} \cdot \bigl(W^2 / (1 - 2\mu)\bigr)^{1 - 2\mu}$. Substituting $\mu = \frac{1}{W+2}$ gives $1 - 2\mu = \frac{W}{W+2}$, so \emph{both} bases equal $W(W + 2)$: $W/\mu = W(W+2)$ and $W^2/(1 - 2\mu) = W(W+2)$. Since $2\mu + (1 - 2\mu) = 1$, the product equals $4W(W+2) = \bigl(2^{2/3} q^\tau (q^{3\tau}+2)^{1/3}\bigr)^3$.
+\end{proof}
+
+\begin{theorem}[Multi-$q$ $\ell^* = 2$ Rational Frontier and KKT Proof of the $q = 6 \to q = 5$ Crossover]\label{thm:l2-crossover}
+Across $q \in \{4, 5, 6\}$, exact pure-$\Q$ primal and KL-dual certificates establish:
+\begin{enumerate}
+\item \textbf{Standalone~\cite{CW90} ordering:} $\omega^{\mathrm{CW90}}(6) \in [2.37547690, 2.37547693] < \omega^{\mathrm{CW90}}(5) \in [2.37553743, 2.37553746] < \omega^{\mathrm{CW90}}(4) \in [2.38377595, 2.38377598]$.
+\item \textbf{Second-power Equation~11 reversal:} Over dyadic denominator $D = 2^{30}$,
+\begin{equation}\label{eq:l2-frontier}
+\omega_2^{\mathrm{Eq11}}(5) \;\le\; \frac{2\,374\,326\,067}{10^9} \;<\; \omega_2^{\mathrm{Eq11}}(6) \;\le\; \frac{1\,187\,269\,989}{5\times 10^8} \;=\; 2.374539978 \;<\; \omega^{\mathrm{CW90}}(6),
+\end{equation}
+while $\omega_2^{\mathrm{Eq11}}(4) \le \frac{1\,191\,090\,877}{5\times 10^8} = 2.382181754$.
+\item \textbf{Singleton $(1,1,2)$ KKT amplification mechanism.} In canonical Region~$0$ ($\tau_0 = (X, Y, Z)$), $(1,2,1)$ and $(2,1,1)$ share the non-singleton $Y/Z$ conditioning fibers with boundary shapes $(2,1,1)+(0,1,3)$ and $(1,2,1)+(0,2,2)$, pinning $\mu_{(2,1,1)}^* = \mu^*_{\mathrm{CW90}}(q,\omega) = (q^\omega + 2)^{-1}$ by Proposition~\ref{prop:gibbs-id}. By contrast, Theorem~\ref{thm:zhole-fibers}(1) isolates $(1,1,2)$ as the \emph{unique} interior shape at $s_Z = 2$. In $T_{0, Z} = H(\beta_Z) - \eta_Z$, $(1,1,2)$ only mixes with $(0,2,2)$ and $(2,0,2)$ inside $\mathcal{C}_{2,2}$; letting $\gamma_Y, \gamma_Z \in [0, 1]$ denote the normalized Lagrangian multipliers on $(T_{0,Y}, T_{0,Z})$ ($\gamma_X + \gamma_Y + \gamma_Z = 1$), the KKT stationarity condition with respect to $\mu_{(1,1,2)}$ replaces the Gibbs equation $\frac{1 - 2\mu}{\mu} = q^\omega$ with the amplified power law
+\begin{equation}\label{eq:kkt-amplified}
+\frac{1 - 2\mu_{(1,1,2)}^*}{\mu_{(1,1,2)}^*} \;=\; \mathcal{C}_{\mathrm{mix}}(q)\, q^{\omega / w_{\mathrm{eff}}}, \qquad w_{\mathrm{eff}} \;:=\; 1 - 3\gamma_Z \;\in\; (0, 1),
+\end{equation}
+collapsing $\mu_{(1,1,2)}^*$ at $q = 5$ by $378\times$ (from $0.02098$ to $5.55\times 10^{-5}$, yielding $\Delta\omega = -1.211\times 10^{-3}$), whereas at $q = 6$ the steeper base $6^{\omega/w_{\mathrm{eff}}}$ slams $\mu_{(1,1,2)}^*$ into the boundary $\mu_{(1,1,2)}^* \approx 1.31\times 10^{-7}$ where the $2\mu\log_2(1/\mu)$ entropy derivative saturates ($\Delta\omega = -0.937\times 10^{-3}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Items~(1) and~(2) are certified in pure \texttt{Fraction} arithmetic in gate~\texttt{P4} of \texttt{verify\_paper4.py}, which evaluates both the $29$-DOF canonical Region-$0$ formula and the pushed-forward $179$-DOF $6$-region formula (verifying exact rational equality $\Omega_{\mathrm{full6}} - \Omega_{\mathrm{1reg}} = 0$). For~(3), differentiate the Region-$0$ Lagrangian $\mathcal{L} = \sum_{W} \gamma_W T_{0,W} + E_{2,\mathrm{1reg}} + \omega M_{1\mathrm{reg}}$ with respect to $\mu = \mu_{(1,1,2)}$: we have $\partial_\mu E_{2,\mathrm{1reg}} = \frac{2}{3}\alpha_{(1,1,2)} \log_2\frac{1 - 2\mu}{\mu}$, $\partial_\mu(\omega M_{1\mathrm{reg}}) = -\frac{2}{3}\alpha_{(1,1,2)}\omega\log_2 q$, and $\partial_\mu T_{0,X} = \partial_\mu T_{0,Y} = 0$ since $\beta_{(1,1,2), Y} = (\frac{1}{2}, \frac{1}{2})$ is independent of $\mu$. In $T_{0,Z} = H(\beta_{\mathrm{tot},Z}) - \eta_Z$, $(1,1,2)$ forms a singleton interior conditioning fiber inside $\eta_Z$, contributing $-\gamma_Z \alpha_{(1,1,2)} \partial_\mu H(\mu,\mu,1-2\mu) = -2\gamma_Z \alpha_{(1,1,2)} \log_2\frac{1-2\mu}{\mu}$ against the bounded ambient mixture derivative $\gamma_Z \partial_\mu H(\beta_{\mathrm{tot},Z}) = 2\gamma_Z \alpha_{(1,1,2)} \Delta_{\mathrm{tot}}$. Setting $\partial_\mu \mathcal{L} = 0$ yields $(\frac{1}{3} - \gamma_Z)\log_2\frac{1-2\mu}{\mu} = \frac{1}{3}\omega\log_2 q - \gamma_Z \Delta_{\mathrm{tot}}$, whence~\eqref{eq:kkt-amplified} holds with $w_{\mathrm{eff}} = 1 - 3\gamma_Z \in (0, 1)$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Multi-$q$ ($q = 4, 5, 6$) comparison between standalone~\cite{CW90} and $\ell^* = 2$ Equation~11 rational certificates (\texttt{verify\_paper4.py} gate \texttt{P4}).}\label{tab:l2-crossover}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}crrrrrr@{}}
+\toprule
+$q$ & $\omega^{\mathrm{CW90}}(q)$ & $\omega_2^{\mathrm{Eq11}}(q)$ & Gain $\Delta\omega$ & $\mu^*_{\mathrm{CW90}} \approx \mu_{(2,1,1)}^*$ & $\mu_{(1,1,2)}^*$ (Eq.~11) & Collapse Ratio \\
+\midrule
+$4$ & $2.38377598$ & $2.382181754$ & $-1.594\times 10^{-3}$ & $0.034272$ & $2.191\times 10^{-3}$ & $15.6\times$ \\
+$5$ & $2.37553744$ & $\mathbf{2.374326067}$ & $-1.211\times 10^{-3}$ & $0.020980$ & $5.553\times 10^{-5}$ & $377.8\times$ \\
+$6$ & $\mathbf{2.37547691}$ & $2.374539978$ & $-0.937\times 10^{-3}$ & $0.013807$ & $1.313\times 10^{-7}$ & $105{,}140\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Fourth-Power (\texorpdfstring{$\omega \le 2.371316817$}{omega <= 2.371316817}) and Co-Designed Eighth- and Sixteenth-Power (\texorpdfstring{$\omega \le 2.371193407$}{omega <= 2.371193407}, \texorpdfstring{$\omega_{\ell^*=5} \le 2.371196091$}{omega\_\{l*=5\} <= 2.371196091}) Certificates}\label{sec:l3-l4-ouroboros}
+% ===========================================================================
+
+\subsection{Fourth-Power (\texorpdfstring{$\ell^* = 3$}{l*=3}, \texorpdfstring{$\CW_5^{\otimes 4}$}{CW5\^4}) Exact Certification and Internal Region Switching}\label{subsec:l3-cert}
+
+At depth $\ell^* = 3$ ($\CW_5^{\otimes 4}$), two new structural mechanisms emerge beyond $\ell^* = 2$: (i) $5$ multi-shape root $Z$-hole fibers $\mathcal{F}_{3, k}^{(Z)}$ ($k = 1, \dots, 5$) alongside $10$ non-width-$1$ positive shapes whose multi-split child $Z$-fibers align across distinct parent splits; and (ii) internal $6$-region role switching $A_T \in \Delta_5$ on asymmetric positive shapes $s \in \mathcal{S}_3^+$.
+
+\begin{theorem}[Fourth-Power $\CW_5^{\otimes 4}$ Exact Rational / $\mathrm{Q15.112}$ Certificate]\label{thm:l3-cert}
+Evaluated across all $6$ root regions ($17{,}808$ unreduced / $2{,}968$ canonical Region-$0$ dyadic parameters over $D = 2^{30}$), the bundled level-$3$ certificate at $q = 5$ satisfies exact conditioning-weight conservation ($\sum_{u \in \Split(s)} w_u^{(r)} = 2D$ at every node), achieves component bounds
+\[
+\begin{aligned}
+B_3 &= 4\log_2 7 \;\le\; 11.229419688231, &\quad M_{\mathrm{total}} &\ge\; 3.024382281728,\\
+E_G &\ge\; 2.151106254995, \qquad E_3 \;\ge\; 1.060962615441, &\quad E_2 &\ge\; 0.845582253527,
+\end{aligned}
+\]
+with $E_{\mathrm{total}} \ge 4.057651123964$, and proves
+\begin{equation}\label{eq:l3-bound}
+\omega \;\le\; \frac{2\,371\,316\,817}{10^9} \;=\; 2.371316817 \;<\; 2.371339~\text{\cite{ADV+25}},
+\end{equation}
+with $\frac{2\,371\,316\,816}{10^9} < \Omega(\Theta_{\ell^*=3}) \le \frac{2\,371\,316\,817}{10^9}$. By comparison, the classical symmetric fourth-power value recursion~\cite{VW12,LG14} at $q = 5$ (over zero-shape block dimensions $[1, 20, 154, 560, 931, 560, 154, 20, 1]$ from $(1 + 5t + t^2)^4$) certifies $\omega_4^{\mathrm{VW12}}(5) \le \frac{23\,729\,255}{10^7} = 2.3729255$.
+\end{theorem}
+
+\begin{proof}
+Verified end-to-end by gate~\texttt{P5} of \texttt{verify\_paper4.py}. Two ablation probes (mutants \texttt{M06} and \texttt{M07}) isolate the two unfolded mechanisms behind the $-2.218\times 10^{-5}$ improvement below~\cite{ADV+25}'s SNOPT bound $2.371339$:
+\begin{enumerate}
+\item \emph{Internal $6$-region role switching:} On asymmetric shape $s = (2, 3, 3)$ in canonical Region~$0$, the internal region distribution concentrates weight $A_{(2,3,3)}^{(2)} = \frac{1\,055\,027\,728}{2^{30}} \approx 0.98257$ onto permutation $\tau_2 = (Y, X, Z)$ so that the wider coordinate $s_Y = 3 > 2 = s_X$ serves as the unique Role-$1$ extraction axis; clamping $A_T = e_0$ across $\mathcal{S}_3^+$ degrades $\Omega$ to $2.37367 > 2.371339$.
+\item \emph{Parent-contextual child $Z$-hole specialization:} Unlike folded analyses where every $(1,1,2)$ copy shares a single parameter $\mu_{(1,1,2)}$, unfolded level-$2$ children specialize sharply by parent shape: on width-$1$ parents $(1,1,6)$ and $(1,2,5)$ (where $(1,1,2)$ occupies a singleton internal $Z$-hole fiber $k = 2$ by Theorem~\ref{thm:zhole-fibers}(2)), $\mu_{T[(1,1,2), 0]}$ collapses to $0.00199$ and $0.00129$, whereas on $(3,3,2)$ (where $s_Z = 2$ couples across the $5$-shape root $Z$-fiber $\mathcal{F}_{3,2}^{(Z)}$), $\mu_{T[(1,1,2), 0]} = 0.01814$ stays $9\times$ larger while $(2,1,1)$ remains anchored near $\mu^*_{\mathrm{CW90}} \approx 0.02108$.\qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Jensen--Shannon \texorpdfstring{$A_T$}{A\_T} Concavity and Palais \texorpdfstring{$\omega > 2$}{omega > 2} Transverse Boundary Stability}\label{subsec:js-palais}
+
+Before scaling to $\ell^* \in \{4, 5\}$, we resolve two fundamental questions governing the optimization landscape of~\eqref{eq:master-omega-ratio}: (i) why unregularized first-order gradient flows stall in suboptimal internal role-switching configurations $A_T \in \prod_{s \in \mathcal{S}_\ell^+} \Delta_5$, and (ii) whether breaking Strategy-3 $B_{2^{\ell-1}}$ wreath invariance or split complement symmetry $\alpha^{(r)}(u) = \alpha^{(r)}(s - u)$ can strictly improve $\Omega$.
+
+\begin{theorem}[Strict Jensen--Shannon Fiber Convexity of $T_{0,W}$ and Concavity of $\Omega$ in $A_T$]\label{thm:js-concavity}
+Consider any conditioning fiber $a \in \{1, \dots, 2^\ell - 1\}$ on leg $W \in \{Y, Z\}$ in $T_{0,W} = H(\beta_{\mathrm{tot},W}) - \eta_W$ coupling positive boundary/singleton mass $p_a > 0$ (normalized anchor $z_a \in \Delta_{>0}$) to multi-shape interior mass $W_a > 0$ with normalized fiber mixture $\bar{x}_a(A_T) := \frac{1}{W_a}\sum_{s \in G_a} \alpha_0(s)\sum_{r=0}^5 A_s^{(r)} \beta_{s,W}^{(r)} \in \Delta_{>0}$. Up to terms independent of $A_T$, the fiber contribution to $T_{0,W}$ is
+\begin{equation}\label{eq:js-surplus}
+J_a(\bar{x}_a) \;:=\; (p_a + W_a)\,H\!\left(\frac{p_a z_a + W_a \bar{x}_a}{p_a + W_a}\right) \;-\; W_a\,H(\bar{x}_a),
+\end{equation}
+whose directional second derivative along every nonzero zero-sum perturbation $\delta$ ($\sum_c \delta_c = 0$, $\delta \neq 0$) is strictly positive:
+\begin{equation}\label{eq:js-hess}
+\left.\frac{d^2}{dt^2}\right|_{t=0} J_a(\bar{x}_a + t\delta) \;=\; \frac{W_a}{\ln 2}\sum_c \frac{p_a z_{a,c}\,\delta_c^2}{\bar{x}_{a,c}\bigl(p_a z_{a,c} + W_a \bar{x}_{a,c}\bigr)} \;>\; 0.
+\end{equation}
+Consequently, along every crease-balanced constant-$M$ slice ($T_{0,X} = T_{0,Y} = T_{0,Z}$) along which $\bar{x}_a(A_T)$ varies, $\Omega(\Theta) = (B - E(\Theta))/M(\Theta)$ is \emph{strictly concave} in $A_T$, creating interior local maxima that are removed by decaying concave entropy continuation $\Omega_\gamma(\Theta) := \Omega(\Theta) - \gamma(t)\sum_s w_s H(A_s)$ ($\gamma \downarrow 0$).
+\end{theorem}
+
+\begin{proof}
+Using $\frac{d^2}{du^2}(-u\log_2 u) = -\frac{1}{u\ln 2}$ and $\sum_c \delta_c = 0$, differentiating~\eqref{eq:js-surplus} twice at $t = 0$ yields $\frac{1}{\ln 2}\sum_c \bigl(-\frac{W_a^2 \delta_c^2}{p_a z_{a,c} + W_a \bar{x}_{a,c}} + \frac{W_a \delta_c^2}{\bar{x}_{a,c}}\bigr)$, which simplifies algebraically to~\eqref{eq:js-hess}. Because $E_G$ enters $\Omega = (B - E)/M$ with a minus sign, $-J_a(\bar{x}_a(A_T))$ has strictly negative curvature; adding $-\gamma(t)\sum_s w_s H(A_s)$ contributes $+\frac{\gamma(t) w_s}{\ln 2}\sum_r \frac{(\delta A_s^{(r)})^2}{A_s^{(r)}} > 0$, convexifying $\Omega_\gamma$ at large $\gamma$ before continuation into corner/face basins (gate~\texttt{P7} verifies in exact \texttt{Fraction} intervals that $\Omega(\frac{1}{2}) = \frac{11}{4} = 2.75 > 2.6929 = \Omega(0) = \Omega(1)$ with Hessian kernel $\frac{9}{25} > 0$, eliminated at $\gamma = \frac{1}{5}$).
+\end{proof}
+
+\begin{theorem}[Palais Symmetric Criticality and $\omega > 2$ Transverse Boundary Stability]\label{thm:palais-stability}
+Let $G_\ell := B_{2^{\ell-1}} \times \Z_2$ act on the unreduced sequence-parameter space by wreath automorphisms $B_{2^{\ell-1}}$ on $\{0,1,2\}^{2^{\ell-1}}$ and split complement involutions $\sigma_s(u) = s - u$ on $\Split(s)$:
+\begin{enumerate}
+\item \textbf{First-order Palais stationarity ($\nabla_\perp \Omega = 0$).} Because chunk concatenation intertwines $\sigma_s$ with the half-swap $\tau(\mathbf{c}_L, \mathbf{c}_R) = (\mathbf{c}_R, \mathbf{c}_L) \in B_{2^{\ell-1}}$ while $H$, $\widehat{P}$, and $\kappa_\ell$ are $G_\ell$-invariant, $\Omega(g\cdot\theta) = \Omega(\theta)$ for all $g \in G_\ell$. Hence at every $\theta \in \operatorname{Fix}(G_\ell)$ and every transverse perturbation $g\cdot\delta\theta_\perp = -\delta\theta_\perp$ ($g^2 = e$), $\Omega(\theta + \varepsilon\delta\theta_\perp) = \Omega(\theta - \varepsilon\delta\theta_\perp)$ holds identically and $\nabla_\perp\Omega(\theta) = 0$.
+\item \textbf{Unconditional $\omega > 2$ transverse stability on root boundary zero-shapes ($\nabla^2_\perp\mathcal{L} \prec 0$).} At $\theta \in \operatorname{Fix}(G_{\ell^*})$ with $\omega := \Omega_{\mathrm{1reg}}(\theta) > 2$, let $s \in \mathcal{S}_{\ell^*}^0$ be an active root boundary zero-shape ($\alpha_0(s) > 0$; double-zero corners have $|\mathcal{C}_{\ell^*, s_{w_1}}| = 1$, so $s$ has unique zero leg $w_0$ and positive legs $w_1 < w_2$ with $\pi_{s,w_1}(\mathbf{c}) := \mathbf{c}$ and $\pi_{s,w_2}(\mathbf{c}) := \iota_{\ell^*}(\mathbf{c})$). Suppose $\bar{\beta}$ has $\bar{\beta}_{\mathbf{c}} > 0$ on a multi-sequence $B_{2^{\ell^*-1}}$-orbit $\omega_{\mathrm{orb}} \subseteq \mathcal{C}_{\ell^*, s_{w_1}}$, and let $\delta\beta_\perp \neq 0$ be supported on $\omega_{\mathrm{orb}}$ with $\sum_{\mathbf{c} \in \omega_{\mathrm{orb}}} \delta\beta_{\mathbf{c}} = 0$. For any $\gamma \in \Delta_2$ with $\supp(\gamma) \subseteq \arg\min_{W \in \{X,Y,Z\}} T_{0,W}(\theta)$, along $\beta(\varepsilon) = \bar{\beta} + \varepsilon\delta\beta_\perp$ the KKT numerator Lagrangian $\mathcal{L}(\varepsilon) := \sum_{W \in \{X,Y,Z\}} \gamma_W T_{0,W}(\varepsilon) + E_{\mathrm{int}} + \omega M_{\mathrm{1reg}}(\varepsilon)$ satisfies
+\begin{equation}\label{eq:palais-kkt-hess}
+\left.\frac{d^2\mathcal{L}}{d\varepsilon^2}\right|_{\varepsilon=0} \;=\; \frac{\alpha_0(s)}{\ln 2}\sum_{\mathbf{c} \in \omega_{\mathrm{orb}}} \frac{(\delta\beta_{\mathbf{c}})^2}{\bar{\beta}_{\mathbf{c}}}\Bigl(\gamma_Y\,\kappa_{Y,\mathbf{c}}(s) \;+\; \gamma_Z\,\kappa_{Z,\mathbf{c}}(s) \;-\; \frac{\omega}{3}\Bigr),
+\end{equation}
+where, denoting by $G_{Y,\mathbf{d}} \ge 0$ the non-$s$ mass in $s$'s multi-shape $Y$-conditioning group ($G_{Y,\mathbf{d}} \equiv 0$ if $s_Z = 0$), by $R_{Y,\mathbf{d}} \ge 0$ the out-of-group singleton $Y$-fiber mass ($S_{Y,\mathbf{d}} := G_{Y,\mathbf{d}} + R_{Y,\mathbf{d}}$), and by $Q_{Z,\mathbf{d}} \ge 0$ the ambient non-$s$ $Z$-fiber mass,
+\[
+\begin{aligned}
+\kappa_{Y,\mathbf{c}}(s) &:= \begin{cases} 0 & (s_Y = 0),\\[2pt] \dfrac{\alpha_0(s)\bar{\beta}_{\mathbf{c}}\,R_{Y,\pi_{s,Y}(\mathbf{c})}}{\bigl(\alpha_0(s)\bar{\beta}_{\mathbf{c}} + G_{Y,\pi_{s,Y}(\mathbf{c})}\bigr)\bigl(\alpha_0(s)\bar{\beta}_{\mathbf{c}} + S_{Y,\pi_{s,Y}(\mathbf{c})}\bigr)} & (s_Y > 0), \end{cases}\\[4pt]
+\kappa_{Z,\mathbf{c}}(s) &:= \begin{cases} 0 & (s_Z = 0),\\[2pt] \dfrac{Q_{Z,\iota_{\ell^*}(\mathbf{c})}}{\alpha_0(s)\bar{\beta}_{\mathbf{c}} + Q_{Z,\iota_{\ell^*}(\mathbf{c})}} & (s_Z > 0). \end{cases}
+\end{aligned}
+\]
+Whenever $\gamma_Y + \gamma_Z \le \frac{2}{3}$ (in particular at every crease-balanced KKT point $\gamma = \frac{1}{3}\one_3$) and $\omega > 2$, $\kappa_{Y,\mathbf{c}}(s) < 1$ and $\kappa_{Z,\mathbf{c}}(s) < 1$ strictly, bounding every summand coefficient below $\gamma_Y + \gamma_Z - \frac{\omega}{3} \le \frac{2 - \omega}{3} < 0$ and proving $\nabla^2_\perp\mathcal{L} \prec 0$ and $\Omega_{\mathrm{1reg}}(\bar{\beta} + \varepsilon\delta\beta_\perp) > \Omega_{\mathrm{1reg}}(\bar{\beta})$ for all sufficiently small $\varepsilon \neq 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Item~(1) is immediate from $\Omega(\theta + \varepsilon\delta\theta_\perp) = \Omega(g\cdot(\theta + \varepsilon\delta\theta_\perp)) = \Omega(\theta - \varepsilon\delta\theta_\perp)$ on each smooth branch. For~(2), at the root $\ell = \ell^*$, $E_{\mathrm{int}}$ and $T_{0,X}$ are independent of $\beta$, while $\kappa_{\ell^*}(\mathbf{c})$ is constant across $\omega_{\mathrm{orb}}$, so $\sum_{\mathbf{c} \in \omega_{\mathrm{orb}}} \delta\beta_{\mathbf{c}}\kappa_{\ell^*}(\mathbf{c}) = 0$ and $\frac{d^2}{d\varepsilon^2}(\omega M_{\mathrm{1reg}}) = -\frac{\omega\,\alpha_0(s)}{3\ln 2}\sum_{\mathbf{c}} \frac{(\delta\beta_{\mathbf{c}})^2}{\bar{\beta}_{\mathbf{c}}}$. Across the three non-corner families of $\mathcal{S}_{\ell^*}^0$: on leg~$Y$, $s_Y = 0$ ($s = (s_X,0,s_Z)$) gives $0$; $s_Y > 0, s_Z = 0$ ($s = (s_X,s_Y,0)$, $Y = w_2$) lies in the singleton $s_Z = 0$ branch of $\eta_Y$ ($G_Y \equiv 0$, $R_Y = S_Y$ at $\iota_{\ell^*}(\mathbf{c})$), contributing $\kappa_{Y,\mathbf{c}}(s)$; and $s_Y, s_Z > 0$ ($s = (0,s_Y,s_Z)$, $Y = w_1$) lies in the multi-shape $s_Z > 0$ group of $\eta_Y$ (weight $W_g$), where $\frac{d^2}{d\varepsilon^2}(H(\alpha_0(s)\beta + S_Y) - W_g H(\frac{\alpha_0(s)\beta + G_Y}{W_g})) = \frac{\alpha_0(s)^2}{\ln 2}\sum_{\mathbf{c}}(\delta\beta_{\mathbf{c}})^2\bigl(\frac{1}{\alpha_0(s)\bar{\beta}_{\mathbf{c}} + G_{Y,\mathbf{c}}} - \frac{1}{\alpha_0(s)\bar{\beta}_{\mathbf{c}} + S_{Y,\mathbf{c}}}\bigr) = \frac{\alpha_0(s)}{\ln 2}\sum_{\mathbf{c}}\frac{(\delta\beta_{\mathbf{c}})^2}{\bar{\beta}_{\mathbf{c}}}\kappa_{Y,\mathbf{c}}(s)$. On leg~$Z$, $s_Z = 0$ gives $0$, whereas whenever $s_Z > 0$ we have $\min(s_X, s_Y) = 0$ and $Z = w_2$, placing $s$ in the singleton branch of $\eta_Z$ at $\iota_{\ell^*}(\mathbf{c})$ and contributing $\kappa_{Z,\mathbf{c}}(s)$. Since $\alpha_0(s)\bar{\beta}_{\mathbf{c}} > 0$, both $\kappa_{Y,\mathbf{c}}(s) < 1$ and $\kappa_{Z,\mathbf{c}}(s) < 1$, giving $\mathcal{L}''(0) < \frac{\alpha_0(s)}{\ln 2}\frac{2 - \omega}{3}\sum_{\mathbf{c}}\frac{(\delta\beta_{\mathbf{c}})^2}{\bar{\beta}_{\mathbf{c}}} < 0$ with $\mathcal{L}'(0) = 0$; because $E_{\mathrm{1reg}}(\varepsilon) + \omega M_{\mathrm{1reg}}(\varepsilon) \le \mathcal{L}(\varepsilon)$ with equality $B_{\ell^*}$ at $\varepsilon = 0$, $\Omega_{\mathrm{1reg}}(\bar{\beta} + \varepsilon\delta\beta_\perp) > \omega$ for small $\varepsilon \neq 0$ (verified across all $3$ families in gate~\texttt{P7}, mutant~\texttt{M23}).
+\end{proof}
+
+\begin{theorem}[$S_3$-Orbit-Equivariant Vertex Switching and Isosceles $\operatorname{Fix}(\Z_2)$ Saddle Instability]\label{thm:orbit-vertex}
+For every $\ell \ge 2$, the coordinate-permutation action of $S_3$ partitions $\mathcal{S}_\ell^+$ into $N_{\mathrm{equil}}(\ell) = 0$ equilateral orbits, $N_{\mathrm{isosc}}(\ell) = 2^{\ell-1} - 1 = (1, 3, 7, 15)$ isosceles orbits of size~$3$, and $N_{\mathrm{scal}}(\ell) = \frac{(2^{\ell-1}-1)(2^{\ell-1}-2)}{3} = (0, 2, 14, 70)$ scalene orbits of size~$6$, totaling $N_{\mathrm{orb}}(\ell) = \frac{4^{\ell-1}-1}{3} = (1, 5, 21, 85)$ orbits across $\ell = 2, 3, 4, 5$. Let $\mathcal{O} = \{(b,a,a), (a,b,a), (a,a,b)\} \subseteq \mathcal{S}_\ell^+$ ($\ell \ge 3$, $a \neq b$) be any isosceles orbit, where $\mathrm{Stab}_{S_3}(s) = \{e, \sigma_s\} \cong \Z_2$ pairs the $6$ role branches into $3$ doublets $\{r_1, r_1'\}$ satisfying $\pi_{r_1}(s) = \pi_{r_1'}(s)$:
+\begin{enumerate}
+\item \textbf{Isosceles $\operatorname{Fix}(\Z_2)$ saddle trap:} On any $S_3$-covariant orbit slice $A_s = \lambda e_{r_1} + (1 - \lambda) e_{r_1'}$ ($\lambda \in [0, 1]$), every $S_3$-symmetric objective $\Omega_\gamma(\lambda) = \Omega(\lambda) - \gamma\sum_{s \in \mathcal{O}} w_s H(A_s)$ ($\gamma \ge 0$) satisfies $\Omega_\gamma(1 - \lambda) = \Omega_\gamma(\lambda)$ identically, forcing $\lambda = \frac{1}{2} \in \operatorname{Fix}(\Z_2)$ to have vanishing directional derivative $\Omega_\gamma'(\frac{1}{2}) = 0$ across all symmetric entropy continuation schedules.
+\item \textbf{Simultaneous $S_3$-orbit-coupled escape vs.\ single-shape crease penalty:} Switching $\lambda_s : \frac{1}{2} \to 1$ on a single shape $s \in \mathcal{O}$ breaks $T_{0,Y} = T_{0,Z}$ and degrades $\min_W T_{0,W}$. Conversely, although $\mathrm{Stab}_{S_3}(s) \cong \Z_2$ precludes odd-transposition equivariance into $S_3$, selecting a deterministic cyclic-$A_3$-equivariant role target $r^*(s) \in \{0,\dots,5\}$ ($r^*(g\cdot s) = g \circ r^*(s)$ for all $g \in S_3$ on scalene orbits and $g \in A_3$ on isosceles orbits, with constant target image $\pi_{r^*(g\cdot s)}(g\cdot s) = \pi_{r^*(s)}(s)$ for all $g \in S_3$) and switching $\mathcal{O}$ simultaneously preserves $T_{0,X} = T_{0,Y} = T_{0,Z}$ and $R_{\ell,1} = R_{\ell,2} = R_{\ell,3}$ identically while strictly increasing fiber surplus $J_a$ (Theorem~\ref{thm:js-concavity}) whenever $\beta_{s,W}^{(r_1)} \neq \beta_{s,W}^{(r_1')}$, proving $\Omega_{\mathrm{vert}} < \Omega_{\mathrm{tie}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Exchanging $Y \leftrightarrow Z$ fixes $s^{(X)} = (b,a,a)$ via $\sigma_{s^{(X)}}$, swaps $(a,b,a) \leftrightarrow (a,a,b)$, and conjugates $\lambda \mapsto 1 - \lambda$, establishing $\Omega_\gamma(1 - \lambda) = \Omega_\gamma(\lambda)$ and $\Omega_\gamma'(\frac{1}{2}) = 0$. Simultaneous cyclic-$A_3$-equivariant pure-vertex switching or $\{Y \leftrightarrow Z\}$-coupled doublet switching keeps the orbit leg sum symmetric ($T_{0,Y} = T_{0,Z}$ and $R_{\ell,1} = R_{\ell,2} = R_{\ell,3}$ exact) while moving active fiber constituents from $\frac{1}{2}(\beta^{(r_1)} + \beta^{(r_1')})$ to pure branch $\beta^{(r^*(s))}$, strictly increasing $J_a$ by~\eqref{eq:js-hess} (paired with marginal-rigid root rebalancing when $T_{0,X}$ binds). Gate~\texttt{P10} verifies all $4$ policies across $\ell = 3,4,5$ and certifies explicit rational witnesses at both $\ell^* = 3$ ($\mathcal{O}_3 = \{(2,3,3),(3,2,3),(3,3,2)\}$) and $\ell^* = 4$ ($\mathcal{O}_4 = \{(6,5,5),(5,6,5),(5,5,6)\}$, mutant~\texttt{M24}).
+\end{proof}
+
+\subsection{Four-Stage Ouroboros-\texorpdfstring{$\omega$ $+$}{omega +} AXIOM~V5.1 Co-Design and Eighth-Power (\texorpdfstring{$\ell^* = 4$}{l*=4}, \texorpdfstring{$\CW_5^{\otimes 8}$}{CW5\^8}) Certification (\texorpdfstring{$\omega \le 2.371193407$}{omega <= 2.371193407})}\label{subsec:l4-cert}
+
+Scaling $\CW_5^{\otimes 8}$ ($4{,}842{,}060$ raw sequence parameters) and $\CW_5^{\otimes 16}$ ($5{,}207{,}789{,}652$ raw sequence parameters) on a single $12\,\mathrm{GB}$ NVIDIA RTX~3060 progressed through four certified stages (Table~\ref{tab:ouroboros-ledger}):
+\begin{enumerate}
+\item \emph{Stage~1 (Log-sum-exp homotopy $+$ Q-ALM):} Resolved $3$-way leg-minimum crease oscillation on $807{,}010$ canonical sequence parameters, certifying $\omega \le 2.371203938$ ($17/105$ switched shapes).
+\item \emph{Stage~2 ($B_8$ wreath compression $+$ branch-temperature floor):} Compressed $\mathcal{S}_4$ onto $603{,}340$ canonical $B_8$ orbit parameters ($325.9\,\mathrm{MB}$ VRAM, $85/105$ switched shapes), certifying $\omega \le 2.371200311$ and $\omega_{\ell^*=5} \le 2.371206841$ ($B = 8$ banks).
+\item \emph{Stage~3 (Envelope-Sinkhorn saddle L-BFGS $+$ $B = 24$ role-quantile unpooling):} Exact envelope gradients $\nabla_\alpha(2H(\alpha) - \mathrm{KL\_dual}(\alpha, w^*(\alpha)))$ and $A_T$ continuation certified $\omega \le 2.371194332$ at $\ell^* = 4$ and $\omega_{\ell^*=5} \le 2.371198834$ ($B = 24$ banks, $9{,}126.0\,\mathrm{MB}$ VRAM), leaving $80/465$ residual symmetry ties at $\ell^* = 5$.
+\item \emph{Stage~4 (AXIOM~V5.1 Tier-3 proof-carrying kernel co-design $+$ diagonal-RMSprop-whitened \texttt{CPUOffloadedLBFGS}):} Discharging $40$ \texttt{Z3} SMT conditions ($12/12$ $64$-seed fuzz tests, $417/417$ Wasm/native parity checks) across \texttt{orbit\_detie\_target\_role} (Theorem~\ref{thm:orbit-vertex}), \texttt{route\_2d\_context\_bank}, \texttt{concave\_gamma\_ppm}, and \texttt{clone\_safe\_alm\_rho} while pairing diagonal-RMSprop whitening $w_i = (\mathrm{rms}_i + \varepsilon)^{-1/2}$ with host-RAM-offloaded two-loop L-BFGS curvature buffers $(s_k, y_k)$ cut peak GPU memory $2.80\times$ to $3{,}261.5\,\mathrm{MiB} < 3.6\,\mathrm{GiB}$. Eliminating all $80$ $\ell^* = 5$ ties uncovered a sharp two-regime KKT law: perimeter shapes ($8/105$ at $\ell^* = 4$; $111/465$ total, $78/369$ active $\alpha_0(s) > 0$ at $\ell^* = 5$) lock onto $\ge 99\%$ pure vertices, whereas deep interior shapes (mean $H(A_T) = 2.3421$ bits on $\ell^* = 4$) achieve a $-1.76\times 10^{-5}$ superadditive multi-branch crease synergy over pure-vertex projections ($2.371211$), driving $\ell^* = 4$ to $\omega_{\mathrm{wreath}} \le 2.371193652$ and unconstrained sequence champion $\omega \le 2.371193407$ (unconstrained whitened-L-BFGS Q-ALM polish $+$ $1$-ULP dyadic simplex rounding $\max|\alpha(u)-\alpha(s-u)| = 1$~ULP across $51$ and $2{,}068$ pairs $= 102$ and $4{,}136$ entries, gaining $-2.45\times 10^{-7}$).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Four-stage Ouroboros-$\omega$ $+$ AXIOM~V5.1 single-GPU progression across $\CW_5^{\otimes 8}$ ($\ell^* = 4$) and $\CW_5^{\otimes 16}$ ($\ell^* = 5$) on a single $12\,\mathrm{GB}$ NVIDIA RTX~3060 GPU.}\label{tab:ouroboros-ledger}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lllrl@{}}
+\toprule
+Stage & Level / Model & Active Params (VRAM) & Wall Time & Certified $\omega$ \\
+\midrule
+Stage~1 Q-ALM & $\ell^*{=}4$ sequence tree ($17/105$ switched) & $807{,}010$ ($1.46\,\mathrm{GB}$) & $843.6\,\mathrm{s}$ & $\le 2.371203938$ \\
+Stages~2A/2B & $\ell^*{=}4$ wreath / $\ell^*{=}5$ ($B{=}8$) & $3.62\text{M}$/$5.04\text{M}$ ($5.99\,\mathrm{GB}$) & $3{,}000.1\,\mathrm{s}$ & $\le 2.371200311$/$206841$ \\
+Stage~3A & $\ell^*{=}4$ env.-Sinkhorn $+$ $A_T$ cont. & $603{,}340$ ($326\,\mathrm{MB}$) & $892.0\,\mathrm{s}$ & $\le 2.371194332$ \\
+Stage~3B ($B{=}24$) & $\ell^*{=}5$ $6{\times}4$ quantile unpooled & $14{,}695{,}471$ ($9.13\,\mathrm{GB}$) & $1{,}972.9\,\mathrm{s}$ & $\le 2.371198834$ \\
+Stage~4A (Wreath) & $\ell^*{=}4$ orbit-detie $+$ RMSprop & $603{,}340$ ($1.09\,\mathrm{GiB}$) & $880.0\,\mathrm{s}$ & $\mathbf{\le 2.371193652}$ \\
+Stage~4A (Seq.) & $\ell^*{=}4$ unconstrained seq.\ champion & $807{,}010$ ($1.09\,\mathrm{GiB}$) & $441.9\,\mathrm{s}$ & $\mathbf{\le 2.371193407}$ \\
+Stage~4B ($B{=}30$) & $\ell^*{=}5$ $2\mathrm{D}$ banks $+$ $25{,}338$ \texttt{c\_zero4} & $18{,}795{,}787$ ($3.26\,\mathrm{GiB}$) & $14{,}456.1\,\mathrm{s}$ & $\mathbf{\le 2.371196091}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Eighth-Power $\CW_5^{\otimes 8}$ Stage-4 Outward-Rounded $\mathrm{Q15.112}$ Certificates]\label{thm:l4-cert}
+Over dyadic denominator $D = 2^{30}$ (bundled in \texttt{l4\_q5\_dyadic.bin.zlib}, \texttt{OVP5}~v4), outward-rounded $\mathrm{Q15.112}$ evaluation across all $6$ physical root regions (gate~\texttt{P6}) certifies both Stage-4 eighth-power certificates:
+\begin{enumerate}
+\item \textbf{Unconstrained sequence global champion ($\Theta_{\ell^*=4}^{\mathrm{seq}}$, $807{,}010$ canonical / $4{,}842{,}060$ raw sequence parameters, $3{,}519{,}215$ DOFs):} Component bounds $B_4 = 8\log_2 7 \le 22.458839376460833$, $M_{\mathrm{total}} \ge 6.052196688000244$, $E_G \ge 2.656994943774247$, $E_4 \ge 1.646331409991356$, $E_3 \ge 2.117880949296828$, $E_2 \ge 1.686703191136751$, and $E_{\mathrm{total}} \ge 8.107910494199184$, matching Safe-Rust \texttt{--level 4}'s irreducible rational
+\begin{align}
+\omega \;\le\; \Omega_{\ell^*=4}^{\mathrm{seq}}
+&= \frac{37\,257\,141\,476\,211\,941\,245\,424\,602\,704\,028\,293}{15\,712\,400\,925\,169\,278\,302\,710\,900\,096\,011\,187}\nonumber\\
+&\le\; 2.371193406637855993364023028334\label{eq:l4-full6-dec}
+\end{align}
+within $|\Omega_{\mathrm{Q112}} - \Omega_{\ell^*=4}^{\mathrm{seq}}| = 1.99\times 10^{-27} < 10^{-26}$ inside $\bigl(\frac{2\,371\,193\,406}{10^9},\, \frac{2\,371\,193\,407}{10^9}\bigr]$, proving $\omega \le 2.371193407$ ($89.87\%$~\cite{ADV+25}$\to$\cite{Dup+26} capture).
+\item \textbf{Full-$6$ $B_8$ wreath certificate ($\Theta_{\ell^*=4}^{\mathrm{wreath}}$, $603{,}340$ canonical / $3{,}620{,}040$ $6$-region orbit parameters, $86/105$ switched shapes $[19,20,16,18,14,18]$, zero ties):} Certifies $E_G \ge 2.657039936001983$, $E_4 \ge 1.646320441576438$, $E_3 \ge 2.117868064299951$, $E_2 \ge 1.686677904561297$, $E_{\mathrm{total}} \ge 8.107906346439669$, and $M_{\mathrm{total}} \ge 6.052197811768079$, matching Safe-Rust \texttt{--level 4-full6}'s irreducible rational $\frac{18\,628\,576\,122\,205\,644\,920\,263\,815\,415\,066\,076}{7\,856\,201\,921\,318\,689\,380\,078\,882\,651\,122\,895} \le 2.371193651687452686255944200182$ within $1.67\times 10^{-27} < 10^{-26}$ inside $\bigl(\frac{2\,371\,193\,651}{10^9},\, \frac{2\,371\,193\,652}{10^9}\bigr]$, proving $\omega_{\mathrm{wreath}} \le 2.371193652$ ($89.72\%$ capture).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Verified end-to-end by gates~\texttt{P6}, \texttt{P7}, and~\texttt{P8} of \texttt{verify\_paper4.py} (mutants~\texttt{M08}, \texttt{M09}).
+\end{proof}
+
+\subsection{Unpooled \texttt{c\_zero4} and \texorpdfstring{$2\mathrm{D}$}{2D} Split-Context Closure (\texorpdfstring{$B = 30$}{B=30}) and Sixteenth-Power (\texorpdfstring{$\ell^* = 5$}{l*=5}, \texorpdfstring{$\CW_5^{\otimes 16}$}{CW5\^16}) Certification (\texorpdfstring{$\omega_{\ell^*=5} \le 2.371196091$}{omega\_\{l*=5\} <= 2.371196091})}\label{subsec:l5-cert}
+
+\begin{theorem}[Unpooled \texttt{c\_zero4} Leaf and Symmetric-Pair $2\mathrm{D}$ Split-Context $B_{16}$ Wreath Closure]\label{thm:unpooled-b16-closure}
+Across all $465 \times 6 = 2{,}790$ parent-region branches $(s_5, r_1) \in \mathcal{S}_5^+ \times S_3$ ($6 \times 22{,}545 = 135{,}270$ ordered child split slots $(s_5, r_1, u)$, $u \in \Split(s_5)$):
+\begin{enumerate}
+\item \textbf{Slot partition and $2\mathrm{D}$ complement invariance:} The $135{,}270$ slots partition into $96{,}390$ positive child slots ($u \in \mathcal{S}_4^+$) and $38{,}880$ boundary zero-shape child slots ($31{,}824$ multi-orbit $|\mathcal{O}_{4,u_{w_1}}| \ge 4$ plus $7{,}056$ unit-orbit $|\mathcal{O}_{4,u_{w_1}}| = 1$, carrying $562{,}752$ canonical orbit entries / $523{,}872$ DOFs). For $\tau_{r_1} = (l_1, l_2, l_3)$, defining symmetric split-asymmetry $a_{\mathrm{sym}}(s_5, r_1, u) := |2u_{l_1} - s_{5,l_1}| + |2u_{l_2} - s_{5,l_2}|$, the $B = 30 = 6 \times 5$ router
+\begin{equation}\label{eq:b30-routing}
+\mathrm{bank}_{30}(s_5, r_1, u) \;:=\; 5\,r_1 \;+\; \begin{cases}
+1 & (s_{5,l_3} = 10),\\
+2 & (s_{5,l_3} = 11),\\
+0 & (s_{5,l_3} \le 9 \text{ and } a_{\mathrm{sym}} \le 4),\\
+3 & (s_{5,l_3} \ge 12 \text{ and } a_{\mathrm{sym}} \le 3),\\
+4 & \text{otherwise},
+\end{cases}
+\end{equation}
+satisfies $\mathrm{bank}_{30}(s_5, r_1, s_5 - u) = \mathrm{bank}_{30}(s_5, r_1, u)$ identically across all $135{,}270$ slots ($(1{,}648;\, 1{,}105;\, 1{,}078;\, 968;\, 11{,}266)$ positive slots and $(2{,}018;\, 1{,}452;\, 1{,}420;\, 1{,}129;\, 16{,}526)$ total slots per role $r_1$).
+\item \textbf{Exact $B_{16}$ half-block closure and $3$-family pushforward invariance:} Assigning every boundary child slot $(s_5, r_1, u) \in \mathcal{U}_{\mathrm{ov}}$ an independent $B_8$-invariant leaf distribution $\beta^{\mathrm{zero4}}_{s_5,r_1,u}$ (even when $u, s_5 - u \in \mathcal{S}_4^0$ carry distinct overrides $\beta^{\mathrm{zero4}}_{s_5,r_1,u} \neq \beta^{\mathrm{zero4}}_{s_5,r_1,s_5-u}$) and every positive slot its $2\mathrm{D}$ bank~\eqref{eq:b30-routing}, whenever $\alpha_5^{(r_1)}(u) = \alpha_5^{(r_1)}(s_5 - u)$, the concatenated Level-$5$ leg distribution is strictly $B_{16}$-invariant on $\{0,1,2\}^{16}$, admits $0$-shock $B = 6 \to B = 30 + \text{\texttt{c\_zero4}}$ cloning, and preserves exact $6$-root-region $S_3$ pushforward equivalence across all three boundary zero-shape families $(0,s_Y,s_Z)$, $(s_X,0,s_Z)$, and $(s_X,s_Y,0)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $|2(s_{5,l} - u_l) - s_{5,l}| = |2u_l - s_{5,l}|$,~\eqref{eq:b30-routing} is complement-invariant. Every child leg distribution (whether bank-routed or an unpooled \texttt{c\_zero4} override) is $B_8$-invariant on $\{0,1,2\}^8$, so each product $\beta_{u,W}(\mathbf{c}_L)\beta_{s_5-u,W}(\mathbf{c}_R)$ is $(B_8 \times B_8)$-invariant, while top-level half-swap $\tau(\mathbf{c}_L,\mathbf{c}_R) = (\mathbf{c}_R,\mathbf{c}_L) \in B_{16}$ re-indexes $u' = s_5 - u$ under $\alpha_5^{(r_1)}(s_5 - u') = \alpha_5^{(r_1)}(u')$ (verified across all $3{,}620$ sequences of $\mathcal{C}_{5,4} \subset \{0,1,2\}^{16}$ on $s_5 = (4,14,14)$ in gate~\texttt{P10}, mutant~\texttt{M25}, and across all $3$ boundary families in gates~\texttt{P7} and~\texttt{P9}).
+\end{proof}
+
+\begin{theorem}[Sixteenth-Power $\CW_5^{\otimes 16}$ Stage-4 Outward-Rounded $\mathrm{Q15.112}$ Certificate]\label{thm:l5-cert}
+Let $\Theta_{\ell^*=5}^{\mathrm{S4}}$ be the Stage-4 $B = 30$ $2\mathrm{D}$ split-context $+$ $25{,}338$ unpooled \texttt{c\_zero4} ($481{,}200$ override entries) $B_{16}$ wreath-orbit certificate on $\CW_5^{\otimes 16}$ over $D = 2^{30}$ ($18{,}795{,}787$ canonical / $112{,}774{,}722$ $6$-region orbit parameters representing $5{,}207{,}789{,}652$ unreduced sequence parameters across $3^{16} = 43{,}046{,}721$ chunks, with $2{,}520 / 4{,}590$ active positive $(\text{bank}, u_4)$ slots $= (67, 95, 99, 54, 105) \times 6$ and $0$ active bank zero-slots). Outward-rounded $\mathrm{Q15.112}$ evaluation (gate~\texttt{P9}) certifies:
+\begin{enumerate}
+\item \textbf{Component bounds:}
+\[
+\begin{aligned}
+B_5 &= 16\log_2 7 \;\le\; 44.917678752921666, &\quad M_{\mathrm{total}} &\ge\; 12.104226094289623,\\
+E_G &\ge\; 3.157667850520908, \qquad E_5 \;\ge\; 2.155854528168158, &\quad E_4 &\ge\; 3.292858606169605,\\
+E_3 &\ge\; 4.235923490380165, \qquad E_2 \;\ge\; 3.373880679067521, &\quad E_{\mathrm{total}} &\ge\; 16.216185154306359.
+\end{aligned}
+\]
+\item \textbf{Irreducible Safe-Rust rational and exact $10^{-9}$ pin:} Safe-Rust \texttt{--level 5} certification establishes
+\begin{align}
+\omega_{\ell^*=5} \;\le\; \Omega_{\ell^*=5}^{\mathrm{cert}}
+&= \frac{626\,162\,500\,198\,939\,994\,110\,872\,800\,042\,013}{264\,070\,315\,648\,635\,703\,703\,222\,987\,553\,518}\nonumber\\
+&\le\; 2.371196090938497002386085190950,\label{eq:l5-cert-dec}
+\end{align}
+matched within $|\Omega_{\mathrm{Q112}} - \Omega_{\ell^*=5}^{\mathrm{cert}}| = 1.97\times 10^{-27} < 10^{-26}$ and strictly bracketed inside $\bigl(\frac{2\,371\,196\,090}{10^9},\, \frac{2\,371\,196\,091}{10^9}\bigr]$ (mutant~\texttt{M22}), proving $\omega_{\ell^*=5} \le 2.371196091 < 2.371200$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Progression from Stage-2 \texttt{Bank~7} ($83.33\%$) to Stage-4 $B = 30 + \text{\texttt{c\_zero4}}$ ($3.87\%$, $21.51\times$ Reduction)]\label{prop:bank7-bottleneck}
+Across all $465 \times 6 = 2{,}790$ parent-region branches ($135{,}270$ child slots, gates~\texttt{P7} and~\texttt{P9}):
+\begin{enumerate}
+\item Stage~2's $r_1 = 0$-gated $B = 8$ law pooled all $2{,}325$ non-identity branches ($\frac{5}{6}$ of slots) into \texttt{Bank~7} ($83.3330\%$ mass share, $\omega_{\ell^*=5} \le 2.371206841$), while Stage~3's $1\mathrm{D}$ role-quantile $B = 24$ law reduced maximum bank share $14.13\times$ to $5.8987\%$ ($\omega_{\ell^*=5} \le 2.371198834$) but left $80$ tied shapes in $\mathcal{S}_5^+$ and pooled $780$ boundary zero-child slots inside the banks.
+\item Under Stage~4's $S_3$-orbit tie-breaking and $B = 30 + \text{\texttt{c\_zero4}}$ architecture~\eqref{eq:b30-routing}, $382/465$ shapes switch dominant permutation ($r_1 \neq 0$, histogram $[83, 77, 73, 85, 84, 63]$) with \emph{zero residual ties} ($111/465$ perimeter shapes, $78/369$ active, at $\ge 99\%$ pure vertices), $0.004816$ boundary child mass routes directly through $25{,}338$ unpooled \texttt{c\_zero4} leaves ($2{,}070$ bypassed $(\text{bank}, u_4)$ slots), and positive child mass distributes across all $30/30$ active banks with maximum share $3.87\%$---a $21.51\times$ concentration reduction relative to \texttt{Bank~7} that drives $\omega_{\ell^*=5}$ down by a further $-2.743\times 10^{-6}$ to $2.371196091$.
+\end{enumerate}
+\end{proposition}
+
+
+% ===========================================================================
+\part{Constructive Rectangular Degenerations and Border-Apolarity Barriers on \texorpdfstring{$E_q$}{Eq} Powers}\label{part:two}
+% ===========================================================================
+
+% ===========================================================================
+\section{General-\texorpdfstring{$q$}{q} Subrank and Geometric-Rank Hierarchy on \texorpdfstring{$E_q$}{Eq} and \texorpdfstring{$E_q^{\otimes 2}$}{Eq\^2}, KKT Activation, and Reversible Ceilings}\label{sec:subrank-gr}
+% ===========================================================================
+
+\subsection{Bipartite Slice Anatomy of \texorpdfstring{$E_q$}{Eq} and \texorpdfstring{$E_q^{\otimes 2}$}{Eq\^2}}\label{subsec:eq-anatomy}
+
+We now turn to the algebraic geometry of the level-$2$ exceptional core tensor $E_q = T_{(1,1,2)}(\CW_q) \in \F^{2q} \otimes \F^{2q} \otimes \F^{q^2+2}$. Splitting $\F^{2q} = U_L \oplus U_R$ with ordered bases $L_0, \dots, L_{q-1}$ and $R_0, \dots, R_{q-1}$, and ordering $\F^{q^2+2}$ as $\{c_0, c_1\} \cup \{f_{i,j} : 0 \le i, j < q\}$, the tensor $E_q$ is the sum of $2q^2 + 2q$ unit atoms:
+\begin{equation}\label{eq:eq-explicit}
+E_q \;=\; \sum_{i=0}^{q-1} \bigl(L_i \otimes L_i \otimes c_0 + R_i \otimes R_i \otimes c_1\bigr) \;+\; \sum_{i=0}^{q-1} \sum_{j=0}^{q-1} \bigl(L_i \otimes R_j + R_j \otimes L_i\bigr) \otimes f_{i,j}.
+\end{equation}
+Three structural features of~\eqref{eq:eq-explicit} govern all rank, subrank, and apolarity phenomena in Part~II:
+\begin{enumerate}
+\item \textbf{Transpose $(0 \leftrightarrow 1)$ symmetry:} Every Leg-$2$ slice $M_{E_q}^{(2)}(z)$ is a symmetric $2q \times 2q$ matrix ($E_q \in \Sym^2(\F^{2q}) \otimes \F^{q^2+2}$), with diagonal block $\diag(\alpha I_q, \beta I_q)$ from $(c_0, c_1)$ and off-diagonal block $\begin{psmallmatrix} 0 & F \\ F^\top & 0 \end{psmallmatrix}$ from $F = (z_{f_{i,j}})_{0 \le i,j < q}$.
+\item \textbf{$3$-partite support functionality:} Each coordinate pair $(x, y)$, $(x, z)$, or $(y, z)$ determines at most one atom in $\supp(E_q)$ (note that on $f_{i,j}$, $(L_i, R_j)$ and $(R_j, L_i)$ occupy disjoint quadrants $U_L \times U_R$ and $U_R \times U_L$), so $E_q$ is \emph{support-free} in the sense of~\cite{Str91,CVZ23}.
+\item \textbf{Cornerless hyperbolic subtensor $CD_q$:} Projecting away $(c_0, c_1)$ leaves the $q^2$-tube tensor $CD_q := \sum_{i,j=0}^{q-1} (L_i \otimes R_j + R_j \otimes L_i) \otimes f_{i,j}$, which is simultaneously a bipartite $2$-design pencil and the symmetrization of $\langle q, 1, q\rangle$.
+\end{enumerate}
+
+Recall that for a tensor $T \in U \otimes V \otimes W$ over a field $\F$, the \emph{coordinate (combinatorial) subrank} $\Qcoord(T)$ is the maximum size of an induced diagonal matching in $\supp(T)$; the \emph{free subrank} $Q_{\F}(T)$ is the largest $r$ with $T \ge_{\F} \Delta_r$; the \emph{$1$-PS toric subrank} $\Qtor(T)$ is the largest $r$ obtainable via coordinate projections and monomial $t^{u_i + v_j + w_k}$ degenerations as $t \to 0$; the \emph{border subrank} $\underline{Q}_{\F}(T)$ allows arbitrary polynomial degenerations; and Kopparty, Moshkovitz, and Zuiddam's \emph{geometric rank}~\cite{KMZ23} over an algebraically closed field $\overline{\F}$ is $\GR(T) := \codim_{U \times V}\{(x,y) : T(x,y,\cdot) = 0\}$, satisfying $\Qcoord(T) \le Q_{\F}(T) \le \underline{Q}_{\overline{\F}}(T) \le \GR(T) \le \SR(T)$~\cite{Tao16,KMZ23}.
+
+\begin{theorem}[General-$q$ Subrank and Geometric Rank Hierarchy on $E_q$ and $E_q^{\otimes 2}$]\label{thm:subrank-gr}
+For every integer $q \ge 1$ and arbitrary base field $\F$:
+\begin{enumerate}
+\item \textbf{Exact coordinate subrank and $q = 6$ K\"onig jump.} $\Qcoord(E_q) = \max(q + 1,\, \lfloor 4q / 3\rfloor) = (2, 3, 4, 5, 6, 8)$ for $q = 1, \dots, 6$. For $1 \le q \le 5$, the corner-augmented matching $\{(L_0,L_0,c_0), (R_0,R_0,c_1)\} \cup \{(L_i, R_i, f_{i,i})\}_{i=1}^{q-1}$ of size $q + 1$ is optimal; at $q = 6$, the cornerless bipartite matching splitting $\{0,\dots,5\} = \{0,1,2,3\} \sqcup \{4,5\}$ across $U_L \times U_R$ and $U_R \times U_L$ achieves $4 + 4 = 8 > 7 = q + 1$.
+\item \textbf{Universal Transpose-K\"onig cap on powers.} For every $N \ge 1$,
+\begin{equation}\label{eq:transpose-koenig}
+\Qcoord(E_q^{\otimes N}) \;\le\; \left\lfloor \frac{2(2q)^N + 2^N}{3} \right\rfloor,
+\end{equation}
+while explicit induced matchings certify $\Qcoord(E_q^{\otimes 2}) \ge (4, 10, 22, 39, 59) > \Qcoord(E_q)^2$ across $q = 1, \dots, 5$ (with exact equality $\Qcoord(E_2^{\otimes 2}) = 10$).
+\item \textbf{Sylvester free-subrank gap, oblique toric staircase, and $\GR(E_q) = 2q$.} For every $q \ge 4$ and every field $\F$, $Q_{\F}(E_q) \le 2q - 2$; for all $q \ge 2$, $\Qtor(E_q) = 2q - 1$ ($\Qtor(E_1) = 2$); and over $\overline{\F}$, four-stratum incidence stratification gives $\GR(E_q) = 2q$ for all $q \ge 1$.
+\item \textbf{Entangled two-copy toric subrank and two-minor projective-line $\GR(E_q^{\otimes 2})$ bracket.} Whereas Kronecker-separable toric degenerations on $E_q^{\otimes 2}$ cannot exceed $(2q - 1)^2 + 2 = (11, 27, 51, 83)$ ($q = 2, \dots, 5$), entangled integer $1$-PS weights achieve the global transpose-involution ceiling
+\begin{equation}\label{eq:qtor-eq2}
+\Qtor(E_q^{\otimes 2}) \;=\; 4q^2 - 1 \;=\; (15, 35, 63, 99) \qquad (q \ge 2; \;\; \Qtor(E_1^{\otimes 2}) = 4),
+\end{equation}
+and coprime $4q^2 \times 4q^2$ determinantal polynomials $\gcd(P_1(t), P_2(t)) = 1$ in $\F_{10007}[t]$ prove $\codim(S_{\le 4q^2-1}) \ge 2$, pinning $\GR(E_1^{\otimes 2}) = 4$ and $4q^2 - 1 \le \GR(E_q^{\otimes 2}) \le 4q^2$ for $2 \le q \le 5$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)--(2) Let $M \subseteq \supp(E_q^{\otimes N})$ be an induced matching of size $r = d_{\mathrm{diag}} + d_{\mathrm{off}}$, split into $d_{\mathrm{diag}}$ diagonal atoms ($x = y$, using at most the $2^N$ corner tubes $\{c_0, c_1\}^N$, so $d_{\mathrm{diag}} \le 2^N$) and $d_{\mathrm{off}}$ off-diagonal atoms ($x \neq y$). For each off-diagonal $(x, y, z) \in M$, by $(0 \leftrightarrow 1)$-symmetry $(y, x, z) \in \supp(E_q^{\otimes N}) \setminus M$, so $(y, x)$ cannot lie in $X(M) \times Y(M)$: either $y \notin X(M)$ or $x \notin Y(M)$. Counting excluded coordinates across both legs gives $r + |\{y : (x,y,z) \in M_{\mathrm{off}},\, y \notin X(M)\}| \le (2q)^N$ and $r + |\{x : (x,y,z) \in M_{\mathrm{off}},\, x \notin Y(M)\}| \le (2q)^N$. Summing the two inequalities yields $2r + d_{\mathrm{off}} \le 2(2q)^N$; substituting $d_{\mathrm{off}} = r - d_{\mathrm{diag}} \ge r - 2^N$ gives $3r \le 2(2q)^N + 2^N$, proving~\eqref{eq:transpose-koenig}. At $N = 1$, stratifying by the number $a \in \{0, 1, 2\}$ of active corner tubes restricts off-diagonal indices and yields $\max(q+1, \lfloor 4q/3\rfloor)$, matched by the explicit witnesses above.
+
+(3) Suppose $P E_q(z) Q = \sum_{m=1}^r \gamma_m(z) e_m e_m^\top$ realizes $\Delta_r$ over $\F$ ($q \ge 4$). For every $z \in \ker(\gamma_1, \dots, \gamma_r)$ of dimension $\ge q^2 + 2 - r$, $P M_{E_q}^{(2)}(z) Q = 0$ implies $\rk M_{E_q}^{(2)}(z) \le 4q - 2r$ by Sylvester's rank inequality. If $r \ge 2q - 1$, then $4q - 2r \le 2$ on a subspace $\ker\gamma$ of dimension $\ge q^2 - 2q + 3$. On any matrix $\begin{psmallmatrix} \alpha I_q & F \\ F^\top & \beta I_q \end{psmallmatrix}$ of rank $\le 2$ ($q \ge 4$), $\alpha = \beta = 0$ is forced (otherwise a diagonal $q \times q$ block has rank $q \ge 4 > 2$), whence $\rk(F) \le 1$ throughout a subspace of $\F^{q\times q}$ of dimension $\ge q^2 - 2q + 3 > q$, contradicting Flanders' theorem~\cite{Fla62}. Thus $Q_{\F}(E_q) \le 2q - 2$ for all $q \ge 4$.
+
+For $\Qtor(E_q) = 2q - 1$ ($q \ge 2$), any $1$-PS diagonal degeneration on a $(0 \leftrightarrow 1)$-symmetric tensor with only $d_{\mathrm{diag}}$ diagonal tubes satisfies $r \le 2q - 1$ whenever $d_{\mathrm{diag}} = 2 < 2q$ (if $r = 2q$, both $X$ and $Y$ supports must be all of $\{0, \dots, 2q-1\}$, so summing $u_i + v_{\pi(i)} + w_{k_i} = 0$ vs.\ transpose $u_{\pi(i)} + v_i + w_{k_i} \ge 1$ on every off-diagonal atom would force $0 = \sum_i (u_i + v_{\pi(i)} + w_{k_i}) = \sum_i (u_{\pi(i)} + v_i + w_{k_i}) \ge 2q - 2 > 0$, contradiction!). Conversely, dropping $L_{q-1}$ on Leg~$0$ and $R_0$ on Leg~$1$ and setting $u(R_a) = 2a$, $u(L_a) = 2a + 1$, $v \equiv 0$, $w(f_{a,a}) = -2a$, $w(f_{a,a+1}) = -(2a+1)$ selects the $2q - 1$ oblique staircase atoms $\{(R_a, L_a, f_{a,a})\}_{a=0}^{q-1} \cup \{(L_a, R_{a+1}, f_{a,a+1})\}_{a=0}^{q-2}$ with transpose gaps $+1 > 0$. For $\GR(E_q)$, the vanishing condition $E_q(x, y, \cdot) = 0$ for $x = (x_L, x_R), y = (y_L, y_R) \in \overline{\F}^q \oplus \overline{\F}^q$ reads $x_L^\top y_L = x_R^\top y_R = 0$ and $x_L y_R^\top + y_L x_R^\top = 0$; stratifying by $\rk[x_L \mid y_L] \in \{0, 1, 2\}$ shows the maximum dimension of $\{E_q(x,y,\cdot)=0\}$ is $2q$ (achieved on $\{x_L = y_L = 0\}$ and $\{x_R = y_R = 0\}$), so $\GR(E_q) = 4q - 2q = 2q$.
+
+(4) On $E_q^{\otimes 2}$ ($D = 4q^2$, $4$ diagonal tubes), the same transpose-sum identity caps $\Qtor(E_q^{\otimes 2}) \le 4q^2 - 1$ for $q \ge 2$, achieved by the explicit integer weight witnesses verified in gate~\texttt{Q1}. Finally, for $q \in \{1, \dots, 5\}$, gate~\texttt{Q1} evaluates two projective-line slice pencils $M_r(t) = S_{r,0} + t S_{r,1}$ ($r = 1, 2$) over $\F_{10007}$, verifying $\det(S_{1,1}) \not\equiv 0$ and $\gcd(\det M_1(t), \det M_2(t)) = 1$ in $\F_{10007}[t]$. By Krull's Principal Ideal Theorem~\cite[Ch.~I, Thm.~1.8A]{Har77} and semicontinuity from $\F_{10007}$ to $\C$, the determinantal locus $\{\rk M_{E_q^{\otimes 2}}^{(0)}(x) \le 4q^2 - 1\} \subseteq \C^{4q^2}$ has codimension $\ge 2$, whence $\GR(E_q^{\otimes 2}) \ge 4q^2 - 1$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Single- and two-copy subrank and geometric-rank invariants on $E_q$ and $E_q^{\otimes 2}$ (\texttt{verify\_paper4.py} gate \texttt{Q1}).}\label{tab:subrank-gr}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}crrrrrrrr@{}}
+\toprule
+$q$ & $\Qcoord(E_q)$ & $\Qtor(E_q)$ & $\GR(E_q)$ & $\Qcoord(E_q^{\otimes 2})$ & Cap~\eqref{eq:transpose-koenig} & Sep.\ Toric & $\Qtor(E_q^{\otimes 2})$ & $\GR(E_q^{\otimes 2})$ \\
+\midrule
+$1$ & $2$ & $2$ & $2$ & $4$ & $4$ & $4$ & $4$ & $4$ \\
+$2$ & $3$ & $3$ & $4$ & $10$ (exact) & $12$ & $11$ & $15$ & $[15, 16]$ \\
+$3$ & $4$ & $5$ & $6$ & $\ge 22$ & $25$ & $27$ & $35$ & $[35, 36]$ \\
+$4$ & $5$ & $7$ & $8$ & $\ge 39$ & $44$ & $51$ & $63$ & $[63, 64]$ \\
+$5$ & $6$ & $9$ & $10$ & $\ge 59$ & $68$ & $83$ & $99$ & $[99, 100]$ \\
+$6$ & $\mathbf{8} > 7$ & $11$ & $12$ & --- & $97$ & $123$ & $\le 143$ & $\le 144$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Adjacent-Integer KKT Threshold at $q = 5$ and Reversible~\cite{CVZ23} Ceilings]\label{prop:kkt-cvz}
+In Coppersmith and Winograd's level-$2$ program~\cite[Eq.~(6.4)]{CW90} with static two-copy value substitution $V(E_5^{\otimes 2}) = R^{1/2}$:
+\begin{enumerate}
+\item The KKT activation threshold $V_{\mathrm{crit}}(5)$ for the $(1,1,2)$ constituent variable $p_d$ satisfies $76 < V_{\mathrm{crit}}(5)^2 < 77$: for every $R \le 76$ (including $\Qcoord(E_5^{\otimes 2}) \ge 59$), $p_d^* = 0$ is dead ($\omega^* \approx 2.70855092$), whereas at $R = 77$ (and $R = \Qtor(E_5^{\otimes 2}) = 99$) $p_d^* > 0$ activates ($\omega^* \le 2.70855018$ at $R=77$; $2.70494201$ at $R=99$).
+\item Substituting the counterfactual reversible $\tau$-scaled quantum capacity $\Fbal(E_q)^{3\tau/2} = [4q^2(q^2+2)]^{\tau/2}$ yields $\omega_{\mathrm{rev}}(5) \in [2.32233359, 2.32233360]$ and $\omega_{\mathrm{rev}}(6) \in [2.32789134, 2.32789135]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Certified via exact pure-\texttt{Fraction} primal and KL-dual brackets in gate~\texttt{Q2} of \texttt{verify\_paper4.py}.
+\end{proof}
+
+% ===========================================================================
+\section{Monomial, Toric, \texorpdfstring{$\Z$}{Z}, and \texorpdfstring{$\Q(i)$}{Q(i)} Bell-Pencil Rectangular Synthesis on \texorpdfstring{$E_q$}{Eq}, \texorpdfstring{$E_q^{\otimes 2}$}{Eq\^2}, and \texorpdfstring{$\Tstar(q)$}{T*(q)}}\label{sec:constructive-rect}
+% ===========================================================================
+
+Diagonal unit tensors $\Delta_R = \bigoplus_{m=1}^R \langle 1,1,1\rangle$ waste $\tau$-scaling because $1^\tau = 1$. To leverage Sch\"onhage's asymptotic sum inequality~\cite{Sch81}, one must pack \emph{rectangular matrix multiplication blocks} $\bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$, which contribute $\sum_{k=1}^K (a_k b_k c_k)^\tau$.
+
+\begin{theorem}[Single-Block $b = 1$ Lock, $(\sigma, \delta)$ Bipartite DAG Theorem, and Integer H\"older Gap]\label{thm:toric-dag}
+Let $q \ge 1$ and $E_q \in \F^{2q} \otimes \F^{2q} \otimes \F^{q^2+2}$.
+\begin{enumerate}
+\item \textbf{$\mathrm{Toric}_{K=1}(E_q) = \mathrm{Monomial}_{K=1}(E_q)$ and $b = 1$ lock.} Every coordinate-embedded or $1$-PS toric single block $E_q \ge_{\mathrm{toric}} \langle a, b, c\rangle$ satisfies $\min(b,\, \max(a, c)) = 1$; the realizable shape set has cardinality $4$ at $q = 1$ and $q^2 + q + 1 = (7, 13, 21, 31, 43)$ for $q = 2, \dots, 6$, consisting of $\{\langle 1, b, 1\rangle\}_{1 \le b \le \max(2, q)}$, $\{\langle a, 1, c\rangle\}_{1 \le a, c \le q}$, and the two corner hooks $\langle q+1, 1, 1\rangle, \langle 1, 1, q+1\rangle$.
+\item \textbf{$(\sigma, \delta)$ orthogonal decoupling and bipartite DAG criterion.} Write $1$-PS weights on $U_L \oplus U_R$ in sum-and-difference coordinates $\sigma(x) = u(x) + v(x)$ and $\delta(x) = u(x) - v(x)$ for $x \in \{L_0, \dots, L_{q-1}, R_0, \dots, R_{q-1}\}$. A leg-disjoint block union $S = \bigsqcup_{k=1}^K B_k \subseteq \supp(E_q)$ is $1$-PS toric realizable if and only if the directed bipartite graph on $\{L_0, \dots, L_{q-1}\} \sqcup \{R_0, \dots, R_{q-1}\}$ induced by active off-corner tubes $f_{i,j} \in Z(S)$ (contracting $L_i \sim R_j$ when both $(L_i, R_j, f_{i,j})$ and $(R_j, L_i, f_{i,j})$ lie in $S$, and orienting $L_i \to R_j$ when $(L_i, R_j, f_{i,j}) \in S$ while $(R_j, L_i) \in X(S) \times Y(S) \setminus S$) is acyclic. At $q = 2$, $E_2$ admits $16$ monomial vs.\ $26$ toric multi-block shape multisets.
+\item \textbf{Exact H\"older gap at $\tau = 2/3$ and Sylvester $h = 0$ cap.} For all $q \ge 2$, the $3$-block toric staircase $\langle 1, 1, q\rangle \oplus \langle q, 1, 1\rangle \oplus \langle q-1, 1, q-1\rangle$ strictly beats every monomial packing:
+\[
+W_{\mathrm{mon}}(q, \tfrac{2}{3}) \;=\; \bigl(\lfloor \tfrac{q}{2}\rfloor q\bigr)^{2/3} + \bigl(\lceil \tfrac{q}{2}\rceil q\bigr)^{2/3} \;<\; 2q^{2/3} + (q - 1)^{4/3} \;=\; W_{\mathrm{tor}}(q, \tfrac{2}{3}),
+\]
+while every $h = 0$ linear restriction $E_q \ge_{\F} \bigoplus_k \langle a_k, b_k, c_k\rangle$ ($q \ge 2$) with $\min_k b_k = 1$ satisfies $\sum_k (a_k b_k + b_k c_k) \le 4q - 1$ because every nonzero slice $M_{E_q}^{(2)}(z)$ has rank $\ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+If a coordinate grid $X_0 \times Y_0 \times Z_0$ realizes $\langle a, b, c\rangle$ with $b \ge 2$ and $a \ge 2$, then $(x_{0,0}, y_{0,0})$ and $(x_{0,1}, y_{1,0})$ must collide on the same Leg-$2$ tube $z_{0,0}$ while $(x_{1,0}, y_{0,0})$ and $(x_{1,1}, y_{1,0})$ collide on a distinct tube $z_{0,1} \neq z_{0,0}$. In $E_q$, the only tubes of rank $\ge 2$ with disjoint $(x,y)$ pairs are $c_0$ (purely in $U_L \times U_L$), $c_1$ (purely in $U_R \times U_R$), and $f_{i,j}$ (one atom in $U_L \times U_R$ and one in $U_R \times U_L$). If $z_{0,0} = f_{i,j}$, then $(x_{0,0}, y_{0,0}) = (L_i, R_j)$ and $(x_{0,1}, y_{1,0}) = (R_j, L_i)$ (up to $0 \leftrightarrow 1$); then $y_{0,0} \in U_R$ and $y_{1,0} \in U_L$ rule out $z_{0,1} \in \{c_0, c_1\}$, forcing $z_{0,1} = f_{i', j'}$ with $y_{0,0} = R_{j'} = R_j$ and hence $x_{1,1} = R_j = x_{0,1}$, violating injectivity on $X_0$. Checking $z_{0,0} \in \{c_0, c_1\}$ similarly contradicts $U_L \cap U_R = \emptyset$, proving~(1).
+
+For~(2), parametrize $u(x) = \frac{1}{2}(\sigma(x) + \delta(x))$ and $v(x) = \frac{1}{2}(\sigma(x) - \delta(x))$. On $c_0$ and $c_1$, setting $w(c_0) = w(c_1) = 0$, $\sigma = 0$ on selected corner indices, and $\sigma = +2$ on unselected active indices clears all corner spill independently of $\delta$. On any active off-corner tube $f_{i,j} \in Z(S)$ with $(L_i, R_j, f_{i,j}) \in S$, setting $w(f_{i,j}) = -(u(L_i) + v(R_j))$ evaluates its transpose partner $(R_j, L_i, f_{i,j})$ to
+\[
+\begin{aligned}
+u(R_j) + v(L_i) + w(f_{i,j})
+&=\; \tfrac{1}{2}\bigl(\sigma(R_j) + \delta(R_j) + \sigma(L_i) - \delta(L_i) - \sigma(L_i) - \delta(L_i) - \sigma(R_j) + \delta(R_j)\bigr)\\
+&=\; \delta(R_j) - \delta(L_i),
+\end{aligned}
+\]
+in which $\sigma$ cancels identically; by Farkas' lemma, solving $\delta(y) - \delta(x) = 0$ on contracted edges and $\delta(y) - \delta(x) \ge 2$ on strict edges succeeds iff the quotient graph is acyclic. For~(3), $\delta(L_0) = 0 < \delta(R_{1..q-1}) = 2 < \delta(L_{1..q-1}) = 4 < \delta(R_0) = 6$ realizes $\langle 1,1,q\rangle \oplus \langle q-1,1,q-1\rangle \oplus \langle q,1,1\rangle$, proved optimal via $S_q \times S_q$-canonical H\"older branch-and-bound in gate~\texttt{Q3}. Finally, if $(U \otimes V \otimes W)E_q = \bigoplus_k \langle a_k, b_k, c_k\rangle$ is an $h = 0$ restriction over $\F$ with $\min_k b_k = 1$, a rank-$1$ target slice gives $\rk(U M_{E_q}^{(2)}(z) V^\top) = 1$ for some $z \neq 0$; Sylvester's inequality yields $2 \le \rk M_{E_q}^{(2)}(z) \le 1 + (2q - D_0) + (2q - D_1)$, whence $D_0 + D_1 \le 4q - 1$ (ruling out the $3$-block staircase $D_0 + D_1 = 4q$ at $h = 0$).
+\end{proof}
+
+Leaving coordinate-monomial restrictions unlocks inner dimension $b \ge 2$ over $\Z$ and Gaussian rationals $\Q(i)$, while passing to the $3$-copy symmetrization $\Tstar(q) = E_q \otimes \pi(E_q) \otimes \pi^2(E_q)$ aligns leg capacities symmetrically.
+
+\begin{theorem}[Sector Trichotomy, $\Z/\Q(i)$ Gadgets, and $\Tstar(q)$ Packings]\label{thm:tstar-packings}
+Across $E_q$, $E_q^{\otimes 2}$, and $\Tstar(q)$, the following constructive bounds hold:
+\begin{enumerate}
+\item \textbf{$153$-subset $\{A,B,C,D\}^2$ Farkas trichotomy.} Partitioning $\supp(E_q)$ into the four coarse sectors $A$ ($c_0$), $B$ ($c_1$), $C$ ($U_L\times U_R$), and $D$ ($U_R\times U_L$), the $153$ non-empty leg-disjoint subsets of $\{A,B,C,D\}^2$ on $E_q^{\otimes 2}$ partition into $99$ monomial subsets (peaking at $q^{4\tau} + q^{3\tau}$ on $\{DB, CD\}$), $36$ strict $1$-PS toric subsets (peaking at $q^{4\tau} + 2q^{3\tau}$ on $\{CD, DA, DB\}$), and $18$ cycle-infeasible subsets certified by rational Farkas duals.
+\item \textbf{Non-monomial $\Z$ and $\Q(i)$ Bell--$M_q$--CornerSlack synthesis.} Merging $w_{k,i}^* := f_{i,\, a-1+k}^* + f_{a-1+k,\, i}^*$ across overlapping intervals $P = \{0,\dots,a-1\}$ and $Q = \{a-1,\dots,a+c-2\}$ ($P \cap Q = \{a-1\}$) yields exact $h = 0$ $\{0,1\}$-restrictions $E_q \ge_{\Z} \langle a, 2, c\rangle$ for all $a + c \le q + 1$ (in particular $E_3 \ge_{\Z} \langle 2, 2, 2\rangle$, $E_5 \ge_{\Z} \langle 3, 2, 3\rangle$, $E_6 \ge_{\Z} \langle 3, 2, 4\rangle$, plus unimodular $E_3 \unrhd_{\Z[\varepsilon]} \langle 2,2,2\rangle$). Over $\Q(i)$, the unitary Bell basis $P_{2q}$ on $U_L \oplus U_R$ diagonalizes $\{c_0 - c_1, f_{r,r}\}$ into the rank-$(q+1)$ diagonal pencil $H_{2q,2q,q+1}$ (exceeding Gerstenhaber's commutative cap $\le q$ on $CD_q$~\cite{Ger61}), yielding for all $q \ge 2$:
+\begin{align}
+E_2^{\otimes 2} &\ge_{\Q(i)} \langle 1, 1, 2\rangle^{\oplus 6} \oplus \Delta_2 \oplus \langle 0, 0, 1\rangle \qquad (6\cdot 2^{2/3} + 2 \approx 11.524406 > 11.0),\label{eq:qi-q2-rect}\\
+E_q^{\otimes 2} &\ge_{\Q(i)} \bigl(\langle \lfloor q/2\rfloor, 1, q\rangle \oplus \langle q, 1, \lceil q/2\rceil\rangle\bigr)^{\oplus(q+1)} \oplus \langle 1, q, 1\rangle^{\oplus(q-1)},\label{eq:qi-bell-mq}
+\end{align}
+where~\eqref{eq:qi-bell-mq} beats $W_{\mathrm{mon}}(2,\tau)^2$ at $q = 2$ for $\tau < \log_2(7/4) \in (0.80, 0.81)$ ($7^{100} > 4^{100}\cdot 2^{80}$ vs.\ $7^{100} < 4^{100}\cdot 2^{81}$), while quadratic $q^4$-tube grids dominate for $q \ge 3$.
+\item \textbf{Leg-balance crossover and $\Tstar(q)$ $5$-sector / $7$-cube / $9$-sector packings.} On asymmetric $E_q^{\otimes N}$, leg-imbalance caps standalone hash-filtering below $\Tstar(q)$ once $W := q^{3\tau} > \Theta_{\mathrm{crit}} \in (6.8069, 6.8071)$ ($8^8 > 2^8\cdot 6^6$ at $W=6$ vs.\ $9^9 < 2^9\cdot 7^7$ at $W=7$). On symmetrized $\Tstar(q)$, $5$-sector monomial restrictions $\{ACC, BAA, BBB, CDC, DCD\}$ realize $\langle q^2,q^2,q^2\rangle^{\oplus 2} \oplus \langle q,q^3,q\rangle \oplus \langle q,q,q\rangle^{\oplus 2}$ ($2q^{6\tau} + q^{5\tau} + 2q^{3\tau}$), while $7$-cube and $9$-sector $1$-PS toric degenerations realize $\langle q^2,q^2,q^2\rangle^{\oplus 3} \oplus \langle q,q,q\rangle^{\oplus 4}$ ($3q^{6\tau} + 4q^{3\tau}$, winning for all $q \ge 3$ where $q^\tau > 2$) and $q^{6\tau} + 4q^{5\tau} + 4q^{3\tau}$ (winning at $q = 2$), certifying in~\cite[Eq.~(6.4)]{CW90}:
+\begin{equation}\label{eq:tstar-omega}
+\begin{aligned}
+\omega_{\mathrm{tor}}^*\bigl(\Tstar(5)\bigr) &\in [2.43072805,\, 2.43072809] \;<\; 2.51518096,\\
+\omega_{\mathrm{tor}}^*\bigl(\Tstar(6)\bigr) &\in [2.42575405,\, 2.42575409],
+\end{aligned}
+\end{equation}
+beating Sch\"onhage's counterfactual full-subrank floor $(2q)^{3\tau/2}$ ($2.515181$ at $q=5$) by $-0.08445$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $E_q \ge_{\Z} \langle a,2,c\rangle$, setting $x_{u,0} = L_u$, $x_{u,1} = R_u$ ($u \in P$) and $y_{0,w} = R_{a-1+w}$, $y_{1,w} = L_{a-1+w}$ ($0 \le w < c$) maps $(u,0)\otimes(0,w) + (u,1)\otimes(1,w)$ to $f_{u, a-1+w} + f_{a-1+w, u}$; because $|P \cap Q| = 1$, unordered pairs $\{u, a-1+w\}$ are pairwise distinct while $v \neq v'$ lands in $\ker w^*$. For~\eqref{eq:qi-q2-rect}, attaching complementary $\langle 1,1,2\rangle^{\oplus 2}$ gadgets vanishing on $\{f_{0,1}, f_{1,0}\}$ to channels $e_0, e_1, e_2$ of $H_{4,4,3}$ and $(L_0\otimes R_1 + R_0\otimes L_1)$ to $e_3$ yields zero cross-spill with exact Leg-$2$ Jacobian rank $35/36$ (nullvector $(R_3[0] - R_3[2])\otimes f_{0,1}^*$); similarly in~\eqref{eq:qi-bell-mq}, $\{0,\dots,\lfloor q/2\rfloor-1\} \cap \{\lfloor q/2\rfloor,\dots,q-1\} = \emptyset$ kills $c_0$ identically on $M_q$, isolating the $(q-1)$ slack channels $\langle 1,q,1\rangle$ on $c_0$. All $153$ Farkas duals, $\Q(i)$ contractions, and KL-dual brackets~\eqref{eq:tstar-omega} are verified in gates~\texttt{Q4} and~\texttt{Q5} (Table~\ref{tab:erb-ladder}).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Certified level-$2$ exponent hierarchy at $q = 5$ across diagonal, $\Q(i)$, toric, and symmetrized $\Tstar(5)$ rectangular packings (\texttt{verify\_paper4.py} gates \texttt{Q2}, \texttt{Q4}, \texttt{Q5}).}\label{tab:erb-ladder}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Model / Construction & Effective $3$-Copy Value $V_\tau^3$ & Copies & Certified $\omega^*$ ($q = 5$) \\
+\midrule
+Drop $E_5$ / $\Qcoord(E_5^{\otimes 2}) \ge 59$ (static) & $\le 76^{3/2}$ (KKT inactive) & $2$ & $[2.70855091, 2.70855094]$ \\
+Entangled toric $\Qtor(E_5^{\otimes 2}) = 99$ (static) & $99^{3/2}$ (KKT active) & $2$ & $[2.70494199, 2.70494202]$ \\
+Single-copy $3$-block toric staircase & $[2\cdot 5^\tau + 16^\tau]^3$ & $1$ & $[2.51969629, 2.51969633]$ \\
+Counterfactual Sch\"onhage $(2q)^{3\tau/2}$ floor & $100^{9\tau/4} = 10^{9\tau/2}$ & $2$ & $[2.51518096, 2.51518099]$ \\
+Two-copy sector toric ($2\langle 5,5,5\rangle \oplus \langle 25,1,25\rangle$) & $[2\cdot 125^\tau + 625^\tau]^{3/2}$ & $2$ & $[2.50979639, 2.50979643]$ \\
+$\Tstar(5)$ $5$-sector monomial packing & $2\cdot 5^{6\tau} + 5^{5\tau} + 2\cdot 5^{3\tau}$ & $3$ & $[2.47879152, 2.47879156]$ \\
+$\Tstar(5)$ $7$-cube toric packing & $3\cdot 5^{6\tau} + 4\cdot 5^{3\tau}$ & $3$ & $\mathbf{[2.43072805, 2.43072809]}$ \\
+Coppersmith--Winograd~\cite{CW90} ($q = 5$) & $4\cdot 5^{3\tau}(5^{3\tau} + 2)$ & $3$ & $[2.37553743, 2.37553746]$ \\
+Reversible~\cite{CVZ23} $\Fbal(E_5)^{3\tau/2}$ ceiling & $2700^{3\tau/2}$ & $2$ & $[2.32233359, 2.32233360]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Full \texorpdfstring{$\Delta_2$}{Delta\_2} Quantum Spectrum, Ghost-Block Isospectrality, and Inner-Dimension-Stratified Minimax Duality}\label{sec:quantum-spectrum}
+% ===========================================================================
+
+Why did even the $7$-cube toric packing on $\Tstar(5)$ stop at $2.430728$ while $\Fbal(E_5)^{3\tau/2}$ sits at $2.322334$? To bridge the gap between constructive packings and impossibility theorems across \emph{arbitrary} complex border degenerations $E_q^{\otimes N} \unrhd \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$, we first determine the complete asymptotic-spectrum quantum functional profile $F^\theta(E_q)$ across the entire probability simplex $\Delta_2 = \{(\theta_0, \theta_1, \theta_2) \ge 0 : \theta_0 + \theta_1 + \theta_2 = 1\}$~\cite{Str88,Str91,CVZ23,SDW26,AL26}.
+
+\begin{theorem}[Exact All-$\Delta_2$ Quantum Spectrum and Ghost-Block Quantum Isospectrality]\label{thm:quantum-spectrum}
+For every integer $q \ge 1$ and every weight vector $\theta = (\theta_0, \theta_1, \theta_2) \in \Delta_2$:
+\begin{enumerate}
+\item \textbf{Simultaneous maximally mixed marginals and closed-form spectrum.} Rescaling Leg~$2$ of $E_q$ by $g_2 := \diag\bigl(1,\, 1,\, \sqrt{q/2},\, \dots,\, \sqrt{q/2}\bigr) \in \GL_{q^2+2}(\R)$ yields $\|(\mathrm{id} \otimes \mathrm{id} \otimes g_2)E_q\|_2^2 = 2q + q^2 \cdot 2 \cdot \frac{q}{2} = q(q^2+2)$ with simultaneous maximally mixed quantum marginals
+\[
+\rho_0 \;=\; \frac{1}{2q} I_{2q}, \qquad \rho_1 \;=\; \frac{1}{2q} I_{2q}, \qquad \rho_2 \;=\; \frac{1}{q^2 + 2} I_{q^2+2}.
+\]
+Because $\supp(E_q)$ is $3$-partite functional (hence free),~\cite[Thm.~4.20]{CVZ23} pins $F^\theta(E_q)$ across all $\theta \in \Delta_2$ simultaneously to the dimension product
+\begin{equation}\label{eq:ftheta-eq}
+F^\theta(E_q) \;=\; (2q)^{\theta_0 + \theta_1} (q^2 + 2)^{\theta_2} \;=\; (2q)^{1 - \theta_2} (q^2 + 2)^{\theta_2}.
+\end{equation}
+\item \textbf{Fractional ghost-block quantum isospectrality.} Define the formal fractional matrix block $\mathcal{B}_{\mathrm{ghost}}(q) := \bigl\langle \sqrt{q^2+2},\; \frac{2q}{\sqrt{q^2+2}},\; \sqrt{q^2+2}\bigr\rangle$, with inner dimension $b_{\mathrm{ghost}}(q) = \frac{2q}{\sqrt{q^2+2}} \in (1, 2)$ for all $q \ge 2$. Using $F^\theta(\langle a,b,c\rangle) = (ab)^{\theta_0}(bc)^{\theta_1}(ca)^{\theta_2}$, we have $a_{\mathrm{ghost}} b_{\mathrm{ghost}} = b_{\mathrm{ghost}} c_{\mathrm{ghost}} = 2q$ and $c_{\mathrm{ghost}} a_{\mathrm{ghost}} = q^2 + 2$, so $F^\theta(\mathcal{B}_{\mathrm{ghost}}(q)) = F^\theta(E_q)$ \emph{identically for every $\theta \in \Delta_2$}. Consequently, as $N \to \infty$, integer truncations $\langle \lfloor (q^2+2)^{N/2}\rfloor,\, \lfloor b_{\mathrm{ghost}}^N\rfloor,\, \lfloor (q^2+2)^{N/2}\rfloor\rangle$ satisfy every $\Delta_2$ spectral inequality on both $E_q^{\otimes N}$ and $\Tstar(q)^{\otimes N}$ while approaching $\Fbal(E_q)^{3\tau/2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In $(\mathrm{id} \otimes \mathrm{id} \otimes g_2)E_q$, each Leg-$0$ (or Leg-$1$) basis vector $L_i$ or $R_j$ supports one corner atom of squared amplitude $1$ and $q$ off-corner atoms of squared amplitude $q/2$, giving diagonal marginal entry $\frac{1 + q^2/2}{q(q^2+2)} = \frac{1}{2q}$ (off-diagonal inner products vanish by $3$-partite functionality). On Leg~$2$, $c_0$ and $c_1$ each support $q$ atoms of squared amplitude $1$ ($q / [q(q^2+2)] = \frac{1}{q^2+2}$), and each $f_{i,j}$ supports $2$ atoms of squared amplitude $q/2$ ($2(q/2) / [q(q^2+2)] = \frac{1}{q^2+2}$). Thus $(\rho_0, \rho_1, \rho_2)$ achieves the global Shannon/von Neumann upper bound $(\log_2(2q), \log_2(2q), \log_2(q^2+2))$ simultaneously, proving~\eqref{eq:ftheta-eq}; direct substitution yields~(2).
+\end{proof}
+
+Theorem~\ref{thm:quantum-spectrum}(2) reveals a striking structural dichotomy: $\Delta_2$ support/quantum functionals alone \emph{cannot} rule out $2.3349$, because $b_{\mathrm{ghost}}(q) \approx 1.9245$ ($q=5$) and $1.9486$ ($q=6$) mimics $E_q$ across all $\theta \in \Delta_2$. At any \emph{finite} copy count $N$, however, $b_k \in \Z_{\ge 1}$ is quantized! Stratifying by $\beta := (\max_k b_k)^{1/N}$ immediately unlocks a sharp saddle-point barrier.
+
+\begin{theorem}[Inner-Dimension-Stratified $\Delta_2$ Minimax on $E_q^{\otimes N}$ and $\Tstar(q)^{\otimes N}$]\label{thm:stratified-minimax}
+Let $q \ge 2$ and $\tau \in [\frac{2}{3}, 1]$.
+\begin{enumerate}
+\item \textbf{Asymmetric minimax.} For $1 \le \beta \le b_{\mathrm{ghost}}(q) = \frac{2q}{\sqrt{q^2+2}}$ and any complex border degeneration $E_q^{\otimes N} \unrhd \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$ with $\max_k b_k \le \beta^N$,
+\begin{equation}\label{eq:phi-delta2}
+\left(\sum_{k=1}^K (a_k b_k c_k)^\tau\right)^{1/N} \;\le\; \Phi_{\Delta_2}(q, \tau; \beta) \;:=\; \beta^{3\tau - 2}\, (2q)^{2 - 2\tau}\, (q^2 + 2)^{2\tau - 1},
+\end{equation}
+achieved with primal-dual equality across $\Delta_2$ at $\theta^*(\tau) := (1 - \tau,\, 1 - \tau,\, 2\tau - 1) \in \Delta_2$ and $\kappa := \frac{4q^2}{(q^2+2)\beta^2} \ge 1$ copies of $\bigl(\frac{q^2+2}{2q}\beta,\, \beta,\, \frac{q^2+2}{2q}\beta\bigr)$. At $N = 2$ ($\beta = \sqrt{b_{\max}}$),~\eqref{eq:phi-delta2} paired with~\cite[Eq.~(6.4)]{CW90} KL-dual hyperplanes certifies:
+\begin{itemize}
+\item $b_{\max} = 1$ ($\beta = 1$): $\omega^* \ge 2.47100366$ ($q = 5$) and $\omega^* \ge 2.46814383$ ($q = 6$);
+\item $b_{\max} = 2$ ($\beta = \sqrt{2}$): $\omega^* \ge 2.38301213$ ($q = 5$) and $\omega^* \ge 2.38698053$ ($q = 6$);
+\item $b_{\max} = 3$ ($\beta = \sqrt{3}$): $\omega^* \ge 2.34129901 > 2.3349$ ($q = 5$) and $\omega^* \ge 2.34778563 > 2.3349$ ($q = 6$).
+\end{itemize}
+\item \textbf{Symmetrized $3$-cyclic minimax and finite-$N$ thresholds on $\Tstar(5)$.} For any border degeneration $\Tstar(q)^{\otimes N} \unrhd \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$ with $\min(a_k, b_k, c_k) \le m_N$, summing the three cyclic shifts $\theta^*(\tau), \pi\theta^*(\tau), \pi^2\theta^*(\tau)$ yields $\sum_{k=1}^K (a_k b_k c_k)^\tau \le 3 m_N^{3\tau - 2} (4q^2(q^2+2))^N$ ($3N$-th root rate $\beta_{\mathrm{sym}}^{3\tau-2}\Fbal(E_q)$ for $m_N \le \beta_{\mathrm{sym}}^{3N}$, giving $\omega^* \ge 2.64871, 2.46237, 2.36364 > 2.3349$ for $\beta_{\mathrm{sym}} = 1, 2, 3$ at $q = 5$). In particular, matching $V_\tau^{\mathrm{CW90}}(E_5)$ requires single-orientation minimum dimension $m_1 \ge 23$ on $\Tstar(5)$ ($m_1 = 22$ fails) and $3$-orientation minimum dimension $m_2 \ge 28$ on $\Tstar(5)^{\otimes 2}$ ($m_2 = 27$ fails).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Evaluate Strassen's spectral monotonicity~\cite{Str88,CVZ23} at $\theta^*(\tau) = (1 - \tau, 1 - \tau, 2\tau - 1) \in \Delta_2$ (valid for $\tau \in [\frac{2}{3}, 1]$). For each summand $\langle a_k, b_k, c_k\rangle$ with $b_k \le \beta^N$:
+\[
+F^{\theta^*(\tau)}(\langle a_k, b_k, c_k\rangle) \;=\; (a_k b_k)^{1-\tau} (b_k c_k)^{1-\tau} (c_k a_k)^{2\tau-1} \;=\; a_k^\tau\, c_k^\tau\, b_k^{2 - 2\tau} \;=\; (a_k b_k c_k)^\tau\, b_k^{2 - 3\tau}.
+\]
+Because $3\tau - 2 \ge 0$ and $b_k \le \beta^N$, we have $(a_k b_k c_k)^\tau \le \beta^{N(3\tau-2)} F^{\theta^*(\tau)}(\langle a_k, b_k, c_k\rangle)$. Summing over $k$ and applying border-monotonicity of $F^{\theta^*(\tau)}$~\cite{CVZ23} gives $\sum_k (a_k b_k c_k)^\tau \le \beta^{N(3\tau-2)} F^{\theta^*(\tau)}(E_q)^N = \Phi_{\Delta_2}(q, \tau; \beta)^N$ via~\eqref{eq:ftheta-eq}; checking $\kappa a b = \kappa b c = 2q$ and $\kappa c a = q^2 + 2$ proves all-$\Delta_2$ primal tightness. For~(2), partition $\{1,\dots,K\} = I_a \sqcup I_b \sqcup I_c$ according to which side achieves $\min(a_k, b_k, c_k) \le m_N$, apply $\pi^2\theta^*(\tau), \theta^*(\tau), \pi\theta^*(\tau)$ respectively, and use $F^\theta(\Tstar(q)) \equiv 4q^2(q^2+2)$. Note also that at $\tau = \frac{2}{3}$, $\Fbal(E_q) = [4q^2(q^2+2)]^{1/3} = V_{2/3}^{\mathrm{CW90}}(E_q)$, recovering Alman's universal $\omega = 2$ barrier~\cite{AW18,Alm19} (gate~\texttt{Q6}).
+\end{proof}
+
+% ===========================================================================
+\section{Symmetric-Syzygy \texorpdfstring{$p = 1$}{p=1} Koszul Flattenings, \texorpdfstring{$\Omega$}{Omega}-Isotropy, and the Unconditional \texorpdfstring{$N = 2$}{N=2} Multipacking Barrier}\label{sec:koszul-afl15}
+% ===========================================================================
+
+Theorem~\ref{thm:stratified-minimax} narrows the entire $N = 2$ escape space below $2.3349$ to blocks with inner dimension $b_k \ge 4$---archetypally the flattening-admissible $b = 4$ integer ghost blocks $\langle q^2, 4, q^2\rangle$ on $E_q^{\otimes 2}$ ($q^2 \cdot 4 = 4q^2 = D$ and $q^4 < (q^2+2)^2 = D_2$, achieving $(4q^4)^{2.3349/3} \approx 441.18 > 435$ at $q = 5$). Every quantum/support functional in $\Delta_2$ admits $\langle q^2, 4, q^2\rangle$ with room to spare! We eliminate these ghost blocks unconditionally across \emph{all} border depths $h \ge 0$ using skew-symmetric Koszul flattenings~\cite{LO15,Lan17,BB21,CHL23}.
+
+\subsection{The Symmetric-Syzygy \texorpdfstring{$p = 1$}{p=1} Koszul Boundary Theorem and Finite-\texorpdfstring{$q$}{q} Classifications}\label{subsec:koszul}
+
+For $T \in U \otimes V \otimes W$ with $\dim U = D$, the $p = 1$ Koszul flattening on Leg~$0$ is the linear map
+\begin{equation}\label{eq:koszul-def}
+K_1^{(0)}(T) : U^* \otimes V \;\longrightarrow\; \Lambda^2 U \otimes W, \qquad
+\phi \otimes v \;\longmapsto\; \sum_{u_0=0}^{D-1} \phi(e_{u_0})\, (e_{u_0} \wedge \cdot\, \otimes \mathrm{id}_W)\bigl(T(\cdot, v, \cdot)\bigr).
+\end{equation}
+Because matrix rank is lower semicontinuous in the Zariski topology and commutes with direct sums in ambient space, any border degeneration $T \unrhd \bigoplus_{k=1}^K B_k$ inside $\C^D \otimes \C^{D_1} \otimes \C^{D_2}$ (after embedding each summand's concise factors orthogonally into $\C^D, \C^{D_1}, \C^{D_2}$) satisfies $\sum_{k=1}^K \rk K_1^{(0)}(B_k; \C^D) \le \rk K_1^{(0)}(T)$.
+
+\begin{theorem}[All-$(q, N)$ Symmetric-Syzygy $p = 1$ Koszul Boundary Theorem]\label{thm:koszul-k1}
+Let $\F$ be any field of characteristic $\neq 2$ (or arbitrary characteristic via alternating wedge), and let $T \in \Sym^2(\F^D) \otimes \F^{D_2}$ be any $(0 \leftrightarrow 1)$-symmetric tensor.
+\begin{enumerate}
+\item \textbf{Universal identity syzygy.} Identifying $U^* \otimes U \cong \operatorname{End}(\F^D)$, the trace/identity element $\mathcal{I}_D := \sum_{u=0}^{D-1} e_u^* \otimes e_u$ lies in $\ker K_1^{(0)}(T)$ (and symmetrically in $\ker K_1^{(1)}(T)$). Consequently, for all $q \ge 1$ and $N \ge 1$ ($D = (2q)^N$),
+\begin{equation}\label{eq:koszul-cap}
+\rk_{\F} K_1^{(0)}(E_q^{\otimes N}) \;\le\; D^2 - 1 \;=\; (2q)^{2N} - 1,
+\end{equation}
+with exact equality $\rk_{\Q} K_1^{(0)}(E_q) = \rk_{\Q} K_1^{(1)}(E_q) = 4q^2 - 1$ verified across $q = 1, \dots, 6$.
+\item \textbf{Exact Koszul rank of embedded matrix blocks.} For $\langle a, b, c\rangle$ embedded concisely on Legs~$1, 2$ inside ambient Leg-$0$ dimension $D \ge ab$,
+\begin{equation}\label{eq:koszul-mm}
+\rk_{\F} K_1^{(0)}(\langle a, b, c\rangle; \F^D) \;=\; \begin{cases}
+bc D & \text{if } a \ge 2,\\[3pt]
+c\bigl(bD - \binom{b+1}{2}\bigr) & \text{if } a = 1,
+\end{cases}
+\end{equation}
+and symmetrically on Leg~$1$ with $a \leftrightarrow c$.
+\item \textbf{All-depth ghost-block kills.} Across all border depths $h \ge 0$ over $\C$:
+\begin{itemize}
+\item $E_2 \not\unrhd \langle 2, 2, 2\rangle$ ($16 > 15$) and $E_2^{\otimes 2} \not\unrhd \langle 2,2,2\rangle^{\oplus 4},\, \langle 4,4,4\rangle$ ($256 > 255$);
+\item $E_q \not\unrhd \langle q, 2, q\rangle$ for all $q \ge 2$ ($4q^2 > 4q^2 - 1$);
+\item $E_q^{\otimes 2} \not\unrhd \langle q^2, 4, q^2\rangle$ for all $q \ge 1$ ($16q^4 > 16q^4 - 1$: $10{,}000 > 9{,}999$ at $q = 5$ and $20{,}736 > 20{,}735$ at $q = 6$).
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), write $T = \sum_{u, v = 0}^{D-1} e_u \otimes e_v \otimes t_{u,v}$ with $t_{u,v} = t_{v,u} \in \F^{D_2}$. Evaluating~\eqref{eq:koszul-def} on $\mathcal{I}_D = \sum_{u=0}^{D-1} e_u^* \otimes e_u$ yields
+\[
+K_1^{(0)}(T)(\mathcal{I}_D) \;=\; \sum_{u=0}^{D-1} \sum_{v=0}^{D-1} (e_u \wedge e_v) \otimes t_{v, u} \;=\; \sum_{0 \le u < v < D} (e_u \wedge e_v) \otimes (t_{v, u} - t_{u, v}) \;=\; 0,
+\]
+since $e_u \wedge e_u = 0$ and $t_{v,u} = t_{u,v}$! Because $\dim(U^* \otimes U) = D^2$ and $0 \neq \mathcal{I}_D \in \ker K_1^{(0)}(T)$, rank-nullity gives $\rk K_1^{(0)}(T) \le D^2 - 1$.
+
+For (2), choose basis $\{e_{i,j}\}_{0 \le i < a, 0 \le j < b} \sqcup \{g_r\}_{r=1}^{D - ab}$ of $\F^D$, $\{f_{j,k}\}_{0 \le j < b, 0 \le k < c}$ of $V$, and $\{w_{k,i}\}_{0 \le k < c, 0 \le i < a}$ of $W$, so $\langle a,b,c\rangle = \sum_{i,j,k} e_{i,j} \otimes f_{j,k} \otimes w_{k,i}$. On input $\xi \otimes f_{j,k}$ ($\xi \in (\F^D)^*$), $K_1^{(0)}$ outputs $\sum_{i=0}^{a-1} (\tilde{\xi} \wedge e_{i,j}) \otimes w_{k,i}$ (identifying $\tilde{\xi} = \sum_u \xi(u) u \in \F^D$). Thus $K_1^{(0)}$ splits into $c$ identical direct summands indexed by $k \in \{0, \dots, c-1\}$, and by linear independence of $\{w_{0,i}\}_{i=0}^{a-1}$, a tuple $(\tilde{\xi}_0, \dots, \tilde{\xi}_{b-1})$ lies in the $k = 0$ kernel iff $\sum_{j=0}^{b-1} \tilde{\xi}_j \wedge e_{i,j} = 0$ for every $0 \le i < a$. When $a \ge 2$, the $i = 0$ equation forces $\tilde{\xi}_j \in \spn(e_{0,0}, \dots, e_{0,b-1})$ while the $i = 1$ equation simultaneously forces $\tilde{\xi}_j \in \spn(e_{1,0}, \dots, e_{1,b-1})$, whence $\tilde{\xi}_j = 0$ for all $j$ and $\rk = bcD$. When $a = 1$, the single equation $\sum_{j=0}^{b-1} \tilde{\xi}_j \wedge e_{0,j} = 0$ holds iff $\tilde{\xi}_j = \sum_{j'=0}^{b-1} S_{j, j'} e_{0, j'}$ with $S_{j, j'} = S_{j', j}$ symmetric of dimension $\binom{b+1}{2}$, giving $\rk = c(bD - \binom{b+1}{2})$. Item~(3) follows immediately from~\eqref{eq:koszul-cap}--\eqref{eq:koszul-mm}.
+\end{proof}
+
+Combining Theorem~\ref{thm:koszul-k1} with Grassmannian projection drop, symmetric-graph $\Omega$-isotropy, and exact Newton--Kantorovich certification yields complete single-copy classifications across all finite $q \le 6$.
+
+\begin{theorem}[Single-Copy Classifications and $\Omega$-Isotropy]\label{thm:finite-q-censuses}
+Across single-copy core tensors $E_q$, the following classifications and obstructions hold:
+\begin{enumerate}
+\item \textbf{Complete $b = 1$ classification and border collapse ($q \ge 1$; $112$ shapes across $q \le 6$).} For all $q \ge 1$ and $1 \le a \le c \le 2q$ with $ac \le q^2 + 2$,
+\[
+E_q \unrhd_{\C} \langle a, 1, c\rangle \;\Longleftrightarrow\; E_q \ge_{\Q} \langle a, 1, c\rangle \;\Longleftrightarrow\; a + c \le 2q + \one_{\{a \le 2\}},
+\]
+partitioning the $112$ canonical pairs across $q = 1, \dots, 6$ into $102$ $\Q$-realizable shapes (including $\langle 2, 1, 2q-1\rangle$ via two-corner coupling) and $10$ all-depth obstructed shapes (e.g., $\langle 3, 1, 8\rangle$ on $E_5$). Moreover, $E_q \unrhd_{\C} \langle 1, b, c\rangle \iff E_q \ge_{\Z} \langle 1, b, c\rangle \iff bc \le 2q$.
+\item \textbf{Complete $q \in \{1, 2, 3\}$ border classification ($55$ ordered triples) and non-monomial witnesses.} Across $E_1, E_2, E_3$, $E_q \unrhd_{\C} \langle a, b, c\rangle \iff E_q \ge_{\Q} \langle a, b, c\rangle \iff \max(\rk K_1^{(0)}, \rk K_1^{(1)}) \le 4q^2 - 1$ ($50$ realizable vs.\ $5$ Koszul-killed: $\langle 2,2,2\rangle$ at $q = 2$ and $\langle 2,2,3\rangle, \langle 2,3,2\rangle, \langle 3,2,2\rangle, \langle 3,2,3\rangle$ at $q = 3$; thus $E_q \unrhd_{\C} \langle 2,2,2\rangle \iff q \ge 3$). At $q = 6$, cornerless $CD_6 \ge_{\Q} \langle 4, 2, 4\rangle$ ($a + c = 8 > 7$) via explicit $2$-sparse $\{-1,0,1\}$ matrices; at $q = 5$, exact rational Neumann--Kantorovich contraction ($\|I_{144} - B_0 J_0\|_\infty < \frac{1}{10}$, $2\beta\eta L_{\mathrm{Hess}} < \frac{1}{100}$) proves $E_5 \ge_{\R} \langle 2, 3, 2\rangle$.
+\item \textbf{Field-independent symmetric-graph $\Omega$-isotropy at $h = 0$ ($70$ triples across $q \le 5$).} Over any field $\F$, if a $(0 \leftrightarrow 1)$-symmetric tensor $T \in \Sym^2(\F^D) \otimes \F^{D_2}$ admits an $h = 0$ restriction $T \ge_{\F} \langle a, b, c\rangle$ with $\min(a, c) \ge 2$, then
+\begin{equation}\label{eq:omega-isotropy}
+ab + bc - D \;\le\; \mu_{\mathrm{sym}}(a, b, c) \;:=\; \max_{\substack{s_U, s_V, r \ge 0\\ s_U + s_V + r \le b}} \Bigl(\min(s_U a,\, s_V c) + \min\bigl(\nu(r; a, c),\, \nu(r; c, a)\bigr)\Bigr),
+\end{equation}
+where $\nu(0; a, c) := 0$ and $\nu(r; a, c) := \max\bigl(\{r\} \cup \bigl\{k + \min\bigl(k(a-1) - \lceil\frac{r-k}{a-1}\rceil,\, (r-k)c\bigr) : 2 \le k \le r-1,\, r \le ka\bigr\}\bigr)$ for $r \ge 1$ (with $\mu_{\mathrm{sym}}(2,4,2) = \nu(4; 2, 2) = 5 > 4$ sharp on $T_{\mathrm{univ}}^{(11)} \ge_{\Q} \langle 2,4,2\rangle$). Across $q = 1, \dots, 5$, Theorem~\ref{thm:koszul-k1} and~\eqref{eq:omega-isotropy} are necessary and sufficient for $h = 0$ restriction across all $70$ canonical $b \ge 2$ triples ($50$ realizable vs.\ $20$ obstructed, separating $E_4 \not\ge \langle 2,3,2\rangle$ [$4 > 3$] from $E_5 \ge_{\R} \langle 2,3,2\rangle$ [$2 \le 3$] and $E_5 \not\ge \langle 2,4,2\rangle$ [$6 > 5$]).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) In $\C^a \otimes \C^c \otimes \C^{ac}$, the $\GL$-orbit of $\langle a,1,c\rangle$ is the Zariski-open locus $\{\rk \mathrm{fl}_2(T) = ac\}$, so $\unrhd_{\C}$ collapses to $\ge_{\C}$ and by Zariski density of $\Q \subset \C$ to $\ge_{\Q}$. For $U_A, U_B \subseteq \C^{2q}$ of dimensions $a \le c$ and $\Phi_{E_q}(u \otimes v) = (u_L^\top v_L,\, u_R^\top v_R,\, u_L v_R^\top + v_L u_R^\top)$: if $a + c \ge 2q + 2$, then $\dim(U_A \cap U_B) \ge 2$, and $\Lambda^2(U_A \cap U_B) \neq 0$ lies in $\ker\Phi_{E_q}$ by $(0 \leftrightarrow 1)$-symmetry; if $a + c = 2q + 1$ and $a \ge 3$ ($a \le q$), then $u_L v_R^\top + v_L u_R^\top \in \pi_L(U_A)\otimes \C^q + \C^q \otimes \pi_R(U_A)$ has dimension at most $q^2 - (q - a)^2 = 2aq - a^2$, so adding $(c_0, c_1)$ caps $\rk\Phi_{E_q}(U_A \otimes U_B) \le 2 + 2aq - a^2 = a(2q + 1 - a) - (a - 2) = ac - (a - 2) < ac$. Conversely, $U_A = \spn(L_0 + R_0, L_1 + 2R_1)$ against $U_B = \ker(L_0^* + L_1^*)$ realizes $\langle 2, 1, 2q-1\rangle$ over $\Q$.
+
+(2)--(3) At $q = 6$, setting rows of $A_6 \in \{-1,0,1\}^{8\times 12}$ (indexed $(0,0),(0,1),\dots,(3,1)$) and $B_6 \in \{-1,0,1\}^{8\times 12}$ (indexed $(0,0),\dots,(0,3),(1,0),\dots,(1,3)$) to
+\[
+\begin{aligned}
+A_6 &= \bigl[L_0{+}R_0,\; L_4{+}R_0,\; L_1{+}R_1,\; L_5{+}R_1,\; L_2{+}R_2,\; -L_2{+}R_4,\; L_3{+}R_3,\; -L_3{+}R_5\bigr]^\top,\\
+B_6 &= \bigl[L_4{-}R_0,\; L_5{-}R_1,\; L_2{+}R_4,\; L_3{+}R_5,\; L_0{+}R_0,\; L_1{+}R_1,\; L_2{+}R_2,\; L_3{+}R_3\bigr]^\top
+\end{aligned}
+\]
+realizes $CD_6 \ge_{\Q} \langle 4, 2, 4\rangle$ via a unique rational $C_6 \in \Q^{16\times 36}$. Extending scalars to $\overline{\F}$, an $h = 0$ restriction $T \ge_{\overline{\F}} \langle a,b,c\rangle$ induces injective maps $A^\top : \overline{\F}^{b\times a} \hookrightarrow \overline{\F}^D$ and $B^\top : \overline{\F}^{b\times c} \hookrightarrow \overline{\F}^D$ whose intersection $\Gamma_0 := \{(U, V) : A^\top U = B^\top V\}$ has dimension $\ge ab + bc - D$ and is the graph of an isomorphism $\phi : \mathcal{U} \xrightarrow{\sim} \mathcal{V}$. Because every Leg-$2$ slice $M_z$ of $T$ is symmetric and $C$ surjects onto $\overline{\F}^{c\times a}$, $\operatorname{tr}(X U^\top \phi(U')) = (A^\top U)^\top M_{C^\top X} (A^\top U') = \operatorname{tr}(X (U')^\top \phi(U))$ for all $X$, forcing the matrix-isotropy identity $U^\top \phi(U') = (U')^\top \phi(U)$ for all $U, U' \in \mathcal{U}$. Decomposing the column spans $P_U, P_V \subseteq \overline{\F}^b$ under $u^\top v$ into radicals $A_U = P_U \cap P_V^\perp$ ($s_U = \dim A_U$), $A_V = P_V \cap P_U^\perp$ ($s_V = \dim A_V$), and nondegenerate rank-$r$ quotient ($s_U + s_V + r \le b$), the radical subspace $\mathcal{U}_0 = \{U \in \mathcal{U} : \operatorname{col}(U) \subseteq A_U\}$ maps into $A_V \otimes (\overline{\F}^c)^*$ of dimension $\le \min(s_U a, s_V c)$. On the quotient $\overline{\mathcal{U}} \subseteq \overline{\F}^{r\times a}$, choosing $\xi_0 \in \overline{\F}^a \setminus \{0\}$ maximizing $k := \dim\{\overline{U}\xi_0 : \overline{U} \in \overline{\mathcal{U}}\}$ and setting $\mathcal{K} := \{\overline{U}_* \in \overline{\mathcal{U}} : \overline{U}_* \xi_0 = 0\}$ gives $\overline{\phi}(\mathcal{K}) \subseteq W_{\xi_0}^\perp \otimes (\overline{\F}^c)^*$ ($\dim\mathcal{K} \le (r-k)c$), while first-order minor perturbation of $[w_1 + t S_1 \xi_j, \dots, w_k + t S_k \xi_j, \overline{U}_* \xi_j]$ across a basis $\xi_0, \dots, \xi_{a-1}$ shows $\overline{U}_* \xi_j \in \ker\Psi_{\xi_j}$ where $\sum_{j=1}^{a-1}\operatorname{im}\Psi_{\xi_j} = \overline{\F}^r / W_{\xi_0}$, bounding $\dim\mathcal{K} \le k(a-1) - \lceil(r-k)/(a-1)\rceil$ for $2 \le k \le r-1$ (and $\dim\overline{\mathcal{U}} = 1$ if $k = 1$). Symmetrizing $(a, c)$ proves~\eqref{eq:omega-isotropy}; all witnesses and Kantorovich bounds are verified in gate~\texttt{Q7}.
+\end{proof}
+
+\subsection{Unconditional \texorpdfstring{$N = 2$}{N=2} Multipacking Barrier Above \texorpdfstring{$2.3349$}{2.3349}}\label{subsec:n2-barrier}
+
+We now assemble Theorem~\ref{thm:koszul-k1} with a $5$-variable rational Farkas dual and a $3$-way H\"older residual bound to rule out \emph{all} $N = 2$ multipackings on $E_5^{\otimes 2}$ and $E_6^{\otimes 2}$ below~\cite{AFL15}'s $2.3349$ second-power barrier---regardless of block multiplicity $K$, inner dimensions $b_k \ge 1$, or border depth $h \ge 0$.
+
+\begin{theorem}[Unconditional $N = 1$ and $N = 2$ Multipacking Barriers]\label{thm:n2-afl15}
+Across arbitrary-depth complex border multipackings of $E_q$ and $E_q^{\otimes 2}$:
+\begin{enumerate}
+\item \textbf{Single-copy $N = 1$ barrier ($2 \le q \le 6$).} Every $K_1$- and flattening-admissible multipacking $E_q \unrhd \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$ satisfies
+\[
+\sum_{k=1}^K (a_k b_k c_k)^\tau \;<\; V_\tau^{\mathrm{CW90}}(E_q) \qquad\text{at } \tau = \omega^{\mathrm{CW90}}(q)/3
+\]
+($17.554 < 20.598$ at $q = 5$; $24.146 < 27.356$ at $q = 6$).
+\item \textbf{Unconditional $N = 2$ barrier ($q \in \{5, 6\}$).} Let $D := 4q^2$, $D_2 := (q^2 + 2)^2$, and $\tau_0 := \frac{2.3349}{3} = \frac{23\,349}{30\,000} > \frac{2}{3}$. For \emph{every} complex border degeneration $E_q^{\otimes 2} \unrhd \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$ ($K \ge 1$, $a_k, b_k, c_k \ge 1$, arbitrary depth $h \ge 0$),
+\begin{equation}\label{eq:n2-sum-cap}
+\sum_{k=1}^K (a_k b_k c_k)^{\tau_0} \;\le\; \begin{cases} 435 & (q = 5),\\ 769 & (q = 6), \end{cases}
+\end{equation}
+and substituting~\eqref{eq:n2-sum-cap} into~\cite[Eq.~(6.4)]{CW90} certifies unconditionally that
+\begin{equation}\label{eq:n2-omega-floor}
+\omega^*\bigl(E_5^{\otimes 2}\bigr) \;\ge\; 2.34194 \;>\; 2.3349, \qquad
+\omega^*\bigl(E_6^{\otimes 2}\bigr) \;\ge\; 2.34123 \;>\; 2.3349.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Item~(1) is decided by exact branch-and-bound knapsack over $\Q$ in gate~\texttt{Q8}. For~(2), let $\{(a_k, b_k, c_k)\}_{k=1}^K$ be any border-realizable multiset on $E_q^{\otimes 2}$. By lower semicontinuity of flattening ranks on all three legs and additivity/semicontinuity of $K_1^{(0)}$ and $K_1^{(1)}$ (Theorem~\ref{thm:koszul-k1}), setting $d_{k,0} := a_k b_k$, $d_{k,1} := b_k c_k$, $d_{k,2} := c_k a_k$, $r_{k,0} := \rk K_1^{(0)}(\langle a_k, b_k, c_k\rangle; \C^D)$, and $r_{k,1} := \rk K_1^{(1)}(\langle a_k, b_k, c_k\rangle; \C^D)$, the multiset must satisfy the five global additive resource caps
+\begin{equation}\label{eq:five-caps}
+\sum_{k=1}^K d_{k,0} \le D, \quad \sum_{k=1}^K d_{k,1} \le D, \quad \sum_{k=1}^K d_{k,2} \le D_2, \quad \sum_{k=1}^K r_{k,0} \le D^2 - 1, \quad \sum_{k=1}^K r_{k,1} \le D^2 - 1,
+\end{equation}
+and individually each block must satisfy $r_{k,0}, r_{k,1} \le D^2 - 1$ (which immediately excludes $\langle 25, 4, 25\rangle$ at $q = 5$ and $\langle 36, 4, 36\rangle$ at $q = 6$, since $r_{k,0} = D^2 > D^2 - 1$!).
+
+Call a block \emph{small} if $d_{k,0} + d_{k,1} \le D$, and \emph{heavy} if $d_{k,0} + d_{k,1} > D$. Observe a decisive packing dichotomy: \emph{at most one heavy block can appear in any feasible multiset!} Indeed, if $k_1 \neq k_2$ were both heavy, summing $d_{k_1,0} + d_{k_1,1} \ge D + 1$ and $d_{k_2,0} + d_{k_2,1} \ge D + 1$ would give $\sum_k (d_{k,0} + d_{k,1}) \ge 2D + 2 > 2D$, violating the first two inequalities of~\eqref{eq:five-caps}! This splits all multisets into two exhaustive cases:
+
+\smallskip\noindent
+\textbf{Case A (Zero heavy blocks: $d_{k,0} + d_{k,1} \le D$ for all $k$).} Define the non-negative rational $5$-vector $w = (w_0, w_1, w_2, w_3, w_4) \in 10^{-8}\Z_{\ge 0}^5$:
+\[
+\begin{aligned}
+w^{(5)} &= 10^{-8}(0,\, 0,\, 20\,212\,436,\, 1\,309\,049,\, 1\,309\,049),\\
+w^{(6)} &= 10^{-8}(0,\, 0,\, 17\,055\,912,\, 1\,104\,610,\, 1\,140\,016).
+\end{aligned}
+\]
+Gate~\texttt{Q8} verifies in exact \texttt{Fraction} interval arithmetic across \emph{every} small $(K_1 + \text{fl})$-admissible triple $(a, b, c)$ ($1 \le a, b, c$, $d_0 + d_1 \le D$, $r_0, r_1 \le D^2 - 1$) that $(abc)^{\tau_0} \le w_0 d_0 + w_1 d_1 + w_2 d_2 + w_3 r_0 + w_4 r_1$. Summing over $k = 1, \dots, K$ and applying~\eqref{eq:five-caps} yields
+\[
+\sum_{k=1}^K (a_k b_k c_k)^{\tau_0} \;\le\; w_2 D_2 + (w_3 + w_4)(D^2 - 1) \;=\; \begin{cases} 409.1323 < 435 & (q = 5),\\ 711.7106 < 769 & (q = 6). \end{cases}
+\]
+
+\smallskip\noindent
+\textbf{Case B (Exactly one heavy block, say $k = 1$, with $d_{1,0} + d_{1,1} > D$).} The remaining blocks $k = 2, \dots, K$ consume residual leg dimensions $\sum_{k \ge 2} d_{k,0} \le D - d_{1,0}$, $\sum_{k \ge 2} d_{k,1} \le D - d_{1,1}$, and $\sum_{k \ge 2} d_{k,2} \le D_2 - d_{1,2}$. Because $\tau_0 = 0.7783 \ge \frac{2}{3}$, $\ell_p$-norm monotonicity ($\|\cdot\|_{\frac{3}{2}\tau_0} \le \|\cdot\|_1$ since $\frac{3}{2}\tau_0 \ge 1$) combined with the $3$-way H\"older inequality ($\frac{1}{3} + \frac{1}{3} + \frac{1}{3} = 1$) bounds the entire residual tail in closed form without enumerating subsets:
+\begin{align}
+\sum_{k=2}^K (a_k b_k c_k)^{\tau_0}
+&= \sum_{k=2}^K (d_{k,0} d_{k,1} d_{k,2})^{\tau_0 / 2}
+\;\le\; \Bigl(\sum_{k=2}^K (d_{k,0} d_{k,1} d_{k,2})^{1/3}\Bigr)^{\!3\tau_0 / 2}\nonumber\\
+&\le\; \Bigl[\Bigl(\sum_{k=2}^K d_{k,0}\Bigr)\Bigl(\sum_{k=2}^K d_{k,1}\Bigr)\Bigl(\sum_{k=2}^K d_{k,2}\Bigr)\Bigr]^{\tau_0 / 2}
+\;\le\; \bigl[(D - d_{1,0})(D - d_{1,1})(D_2 - d_{1,2})\bigr]^{\tau_0 / 2}.\label{eq:holder-tail}
+\end{align}
+Gate~\texttt{Q8} evaluates the exact \texttt{Fraction} upper enclosure of $(a_1 b_1 c_1)^{\tau_0} + [(D - d_{1,0})(D - d_{1,1})(D_2 - d_{1,2})]^{\tau_0/2}$ across \emph{every} heavy $(K_1 + \text{fl})$-admissible triple $(a_1, b_1, c_1)$ ($r_{1,0}, r_{1,1} \le D^2 - 1$), verifying that every single heavy candidate satisfies $\le 435$ at $q = 5$ (maximum achieved at $\langle 24, 4, 24\rangle$, volume $2304$: $2304^{\tau_0} + [4\cdot 4\cdot 153]^{\tau_0/2} \approx 414.02 + 20.83 = 434.85 < 435$!) and $\le 769$ at $q = 6$ (maximum at $\langle 35, 4, 35\rangle$, volume $4900$: $4900^{\tau_0} + [4\cdot 4\cdot 219]^{\tau_0/2} \approx 744.87 + 23.95 = 768.82 < 769$!).
+
+Finally, letting $V_{\max} := \max_{(a,b,c)\text{ admissible}} (abc) \in \{2304, 4900\}$ so $\sum_k (a_k b_k c_k)^\tau \le \mathrm{UB}_0 \cdot V_{\max}^{\tau - \tau_0}$ for $\tau \ge \tau_0$, plugging $c_3(\tau) = \frac{1}{2}\bigl(\ln\mathrm{UB}_0 + (\tau - \tau_0)\ln V_{\max}\bigr)$ into the KL-dual hyperplane inequality of~\cite[Eq.~(6.4)]{CW90} proves $\max_i (\chi_i - \sum_l M_{l,i}\ln\alpha_l) < \ln((q+2)^2)$ both at $\tau_0 = 2.3349/3$ and at $\tau = 2.34194/3$ ($q=5$) and $2.34123/3$ ($q=6$), establishing~\eqref{eq:n2-omega-floor}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Summary of finite-$N$ rectangular border-apolarity barriers on $E_q$ and $E_q^{\otimes 2}$ (\texttt{verify\_paper4.py} gates \texttt{Q6}--\texttt{Q8}).}\label{tab:n2-barriers}
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Scope & Obstruction Mechanism & $q = 5$ Bound & $q = 6$ Bound & Status vs.\ $2.3349$~\cite{AFL15} \\
+\midrule
+$N = 1$ all $K, b_k, h$ & Koszul $4q^2-1$ $+$ knapsack & $17.554 < 20.598$ & $24.146 < 27.356$ & Below $V_\tau^{\mathrm{CW90}}(E_q)$ \\
+$N = 2$, $b_{\max} \le 1$ & Stratified $\Phi_{\Delta_2}(q,\tau; 1)$ & $\omega^* \ge 2.47100$ & $\omega^* \ge 2.46814$ & Blocked ($+0.1361$) \\
+$N = 2$, $b_{\max} \le 2$ & Stratified $\Phi_{\Delta_2}(q,\tau; \sqrt{2})$ & $\omega^* \ge 2.38301$ & $\omega^* \ge 2.38698$ & Blocked ($+0.0481$) \\
+$N = 2$, $b_{\max} \le 3$ & Stratified $\Phi_{\Delta_2}(q,\tau; \sqrt{3})$ & $\omega^* \ge 2.34130$ & $\omega^* \ge 2.34779$ & Blocked ($+0.0064$) \\
+$N = 2$, $\langle q^2, 4, q^2\rangle$ & Symmetric Koszul $16q^4 - 1$ & $10{,}000 > 9{,}999$ & $20{,}736 > 20{,}735$ & Killed $\forall\, h \ge 0$ \\
+\textbf{$N = 2$ all $K, b_k, h$} & \textbf{Farkas $+$ H\"older $+$ Koszul} & $\mathbf{\omega^* \ge 2.34194}$ & $\mathbf{\omega^* \ge 2.34123}$ & \textbf{Unconditionally $> 2.3349$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\appendix
+\section{Standalone Verification Architecture, \texttt{OVP5} v4 Binary Bundle, and 25-Mutant Audit Ledger}\label{app:verifier}
+% ===========================================================================
+
+To make every theorem, exact rational/interval bound, and finite-domain census in Parts~I and~II independently auditable without external mathematical software, GPU hardware, or third-party packages, this paper is accompanied by two self-contained artifacts in the \texttt{arXiv} source archive:
+\begin{enumerate}
+\item \textbf{\texttt{l4\_q5\_dyadic.bin.zlib}} ($14{,}732{,}667$ bytes $= 14.0502\,\mathrm{MiB} < 14.5\,\mathrm{MiB}$; SHA-256 digest \texttt{8169fbb06a42fe16}\allowbreak\texttt{c65bb566d9c67786320b6154a7a1186f705570427c499097}): a deterministic little-endian binary stream (\texttt{OVP5}~v4 header, dyadic denominator $D = 2^{30}$) storing $16$ per-stream $4$-byte-transposed \texttt{zlib(9)} unsigned $32$-bit integer streams across the $\ell^* = 2$ ($q \in \{4,5,6\}$), symmetric $\ell^* = 3$~\cite{VW12}, asymmetric $\ell^* = 3$ ($2{,}968$ canonical / $17{,}808$ unreduced parameters), Stage-4 $6$-region $B_8$ wreath-orbit $\ell^* = 4$ ($603{,}340$ canonical / $3{,}620{,}040$ $6$-region orbit parameters), Stage-4 unconstrained sequence $\ell^* = 4$ ($807{,}010$ canonical / $4{,}842{,}060$ raw sequence parameters), and Stage-4 $B = 30$ $2\mathrm{D}$ split-context $+$ $25{,}338$ unpooled \texttt{c\_zero4} $B_{16}$ wreath-orbit $\ell^* = 5$ ($18{,}795{,}787$ canonical / $112{,}774{,}722$ $6$-region orbit parameters representing $5{,}207{,}789{,}652$ raw parameters) certificates. Because Stage-4 whitened L-BFGS specialized all $30$ canonical banks ($6{,}588{,}990$ nonzero \texttt{sub3} residuals at $8.67$~bits/symbol plus $455{,}862$ unpooled \texttt{c\_zero4} DOFs at $15.75$~bits/symbol, placing the empirical Shannon/\texttt{LZMA2(9e)} floor at $10.80\,\mathrm{MiB}$), canonical Region-$0$ $S_3$ pullback across all $1 + 30 = 31$ Level-$4$ wreath trees, complement-symmetric simplex encoding, zero-float $\mathrm{Q30}$ integer Gauss--Seidel Sinkhorn dual prediction, and $2{,}070 / 4{,}590$ exact-copy pointer bypasses achieve $24.9\times$ lossless compression from $> 350\,\mathrm{MiB}$ of raw JSON certificates with $100\%$ byte-for-byte SHA-256 roundtrip fidelity and zero floating-point operations.
+\item \textbf{\texttt{verify\_paper4.py}} (Python~3.12+ standard library only: \texttt{argparse}, \texttt{array}, \texttt{collections}, \texttt{fractions}, \texttt{hashlib}, \texttt{itertools}, \texttt{math}, \texttt{pathlib}, \texttt{random}, \texttt{struct}, \texttt{sys}, \texttt{time}, \texttt{zlib}): executes all $18$ theorem gates (\texttt{P1}--\texttt{P10} and \texttt{Q1}--\texttt{Q8}) on a single CPU thread, and under \texttt{--selftest} injects $25$ live mathematical and algorithmic mutations (\texttt{M01}--\texttt{M25}, Table~\ref{tab:mutants}) verifying that every single fault is caught RED.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Complete $25$-mutant fail-first audit ledger executed by \texttt{python verify\_paper4.py --selftest} ($25/25$ caught RED, exit~$0$).}\label{tab:mutants}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Mutant ID & Injected Mathematical / Algorithmic Fault & Catching Gate \& Failure Mode \\
+\midrule
+\texttt{M01} & Flip outward $\mathrm{Q15.112}$ $\log_2$ rounding inward & \texttt{P1}: dyadic interval soundness fails \\
+\texttt{M02} & Drop $\log_2 Z(w)$ normalization in Factored-KL dual & \texttt{P1}: unsound negative KL dual bound \\
+\texttt{M03} & Omit root permutation $\phi_{\pi_r}$ on $r_{\mathrm{root}} > 0$ & \texttt{P2}: $29$-DOF vs.\ $179$-DOF $\Q$-diff $\neq 0$ \\
+\texttt{M04} & Conflate $\min(s)=1$ rigidity with $\min(s_X,s_Y)=1$ & \texttt{P3}: live RREF fails on witness $(2,5,1)$ \\
+\texttt{M05} & Clamp $\mu_{(1,1,2)} = \mu^*_{\mathrm{CW90}}$ at $\ell^*=2, q=5$ & \texttt{P4}: destroys $q = 6 \to q = 5$ crossover \\
+\texttt{M06} & Drop complement weight $\alpha_T(s - u)$ in $\eta_{T,W}$ & \texttt{P5}: conditioning conservation $\neq 2D$ \\
+\texttt{M07} & Force identity region $A_T = e_0$ at $\ell^* = 3$ & \texttt{P5}: degrades $\omega$ to $2.37367 > 2.371339$ \\
+\texttt{M08} & Omit digit-complement orbit reversal $\iota_\ell$ on $w_2$ & \texttt{P7}: $6$-region pushforward invariance fails \\
+\texttt{M09} & Flip $1$ bit in compressed \texttt{l4\_q5\_dyadic.bin.zlib} & \texttt{P6}: CRC / SHA-256 integrity rejection \\
+\texttt{M10} & Replace $\max(q+1,\lfloor 4q/3\rfloor)$ with $q+1$ at $q=6$ & \texttt{Q1}: live B\&B $\Qcoord(E_6) = 8 \neq 7$ \\
+\texttt{M11} & Duplicate slice pencil $C_2 = C_1$ on $E_3^{\otimes 2}$ & \texttt{Q1}: $\deg\gcd(P_1, P_2) = 36 \neq 0$ \\
+\texttt{M12} & Perturb $R = 76$ across KKT activation boundary & \texttt{Q2}: pure-$\Q$ KKT dual bracket fails \\
+\texttt{M13} & Ignore directed cycles in $(\sigma, \delta)$ toric DAG check & \texttt{Q3}: $E_2$ multisets inflate $(16,27)\neq(16,26)$ \\
+\texttt{M14} & Perturb KL-dual simplex weights on $\Tstar(5)$ toric & \texttt{Q4}:~\cite[Eq.~(6.4)]{CW90} dual inequality fails \\
+\texttt{M15} & Omit $(L, R)$ swap on $E_2^{\otimes 2}$ $\Q(i)$ slack unit & \texttt{Q5}: cross-term pollution in $\Q(i)$ contraction \\
+\texttt{M16} & Replace saddle $\theta^*(\tau)$ by balanced $(\frac{1}{3},\frac{1}{3},\frac{1}{3})$ & \texttt{Q6}: primal tight exponent mismatch \\
+\texttt{M17} & Drop $\mathcal{I}_D \in \ker K_1^{(0)}$ syzygy ($D^2$ vs.\ $D^2-1$) & \texttt{Q7}: $\rk K_1^{(0)}(E_2) = 15 \neq 16$ \\
+\texttt{M18} & Relax $N=2$ Koszul cap $9{,}999 \to 10{,}000$ at $q=5$ & \texttt{Q8}: ghost $\langle 25,4,25\rangle$ ($441.18 > 435$) leaks \\
+\texttt{M19} & Drop $\Delta_{\mathrm{role}}$ defect in $\ell^*=3$ $6$-region bound & \texttt{P2}: anti-aligned $\Omega(\Theta) < \min_r \Omega_{\mathrm{1reg}}$ fails \\
+\texttt{M20} & Break $\alpha(u) = \alpha(s - u)$ in cross-bank $B_8$ closure & \texttt{P7}: top-level half-swap $\tau \in B_8$ fails \\
+\texttt{M21} & Omit $+\sum_\omega e(\omega)P(\omega)$ in orbit Shannon entropy & \texttt{P1}: orbit vs.\ sequence $H(\beta)$ mismatch \\
+\texttt{M22} & Shift $\ell^*=5$ boundary pin $2\,371\,196\,091 \to 090$ & \texttt{P9}: exact $10^{-9}$ boundary pin fails \\
+\texttt{M23} & Set $\omega = 1/2 < 2$ in Palais boundary KKT check & \texttt{P7}: transverse stability $(2-\omega)/3 < 0$ fails \\
+\texttt{M24} & Switch single uncoupled isosceles shape on $\mathcal{O}_3, \mathcal{O}_4$ & \texttt{P10}: breaks $T_Y = T_Z$ orbit escape witness \\
+\texttt{M25} & Replace $2\mathrm{D}$ split-asymmetry with $u_{l_1} + 2u_{l_2}$ & \texttt{P10}: violates $\mathrm{bank}_r(s_5-u) = \mathrm{bank}_r(u)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

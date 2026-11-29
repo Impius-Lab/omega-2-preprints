@@ -1,0 +1,1300 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\sloppy
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newtheorem{introtheorem}{Theorem}
+\renewcommand{\theintrotheorem}{\Alph{introtheorem}}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Taft}{\mathrm{Taft}}
+\newcommand{\Quiv}{\mathrm{Quiv}}
+\newcommand{\Irr}{\mathrm{Irr}}
+\newcommand{\Stab}{\mathrm{Stab}}
+\newcommand{\Fix}{\mathrm{Fix}}
+\newcommand{\Orb}{\mathrm{Orb}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\CKSU}{\mathrm{CKSU}}
+\newcommand{\STPP}{\mathrm{STPP}}
+\newcommand{\TPP}{\mathrm{TPP}}
+\newcommand{\ab}{\mathrm{ab}}
+\newcommand{\coset}{\mathrm{coset}}
+\newcommand{\mon}{\mathrm{mon}}
+\newcommand{\toric}{\mathrm{toric}}
+\newcommand{\solar}{\mathrm{solar}}
+\newcommand{\gal}{\mathrm{gal}}
+\newcommand{\Bell}{\mathrm{Bell}}
+\newcommand{\UT}{\mathrm{UT}}
+\newcommand{\Heis}{\mathrm{Heis}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\charf}{char}
+
+\begin{document}
+
+\title[Fast Multiplication in Taft Algebras and Wreath Barriers]{Fast Multiplication in Taft Hopf Algebras, Non-Solvable Projective Wreath Constructions, and Fiber-Untwisting Barriers for Group-Theoretic Matrix Multiplication}
+
+\author[Aguentil H.]{Houssem Aguentil}
+\address{Impius-Lab}
+\email{2aghous94@gmail.com}
+\date{November 2026}
+
+\subjclass[2020]{Primary 68Q17, 16T05, 20C15; Secondary 15A69, 20B20, 20D15, 05B10}
+\keywords{Matrix multiplication exponent, Taft Hopf algebras, Alder--Strassen bound, border rank, Koszul flattenings, group-theoretic matrix multiplication, wreath products, Zappa--Sz\'ep factorization, nilpotent $p$-groups, unitriangular groups, slice-rank barriers}
+
+\begin{abstract}
+We investigate two algebraic candidates for fast matrix multiplication that lie outside the scope of previously established slice-rank, nilpotency, quasirandomness, and irreversibility barriers: non-semisimple pointed Taft Hopf algebras and permutational wreath products over unbounded-exponent abelian bases.
+
+First, for the $n^2$-dimensional Taft Hopf algebra $\Taft_n = \langle g, x \mid g^n = 1,\, x^n = 0,\, gx = \omega_n xg\rangle$ over any field $\F$ containing a primitive $n$-th root of unity $\omega_n$, we construct an explicit Fourier-idempotent isomorphism onto a carry-truncated cyclic quiver algebra $\Quiv_n$ and a two-term toric degeneration from $n\times n$ matrix multiplication $\langle n,n,n\rangle$, proving $\underline{R}_{\F}(T_{\Taft_n}) \le \underline{R}_{\F}(\langle n,n,n\rangle)$ and $R_{\F}(T_{\Taft_n}) \le 2 R_{\F}(\langle n,n,n\rangle)$ whenever $|\F^\times| > n$ (giving $O(n^{\omega + o(1)})$ over $\Q(\omega_n)$ or $\C$). At $n=2$ (Sweedler's $4$-dimensional Hopf algebra), we pin the exact border-rank gap $\underline{R}_{\F}(T_{\Taft_2}) = 5 < 6 = R_{\F}(T_{\Taft_2})$ for $\charf(\F)\neq 2$. At $n=3$, we prove symbolically over every field $\F\ni \omega_3$ (including $\F_4$ in characteristic $2$) that $R_{\F}(T_{\Taft_3}) \in \{16,17,18\}$, strictly exceeding the Alder--Strassen lower bound $2\dim A - t = 15$ attained by its untwisted support twin, while unimodular integer Koszul flattenings yield $\underline{R}_{\F}(T_{\Taft_3}) \in [12,17]$ and zero-carry Behrend spheres yield progression-free diagonal capacity $z_c(T_{\Taft_{5^d}}) = \Omega(n^{2\ln 3/\ln 5 - o(1)}) = \Omega(n^{1.3652 - o(1)})$.
+
+Second, turning to generalized Kac--Paljutkin / symmetric wreaths $\Z_n \wr S_m$ and non-solvable projective wreaths $\Z_n \wr_{\PP^1(\F_q)} G_0$ ($G_0 \in \{\PSL(2,q), \PGL(2,q)\}$), we construct a twisted missing-residue triple product family $\langle 2(n-1), n, 2\rangle$ in $\Z_n \wr S_2$ exceeding the algebra's bilinear rank $(7n^2-3n)/2$ for $n\ge 6$, characterize its $s=1$ leg-surjectivity lockout versus central Salem--Spencer lifts, establish a Mackey--Pigeonhole stabilizer-drop law and Bell falling-factorial polynomial formula for $\sum_{\rho\in\Irr(G)} d_\rho^\alpha$, classify Borel--Singer Zappa--Sz\'ep factorizations $\PGL(2,q) = B_q \cdot C_{q+1}$ alongside the complete $501$-subgroup indecomposability of $A_6 \cong \PSL(2,9)$, and prove a dramatic fixed-base separation: at tiny base $n=10$, a single orbit-folded triple in $\Z_{10} \wr_{\PP^1(\F_{23})} \PSL(2,23)$ achieves $\omega_{\CKSU} \le 2.798264 < \log_2 7$ (and $\le 2.771368$ in simple $\Z_{10} \wr \PSL(2,32)$, converging along $q = 2^{2k+1}$ to $\log_8(4000/27) \approx 2.40363226$), whereas the matched symmetric wreath $\Z_{10} \wr S_{24}$ has an empty feasible set across all $\beta \ge 2$.
+
+Third, we prove why this finite-base victory cannot asymptotically beat abelian simultaneous triple products: a Universal Diagonal-Sheet Fiber-Untwisting Theorem bounds $\sum_k (a_k b_k c_k)^\tau \le |G_0|^2 M_\tau(\tilde{A})$ across arbitrary semidirect products $\tilde{A}\rtimes G_0$, collapsing shared-coset Zappa--Sz\'ep and full-$G_0$ orbit-folded constructions to $|G_0|^{\beta-1} M_{\beta/3}^{\STPP}(\tilde{A})$, while regular-orbit dominance on $\PP^1(\F_q)$ forces $P_{G_q}(\beta) \ge (1-\varepsilon_{q,n})|G_0|^{\beta-1} n^{q+1}$ with $\varepsilon_{q,n}\to 0$ uniformly for all $n\ge 2$. Thus $|G_0|^{\beta-1}$ cancels identically along $q + n_q \to \infty$, locking the limiting exponent into $[\omega_{\ab}^{\STPP}, \omega_{\mathrm{puzzle}}^{\CKSU}] \subseteq [2, 2.41)$.
+
+Fourth, we resolve the unbounded-nilpotency $p$-group frontier ($D_{2^k}, Q_{2^k}, SD_{2^k}$, iterated Sylow wreaths $W_k(p)$, and unitriangular matrix groups $\UT(d, \F_p)$). Removing both splitting and kernel-commutativity via a transversal $2$-cocycle twist yields $M_\tau(G) \le |G/H|^2 M_\tau(H)$ for every normal subgroup $H \trianglelefteq G$, telescoping along any subnormal series to $M_\tau(G) \le [G : A]^2 M_\tau(A)$ and hence $M_\tau(G) \le \mu_{\ab}(G)^2 M_\tau(A_{\max})$ for \emph{all} finite nilpotent groups. Combined with a master character-degree recurrence and Alperin index law on $W_k(p)$ and a characteristic-free symplectic proof of Schur's $\lfloor d^2/4\rfloor$ law and Higman--Isaacs polynomials on $\UT(d, \F_p)$, this pinches all $14$ benchmark nilpotent/solvable escape families ($0$ nilpotent survivors), while uncovering three explicit super-$|G|$ twisted $\TPP$ families: $\langle 3p-4, p, p\rangle$ (unique global maximum $\langle 5,3,3\rangle = 45 > 43$ in $\Heis_3$) and Paley $\langle |C|p, p, p\rangle$ (reaching $5|\Heis_{61}|$) in $\Heis_p = \UT(3,\F_p)$, and an anisotropic norm-form $\langle p^3, p^2, p^2\rangle$ of superlinear volume $p^7 = |\UT(4,\F_p)|^{7/6}$ in $\UT(4,\F_p)$.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+% =============================================================================
+
+The exponent of matrix multiplication, $\omega := \inf\{\tau \in \R : R_{\C}(\langle n,n,n\rangle) = O(n^\tau)\}$, governs the asymptotic complexity of fundamental linear-algebraic primitives~\cite{Str69,BCS97,Bla13}. Following Strassen's discovery that $\omega \le \log_2 7 \approx 2.8074$~\cite{Str69}, Bini, Capovani, Romani, and Lotti introduced $\varepsilon$-approximate bilinear algorithms (border rank)~\cite{Bin79}, Sch\"onhage established the asymptotic sum inequality ($\tau$-theorem)~\cite{Sch81}, and Coppersmith and Winograd combined trilinear laser degenerations with Behrend progression-free sets~\cite{SS42,Beh46,CW90}, initiating a refinement line whose current frontier stands near $\omega < 2.371339$~\cite{ADV25}.
+
+In parallel, Cohn and Umans~\cite{CU03} and Cohn, Kleinberg, Szegedy, and Umans~\cite{CKSU05} formulated a group-theoretic framework embedding matrix multiplication tensors into complex group algebras $\C[G] \cong \bigoplus_{\rho \in \Irr(G)} \C^{d_\rho \times d_\rho}$ via subsets satisfying the Triple Product Property ($\TPP$) or Simultaneous Triple Product Property ($\STPP$). Over the past decade, a powerful suite of barrier theorems has ruled out $\omega = 2$ within major subclasses of algebraic and group-theoretic constructions:
+\begin{enumerate}
+  \item \emph{Bounded-exponent abelian and nilpotent groups:} Prior to the slice-rank breakthrough, Alon, Shpilka, and Umans~\cite{ASU13} showed that the $\omega = 2$ conjectures of~\cite{CW90,CKSU05} contradict the Erd\H{o}s--Rado sunflower conjecture; Blasiak, Church, Cohn, Grochow, Naslund, Sawin, and Umans~\cite{BCC17a} then proved unconditionally via Tao's slice-rank method that abelian groups of bounded exponent cannot yield $\omega = 2$ via tricolored sum-free sets, and Blasiak, Church, Cohn, Grochow, and Umans~\cite{BCC17b} extended this barrier to nilpotent groups of bounded exponent (as well as three-Young-subgroup constructions in symmetric groups $S_M$).
+  \item \emph{Fixed-group Cartesian powers:} Sawin~\cite{Saw17} established exponential density decay for multiplicative matchings in $H^r$ for every nontrivial finite group $H$, and Alman and Vassilevska Williams~\cite{AW18} proved that no fixed finite group can yield $\omega = 2$ even under general monomial ($\varepsilon$-valuated) degenerations.
+  \item \emph{Quasirandom and Lie-type matrix groups:} Blasiak, Cohn, Grochow, Pratt, and Umans~\cite{BCG22} excluded finite simple groups of Lie type via Gowers quasirandomness (controlled by the minimal nontrivial representation degree $d_{\min}^*(G)$) and ruled out subgroup $\TPP$ constructions far from being self-normalizing.
+  \item \emph{Irreversibility of intermediate structure tensors:} Christandl, Vrana, and Zuiddam~\cite{CVZ21} introduced the irreversibility invariant $\mathbf{i}(T) \ge 1$, proving $\omega \ge 2\mathbf{i}(T)$ for any intermediate tensor $T$, while Bl\"aser and Lysikov~\cite{BL20} proved irreversibility of generic minimal-border-rank associative algebra tensors.
+\end{enumerate}
+
+When one screens finite-dimensional Hopf algebras, fusion rings~\cite{EGNO15}, and group extensions against all four barrier classes simultaneously, two concrete families survive every published obstruction:
+\begin{itemize}
+  \item \textbf{Non-semisimple pointed Taft Hopf algebras $\Taft_n$}~\cite{Swe69,Taft71} of dimension $n^2$, generated by a group-like element $g$ of order $n$ and a $(1,g)$-skew-primitive nilpotent element $x$ ($x^n = 0$) twisted by $gx = \omega_n xg$. Truncating $x^n = 0$ cuts off a full $n\times n$ matrix algebra (the untwisted cocycle algebra $\C_{\omega_n}[\Z_n \times \Z_n] \cong M_n(\C)$) at nilpotency height $n$, leaving a non-commutative, non-cocommutative Hopf algebra with trivial center whose monomial support coincides with the commutative algebra $\F[x]/(x^n) \otimes \F[\Z_n]$. Prior to this work, neither the asymptotic bilinear complexity of $T_{\Taft_n}$ nor whether its Heisenberg cocycle lowers, preserves, or raises exact tensor rank relative to the Alder--Strassen floor $2\dim A - t = 2n^2 - n$~\cite{AS81} was known.
+  \item \textbf{Permutational wreath products $\Z_n \wr_\Omega G_0 = \Z_n^M \rtimes G_0$} ($|\Omega| = M$) with growing base modulus $n$ or sparse non-solvable top group $G_0 \le \Sym(\Omega)$. For $G_0 = S_m$, $\C[\Z_n \wr S_m]$ is isomorphic as an associative algebra to the generalized Kac--Paljutkin semisimple Hopf algebra $H_{n,m}$~\cite{KacP66,Lomp25,HL25}: at fixed $m \ge 2$ and $n \to \infty$, It\^o's theorem~\cite{Ito51} bounds all irreducible degrees by $d_\rho \le m!$, guaranteeing asymptotic reversibility $\mathbf{i}(T_{\C[\Z_n \wr S_m]}) \to 1$~\cite{CVZ21} while evading~\cite{BCC17a,BCC17b} (non-nilpotent, unbounded exponent), \cite{Saw17,AW18} (not powers of a fixed group), and~\cite{BCG22} ($d_{\min}^* = 1$). Even more intriguingly, in~\cite{CKSU05}'s symmetric wreath $\Z_n \wr S_M$, the factorial order $|S_M| = M!$ inflates $d_{\max}$ to $\sim M!$ and forces astronomically large base modulus $n \sim \exp(\Theta(M\log M))$ before $\sum_\rho d_\rho^\beta$ ceases to swamp $\STPP$ packing volume; replacing $S_M$ by a non-solvable projective-line group $G_0 \in \{\PSL(2,q), \PGL(2,q)\}$ acting on $\Omega = \PP^1(\F_q)$ ($M = q+1$) slashes $|G_0|$ from $M!$ down to $\Theta(M^3)$.
+\end{itemize}
+
+\subsection{Summary of main results}
+This paper resolves both questions completely, establishing fast multiplication and exact small-$n$ rank/border-rank separations for Taft Hopf algebras, proving finite and fixed-base sub-Strassen victories for non-solvable projective wreaths over symmetric wreaths, and proving universal fiber-untwisting and regular-orbit cancellation barriers that govern the asymptotic exponent.
+
+Our first main theorem settles the bilinear complexity and Alder--Strassen separation problem for Taft Hopf algebras.
+
+\begin{introtheorem}[Fast Taft Multiplication and Strict Alder--Strassen Separation; see Theorems~\ref{thm:taft-quiver}, \ref{thm:taft2}, \ref{thm:taft3}, and~\ref{thm:taft-zc}]
+\label{thm:intro-taft}
+Let $n \ge 2$ and let $\F$ be any field containing a primitive $n$-th root of unity $\omega_n$ (so $\charf(\F) \nmid n$).
+\begin{enumerate}
+  \item \emph{(Quiver isomorphism and $O(n^{\omega+o(1)})$ upper bound)} Orthogonal Fourier idempotents of $\F[\Z_n]$ give an explicit $\F$-algebra isomorphism $\Taft_n \cong \Quiv_n$ onto a $\{0,1\}$ carry-truncated cyclic quiver algebra of support size $n^2(n+1)/2$, inducing a two-term toric degeneration $\langle n,n,n\rangle \unrhd_{\toric} T_{\Taft_n}$. Consequently,
+  \[
+    \underline{R}_{\F}(T_{\Taft_n}) \;\le\; \underline{R}_{\F}(\langle n,n,n\rangle),
+    \qquad
+    R_{\F}(T_{\Taft_n}) \;\le\; 2\,R_{\F}(\langle n,n,n\rangle)
+  \]
+  whenever $|\F^\times| > n$ (and unconditionally for $n \in \{2,3,4\}$). Over $\Q(\omega_n)$ or $\C$, multiplication in $\Taft_n$ uses $O(n^{\omega+o(1)})$ bilinear multiplications, versus the Alder--Strassen lower bound $R_{\F}(T_{\Taft_n}) \ge 2n^2 - n$.
+  \item \emph{(Sweedler border-rank gap at $n=2$)} Over every field $\F$ with $\charf(\F) \neq 2$ (including $\Q$), Sweedler's $4$-dimensional Hopf algebra $\Taft_2$ satisfies
+  \[
+    \underline{R}_{\F}(T_{\Taft_2}) \;=\; 5 \;<\; 6 \;=\; R_{\F}(T_{\Taft_2}),
+  \]
+  strictly exceeding the border rank $\underline{R}_{\F}(\F[x]/(x^2)\otimes \F[\Z_2]) = 4$ of its untwisted twin.
+  \item \emph{(Strict Alder--Strassen separation at $n=3$ across all characteristics $\neq 3$)} Over \emph{every} field $\F$ containing $\omega_3$ (including $\Q(\omega_3)$, $\C$, and $\F_4$ in characteristic $2$),
+  \[
+    R_{\F}(T_{\Taft_3}) \;\in\; \{16, 17, 18\}, \qquad
+    \underline{R}_{\F}(T_{\Taft_3}) \;\in\; [12, 17].
+  \]
+  In particular, $R_{\F}(T_{\Taft_3}) \ge 16 > 15 = 2(3^2) - 3 = R_{\F}(\F[x]/(x^3)\otimes \F[\Z_3])$: the non-commutative Heisenberg cocycle strictly increases both exact rank and border rank over its support-identical commutative twin.
+  \item \emph{(Progression-free diagonal capacity)} Exhaustive search pins $z_c(T_{\Taft_n}) = z_c(\Z_n^2) = 2, 4, 6$ for $n = 2, 3, 4$, while base-$5$ zero-carry Euclidean spheres yield $z_c(T_{\Taft_{5^d}}) \ge \lceil 9^d/(8d+1)\rceil = \Omega(n^{2\ln 3/\ln 5 - o(1)}) = \Omega(n^{1.3652 - o(1)})$, strictly exceeding $n$ for all $d \ge 7$ and approaching $n^{2-o(1)}$ along higher Behrend radices.
+\end{enumerate}
+\end{introtheorem}
+
+Our second main theorem establishes the representation-theoretic and subgroup-factorization laws governing symmetric and non-solvable permutational wreath products.
+
+\begin{introtheorem}[Twisted Wreath Amplification, Pigeonhole Stabilizer Drop, and Non-Solvable Zappa--Sz\'ep Factorizations; see Propositions~\ref{prop:kp-twisted}--\ref{prop:kp-lockout} and Theorems~\ref{thm:central-lift}--\ref{thm:zappa-szep}]
+\label{thm:intro-wreath-alg}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Twisted missing-residue $\TPP$, $s=1$ lockout, and central lifts)} In $\Z_n \wr S_2$ ($|G| = 2n^2$, algebra rank $R(T_{\C[\Z_n \wr S_2]}) = (7n^2-3n)/2$), there exists an explicit twisted $\TPP$ of format $\langle 2(n-1), n, 2\rangle$ and volume $4n(n-1)$, exceeding $|G|$ for $n\ge 3$, $2\sqrt{2}\,n^2$ for $n\ge 4$, and $(7n^2-3n)/2$ for $n\ge 6$. Its quotient product $(B_1^{-1}C_1)(C_1^{-1}A_1) = \Z_n \wr S_2$ covers the entire group, locking out any second $\STPP$ block ($s=1$), whereas central $3$-AP-free shifts in $\Z_{qm}\wr_\Omega G_0$ ($q\ge 3$ odd) lift any subgroup $\TPP$ to an $s$-block twisted $\STPP$.
+  \item \emph{(Mackey--Pigeonhole stabilizer drop and Bell polynomial law)} For any faithful action of $G_0$ on $\Omega$ ($|\Omega| = M$), $P_{\Z_n \wr_\Omega G_0}(\alpha) := \sum_{\rho\in\Irr(G)} d_\rho^\alpha$ is an exact degree-$M$ polynomial in $n$ expanded in falling factorials $n_{(r)}$ over $G_0$-orbits of set partitions $\Pi_M$ (e.g., $P_{\Z_n \wr A_5}(3) = 3600 n^5 - 51000 n^3 + 112750 n^2 - 65106 n$). Strict drop $d_{\max}(\Z_n \wr_{\Omega_m} A_m) < |A_m|$ below It\^o's ceiling~\cite{Ito51} holds if and only if $n \le m - 2$ (yielding $d_{\max}(\Z_2 \wr A_5) = 20 < 60$ and a $20.69\times$ reduction in $P_G(3)$ on $\Z_2 \wr A_7$), while sharp $3$-transitivity locks $d_{\max}(\Z_2 \wr_{\PP^1(\F_q)} \PGL(2,q)) = |\PGL(2,q)|/3$ for $q \in \{4,5,7,8,9\}$, with a sharp regular-$2$-coloring phase transition at $q = 9 \to 11$ on $\PSL(2,11)$ versus $\PGL(2,11)$.
+  \item \emph{(Non-solvable Zappa--Sz\'ep dichotomy)} $A_m = A_{m-1}\cdot K$ admits an exact Zappa--Sz\'ep complement $K$ ($A_{m-1}\cap K = \{1\}$, $|K|=m$) if and only if $m \not\equiv 2 \pmod 4$. For every prime power $q \ge 2$, the Borel subgroup $B_q = \Stab_{\PGL(2,q)}(\infty)$ and a regular Singer cycle $C_{q+1}$ give $\PGL(2,q) = B_q \cdot C_{q+1}$, yielding an infinite family of non-abelian simple Zappa--Sz\'ep groups $\PSL(2, 2^k) = B_{2^k}\cdot C_{2^k+1}$ ($k\ge 2$). By contrast, exhaustive enumeration of all $501$ subgroups of $A_6 \cong \PSL(2,9)$ proves that $A_6$ is completely Zappa--Sz\'ep indecomposable.
+\end{enumerate}
+\end{introtheorem}
+
+Our third main theorem demonstrates that replacing $S_M$ by $\PSL(2,q)$ achieves sub-Strassen matrix multiplication exponents at tiny fixed base $n = 10$ where~\cite{CKSU05}'s symmetric wreath $\Z_{10} \wr S_M$ fails completely.
+
+\begin{introtheorem}[Sub-Strassen Projective Wreaths and Fixed-Base Victory Over Symmetric Wreaths; see Theorems~\ref{thm:cw-gadget-crt}, \ref{thm:orbit-folding}, and~\ref{thm:matched-victory}]
+\label{thm:intro-substrassen}
+Fix tiny base modulus $n = 10$ ($q_{\mathrm{CW}} = 8$) via a shifted $B(3)=\{1\}$ Coppersmith--Winograd gadget in $\Z_{q_{\mathrm{CW}}+2}$.
+\begin{enumerate}
+  \item \emph{(Single-$\TPP$ and simple-group sub-Strassen witnesses at $n=10$)} While all $11{,}410$ canonical balanced/near-balanced partitions across $q \in \{4,5,7,8,9\}$ fail full-$G_0$ orbit folding, sparse projective-line actions undergo a phase transition once $|G_0| \ll \binom{2k}{k}$: in $\Z_{10} \wr_{\PP^1(\F_{23})} \PSL(2,23)$ ($M=24$, $|G_0|=6{,}072$), a \emph{single} orbit-folded $\TPP$ ($s_0 = 1$) achieves
+  \[
+    \omega_{\CKSU} \;\le\; \frac{24\ln 10 - \ln 6072}{8\ln 8} \;\le\; 2.798264 \;<\; \frac{14}{5} \;<\; \log_2 7,
+  \]
+  and in simple $\Z_{10} \wr_{\PP^1(\F_{32})} \PSL(2,32)$ ($M=33$, $|G_0|=32{,}736$), $s_0 = 9$ disjoint folded orbits ($294{,}624$ puzzle rows) achieve $\omega_{\CKSU} \le 2.771368 < \frac{111}{40} < \log_2 7$ (supplemented by Chinese Remainder + Zappa--Sz\'ep $r=1$ sub-Strassen witnesses on $\PSL(2,4)\cong A_5$, $\PSL(2,7)$, and $\PSL(2,8)$).
+  \item \emph{(Matched-$(10,24)$ emptiness of $\Z_{10} \wr S_{24}$ and fixed-base $2.40363226$ limit)} In the matched symmetric wreath $\Z_{10} \wr S_{24}$, $d_{\max} = 283{,}698{,}400{,}426{,}721{,}280{,}000 \approx 2.837 \times 10^{20}$, and every $(8,8,8)$ puzzle twisted by $S_{24}$ satisfies $L_{\mathrm{sym}}(\beta) < d_{\max}^\beta < P_{\Z_{10}\wr S_{24}}(\beta)$ for \emph{all} $\beta \in [2,\infty)$ (empty feasible set). Furthermore, along $q_k = 2^{2k+1}$ at fixed $n = 10$, $\omega_{\CKSU}(\Z_{10} \wr_{\PP^1(\F_{q_k})} \PSL(2, q_k))$ converges to $\log_8(4000/27) \approx 2.40363226$, matching Display~(9) of Coppersmith--Winograd~\cite{CW90}.
+\end{enumerate}
+\end{introtheorem}
+
+Finally, our fourth main theorem explains why neither bounded-index symmetric wreaths nor unbounded-index projective-line Zappa--Sz\'ep / orbit-folded constructions can push the asymptotic exponent strictly below pure abelian group algebras.
+
+\begin{introtheorem}[Universal Diagonal-Sheet Fiber Untwisting and Regular-Orbit Cancellation Barrier; see Theorems~\ref{thm:coset-untwist}, \ref{thm:diag-sheet}, and~\ref{thm:reg-orbit-barrier}]
+\label{thm:intro-barrier}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Bounded-index normal-abelian barrier)} For every finite group extension $1 \to \tilde{A} \to \mathcal{G} \to \tilde{Q} \to 1$ with $\tilde{A}$ abelian normal (splitting not required), every monomial ($\varepsilon$-valuated) degeneration $T_{\C[\mathcal{G}]} \unrhd_{\mon} \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$ restricts on every coset triple $(x,y,z) \in \tilde{Q}^3$ to a pure-abelian monomial degeneration of $T_{\C[\tilde{A}]}$, capping single-piece volume at $abc \le |\tilde{Q}|^3 |\tilde{A}|$. A uniform Two-Scale Fiber Split proves that if pure finite abelian groups cannot reach $\omega = 2$ via monomial degenerations, then no sequence $(\Z_{n_j} \wr S_m)^{r_j}$ ($m$ fixed, $n_j \to \infty$, arbitrary $r_j \ge 1$) can yield $\omega = 2$ against any exponential rank bound $C_0^{r_j}|\mathcal{G}_j|$ ($C_0 > 1$).
+  \item \emph{(Universal diagonal-sheet untwisting with sharp $|G_0|^2$ factor)} For any finite semidirect product $G = \tilde{A} \rtimes G_0$ with $\tilde{A}$ abelian, partitioning $G_0^3 = \bigsqcup_{(u,v)\in G_0^2} \mathcal{S}_{u,v}$ into $|G_0|^2$ right-translated diagonal sheets $\mathcal{S}_{u,v} = \{(x, xu, xuv) : x \in G_0\}$ untwists each sheet simultaneously onto a $(\le K|G_0|)$-block pure-abelian $\STPP$ (resp.\ monomial degeneration) in $\tilde{A}$, proving for all $\tau \in [2/3, 1]$:
+  \[
+    \sum_{k=1}^K (a_k b_k c_k)^\tau \;\le\; |G_0|^2 \, M_\tau^{\STPP}(\tilde{A})
+    \qquad \bigl(\text{and }\le |G_0|^2 \, M_\tau(\tilde{A})\text{ for monomial degenerations}\bigr)
+  \]
+  (where the exponent $2$ on $|G_0|^2$ is sharp, witnessed by $48 > 2^1 \cdot 16$ in $\Z_4 \wr S_2$). For every shared-coset Zappa--Sz\'ep ($\theta \le 3/2$) and full-$G_0$ orbit-folded ($\theta = 3$) $\STPP$, single-sheet evaluation collapses this to $L_G(\beta) \le |G_0|^{\beta-1} M_{\beta/3}^{\STPP}(\tilde{A})$.
+  \item \emph{(Regular-orbit cancellation on $\PP^1(\F_q)$)} Every $1 \neq g \in \PGL(2,q)$ fixes at most $2$ points of $\PP^1(\F_q)$ and has at most $\lfloor(q+3)/2\rfloor$ cycles, forcing at least $(1 - \varepsilon_{q,n}) n^{q+1}$ characters of $\Z_n^{q+1}$ to have trivial stabilizer in $G_0(q) \in \{\PSL(2,q), \PGL(2,q)\}$, where $\varepsilon_{q,n} \le (|G_0(q)| - 1) n^{-\lceil(q-1)/2\rceil} \to 0$ uniformly across all $n \ge 2$ ($\varepsilon_{q,2} < 1/2$ for $q \ge 32$ on $\PGL$ and $q \ge 31$ on $\PSL$). Hence $P_{G_q}(\beta) \ge (1-\varepsilon_{q,n})|G_0(q)|^{\beta-1} n^{q+1}$, cancelling $|G_0(q)|^{\beta-1}$ identically; combined with Two-Stratum Amplification along $q + n_q \to \infty$,
+  \[
+    \omega_{\ab}^{\STPP} \;\le\; \liminf_{q + n_q \to \infty} \omega_{\CKSU}^{\mathrm{ZS/fold}}\!\left(\Z_{n_q} \wr_{\PP^1(\F_q)} G_0(q)\right) \;\le\; \omega_{\mathrm{puzzle}}^{\CKSU} \;<\; 2.41.
+  \]
+\end{enumerate}
+\end{introtheorem}
+
+Our fifth main theorem resolves the remaining nilpotent $p$-group frontier (unbounded-nilpotency maximal-class $2$-groups, iterated Sylow wreath towers $W_k(p)$, and unitriangular matrix groups $\UT(d,\F_p)$ as $d \to \infty$, which evade both bounded-exponent slice-rank barriers~\cite{BCC17b} and bounded-index normal-abelian reduction), establishing an iterated subnormal untwisting barrier alongside three new super-$|G|$ non-abelian $\TPP$ families.
+
+\begin{introtheorem}[Nilpotent $p$-Groups, Unitriangular $\TPP$s, and Subnormal Pinch; see Section~\ref{sec:nilpotent}]
+\label{thm:intro-nilpotent}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Maximal-class $2$-groups and cohomology-free non-split sheet untwisting)} Every maximal-class $2$-group $G$ of order $2^k$ ($D_{2^k}, Q_{2^k}$ for $k \ge 3$; $SD_{2^k}$ for $k \ge 4$) satisfies $P_G(\alpha) = 4 + (2^{k-2} - 1)2^\alpha$, with an order-$16$ isospectral $\TPP$ split between $D_{16}$ ($20 > 16$, uniquely $\langle 5,2,2\rangle$) and $Q_{16}, SD_{16}$ ($16$). For \emph{any} (not necessarily normal) abelian $A \le G$, $\sum_k (a_k b_k c_k)^\tau \le [G : A]^3 M_\tau(A)$; for \emph{any} (possibly non-split, non-abelian) normal subgroup $H \trianglelefteq G$, twisting by the transversal $2$-cocycle $\lambda(x, u) = g_{xu}(g_x g_u)^{-1} \in H$ proves $\sum_k (a_k b_k c_k)^\tau \le |G/H|^2 M_\tau(H)$, barring all bounded-abelian-index powers $(D_{2^k})^{r_k}, (Q_{2^k})^{r_k}, (SD_{2^k})^{r_k}$ from $\omega = 2$ against $C_0^{r_k}|G_k|^{r_k}$ ($C_0 > 1$) regardless of $\mathrm{cl}(G_k) = k - 1 \to \infty$.
+  \item \emph{(Sylow wreath towers $W_k(p)$, unitriangular $\UT(d,\F_p)$, and super-$|G|$ $\TPP$s)} On $W_k(p) = W_{k-1}(p) \wr \Z_p$, $P_{W_k(p)}(\alpha) = p^{\alpha-1} P_{W_{k-1}(p)}(\alpha)^p + (p - p^{\alpha-1})P_{W_{k-1}(p)}(p\alpha)$ (with $d_{\max}(W_k(2)) = \frac{1}{4}|W_{k-1}(2)|$ for $k \ge 3$ vs.\ $d_{\max}(W_k(p)) = |W_{k-1}(p)|$ for $p \ge 3$), $\mu_{\ab}(W_k(p)) = |W_{k-1}(p)|$, and $k(W_k(2)) < 2^{2^{k-1}}$, $k(W_k(3)) < 3^{7\cdot 3^{k-3}}$. On $\UT(d,\F_p)$ ($d \ge 2$, $p \ge 2$), $|A_{\max}| = p^{\lfloor d^2/4\rfloor}$ and $d_{\max} = \iota_{\ab} = \mu_{\ab} = p^{\lfloor(d-1)^2/4\rfloor}$ (with closed-form $P_{\UT(d,\F_p)}(\alpha)$ for $d = 3, 4, 5$). While subgroup $\TPP$s in $\Heis_p = \UT(3,\F_p)$ cap at $p^3$, we construct: (i) $\langle 3p-4, p, p\rangle$ in $\Heis_p$ for all odd $p \ge 3$ (unique global maximum $\langle 5,3,3\rangle = 45 > 43$ across all $89$ shapes of $\Heis_3$); (ii) Paley-clique $\langle |C|p, p, p\rangle$ in $\Heis_p$ for $p \equiv 1 \pmod 4$ (reaching $5|\Heis_{61}| = 1{,}134{,}905$, unbounded $V/|G|$); and (iii) an anisotropic norm-form $\langle p^3, p^2, p^2\rangle$ in $\UT(4,\F_p)$ of superlinear volume $p^7 = |\UT(4,\F_p)|^{7/6}$ for all primes $p \ge 2$.
+  \item \emph{(Iterated subnormal untwisting and $14$-family nilpotent pinch)} Along \emph{any} subnormal series $1 = G_0 \trianglelefteq G_1 \trianglelefteq \dots \trianglelefteq G_r = G$ with $G_1 = A$ abelian, $\sum_k (a_k b_k c_k)^\tau \le [G : A]^2 M_\tau(A)$ (sharp exponent $2$); hence \emph{every} finite nilpotent group satisfies $M_\tau(G) \le \mu_{\ab}(G)^2 M_\tau(A_{\max})$. Together with Witt index decay $\theta_{\ab}(F_{m,c,p}) \to 0$ on fixed-rank free nilpotent towers and irreversibility when $\limsup \theta_{\ab}^{\mathrm{sub}}(G_\nu) > 0$, all $14$ benchmark nilpotent/solvable candidate families are pinched ($5 + 7 + 2 = 14$, $0$ nilpotent survivors).
+\end{enumerate}
+\end{introtheorem}
+
+\subsection{Reproducibility and standalone verification}
+Every algebraic identity, integer Koszul minor, symbolic polynomial elimination, group character table, subgroup lattice, nilpotent or unitriangular census, and rational $\STPP$ threshold reported in this paper is independently verified by the companion zero-dependency Python~3.12 script \texttt{verify\_\allowbreak paper3.py}, which uses only the Python standard library, executes all $12$ verification suites in under $30$ seconds, and catches $24/24$ adversarial self-test mutations.
+
+% =============================================================================
+\section{Preliminaries and Algebraic Framework}
+\label{sec:prelim}
+% =============================================================================
+
+\subsection{Bilinear rank, border rank, and Koszul flattenings}
+Let $\F$ be an arbitrary field and let $U, V, W$ be finite-dimensional $\F$-vector spaces. The \emph{tensor rank} $R_{\F}(T)$ of a $3$-tensor $T \in U \otimes V \otimes W$ is the smallest integer $r \ge 0$ such that $T = \sum_{\ell=1}^r u_\ell \otimes v_\ell \otimes w_\ell$ for vectors $u_\ell \in U$, $v_\ell \in V$, $w_\ell \in W$. For a finite-dimensional associative $\F$-algebra $A$ with basis $\{b_1,\dots,b_d\}$ and multiplication $b_i b_j = \sum_{k=1}^d \gamma_{i,j}^k b_k$, its \emph{structure tensor} is $T_A = \sum_{i,j,k} \gamma_{i,j}^k e_i \otimes e_j \otimes e_k \in \F^d \otimes \F^d \otimes \F^d$ (identifying bilinear maps $A\times A \to A$ with $A^* \otimes A^* \otimes A$ in dual coordinates). For $a, b, c \ge 1$, the matrix multiplication tensor $\langle a, b, c\rangle \in \F^{ab} \otimes \F^{bc} \otimes \F^{ca}$ is given in cyclic trace coordinates by
+\[
+  \langle a, b, c\rangle \;=\; \sum_{i=0}^{a-1} \sum_{j=0}^{b-1} \sum_{k=0}^{c-1} E_{i,j} \otimes E_{j,k} \otimes E_{k,i},
+\]
+and the direct sum of tensors is denoted $T_1 \oplus T_2$.
+
+To work uniformly over arbitrary fields (including finite fields and positive characteristic), we adopt the standard formal-power-series definition of \emph{border rank}~\cite{Bin79,Sch81,BCS97,Bla13}: $\underline{R}_{\F}(T)$ is the smallest integer $r \ge 0$ for which there exist an integer approximation degree $h \ge 0$ and polynomial vectors $u_\ell(\varepsilon) \in U[\varepsilon]$, $v_\ell(\varepsilon) \in V[\varepsilon]$, $w_\ell(\varepsilon) \in W[\varepsilon]$ ($\ell = 1,\dots,r$) over the polynomial ring $\F[\varepsilon]$ satisfying
+\begin{equation}\label{eq:border-rank-def}
+  \sum_{\ell=1}^r u_\ell(\varepsilon) \otimes v_\ell(\varepsilon) \otimes w_\ell(\varepsilon) \;=\; \varepsilon^h T \;+\; \varepsilon^{h+1} R(\varepsilon)
+  \qquad \text{in } (U \otimes V \otimes W)[\varepsilon].
+\end{equation}
+Over $\C$, \eqref{eq:border-rank-def} coincides with the closure of the set of rank-$\le r$ tensors in the Euclidean and Zariski topologies~\cite[Theorem~20.24]{BCS97}. More generally, we write $S \unrhd_{\F} T$ ($T$ is a \emph{degeneration} of $S$ over $\F$) if there exist $\F((\varepsilon))$-linear maps $A(\varepsilon), B(\varepsilon), C(\varepsilon)$ such that $(A(\varepsilon)\otimes B(\varepsilon)\otimes C(\varepsilon))(S) \in T + \varepsilon (U\otimes V\otimes W)[[\varepsilon]]$; when $A(\varepsilon), B(\varepsilon), C(\varepsilon)$ act diagonally in fixed bases via powers $\varepsilon^{U_i}, \varepsilon^{V_j}, \varepsilon^{W_k}$ ($U_i, V_j, W_k \in \Z$), we call the degeneration \emph{toric} and write $S \unrhd_{\toric} T$. Clearly $S \unrhd_{\F} T$ implies $\underline{R}_{\F}(T) \le \underline{R}_{\F}(S)$.
+
+Following Landsberg and Ottaviani~\cite{LO15,Lan17}, for $T = \sum_{u,v,w} T_{u,v,w} e_u \otimes e_v \otimes e_w \in \F^d \otimes \F^d \otimes \F^d$ and any exterior degree $1 \le p \le d - 2$, the \emph{$p$-th Koszul flattening} on the first factor is the linear map
+\[
+  K_p(T) \colon \Lambda^p(\F^d)^* \otimes \F^d \;\longrightarrow\; \Lambda^{p+1}(\F^d)^* \otimes \F^d,
+  \qquad
+  \xi \otimes e_v \;\longmapsto\; \sum_{u=0}^{d-1}\sum_{w=0}^{d-1} T_{u,v,w} \, (e_u^* \wedge \xi) \otimes e_w.
+\]
+For any simple tensor $T_1 = \alpha \otimes \beta \otimes \gamma$, the wedge map $\xi \mapsto \alpha \wedge \xi$ on $\Lambda^p(\F^d)^*$ has image of dimension $\binom{d-1}{p}$ whenever $\alpha \neq 0$, and $\beta \otimes \gamma \colon \F^d \to \F^d$ has rank at most $1$; hence $\rk_{\F} K_p(T_1) \le \binom{d-1}{p}$. By subadditivity of matrix rank over the rational function field $\F(\varepsilon)$ applied to~\eqref{eq:border-rank-def} divided by $\varepsilon^h$ (since a minor of $K_p(T)$ that is nonzero over $\F$ evaluates on $K_p(T + \varepsilon R(\varepsilon))$ to a polynomial with nonzero constant term, hence nonzero in $\F(\varepsilon)$), we obtain the characteristic-free lower bound:
+
+\begin{lemma}[Characteristic-free Koszul border-rank bound~\cite{LO15,Lan17}]
+\label{lem:koszul-unimodular}
+Let $T \in \Z^d \otimes \Z^d \otimes \Z^d$ be an integer $3$-tensor and $1 \le p \le d-2$. If the integer matrix $K_p(T)$ possesses an $m \times m$ minor of determinant $\pm 1$ in $\Z$, then for \emph{every} field $\K$ of arbitrary characteristic, $\rk_{\K} K_p(T) \ge m$ and
+\[
+  \underline{R}_{\K}(T) \;\ge\; \left\lceil \frac{m}{\binom{d-1}{p}} \right\rceil.
+\]
+\end{lemma}
+
+\subsection{Asymptotic reversibility and single-copy matrix-content caps}
+For a concise tensor $T$ over $\C$, let $\widetilde{R}(T) := \lim_{N\to\infty} \underline{R}_{\C}(T^{\otimes N})^{1/N}$ denote its asymptotic rank and $\widetilde{Q}(T) := \lim_{N\to\infty} \underline{Q}_{\C}(T^{\otimes N})^{1/N}$ its asymptotic subrank, where $\underline{Q}_{\C}(S) := \max\{r : S \unrhd_{\C} \Delta_r\}$ for the unit tensor $\Delta_r = \sum_{i=1}^r e_i^{\otimes 3}$. Christandl, Vrana, and Zuiddam~\cite{CVZ21} defined the \emph{irreversibility} of $T$ (with $\widetilde{Q}(T) > 1$) by
+\[
+  \mathbf{i}(T) \;:=\; \frac{\log_2 \widetilde{R}(T)}{\log_2 \widetilde{Q}(T)} \;\ge\; 1,
+\]
+proving that any reduction routing through $T$ achieves at best $\omega \ge 2\mathbf{i}(T)$~\cite[Theorem~17]{CVZ21}. While a \emph{fixed} finite non-abelian group $G$ has $\C[G] \cong \bigoplus_{\rho\in\Irr(G)} M_{d_\rho}(\C)$ and $\mathbf{i}(T_{\C[G]}) = (\log_2 \sum_\rho d_\rho^\omega)/(\log_2 |G|) > 1$ whenever $\omega > 2$ and $d_{\max}(G) := \max_\rho d_\rho \ge 2$, growing sequences of semisimple algebras with subpolynomial block dimensions evade the irreversibility barrier asymptotically, while simultaneously failing to carry large matrix blocks at the single-copy level:
+
+\begin{proposition}[Bounded-block asymptotic reversibility vs.\ single-copy cap]
+\label{prop:reversibility-and-cap}
+\leavevmode
+\begin{enumerate}
+  \item Let $\{A_\nu\}_{\nu\ge 1}$ be a sequence of finite-dimensional semisimple $\C$-algebras with Wedderburn decompositions $A_\nu \cong \bigoplus_{i=1}^{k_\nu} M_{d_{\nu,i}}(\C)$, $\dim A_\nu = \sum_i d_{\nu,i}^2 \to \infty$, and $d_{\nu,\max} := \max_i d_{\nu,i}$. Then
+  \[
+    1 \;\le\; \mathbf{i}(T_{A_\nu}) \;\le\; 1 + (\omega - 2)\,\frac{\log d_{\nu,\max}}{\log \dim A_\nu},
+  \]
+  so $\mathbf{i}(T_{A_\nu}) \to 1$ whenever $d_{\nu,\max} = (\dim A_\nu)^{o(1)}$.
+  \item If a fusion category $\mathcal{C}$ has commutative Grothendieck ring $K_0(\mathcal{C})$ (in particular if $\mathcal{C}$ is braided, or pointed over an abelian group~\cite{EGNO15}), then $K_0(\mathcal{C})\otimes_{\Z}\C \cong \C^{\rk(\mathcal{C})}$ is gauge-equivalent to $\Delta_{\rk(\mathcal{C})}$, which has $\mathbf{i} = 1$ but admits no degeneration onto $\langle a,b,c\rangle$ with $\min(a,b) \ge 2$.
+  \item For \emph{every} finite-dimensional algebra $A$ with $\dim_{\C} A > 1$, any single-copy degeneration $T_A \unrhd_{\C} \langle m,m,m\rangle$ satisfies $m^2 \le \dim_{\C} A$, i.e., $m \le \sqrt{\dim_{\C} A} < (\dim_{\C} A)^{2/3}$; moreover, in the Wedderburn matrix-unit basis of $A \cong \bigoplus_{i=1}^k M_{d_i}(\C)$, every single-piece monomial degeneration $\bigoplus_i \langle d_i,d_i,d_i\rangle \unrhd_{\mon} \langle a,b,c\rangle$ ($a,b,c \ge 1$) lies inside a single summand $i^*$ and satisfies $abc \le d_{\max}^3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), subadditivity of $\widetilde{R}$ under direct sums gives $\widetilde{R}(T_{A_\nu}) \le \sum_i \widetilde{R}(\langle d_{\nu,i}, d_{\nu,i}, d_{\nu,i}\rangle) = \sum_i d_{\nu,i}^\omega \le d_{\nu,\max}^{\omega - 2} \sum_i d_{\nu,i}^2 = d_{\nu,\max}^{\omega-2} \dim A_\nu$. Conversely, on each summand $\langle D_{\mathbf{i}}, D_{\mathbf{i}}, D_{\mathbf{i}}\rangle$ ($D_{\mathbf{i}} = \prod_{r=1}^N d_{\nu,i_r}$) of $T_{A_\nu}^{\otimes N}$, restricting to $u+v, v+w, w+u \le S := D_{\mathbf{i}}-1$ with toric weights $U(u,v) = u^2+2uv-2Su$, $V(v,w) = v^2+2vw-2Sv$, $W(w,u) = w^2+2wu-2Sw+S^2$ yields $U+V+W = (u+v+w-S)^2 \ge 0$, isolating $\Delta_{D_{\mathbf{i}}(D_{\mathbf{i}}+1)/2}$ across disjoint blocks for total size $\sum_{\mathbf{i}} D_{\mathbf{i}}(D_{\mathbf{i}}+1)/2 \ge \frac{1}{2}(\dim A_\nu)^N$; hence $\widetilde{Q}(T_{A_\nu}) = \dim A_\nu$ (cf.~\cite[Proposition~15.26]{BCS97}, \cite{CVZ21}), and taking logarithms yields the inequality. Part (2) follows from Lusztig's semisimplicity theorem for complexified multifusion rings~\cite[Corollary~3.7.7]{EGNO15}: a commutative semisimple $\C$-algebra diagonalizes to $\Delta_r$, whose support in the idempotent basis lies on $\{(i,i,i)\}$, so every restriction has flattening rank equal to support size and cannot realize $\langle 2,2,1\rangle$. For (3), lower semicontinuity of flattening rank under $T_A \unrhd_{\C} \langle m,m,m\rangle$ gives $m^2 \le \dim_{\C} A$, while in $\bigoplus_i \langle d_i,d_i,d_i\rangle$ any matched triple $(\alpha(r,s),\beta(s,t),\gamma(t,r))$ belongs to one summand $i^* = i(\alpha(r,s)) = i(\beta(s,t)) = i(\gamma(t,r))$ independent of $(r,s,t)$, capping $ab, bc, ca \le d_{i^*}^2$ and $abc \le d_{\max}^3$.
+\end{proof}
+
+Proposition~\ref{prop:reversibility-and-cap} explains why group-theoretic and Hopf-algebraic approaches to matrix multiplication must operate either on \emph{non-semisimple} algebras (Section~\ref{sec:taft}) or via \emph{Fourier-mixed group-basis subset constructions and tensor powers} (Sections~\ref{sec:wreath-alg}--\ref{sec:nilpotent}).
+
+\subsection{The Cohn--Umans / CKSU framework and monomial degenerations}
+Let $G$ be a finite group with structure tensor $T_{\C[G]} = \sum_{gh\ell = 1_G} e_g \otimes e_h \otimes e_\ell$ in the group basis.
+
+\begin{definition}[Simultaneous Triple Product Property~\cite{CU03,CKSU05}]
+\label{def:stpp}
+Nonempty subset triples $\{(A_k, B_k, C_k)\}_{k=1}^K$ of a finite group $G$ satisfy the \emph{Simultaneous Triple Product Property} ($\STPP$; simply the \emph{Triple Product Property}, $\TPP$, when $K=1$) if for all $k_1, k_2, k_3 \in \{1,\dots,K\}$ and all $a_1 \in A_{k_1}$, $b_1 \in B_{k_1}$, $b_2 \in B_{k_2}$, $c_2 \in C_{k_2}$, $c_3 \in C_{k_3}$, $a_3 \in A_{k_3}$,
+\begin{equation}\label{eq:stpp-cond}
+  (a_1^{-1} b_1)(b_2^{-1} c_2)(c_3^{-1} a_3) \;=\; 1_G
+  \quad\Longleftrightarrow\quad
+  k_1 = k_2 = k_3 \;\;\text{and}\;\; a_1 = a_3,\; b_1 = b_2,\; c_2 = c_3.
+\end{equation}
+\end{definition}
+
+Note that taking $(k_2, b_2, c_2) = (k_1, b_1, c_1)$ and $(k_3, c_3, a_3) = (k_1, c_1, a_1)$ in~\eqref{eq:stpp-cond} forces intra-leg difference injectivity: the maps $(k, a, b) \mapsto a^{-1}b \in G$, $(k, b, c) \mapsto b^{-1}c \in G$, and $(k, c, a) \mapsto c^{-1}a \in G$ are injective on $\bigsqcup_{k=1}^K (A_k \times B_k)$, $\bigsqcup_{k=1}^K (B_k \times C_k)$, and $\bigsqcup_{k=1}^K (C_k \times A_k)$, respectively. Selecting those three disjoint subsets of $G$ zeroes out $T_{\C[G]}$ directly onto $\bigoplus_{k=1}^K \langle |A_k|, |B_k|, |C_k|\rangle$. Combining Wedderburn's isomorphism $\C[G] \cong \bigoplus_{\rho \in \Irr(G)} M_{d_\rho}(\C)$ with Sch\"onhage's asymptotic sum inequality~\cite{Sch81} yields the fundamental theorem of Cohn, Kleinberg, Szegedy, and Umans:
+
+\begin{theorem}[CKSU $\STPP$ inequality~\cite{CKSU05}]
+\label{thm:cksu}
+If a finite group $G$ admits an $\STPP$ family $\{(A_k, B_k, C_k)\}_{k=1}^K$ with $\max_k |A_k||B_k||C_k| > 1$, then the matrix multiplication exponent $\omega$ satisfies
+\begin{equation}\label{eq:cksu-ineq}
+  \sum_{k=1}^K \bigl(|A_k|\,|B_k|\,|C_k|\bigr)^{\omega / 3}
+  \;\le\;
+  P_G(\omega) \;:=\; \sum_{\rho \in \Irr(G)} d_\rho^\omega.
+\end{equation}
+\end{theorem}
+
+More generally, Alman and Vassilevska Williams~\cite{AW18} defined a \emph{monomial} (or \emph{Galactic}) degeneration $T_{\C[\mathcal{G}]} \unrhd_{\mon} \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$ as one in which the three leg maps have at most one nonzero entry $\lambda \varepsilon^u + O(\varepsilon^{u+1})$ ($\lambda \in \C^\times, u \in \Z$) per row and column. Because distinct group elements cannot cancel on any target coordinate, a monomial degeneration is equivalently specified by disjoint index blocks $I_k = A_k \times B_k$, $J_k = B_k \times C_k$, $P_k = C_k \times A_k$ ($|A_k|=a_k, |B_k|=b_k, |C_k|=c_k$), injective maps $\alpha \colon \bigsqcup_k I_k \hookrightarrow \mathcal{G}$, $\beta \colon \bigsqcup_k J_k \hookrightarrow \mathcal{G}$, $\gamma \colon \bigsqcup_k P_k \hookrightarrow \mathcal{G}$, and integer valuations $u, v, w \in \Z$ satisfying:
+\begin{enumerate}
+  \item $\alpha_k(i,j)\beta_k(j,p)\gamma_k(p,i) = 1_{\mathcal{G}}$ and $u_k(i,j) + v_k(j,p) + w_k(p,i) = 0$ for all $k$ and $(i,j,p) \in A_k\times B_k\times C_k$;
+  \item $u(\tilde{\imath}) + v(\tilde{\jmath}) + w(\tilde{p}) \ge 1$ for every non-matched triple $(\tilde{\imath}, \tilde{\jmath}, \tilde{p})$ with $\alpha(\tilde{\imath})\beta(\tilde{\jmath})\gamma(\tilde{p}) = 1_{\mathcal{G}}$.
+\end{enumerate}
+Setting $u \equiv v \equiv w \equiv 0$ recovers zeroing-out (combinatorial or \emph{Solar}~\cite{AW18}) restrictions, which coincide with $\STPP$ families up to basepoint normalization (Theorem~\ref{thm:coset-untwist}(1)). When $a_k = b_k = c_k = 1$ for all $k = 1,\dots,M$, a combinatorial restriction of $T_{\C[\mathcal{G}]}$ onto $\Delta_M$ is a \emph{tricolored sum-free} (or multiplicative matching) set $\{(a_i, b_i, c_i)\}_{i=1}^M \subseteq \mathcal{G}^3$ satisfying $a_i b_j c_k = 1_{\mathcal{G}} \iff i = j = k$; we denote its maximum size on a structure tensor $T_A$ (in its defining basis) by $z_c(T_A)$ (and $z_{\solar}(G)$ vs.\ $z_{\gal}(G)$ on groups).
+
+% =============================================================================
+\section{Fast Multiplication and Exact Rank Separations in Taft Hopf Algebras}
+\label{sec:taft}
+% =============================================================================
+
+\subsection{Presentation, Fourier--quiver isomorphism, and \texorpdfstring{$O(n^{\omega+o(1)})$}{O(n\^{}(omega+o(1)))} complexity}
+Let $n \ge 2$ be an integer and let $\F$ be a field containing a primitive $n$-th root of unity $\omega_n \in \F^\times$ (which forces $\charf(\F) \nmid n$). Introduced by Sweedler~\cite{Swe69} for $n=2$ and Taft~\cite{Taft71} for general $n \ge 2$, the \emph{Taft Hopf algebra} $\Taft_n$ over $\F$ is the $n^2$-dimensional associative unital $\F$-algebra generated by $g$ and $x$ subject to the relations
+\begin{equation}\label{eq:taft-pres}
+  g^n \;=\; 1, \qquad x^n \;=\; 0, \qquad g x \;=\; \omega_n x g,
+\end{equation}
+equipped with coproduct $\Delta(g) = g \otimes g$, $\Delta(x) = 1 \otimes x + x \otimes g$, counit $\varepsilon(g) = 1$, $\varepsilon(x) = 0$, and antipode $S(g) = g^{-1}$, $S(x) = -x g^{-1}$. Because $S^2(x) = -S(g^{-1})S(x) = g(x g^{-1}) = \omega_n x$, the antipode $S$ has exact order $2n$ (\texttt{Check~1} of \texttt{verify\_paper3.py}).
+
+In the monomial basis $\{g^i x^j : 0 \le i, j < n\}$, multiplication takes the twisted form
+\[
+  (g^i x^j)(g^k x^\ell) \;=\;
+  \begin{cases}
+    \omega_n^{-jk} \, g^{(i+k)\bmod n} x^{j+\ell}, & \text{if } j + \ell < n,\\
+    0, & \text{if } j + \ell \ge n.
+  \end{cases}
+\]
+Set $t_n := T_{\F[x]/(x^n)}$. Because $\omega_n^{-jk} \neq 0$ whenever $j+\ell < n$, the support of $T_{\Taft_n}$ in the $\{g^i x^j\}$ basis is \emph{identically} $\supp(t_n) \times \supp(T_{\F[\Z_n]})$, so monomial support-based invariants in this basis cannot distinguish $\Taft_n$ from its commutative untwisted twin $\F[x]/(x^n) \otimes \F[\Z_n]$. Algebraically, however, the cocycle $\omega_n^{-jk}$ is profound: $\dim_{\F} Z(\Taft_n) = 1$ (trivial center, since $g(g^i x^j)g^{-1} = \omega_n^j g^i x^j$ forces $j=0$ and $x(\sum_i c_i g^i) = \sum_i c_i \omega_n^{-i} g^i x$ forces $i=0$), and dropping the nilpotency relation $x^n = 0$ (replacing it by $x^n = 1$) yields the simple twisted group algebra $\F_{\omega_n}[\Z_n \times \Z_n] \cong M_n(\F)$. Its Jacobson radical $J(\Taft_n) = (\Taft_n) x$ has dimension $n^2 - n$, with split commutative quotient $\Taft_n / J(\Taft_n) \cong \F[\Z_n] \cong \F^n$.
+
+Our first theorem diagonalizes the $\Z_n$-grading via Fourier idempotents to exhibit $\Taft_n$ as a carry-truncated cyclic quiver algebra and deduce $O(n^{\omega+o(1)})$ multiplication.
+
+\begin{theorem}[Fourier--quiver isomorphism and two-term matrix reduction]
+\label{thm:taft-quiver}
+Let $n \ge 2$ and let $\F$ be any field containing a primitive $n$-th root of unity $\omega_n$ ($\charf(\F) \nmid n$).
+\begin{enumerate}
+  \item \emph{(Quiver path presentation)} Let $e_s := \frac{1}{n}\sum_{i=0}^{n-1} \omega_n^{-si} g^i$ ($s \in \Z_n$) be the orthogonal primitive idempotents of $\F[\Z_n]$, and set $p_{s,j} := e_s x^j$ ($s \in \Z_n$, $0 \le j < n$). Then $\{p_{s,j}\}$ is an $\F$-basis of $\Taft_n$ in which multiplication is the $\{0,1\}$ carry-truncated cyclic quiver algebra $\Quiv_n$:
+  \begin{equation}\label{eq:quiv-mult}
+    p_{s,j} \cdot p_{t,\ell} \;=\; \delta_{t,\,(s-j)\bmod n} \cdot \mathbf{1}_{\{j+\ell < n\}} \cdot p_{s,\,j+\ell},
+    \qquad
+    |\supp(T_{\Quiv_n})| \;=\; \frac{n^2(n+1)}{2}.
+  \end{equation}
+  \item \emph{(Two-term toric degeneration from $\langle n,n,n\rangle$)} Relabeling $E_{u,v} := p_{u,\,(u-v)\bmod n}$ for $u, v \in \Z_n$ and setting $d(u,v) := (u - v) \bmod n \in \{0,\dots,n-1\}$ identifies $T_{\Quiv_n}$ (in cyclic trace coordinates) with the subtensor of $\langle n,n,n\rangle = \sum_{u,v,w\in\Z_n} E_{u,v}\otimes E_{v,w}\otimes E_{w,u}$ supported on triples satisfying $d(u,v) + d(v,w) < n$. Defining integer toric weights $U(u,v) := d(u,v)$, $V(v,w) := d(v,w)$, and $W(w,u) := -d(u,w)$ gives
+  \[
+    F(\varepsilon) \;:=\; \sum_{u,v,w\in\Z_n} \bigl(\varepsilon^{d(u,v)} E_{u,v}\bigr) \otimes \bigl(\varepsilon^{d(v,w)} E_{v,w}\bigr) \otimes \bigl(\varepsilon^{-d(u,w)} E_{w,u}\bigr)
+    \;=\; T_{\Quiv_n} \;+\; \varepsilon^n T_{\mathrm{Wrap}_n}.
+  \]
+  Consequently, $\langle n,n,n\rangle \unrhd_{\toric} T_{\Taft_n}$ and $\underline{R}_{\F}(T_{\Taft_n}) \le \underline{R}_{\F}(\langle n,n,n\rangle)$. Moreover, whenever $|\F^\times| > n$ (and unconditionally at $n \in \{2,3,4\}$ even when $|\F^\times| = n$),
+  \begin{equation}\label{eq:taft-rank-bound}
+    R_{\F}(T_{\Taft_n}) \;\le\; 2\,R_{\F}(\langle n,n,n\rangle).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $n \in \F^\times$ and $\omega_n$ is a primitive $n$-th root of unity, the Vandermonde matrix $(\omega_n^{-si})_{s,i\in\Z_n}$ is invertible with inverse $\frac{1}{n}(\omega_n^{si})$, so $\{e_s\}_{s\in\Z_n}$ are pairwise orthogonal idempotents ($e_s e_t = \delta_{s,t} e_s$, $\sum_s e_s = 1$) and $\{p_{s,j}\}$ is a basis of $\Taft_n$. From $g x^j = \omega_n^j x^j g$, we compute
+\[
+  x^j e_t \;=\; \frac{1}{n}\sum_{i=0}^{n-1} \omega_n^{-ti} x^j g^i
+  \;=\; \frac{1}{n}\sum_{i=0}^{n-1} \omega_n^{-(t+j)i} g^i x^j
+  \;=\; e_{(t+j)\bmod n} x^j.
+\]
+Therefore $p_{s,j} p_{t,\ell} = e_s (x^j e_t) x^\ell = e_s e_{(t+j)\bmod n} x^{j+\ell} = \delta_{s,\,(t+j)\bmod n} \mathbf{1}_{\{j+\ell < n\}} p_{s,\,j+\ell}$, which is~\eqref{eq:quiv-mult}. For each $s \in \Z_n$, there are $\sum_{j=0}^{n-1} (n - j) = n(n+1)/2$ pairs $(j,\ell)$ with $j + \ell < n$, giving $n^2(n+1)/2$ nonzero products.
+
+(2) Under $E_{u,v} = p_{u,\,d(u,v)}$, we have $s = u$, $j = d(u,v)$, and $s - j \equiv v \pmod n$, so $E_{u,v} \cdot E_{v',w}$ is nonzero only when $v' = v$ and $d(u,v) + d(v,w) < n$, in which case $d(u,v) + d(v,w) = (u - w)\bmod n = d(u,w)$ and $E_{u,v} E_{v,w} = p_{u,\,d(u,w)} = E_{u,w}$. For every triple $(u,v,w) \in \Z_n^3$, the integers $d(u,v), d(v,w), d(u,w) \in \{0,\dots,n-1\}$ satisfy $d(u,v) + d(v,w) \equiv d(u,w) \pmod n$ and $0 \le d(u,v) + d(v,w) \le 2n - 2$. Hence the exponent sum $U(u,v) + V(v,w) + W(w,u) = d(u,v) + d(v,w) - d(u,w)$ equals \emph{literally $0$} when $d(u,v) + d(v,w) < n$ and \emph{literally $n$} when $d(u,v) + d(v,w) \ge n$. Shifting the third-leg weights to $W'(w,u) := (n - 1) - d(u,w) \ge 0$ makes all three leg maps polynomial over $\F[\varepsilon]$ with exponent sum $n - 1$ on $T_{\Quiv_n}$ and $2n - 1$ on $T_{\mathrm{Wrap}_n}$, directly satisfying~\eqref{eq:border-rank-def} at $h = n - 1$ with $r = \underline{R}_{\F}(\langle n,n,n\rangle)$.
+
+If $|\F^\times| > n$, there exists $\lambda \in \F^\times$ with $\lambda^n \neq 1$ (since $X^n - 1$ has at most $n$ roots in $\F$). Both $F(1) = \langle n,n,n\rangle$ and $F(\lambda)$ are diagonally rescaled copies of $\langle n,n,n\rangle$, each of rank $R_{\F}(\langle n,n,n\rangle)$, and
+\[
+  T_{\Quiv_n} \;=\; \frac{\lambda^n F(1) - F(\lambda)}{\lambda^n - 1},
+\]
+proving $R_{\F}(T_{\Taft_n}) = R_{\F}(T_{\Quiv_n}) \le 2 R_{\F}(\langle n,n,n\rangle)$. Finally, at the finite-field boundary $|\F^\times| = n$ for $n \in \{2,3,4\}$ ($\F_3, \F_4, \F_5$), $R_{\F}(T_{\Taft_n}) \le \frac{n^2(n+1)}{2} \in \{6, 18, 40\} \le \{14, 34, 62\} = 2(2n^2 - 1) \le 2 R_{\F}(\langle n,n,n\rangle)$ by~\cite{AS81}.
+\end{proof}
+
+\begin{remark}[Connection to triangular and band matrix multiplication]
+\label{rem:bini-band}
+In the coordinates $E_{u,v}$ ($u, v \in \{0,\dots,n-1\}$), $T_{\Quiv_n}$ is a cyclically band-truncated matrix multiplication tensor: zeroing out wrap entries $u < v$ on the first leg and $v < w$ on the second leg restricts $T_{\Quiv_n}$ onto classical $n\times n$ lower-triangular matrix multiplication ($0 \le w \le v \le u < n$, $\binom{n+2}{3}$ atoms), the setting in which Bini et al.~\cite{Bin79} (see also~\cite{Sch81} and~\cite[\S 6]{Bla13}) first discovered strict border-rank drop $\underline{R} < R$. Theorem~\ref{thm:taft2} below shows that $T_{\Taft_2} \cong T_{\Quiv_2}$ ($6$ atoms) exhibits the exact same $(R, \underline{R}) = (6, 5)$ gap as Bini et al.'s $1979$ partial $2\times 2$ matrix tensor~\cite[\S 6.1]{Bla13}.
+\end{remark}
+
+\subsection{Split Alder--Strassen bound and exact Sweedler separation at \texorpdfstring{$n = 2$}{n = 2}}
+For a general finite-dimensional associative algebra $A$, Alder and Strassen~\cite{AS81} (see also~\cite[Theorem~17.14]{BCS97}) proved $R_{\F}(T_A) \ge 2\dim_{\F} A - t$, where $t$ counts simple factors of $A/J(A)$. To keep our field and positive-characteristic hypotheses completely self-contained, we record a short inductive proof for the split-quotient case $A / J(A) \cong \F^t$.
+
+\begin{theorem}[Split Alder--Strassen bound, after~\cite{AS81}]
+\label{thm:alder-strassen}
+Let $A$ be a finite-dimensional unital associative algebra over an arbitrary field $\F$ whose quotient by its Jacobson radical $J = J(A)$ splits as $A / J \cong \F^t$. Then
+\[
+  R_{\F}(T_A) \;\ge\; 2\dim_{\F} A - t.
+\]
+\end{theorem}
+
+\begin{proof}
+We induct on $d := \dim_{\F} J$. If $d = 0$, $A \cong \F^t$ has structure tensor $\Delta_t$, whose flattening rank equals $t = 2t - t$. Suppose $d \ge 1$, and let $k \ge 1$ be maximal with $J^k \neq 0$ ($J^{k+1} = 0$). Lifting the orthogonal primitive idempotents of $A/J \cong \F^t$ modulo the nilpotent ideal $J$ yields orthogonal idempotents $e_1,\dots,e_t \in A$ with $\sum_{s=1}^t e_s = 1_A$. Because $J^k \neq 0$, there exist $s, s' \in \{1,\dots,t\}$ and $0 \neq z \in e_s J^k e_{s'}$. Since $J \cdot J^k = J^k \cdot J = 0$, every $a, b \in A$ satisfies $a z = \chi_s(a) z$ and $z b = \chi_{s'}(b) z$ (where $\chi_s \colon A \to A/J \to \F$ is the $s$-th algebra character, vanishing on $J$). Hence $\F z$ is a $1$-dimensional two-sided ideal of $A$ with $z^2 = 0$, and $\bar{A} := A / \F z$ has $\dim_{\F} \bar{A} = \dim_{\F} A - 1$ and $\bar{A}/J(\bar{A}) \cong \F^t$.
+
+Let $x \cdot y = \sum_{r=1}^R \alpha_r(x)\beta_r(y) w_r$ ($\alpha_r, \beta_r \in A^*$, $w_r \in A$) be an optimal bilinear computation of $T_A$, let $\pi \colon A \to \bar{A}$ be the quotient map, and partition $\{1,\dots,R\} = S_0 \sqcup S_1$ where $S_0 := \{r : w_r \in \F z\}$ and $S_1 := \{r : \pi(w_r) \neq 0\}$. For any hyperplane complements $H_X, H_Y \subseteq A$ to $\F z$, the linear sections $\sigma_X = (\pi|_{H_X})^{-1}$ and $\sigma_Y = (\pi|_{H_Y})^{-1}$ compute $\bar{u}\cdot\bar{v} = \sum_{r\in S_1} \alpha_r(\sigma_X(\bar{u}))\beta_r(\sigma_Y(\bar{v}))\pi(w_r)$ in $\bar{A}$:
+\begin{enumerate}
+  \item \emph{Case $|S_0| \ge 2$:} Any single complement $H_X = H_Y$ drops all $|S_0| \ge 2$ terms in $S_0$, leaving $\le R - 2$ products.
+  \item \emph{Case $|S_0| = 1$ ($S_0 = \{r_0\}$):} If $\alpha_r(z) = \beta_r(z) = 0$ for all $r \in S_1$, then $x \cdot z = \alpha_{r_0}(x)\beta_{r_0}(z) w_{r_0}$ for all $x \in A$. Since $x \cdot z = \chi_s(x) z \neq 0$ at $x = 1_A$, $\alpha_{r_0}$ must be a nonzero scalar multiple of $\chi_s$; because $z \in J = \ker \chi_s$, $\alpha_{r_0}(z) = 0$, so $\alpha_r(z) = 0$ for \emph{all} $r \in \{1,\dots,R\}$, contradicting $z \cdot 1_A = z \neq 0$. Thus some $r^* \in S_1$ has $\alpha_{r^*}(z) \neq 0$ (set $H_X := \ker \alpha_{r^*}$) or $\beta_{r^*}(z) \neq 0$ (set $H_Y := \ker \beta_{r^*}$), eliminating both $r_0$ and $r^*$ and leaving $\le R - 2$ products.
+  \item \emph{Case $|S_0| = 0$:} Set $U_\alpha := \{r : \alpha_r(z) \neq 0\}$ and $U_\beta := \{r : \beta_r(z) \neq 0\}$. Both are nonempty since $z\cdot 1_A = 1_A\cdot z = z \neq 0$. Moreover, $|U_\beta| \ge 2$: if $U_\beta = \{r_1\}$, then $z = 1_A \cdot z = \alpha_{r_1}(1_A)\beta_{r_1}(z)w_{r_1} \neq 0$ forces $w_{r_1} \in \F z$, contradicting $S_0 = \emptyset$. Hence there exist distinct $r_1 \in U_\alpha$ and $r_2 \in U_\beta$ ($r_1 \neq r_2$); setting $H_X := \ker \alpha_{r_1}$ and $H_Y := \ker \beta_{r_2}$ kills both $r_1$ and $r_2$, leaving $\le R - 2$ products.
+\end{enumerate}
+By induction, $R - 2 \ge R_{\F}(T_{\bar{A}}) \ge 2(\dim_{\F} A - 1) - t$, so $R \ge 2\dim_{\F} A - t$.
+\end{proof}
+
+\begin{theorem}[Exact rank and border rank of Sweedler's $\Taft_2$]
+\label{thm:taft2}
+Over every field $\F$ with $\charf(\F) \neq 2$ (including $\Q$ and $\C$), the $4$-dimensional Taft algebra $\Taft_2$ satisfies
+\[
+  R_{\F}(T_{\Taft_2}) \;=\; 6 \;=\; 2(2^2) - 2,
+  \qquad
+  \underline{R}_{\F}(T_{\Taft_2}) \;=\; 5.
+\]
+Moreover, $T_{\Quiv_2}$ satisfies $R_{\K}(T_{\Quiv_2}) = 6$ and $\underline{R}_{\K}(T_{\Quiv_2}) = 5$ over \emph{every} field $\K$ of arbitrary characteristic.
+\end{theorem}
+
+\begin{proof}
+Since $\omega_2 = -1 \in \F$ for $\charf(\F) \neq 2$, Theorem~\ref{thm:taft-quiver}(1) gives $T_{\Taft_2} \cong_{\F} T_{\Quiv_2}$ with $|\supp(T_{\Quiv_2})| = 6$, so $R_{\K}(T_{\Quiv_2}) \le 6$; since $\Quiv_2 / J(\Quiv_2) \cong \K^2$, Theorem~\ref{thm:alder-strassen} gives $R_{\K}(T_{\Quiv_2}) \ge 8 - 2 = 6$. Indexing $0 = E_{0,0}$, $1 = E_{0,1}$, $2 = E_{1,0}$, $3 = E_{1,1}$, the $6$ cyclic-trace atoms of $T_{\Quiv_2}$ are $(0,0,0)$, $(0,1,2)$, $(1,3,2)$, $(3,3,3)$, $(3,2,1)$, and $(2,0,1)$. Over $\Z$, the $24 \times 16$ Koszul $p=1$ flattening $K_1(T_{\Quiv_2}) \colon (\Z^4)^* \otimes \Z^4 \to \Lambda^2(\Z^4)^* \otimes \Z^4$ contains an explicit $14\times 14$ submatrix that triangularizes over $\Z$ with unit ($\pm 1$) pivots (\texttt{Check~2}), so $|\det_{\Z}| = 1$ and $\binom{3}{1} = 3$. Since $4 \cdot 3 = 12 < 14 \le 15 = 5 \cdot 3$, Lemma~\ref{lem:koszul-unimodular} proves $\underline{R}_{\K}(T_{\Quiv_2}) \ge \lceil 14/3\rceil = 5$ over every field $\K$. Conversely, over $\Z[\varepsilon]$, expanding the $5$-term $\{0,\pm 1\}$ identity
+\begin{align*}
+  \varepsilon^2 T_{\Quiv_2} \;=\;\;
+  & e_0 \otimes (\varepsilon e_0 + \varepsilon^2 e_1) \otimes (e_2 + \varepsilon e_0)
+  \;+\; (e_3 + \varepsilon e_1) \otimes e_3 \otimes (\varepsilon e_2 + \varepsilon^2 e_3)\\
+  &+\; e_3 \otimes (e_0 - \varepsilon e_3) \otimes e_2
+  \;+\; (e_3 + \varepsilon e_0 + \varepsilon^2 e_2) \otimes (e_0 + \varepsilon^2 e_2) \otimes e_1\\
+  &-\; (e_3 + \varepsilon e_0) \otimes e_0 \otimes (e_1 + e_2)
+  \;+\; \varepsilon^3 R(\varepsilon)
+\end{align*}
+cancels identically at $\varepsilon^0$ ($e_3\otimes e_0 \otimes (e_2 + e_1 - e_1 - e_2) = 0$) and at $\varepsilon^1$ ($(e_{0,0,2} + e_{3,3,2}) - e_{3,3,2} + e_{0,0,1} - e_{0,0,1} - e_{0,0,2} = 0$), while its $\varepsilon^2$-coefficient equals $T_{\Quiv_2}$ (\texttt{Check~2}), proving $\underline{R}_{\K}(T_{\Quiv_2}) \le 5$.
+\end{proof}
+
+\subsection{Strict Alder--Strassen separation on \texorpdfstring{$\Taft_3$}{Taft\_3} across all characteristics \texorpdfstring{$\neq 3$}{!= 3}}
+At $n = 2$, $J(\Taft_2)^2 = 0$ and $R_{\F}(T_{\Taft_2}) = 6 = 2n^2 - n$ still matches the Alder--Strassen floor. At $n = 3$, the quadratic radical layer $J(\Taft_3)^2 \neq 0$ activates, forcing a strict rank jump above $2n^2 - n = 15$ over \emph{every} field containing $\omega_3$. Notice that for the commutative untwisted twin $A_{\mathrm{untw}} := \F[x]/(x^3) \otimes \F[\Z_3] \cong (\F[x]/(x^3))^3$, whenever $\omega_3 \in \F$ we have $|\F| \ge 4 = 2(3) - 2$ (attained at $\F = \F_4 = \{0, 1, \omega_3, \omega_3^2\}$ in characteristic $2$), so projective Lagrange interpolation at $\{0, 1, \omega_3, \omega_3^2, \infty\} = \PP^1(\F_4)$ computes $\F[x]/(x^3)$ in $5$ multiplications and $R_{\F}(T_{A_{\mathrm{untw}}}) = 3 \times 5 = 15$ (with border rank $\underline{R}_{\F}(T_{A_{\mathrm{untw}}}) = 3 \times 3 = 9$).
+
+\begin{theorem}[Strict Alder--Strassen separation for $\Taft_3$]
+\label{thm:taft3}
+Over \emph{every} field $\F$ containing a primitive cube root of unity $\omega_3$ ($\charf(\F) \neq 3$, including $\Q(\omega_3)$, $\C$, and $\F_4$ in characteristic $2$), the $9\times 9\times 9$ Taft multiplication tensor satisfies
+\[
+  16 \;\le\; R_{\F}(T_{\Taft_3}) \;\le\; 18,
+  \qquad
+  12 \;\le\; \underline{R}_{\F}(T_{\Taft_3}) \;\le\; 17.
+\]
+Moreover, $T_{\Quiv_3}$ itself satisfies $16 \le R_{\K}(T_{\Quiv_3}) \le 18$ and $12 \le \underline{R}_{\K}(T_{\Quiv_3}) \le 17$ over \emph{every} field $\K$ of arbitrary characteristic. In particular, $R_{\F}(T_{\Taft_3}) \ge 16 > 15 = 2\dim\Taft_3 - 3 = R_{\F}(\F[x]/(x^3)\otimes \F[\Z_3])$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:taft-quiver}(1), $T_{\Taft_3} \cong_{\F} T_{\Quiv_3}$ and $|\supp(T_{\Quiv_3})| = \frac{9\cdot 4}{2} = 18$, proving $R_{\K}(T_{\Quiv_3}) \le 18$. Restricting $T_{\Quiv_3}$ to $u, v, w \in \{0, 1\} \subset \Z_3$ retains precisely the $6$ atoms $(0,0,0)$, $(1,1,1)$, $(1,0,0)$, $(1,1,0)$, $(0,0,1)$, $(0,1,1)$ (eliminating only the two wrap triples $(0,1,0)$ and $(1,0,1)$ where $d(0,1)+d(1,0) = 2+1 = 3$), which is isomorphic to $T_{\Quiv_2}$; replacing those $6$ atoms by the $5$-term $\Z[\varepsilon]$ identity of Theorem~\ref{thm:taft2} and adding $\varepsilon^2$ times the remaining $12$ quiver atoms yields an exact $17$-term $\{0,\pm 1\}$ $\Z[\varepsilon]$ border decomposition (\texttt{Check~3}), proving $\underline{R}_{\K}(T_{\Quiv_3}) \le 17$.
+
+For the border-rank lower bound $12$, construct the $1134 \times 756$ integer Koszul $p=3$ flattening $K_3(T_{\Quiv_3}) \colon \Lambda^3(\Z^9)^* \otimes \Z^9 \to \Lambda^4(\Z^9)^* \otimes \Z^9$. Gaussian elimination modulo $2$ and modulo $1009$ gives rank $618$, and extracting the $618\times 618$ $\F_2$-pivot submatrix over $\Z$ triangularizes via unit ($\pm 1$) integer pivots (\texttt{Check~3}, $|\det_{\Z}| = 1$). Since $\binom{8}{3} = 56$ and $11 \cdot 56 = 616 < 618 \le 672 = 12 \cdot 56$, Lemma~\ref{lem:koszul-unimodular} proves $\underline{R}_{\K}(T_{\Quiv_3}) \ge \lceil 618/56\rceil = 12$ over every field $\K$.
+
+Finally, we prove $R_{\K}(T_{\Quiv_3}) \ge 16$ over an arbitrary field $\K$. Work in the algebra basis $E_{u,v}$ ($u,v\in\Z_3$), ordering left variables $(X_0, X_1, X_2)$ and right variables $(Y_0, Y_1, Y_2)$ by $d(u,v) = (u-v)\bmod 3$:
+\begin{align*}
+  X_0 &= (x_{0,0}, x_{1,1}, x_{2,2}), & X_1 &= (x_{1,0}, x_{2,1}, x_{0,2}), & X_2 &= (x_{2,0}, x_{0,1}, x_{1,2}),\\
+  Y_0 &= (y_{0,0}, y_{1,1}, y_{2,2}), & Y_1 &= (y_{1,0}, y_{2,1}, y_{0,2}), & Y_2 &= (y_{2,0}, y_{0,1}, y_{1,2}).
+\end{align*}
+The $9$ output bilinear forms of $T_{\Quiv_3}$ are $Z_{s,s} = x_{s,s} y_{s,s}$ ($s \in \Z_3$),
+\[
+  Z_{1,0} = x_{1,1}y_{1,0} + x_{1,0}y_{0,0},\quad
+  Z_{2,1} = x_{2,2}y_{2,1} + x_{2,1}y_{1,1},\quad
+  Z_{0,2} = x_{0,0}y_{0,2} + x_{0,2}y_{2,2},
+\]
+and the three degree-$2$ outputs
+\begin{align*}
+  Z_{2,0} &= x_{2,2}y_{2,0} + x_{2,1}y_{1,0} + x_{2,0}y_{0,0},\\
+  Z_{0,1} &= x_{0,0}y_{0,1} + x_{0,2}y_{2,1} + x_{0,1}y_{1,1},\\
+  Z_{1,2} &= x_{1,1}y_{1,2} + x_{1,0}y_{0,2} + x_{1,2}y_{2,2}.
+\end{align*}
+Suppose for contradiction that $R_{\K}(T_{\Quiv_3}) \le 15$ (hence $= 15$ by Theorem~\ref{thm:alder-strassen}). Observe that each of the six degree-$2$ variables $x_{2,0}, x_{0,1}, x_{1,2}$ and $y_{2,0}, y_{0,1}, y_{1,2}$ appears in \emph{only one} bilinear form ($Z_{2,0}, Z_{0,1}, Z_{1,2}$ respectively), paired with a distinct degree-$0$ variable. Applying Winograd's substitution lemma~\cite{Win70} (\cite[Theorem~3.2]{Bla13}) six times in sequence:
+\begin{enumerate}
+  \item Evaluating $Z_{2,0}(E_{2,0}, E_{0,0}) = 1 \neq 0$, $Z_{0,1}(E_{0,1}, E_{1,1}) = 1 \neq 0$, and $Z_{1,2}(E_{1,2}, E_{2,2}) = 1 \neq 0$ (each variable absent from the other two forms) substitutes $x_{2,0} = \ell_0(X_0,X_1)$, $x_{0,1} = \ell_1(X_0,X_1)$, $x_{1,2} = \ell_2(X_0,X_1)$ and eliminates $3$ distinct products.
+  \item In the substituted form $\widetilde{Z}_{2,0} = x_{2,2}y_{2,0} + x_{2,1}y_{1,0} + \ell_0(X_0,X_1)y_{0,0}$, evaluating at $(X_0 = E_{2,2}, X_1 = 0;\, y = E_{2,0})$ sets $y_{0,0} = 0$, so $\widetilde{Z}_{2,0}(E_{2,2}, E_{2,0}) = 1 \neq 0$ regardless of $\ell_0$ (and cyclically for $\widetilde{Z}_{0,1}, \widetilde{Z}_{1,2}$). Substituting $y_{2,0} = r_0(Y_0,Y_1)$, $y_{0,1} = r_1(Y_0,Y_1)$, $y_{1,2} = r_2(Y_0,Y_1)$ eliminates $3$ more distinct products.
+\end{enumerate}
+The remaining $15 - 6 = 9$ rank-$1$ products must compute the $9$ bilinear forms $Z_{0,0}, Z_{1,1}, Z_{2,2}$, $Z_{1,0}, Z_{2,1}, Z_{0,2}$, and $\widehat{Z}_{2,0}, \widehat{Z}_{0,1}, \widehat{Z}_{1,2}$ on $(X_0 \oplus X_1) \times (Y_0 \oplus Y_1) \cong \K^6 \times \K^6$ (indexed $0,1,2$ for $X_0,Y_0$ and $3,4,5$ for $X_1,Y_1$), where $\widehat{Z}_{2,0} = x_{2,2}r_0(Y_0,Y_1) + x_{2,1}y_{1,0} + \ell_0(X_0,X_1)y_{0,0}$ (and cyclically). Inspecting the entries $(4,3), (5,4), (3,5), (1,3), (2,4), (0,5), (0,0), (1,1), (2,2)$ in that order yields a unit lower-triangular $9\times 9$ Jacobian over $\Z[\ell, r]$ of determinant $+1$ (\texttt{Check~3}), so these $9$ matrices span a $9$-dimensional space $\mathcal{M} \subseteq \K^{6\times 6}$. Since $9$ rank-$1$ matrices span $\mathcal{M}$ with $\dim_{\K} \mathcal{M} = 9$, all $9$ rank-$1$ matrices must lie \emph{inside} $\mathcal{M}$.
+
+Write any nonzero rank-$1$ matrix $M \in \mathcal{M}$ as
+\[
+  M \;=\; \sum_{s=0}^2 a_s Z_{s,s} \;+\; c_{10} Z_{1,0} + c_{21} Z_{2,1} + c_{02} Z_{0,2}
+  \;+\; d_0 \widehat{Z}_{2,0} + d_1 \widehat{Z}_{0,1} + d_2 \widehat{Z}_{1,2}.
+\]
+Restricting $M$ to the bottom-right $3\times 3$ block $X_1 \times Y_1$ (rows $3,4,5$ and columns $3,4,5$) annihilates all $Z_{s,s}$, all $Z_{s,s-1}$, and all $\ell_s, r_s$ border terms, leaving the monomial matrix
+\[
+  M\big|_{X_1 \times Y_1} \;=\;
+  \begin{pmatrix}
+    0 & 0 & d_2\\
+    d_0 & 0 & 0\\
+    0 & d_1 & 0
+  \end{pmatrix},
+\]
+whose rank over $\K$ equals $|\{s \in \{0,1,2\} : d_s \neq 0\}|$. Since $\rk_{\K}(M) = 1$, at most one of $d_0, d_1, d_2$ can be nonzero, partitioning the rank-$1$ locus in $\mathcal{M}$ into four branches:
+\begin{itemize}
+  \item \emph{Branch $\mathcal{B}_{\mathrm{zero}}$ ($d_0 = d_1 = d_2 = 0$):} On rows $\{1, 3\}$ and columns $\{0, 3\}$, $M$ restricts to $\begin{psmallmatrix}0 & c_{10}\\ c_{10} & 0\end{psmallmatrix}$ of determinant $-c_{10}^2 = 0 \implies c_{10} = 0$ (valid in every characteristic, including $\charf(\K) = 2$). Cyclically, $c_{21} = c_{02} = 0$, so $\mathcal{B}_{\mathrm{zero}} \subseteq \Span_{\K}\{Z_{0,0}, Z_{1,1}, Z_{2,2}\}$ has linear span of dimension at most $3$.
+  \item \emph{Branch $\mathcal{B}_0$ ($d_0 \neq 0,\, d_1 = d_2 = 0$):} Rescaling $M$ so $d_0 = 1$ gives pivot entry $M_{4,3} = 1$. Writing $\ell_0(X) = \sum_{i=0}^5 l_i X_i$ and $r_0(Y) = \sum_{j=0}^5 r_j Y_j$, column $3$ of $M$ is $(0, c_{10}, r_3, 0, 1, 0)^\top$ and row $4$ of $M$ is $(l_4, c_{21}, 0, 1, 0, 0)$. Vanishing of the $2\times 2$ minors $M_{i,j} - M_{i,3}M_{4,j} = 0$ at $(i,j) \in \{(0,0), (0,5), (3,0), (2,4), (2,2), (1,1)\}$ forces
+  \[
+    a_0 = -l_0,\quad c_{02} = 0,\quad c_{10} = -l_3,\quad c_{21} = -r_4,\quad a_2 = -r_2,\quad a_1 = c_{10}c_{21} = l_3 r_4.
+  \]
+  Thus all six remaining coordinates are uniquely determined by $(\ell_0, r_0)$, so $\mathcal{B}_0$ spans a subspace of dimension at most $1$.
+  \item \emph{Branches $\mathcal{B}_1$ ($d_1 \neq 0$) and $\mathcal{B}_2$ ($d_2 \neq 0$):} By $\Z_3$-cyclic symmetry of the indices (explicitly verified in \texttt{Check~3}), each also spans a subspace of dimension at most $1$.
+\end{itemize}
+Therefore, the linear span over $\K$ of \emph{all} rank-$1$ matrices in $\mathcal{M}$ has dimension at most $3 + 1 + 1 + 1 = 6 < 9 = \dim_{\K} \mathcal{M}$, a contradiction (also confirmed exhaustively over $\F_4$ across all $4 \times 4^6 = 16{,}384$ branch matrices in \texttt{Check~3}). Hence $R_{\K}(T_{\Quiv_3}) \ge 16$.
+\end{proof}
+
+\subsection{Progression-free diagonal capacity of \texorpdfstring{$\Taft_n$}{Taft\_n}}
+In the monomial basis $(j, i) \leftrightarrow g^i x^j$ of $\Taft_n$, a combinatorial diagonal restriction onto $\Delta_M$ ($z_c(T_{\Taft_n})$) is a family of $M$ triples $\bigl((j_m, i_m), (j'_m, i'_m), (j''_m, i''_m)\bigr)$ with distinct leg coordinates such that $(j_m + j'_{m'},\, (i_m + i'_{m'})\bmod n) = (j''_{m''}, i''_{m''})$ (when $j_m + j'_{m'} < n$) holds if and only if $m = m' = m''$. While small dimensions satisfy $z_c(T_{\Taft_n}) = 2, 4, 6$ at $n = 2, 3, 4$, suggesting linear growth $\Theta(n)$, both the nilpotent $x$-direction and the cyclic $g$-direction independently support Behrend progression-free spheres~\cite{Beh46}:
+
+\begin{theorem}[Small-$n$ diagonal capacity and superlinear Behrend growth]
+\label{thm:taft-zc}
+\leavevmode
+\begin{enumerate}
+  \item Exhaustive bitmask branch-and-bound pins $z_c(T_{\Taft_n}) = z_c(\Z_n \times \Z_n) = 2, 4, 6$ for $n = 2, 3, 4$.
+  \item For $n_d := 5^d$ ($d \ge 1$), encoding $(j, i) \in \{0,\dots,n_d-1\} \times \Z_{n_d}$ in base $5$ with digits restricted to $\{0,1,2\}^{2d}$ eliminates \emph{both} the $x^{n_d} = 0$ truncation ($2j \le 5^d - 1 < n_d$) and modulo-$n_d$ wraparound ($2i \le 5^d - 1 < n_d$). Selecting the largest squared-Euclidean-norm shell $S^* \subseteq \{0,1,2\}^{2d}$ yields
+  \[
+    z_c(T_{\Taft_{5^d}}) \;\ge\; \left\lceil \frac{9^d}{8d + 1} \right\rceil
+    \;=\; \Omega\!\left(\frac{n_d^{2\ln 3/\ln 5}}{\log n_d}\right)
+    \;=\; \Omega\!\left(n_d^{1.3652 - o(1)}\right),
+  \]
+  which strictly exceeds $n_d = 5^d$ for every $d \ge 7$ (at $d=6$: $9^6 = 531{,}441 < 765{,}625 = 49\cdot 5^6$; at $d=7$: $\lceil 9^7/57\rceil = 83{,}912 > 78{,}125 = 5^7$). Replacing base $5$ by odd radices $2B - 1 \to \infty$ gives $z_c(T_{\Taft_n}) = n^{2 - o(1)} = (\dim \Taft_n)^{1 - o(1)}$ along Behrend moduli.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part (1) is certified exhaustively in \texttt{Check~3} of \texttt{verify\_paper3.py}. For (2), $\{0,1,2\}^{2d}$ has $3^{2d} = 9^d$ vectors whose squared Euclidean norms $\|v\|_2^2 \in \{0, 1, \dots, 4\cdot 2d = 8d\}$ take at most $8d + 1$ values, so some shell $S^*$ has size $|S^*| \ge \lceil 9^d/(8d+1)\rceil$. Setting $a_v = b_v = (j(v), i(v))$ and $c_v = (2j(v), 2i(v))$ for $v \in S^*$, carry-freeness in base $5$ ensures that $(j(u) + j(v), (i(u)+i(v))\bmod 5^d) = (2j(w), 2i(w))$ implies $u + v = 2w$ in $\R^{2d}$; since $\|u\|_2^2 = \|v\|_2^2 = \|w\|_2^2$, the parallelogram identity $\|u - v\|_2^2 = 2\|u\|_2^2 + 2\|v\|_2^2 - \|u+v\|_2^2 = 4\|w\|_2^2 - 4\|w\|_2^2 = 0$ forces $u = v = w$.
+\end{proof}
+
+% =============================================================================
+\section{Wreath Character Theory, Stabilizer Drop, and Non-Solvable Zappa--Sz\'ep Groups}
+\label{sec:wreath-alg}
+% =============================================================================
+
+\subsection{Twisted missing-residue \texorpdfstring{$\TPP$}{TPP}s, \texorpdfstring{$s=1$}{s=1} lockout, and central lifts in \texorpdfstring{$\Z_n \wr S_2$}{Z\_n wr S\_2}}
+Let $G_0 \le \Sym(\Omega)$ act faithfully on the right on $\Omega = \{0, 1, \dots, M-1\}$ via $(p \cdot q)(t) := q(p(t))$. For $n \ge 2$, the \emph{permutational wreath product} $G = \Z_n \wr_\Omega G_0 = \Z_n^M \rtimes G_0$ consists of pairs $(x, p) \in \Z_n^M \times G_0$ with group law and inverse
+\begin{equation}\label{eq:wreath-law}
+  (x, p)(y, q) \;=\; \bigl((x_t + y_{p(t)})_{t=0}^{M-1},\; p \cdot q\bigr),
+  \qquad
+  (x, p)^{-1} \;=\; \bigl((-x_{p^{-1}(t)})_{t=0}^{M-1},\; p^{-1}\bigr),
+\end{equation}
+of order $|G| = n^M |G_0|$. Notice that $(x, p) = (x, 1)(0, p)$.
+
+When $G_0 = S_m$ acts on $\Omega_m = \{0,\dots,m-1\}$, Halbig and Lomp~\cite[Theorem~4.3 \& Corollary~4.5]{HL25} proved that Lomp's $n^m m!$-dimensional semisimple generalized Kac--Paljutkin Hopf algebra $H_{n,m}$~\cite{KacP66,Lomp25} is isomorphic as an algebra to $\C[\Z_n \wr S_m]$. In particular, for $m = 2$, $G = \Z_n \wr S_2 = \Z_n^2 \rtimes \{0,1\}$ ($|G| = 2n^2$) has $2n$ one-dimensional irreps and $\binom{n}{2}$ two-dimensional irreps, so $P_{\Z_n \wr S_2}(\alpha) = 2n + \binom{n}{2} 2^\alpha$ ($P_{\Z_n \wr S_2}(3) = 4n^2 - 2n$), and combining the general Alder--Strassen bound $2\dim_{\C} A - t$~\cite{AS81} (\cite[Theorem~17.14]{BCS97}, with $\dim_{\C} A = 2n^2$ and $t = 2n + \binom{n}{2}$) with Strassen's optimal rank-$7$ algorithm for $M_2(\C)$~\cite{Str69,Win71} pins its exact algebra rank at
+\[
+  R_{\C}(T_{\C[\Z_n \wr S_2]}) \;=\; 2n \cdot 1 \;+\; \binom{n}{2} \cdot 7 \;=\; \frac{7n^2 - 3n}{2}.
+\]
+While Proposition~\ref{prop:reversibility-and-cap}(3) restricts monomial embeddings in the \emph{Wedderburn} basis to single $2\times 2$ blocks, group-basis $\TPP$ subsets mix Wedderburn blocks via Fourier characters and surpass both $|G|$ and $R_{\C}(T_{\C[\Z_n \wr S_2]})$:
+
+\begin{proposition}[Twisted missing-residue $\TPP$ in $\Z_n \wr S_2$]
+\label{prop:kp-twisted}
+For every $n \ge 2$, define subsets $A_1, B_1, C_1 \subseteq \Z_n \wr S_2$ of sizes $|A_1| = 2(n-1)$, $|B_1| = n$, $|C_1| = 2$ by
+\begin{align*}
+  A_1 &:= \bigl\{((0, v), \sigma) : v \in \Z_n \setminus \{0\},\; \sigma \in \{0,1\}\bigr\},\\
+  B_1 &:= \bigl\{((t, 0), 0) : t \in \Z_n\bigr\},\qquad
+  C_1 := \bigl\{((0,0), 0),\, ((0,0), 1)\bigr\}.
+\end{align*}
+Then $(A_1, B_1, C_1)$ satisfies the Triple Product Property~\eqref{eq:stpp-cond}, realizing $\langle 2(n-1), n, 2\rangle$ of volume $V(n) = 4n(n-1)$, which satisfies:
+\begin{enumerate}
+  \item $V(n) > |\Z_n \wr S_2| = 2n^2$ for all $n \ge 3$ ($8 = 8$ at $n=2$; $24 > 18$ at $n=3$);
+  \item $V(n) > |S_2|^{3/2}|\Z_n^2| = 2\sqrt{2}\,n^2$ for all $n \ge 4$ ($24^2 = 576 < 648$ at $n=3$; $48^2 = 2304 > 2048$ at $n=4$);
+  \item $V(n) > R_{\C}(T_{\C[\Z_n \wr S_2]}) = \frac{7n^2 - 3n}{2}$ for all $n \ge 6$ ($80 = 80$ at $n=5$; $120 > 117$ at $n=6$), while $V(n) < P_{\Z_n \wr S_2}(3) = 4n^2 - 2n$ for all $n \ge 2$ (yielding a unique root $\omega_{\CKSU}(\Z_n \wr S_2) \to 3^+$ from above).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $a_1 = ((0, v_1), \sigma_1) \in A_1$, $b_1 = ((t_1, 0), 0) \in B_1$, $b_2 = ((t_2, 0), 0) \in B_1$, $c_2 = ((0,0), \tau_2) \in C_1$, $c_3 = ((0,0), \tau_3) \in C_1$, and $a_3 = ((0, v_3), \sigma_3) \in A_1$ ($v_1, v_3 \in \Z_n \setminus \{0\}$) satisfy $(a_1^{-1} b_1)(b_2^{-1} c_2) = (c_3^{-1} a_3)^{-1} = a_3^{-1} c_3$. By~\eqref{eq:wreath-law}, $b_2^{-1} c_2 = ((-t_2, 0), \tau_2)$, while
+\[
+  a_3^{-1} c_3 \;=\;
+  \begin{cases}
+    ((0, -v_3), \tau_3), & \text{if } \sigma_3 = 0,\\
+    ((-v_3, 0), 1 \oplus \tau_3), & \text{if } \sigma_3 = 1,
+  \end{cases}
+\]
+whose two cases are separated by which base coordinate is nonzero (since $-v_3 \neq 0$). On the left-hand side:
+\begin{itemize}
+  \item If $\sigma_1 = 0$, $a_1^{-1}b_1 = ((t_1, -v_1), 0)$ and $(a_1^{-1}b_1)(b_2^{-1}c_2) = ((t_1 - t_2, -v_1), \tau_2)$. Since $-v_1 \neq 0$, its second base coordinate is nonzero, forcing $\sigma_3 = 0$, $t_1 - t_2 = 0 \implies b_1 = b_2$, $-v_1 = -v_3 \implies a_1 = a_3$, and $\tau_2 = \tau_3 \implies c_2 = c_3$.
+  \item If $\sigma_1 = 1$, $a_1^{-1}b_1 = ((-v_1, t_1), 1)$ and $(a_1^{-1}b_1)(b_2^{-1}c_2) = ((-v_1, t_1 - t_2), 1 \oplus \tau_2)$. Since $-v_1 \neq 0$, its first base coordinate is nonzero, forcing $\sigma_3 = 1$, $t_1 - t_2 = 0 \implies b_1 = b_2$, $-v_1 = -v_3 \implies a_1 = a_3$, and $1 \oplus \tau_2 = 1 \oplus \tau_3 \implies c_2 = c_3$.
+\end{itemize}
+The integer boundary comparisons in (1)--(3) are immediate (\texttt{Check~4}).
+\end{proof}
+
+Because $V(n) = 4n^2 - 4n$ falls short of $P_{\Z_n \wr S_2}(3) = 4n^2 - 2n$ by only $2n$ while leaving $2n$ unused elements in $(\Z_n \wr S_2) \setminus A_1^{-1}B_1$, one might attempt to adjoin a second block $(A_2, B_2, C_2)$ to breach $P_G(3)$. Proposition~\ref{prop:kp-lockout} shows that this is impossible, whereas Theorem~\ref{thm:central-lift} constructs genuine $s \ge 2$ twisted $\STPP$s via central Salem--Spencer shifts.
+
+\begin{proposition}[$s=1$ leg-surjectivity lockout and transversal cap]
+\label{prop:kp-lockout}
+\leavevmode
+\begin{enumerate}
+  \item For $(A_1, B_1, C_1)$ in Proposition~\ref{prop:kp-twisted}, $(B_1^{-1} C_1)(C_1^{-1} A_1) = \Z_n \wr S_2$ for every $n \ge 2$. Consequently, every $x_2 \in \Z_n \wr S_2$ satisfies $x_2 y_1 z_1 = 1_G$ for some $y_1 \in B_1^{-1}C_1$ and $z_1 \in C_1^{-1}A_1$, so no nonempty second triple $(A_2, B_2, C_2)$ can coexist with $(A_1, B_1, C_1)$ in an $\STPP$.
+  \item More generally, for any $\STPP$ $\{(A_i, B_i, C_i)\}_{i=1}^s$ in $\Z_n \wr S_m$ with $\max_i |C_i| \le m!$, intra-leg injectivity $\sum_{i=1}^s |A_i||B_i| \le |G| = m! n^m$ forces $\sum_{i=1}^s |A_i||B_i||C_i| \le (m!)^2 n^m$ (giving $\liminf_{n\to\infty} \omega_{\CKSU} \ge 3$ on $\Z_n \wr S_2$ since $4n^2 \sim P_{\Z_n \wr S_2}(3)$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), $Y_1 := B_1^{-1}C_1 = \{((t,0), \tau) : t \in \Z_n, \tau \in \{0,1\}\}$ and $Z_1 := C_1^{-1}A_1$ contains $\{((0, v), \sigma) : v \in \Z_n \setminus \{0\}, \sigma \in \{0,1\}\}$ (from $c = ((0,0),0)$). Given any target $((s, v), \epsilon) \in \Z_n \wr S_2$: if $v \neq 0$, $((s,0),0)\cdot ((0,v),\epsilon) = ((s,v),\epsilon) \in Y_1 Z_1$; if $v = 0$, since $n \ge 2$ we have $1 \in \Z_n \setminus \{0\}$ and $((s-1, 0), 1) \cdot ((0, 1), 1 \oplus \epsilon) = ((s, 0), \epsilon) \in Y_1 Z_1$. Taking $x_2 \mapsto x_2^{-1} \in Y_1 Z_1$ gives $x_2 y_1 z_1 = 1_G$. Part (2) is immediate from $\sum_i a_i b_i c_i \le (\max_i c_i)\sum_i a_i b_i \le m!(m! n^m)$.
+\end{proof}
+
+\begin{theorem}[Central Salem--Spencer $s \ge 2$ twisted $\STPP$ lift]
+\label{thm:central-lift}
+Let $G = \Z_{qm} \wr_\Omega G_0$ with $q \ge 3$ odd and $m \ge 2$, let $(A_0, B_0, C_0)$ be any $\TPP$ in the subgroup $\Z_m \wr_\Omega G_0 \hookrightarrow G$ (embedded via $x \mapsto qx \bmod qm$), and let $B \subseteq \{0,\dots,q-1\}$ be any $3$-AP-free subset modulo $q$ of size $s = |B| \ge 2$. Setting $z(r) := ((r,\dots,r), 1_{G_0}) \in Z(G)$, the $s$ triples
+\[
+  A_u := A_0, \qquad B_u := z(u) B_0, \qquad C_u := z(2u) C_0 \qquad (u \in B)
+\]
+form an $s$-block twisted $\STPP$ in $G$ of format $\langle |A_0|, |B_0|, |C_0|\rangle^{\oplus s}$.
+\end{theorem}
+
+\begin{proof}
+Since $z(r)$ is fixed by $G_0$, $z(r) \in Z(G)$. For $u, v, w \in B$ and $\tilde{a}_1 \in A_0$, $\tilde{b}_1, \tilde{b}_2 \in B_0$, $\tilde{c}_2, \tilde{c}_3 \in C_0$, $\tilde{a}_3 \in A_0$, centrality gives
+\[
+  \bigl(\tilde{a}_1^{-1} z(u)\tilde{b}_1\bigr)\bigl((z(v)\tilde{b}_2)^{-1} z(2v)\tilde{c}_2\bigr)\bigl((z(2w)\tilde{c}_3)^{-1} \tilde{a}_3\bigr)
+  \;=\; z(u + v - 2w) \cdot (\tilde{a}_1^{-1}\tilde{b}_1)(\tilde{b}_2^{-1}\tilde{c}_2)(\tilde{c}_3^{-1}\tilde{a}_3).
+\]
+Every base coordinate of the second factor is divisible by $q$; hence if the product equals $1_G$, reducing any base coordinate modulo $q$ forces $u + v - 2w \equiv 0 \pmod q \implies u = v = w$ (since $q$ is odd and $B$ is $3$-AP-free mod $q$). Then $z(0) = 1_G$, and the $\TPP$ of $(A_0, B_0, C_0)$ forces $\tilde{a}_1 = \tilde{a}_3$, $\tilde{b}_1 = \tilde{b}_2$, and $\tilde{c}_2 = \tilde{c}_3$.
+\end{proof}
+
+\subsection{Mackey--Pigeonhole stabilizer drop and Bell character-degree polynomials}
+Let $G = \Z_n \wr_\Omega G_0 = \tilde{A} \rtimes G_0$ ($|\Omega| = M$, $\tilde{A} = \Z_n^M$). Identify $\widehat{\tilde{A}} \cong \Z_n^M$ via $\chi_c(x) = \exp\!\bigl(\frac{2\pi i}{n}\sum_{t=0}^{M-1} c_t x_t\bigr)$ for $c = (c_0,\dots,c_{M-1}) \in \{0,\dots,n-1\}^M$. Each character $\chi_c$ defines an ordered $n$-coloring $\Omega = \bigsqcup_{u=0}^{n-1} \Omega_u(c)$ with $\Omega_u(c) := \{t \in \Omega : c_t = u\}$. Under conjugation by $(0, p)$, $\chi_c$ maps to $\chi_{(c_{p(t)})}$, so its inertia subgroup in $G$ is $\tilde{A} \rtimes (G_0)_c$, where
+\[
+  (G_0)_c \;:=\; \{p \in G_0 : c_{p(t)} = c_t \;\forall t \in \Omega\} \;=\; \bigcap_{u=0}^{n-1} \Stab_{G_0}^{\mathrm{set}}\bigl(\Omega_u(c)\bigr).
+\]
+
+\begin{theorem}[Mackey--Pigeonhole stabilizer drop and Bell polynomial law]
+\label{thm:mackey-bell}
+Let $G = \Z_n \wr_\Omega G_0$ with $|\Omega| = M$, and let $P_G(\alpha) = \sum_{\rho\in\Irr(G)} d_\rho^\alpha$.
+\begin{enumerate}
+  \item \emph{(Clifford--Mackey bijection)} Every $\chi_c \in \widehat{\tilde{A}}$ extends trivially to $\widetilde{\chi}_c(x, h) := \chi_c(x)$ on $\tilde{A} \rtimes (G_0)_c$. Inducing $\widetilde{\chi}_c \otimes \sigma$ to $G$ as $[c]$ ranges over $\widehat{\tilde{A}}/G_0$ and $\sigma$ ranges over $\Irr((G_0)_c)$ yields a bijection onto $\Irr(G)$~\cite{Mac58,Ser77} with degrees $d_{([c],\sigma)} = [G_0 : (G_0)_c]\,d_\sigma$.
+  \item \emph{(Pigeonhole drop criterion)} Since $\sum_{\sigma\in\Irr(H)} d_\sigma^2 = |H|$ forces $d_{\max}(H) \le \sqrt{|H|}$ (and $d_{\max}(H) < |H|$ for every nontrivial subgroup $|H| \ge 2$),
+  \[
+    d_{\max}(G) \;=\; \max_{c \in \Z_n^M} \frac{|G_0|\,d_{\max}((G_0)_c)}{|(G_0)_c|} \;\le\; \max_{c \in \Z_n^M} \frac{|G_0|}{\sqrt{|(G_0)_c|}}.
+  \]
+  In particular, strict drop $d_{\max}(G) < |G_0|$ below It\^o's normal-abelian ceiling~\cite{Ito51} holds \emph{if and only if} $\min_{c \in \Z_n^M} |(G_0)_c| \ge 2$.
+  \item \emph{(Bell set-partition falling-factorial law)} Let $\Pi_M$ be the set of unordered set partitions $\pi = \{B_1,\dots,B_r\}$ of $\Omega$ ($|\Pi_M| = \Bell(M)$), with blockwise stabilizer $K_\pi := \bigcap_{j=1}^r \Stab_{G_0}^{\mathrm{set}}(B_j)$ and $G_0$-orbit $\Orb_{G_0}(\pi) \subseteq \Pi_M$. For every integer $n \ge 1$ and every $\alpha \in \R$,
+  \begin{equation}\label{eq:bell-poly}
+    P_{\Z_n \wr_\Omega G_0}(\alpha) \;=\; \sum_{[\pi] \in \Pi_M / G_0} \frac{|\Orb_{G_0}(\pi)| \cdot |K_\pi|}{|G_0|} \, n_{(|\pi|)} \left([G_0 : K_\pi]^\alpha \sum_{\sigma \in \Irr(K_\pi)} d_\sigma^\alpha\right),
+  \end{equation}
+  where $n_{(r)} := n(n-1)\cdots(n-r+1)$. Thus $P_{\Z_n \wr_\Omega G_0}(\alpha)$ is a polynomial in $n$ of exact degree $M$ with leading term $|G_0|^{\alpha - 1} n^M$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts (1) and (2) follow immediately from Mackey's little-group theorem for semidirect products with abelian normal base~\cite[\S 8.2]{Ser77} and $d_{\max}(H) = 1 < 2$ for $|H|=2$ while $d_{\max}(H) \le \sqrt{|H|-1} < |H|$ for $|H| \ge 3$. For (3), every $c \in \Z_n^M$ using $r$ distinct colors is uniquely specified by its unordered kernel partition $\pi(c) = \{B_1,\dots,B_r\} \in \Pi_M$ together with an injective color assignment $\{B_1,\dots,B_r\} \hookrightarrow \{0,\dots,n-1\}$ ($n_{(r)}$ choices). Injectivity forces $(G_0)_c = K_{\pi(c)}$, so the $|\Orb_{G_0}(\pi)|\,n_{(r)}$ colorings over $\Orb_{G_0}(\pi)$ each have $G_0$-orbit size $|G_0|/|K_\pi|$, forming $\frac{|\Orb_{G_0}(\pi)|\,|K_\pi|}{|G_0|} n_{(r)}$ character orbits. At $r = M$ ($\pi = \{\{0\},\dots,\{M-1\}\}$), faithfulness of $G_0$ gives $K_\pi = \{1\}$ and $|\Orb_{G_0}(\pi)| = 1$, contributing $\frac{1}{|G_0|} n_{(M)} |G_0|^\alpha = |G_0|^{\alpha-1} n^M + O(n^{M-1})$.
+\end{proof}
+
+Applying Theorem~\ref{thm:mackey-bell} alongside a modular class-algebra solver over $\F_p$ after Dixon~\cite{Dix67} (\texttt{Check~5}) yields exact saturation thresholds on alternating and projective-line wreaths:
+
+\begin{theorem}[Stabilizer-drop phase transitions on alternating and projective-line wreaths]
+\label{thm:alt-proj-drop}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Alternating wreaths $\Z_n \wr_{\Omega_m} A_m$, $m \ge 5$)} Strict stabilizer drop $d_{\max}(\Z_n \wr_{\Omega_m} A_m) < |A_m| = m!/2$ holds \emph{if and only if $n \le m - 2$}. At fixed $n \ge 2$ and $m \to \infty$, $d_{\max}(\Z_n \wr A_m)/|A_m| = O(n^{m/2}/\sqrt{m!}) \to 0$ super-exponentially (e.g., on $\Z_2 \wr_{\Omega_7} A_7$, $d_{\max} = 210 = 2520/12$ and $P_G(3) = 39{,}294{,}288$ versus It\^o's ceiling $|A_7|\cdot|G| = 812{,}851{,}200$, a $20.69\times$ reduction). At $m = 5$, across all $n \ge 1$,
+  \[
+    P_{\Z_n \wr_{\Omega_5} A_5}(3) \;=\; 3600\,n^5 - 51000\,n^3 + 112750\,n^2 - 65106\,n.
+  \]
+  \item \emph{(Projective-line wreaths $\Z_n \wr_{\PP^1(\F_q)} G_0$, $G_0 \in \{\PSL(2,q), \PGL(2,q)\}$)} Because $\PGL(2,q)$ acts sharply $3$-transitively on $\PP^1(\F_q)$ ($M = q+1$), every $3$-subset has setwise stabilizer $\cong S_3$ ($d_{\max} = 2$), locking
+  \[
+    d_{\max}\bigl(\Z_2 \wr_{\PP^1(\F_q)} \PGL(2,q)\bigr) \;=\; \frac{1}{3}|\PGL(2,q)|
+    \qquad \text{for all } q \in \{4, 5, 7, 8, 9\}.
+  \]
+  Between $q = 9$ ($\binom{10}{5} = 252 < 360$) and $q = 11$ ($\binom{12}{5} = 792 > 660$, $\binom{12}{6} = 924 < 1320$), $\Z_2 \wr \PSL(2,11)$ undergoes a sharp transition to $d_{\max} = 660 = |\PSL(2,11)|$ while $\Z_2 \wr \PGL(2,11)$ retains strict drop $d_{\max} = 660 = |\PGL(2,11)|/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $s_u = |\Omega_u(c)|$ for $c \in \Z_n^m$. If $n \le m - 2$, $\sum_{u=0}^{n-1} s_u = m$ with $\le m - 2$ nonempty parts forces either some $s_u \ge 3$ (contributing a $3$-cycle in $A_{s_u} \le (A_m)_c$) or at least two parts $s_u = s_v = 2$ (contributing an even double transposition $(i\,j)(k\,\ell) \in (A_m)_c$); hence $|(A_m)_c| \ge 2$. Conversely, for $n \ge m - 1$, $c = (0, 0, 1, 2, \dots, m-2)$ has $\Stab_{S_m}(c) = \{\mathrm{id}, (0\,1)\}$, whose non-identity element is odd, so $(A_m)_c = \{1\}$ and $d_{\max} = |A_m|$. For fixed $n$, $(A_m)_c$ contains an index-$\le 2$ subgroup of $\prod_u S_{s_u}$ of order $\ge \frac{1}{2}(\lfloor m/n\rfloor!)^n$, giving $d_{\max}/|A_m| \le \sqrt{2}/\sqrt{(\lfloor m/n\rfloor!)^n}$. Evaluating~\eqref{eq:bell-poly} across the $7$ $A_5$-orbits on $\Pi_5$ ($\Bell(5)=52$) gives $244\,n + 13750\,n_{(2)} + 39000\,n_{(3)} + 36000\,n_{(4)} + 3600\,n_{(5)}$, where $+36000\,n^4 - 36000\,n^4 = 0\,n^4$.
+
+(2) Under sharp $3$-transitivity of $\PGL(2,q)$, any $(3, M-3)$ $2$-coloring ($M \neq 6$, or $M=6$ where $S_3 \times S_3$ enhancements have order $12$ or $6$) has stabilizer containing $S_3$, contributing degree $\frac{|\PGL|}{6}\cdot 2 = |\PGL|/3$; direct verification across $q \in \{4,5,7,8,9\}$ (\texttt{Check~5}, Table~\ref{tab:stabilizer-drop}) confirms $\min_c |(\PGL(2,q))_c| \in \{4, 6\}$ with all order-$4$ stabilizers abelian ($d_{\max}=1$, degree $|\PGL|/4 < |\PGL|/3$), whereas at $q = 11$, $\PSL(2,11)$ has a $(5,7)$ coloring with trivial stabilizer while every $2$-coloring in $\PGL(2,11)$ has $|(\PGL(2,11))_c| \ge 2$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact character-degree statistics and Mackey--Pigeonhole stabilizer drop on representative alternating and projective-line permutational wreaths (\texttt{Check~5}).}
+\label{tab:stabilizer-drop}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Group $G = \Z_n \wr_\Omega G_0$ & $|\Omega|$ & $|G_0|$ & $\min_c |(G_0)_c|$ & $|\Irr(G)|$ & $d_{\max}(G)$ & $P_G(3)$ & It\^o Drop \\
+\midrule
+$\Z_2 \wr_{\Omega_5} A_5 \cong \Z_2 \wr \PSL(2,4)$ & $5$ & $60$ & $6$ & $24$ & $20$ & $27{,}988$ & $4.12\times$ \\
+$\Z_3 \wr_{\Omega_5} A_5$ & $5$ & $60$ & $2$ & $72$ & $30$ & $317{,}232$ & $2.76\times$ \\
+$\Z_4 \wr_{\Omega_5} A_5$ & $5$ & $60$ & $1$ & $168$ & $60$ & $1{,}965{,}976$ & $1.88\times$ \\
+$\Z_2 \wr_{\Omega_6} A_6$ & $6$ & $360$ & $18$ & $40$ & $45$ & $815{,}416$ & $10.17\times$ \\
+$\Z_2 \wr_{\Omega_7} A_7$ & $7$ & $2{,}520$ & $72$ & $64$ & $210$ & $39{,}294{,}288$ & $20.69\times$ \\
+\midrule
+$\Z_2 \wr_{\PP^1(\F_5)} \PGL(2,5)$ & $6$ & $120$ & $6$ & $37$ & $40$ & $191{,}568$ & $4.81\times$ \\
+$\Z_2 \wr_{\PP^1(\F_7)} \PSL(2,7)$ & $8$ & $168$ & $3$ & $46$ & $56$ & $2{,}014{,}348$ & $3.59\times$ \\
+$\Z_2 \wr_{\PP^1(\F_8)} \PSL(2,8)$ & $9$ & $504$ & $4$ & $58$ & $168$ & $30{,}801{,}644$ & $4.22\times$ \\
+$\Z_2 \wr_{\PP^1(\F_9)} \PGL(2,9)$ & $10$ & $720$ & $4$ & $86$ & $240$ & $120{,}874{,}480$ & $4.39\times$ \\
+$\Z_2 \wr_{\PP^1(\F_{11})} \PSL(2,11)$ & $12$ & $660$ & $1$ & $92$ & $660$ & $982{,}289{,}572$ & $1.82\times$ \\
+$\Z_2 \wr_{\PP^1(\F_{11})} \PGL(2,11)$ & $12$ & $1{,}320$ & $2$ & $118$ & $660$ & $2{,}234{,}115{,}992$ & $3.19\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Non-solvable Zappa--Sz\'ep families and \texorpdfstring{$A_6 \cong \PSL(2,9)$}{A\_6 = PSL(2,9)} indecomposability}
+Recall~\cite{Zap42,Sze50} that a finite group $G_0$ admits an exact \emph{Zappa--Sz\'ep factorization} $G_0 = H \cdot K$ if $H, K \le G_0$ are proper nontrivial subgroups satisfying $H \cap K = \{1\}$ and $|H||K| = |G_0|$ (with neither $H$ nor $K$ required to be normal).
+
+\begin{theorem}[Non-solvable Zappa--Sz\'ep classification and $A_6$ indecomposability]
+\label{thm:zappa-szep}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Alternating criterion)} For $m \ge 4$ and $H = \Stab_{A_m}(m-1) \cong A_{m-1}$, $A_m$ admits a Zappa--Sz\'ep complement $K$ ($A_m = A_{m-1}\cdot K$, $|K|=m$) \emph{if and only if $m \not\equiv 2 \pmod 4$}: $K = C_m$ works for all odd $m \ge 5$, and $K \cong \Z_2 \times \Z_{m/2}$ (generated by $m/2$ disjoint transpositions and two $(m/2)$-cycles, both even when $4 \mid m$; or $E_8 \cong \Z_2^3$ at $m=8$) works when $4 \mid m$. When $m = 2(2s+1) \equiv 2 \pmod 4$, $|\mathrm{Orb}_K(m-1)| = [K : A_{m-1}\cap K] = m = |\Omega_m|$ forces $K$ to act transitively and hence regularly on $\Omega_m$, so Cauchy's theorem produces a fixed-point-free involution of $2s+1$ (odd) transpositions $\notin A_m$ (e.g., at $m = 10$, every regular action of $C_{10}$ or $D_{10}$ on $\Omega_{10}$ contains a $(2)^5$ involution $\notin A_{10}$; \texttt{Check~6}).
+  \item \emph{(Universal Borel--Singer and simple $\PSL(2, 2^k)$ family)} For every prime power $q \ge 2$, let $B_q := \Stab_{\PGL(2,q)}(\infty) = \{x \mapsto ax+b : a \in \F_q^\times, b \in \F_q\}$ ($|B_q| = q(q-1)$) and let $C_{q+1} \cong \F_{q^2}^\times/\F_q^\times$ be a cyclic Singer subgroup acting regularly on $\PP^1(\F_q) = (\F_{q^2}\setminus\{0\})/\F_q^\times$. Then $B_q \cap C_{q+1} = \Stab_{C_{q+1}}(\infty) = \{1\}$ and $\PGL(2,q) = B_q \cdot C_{q+1}$. For $q = 2^k \ge 4$, Frobenius squaring is bijective on $\F_{2^k}^\times$, so $\PSL(2, 2^k) = \PGL(2, 2^k) = B_{2^k} \cdot C_{2^k+1}$ forms an infinite family of non-abelian simple Zappa--Sz\'ep groups (supplemented at Galois primes by $\PSL(2,5) = A_4 \cdot \Z_5$, $\PSL(2,7) = S_4 \cdot \Z_7$, and $\PSL(2,11) = A_5 \cdot \Z_{11}$).
+  \item \emph{(Complete indecomposability of $A_6 \cong \PSL(2,9)$)} Exhaustive enumeration of all $501$ subgroups of $A_6$ (\texttt{Check~6}) proves that \emph{zero} nontrivial Zappa--Sz\'ep factorizations $H \cdot K = A_6$ exist across all divisor pairs of $360$ (whereas passing to $\PGL(2,9) = B_9 \cdot C_{10}$ restores exact factorization).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts (1) and (2) are proved directly in their statements (for Galois primes $q \in \{5,7,11\}$, the index-$q$ subgroup $H_{\mathrm{Gal}} \in \{A_4, S_4, A_5\}$ satisfies $\gcd(|H_{\mathrm{Gal}}|, q) = 1$, forcing trivial intersection with the unipotent order-$q$ subgroup $U_q$). For (3), closing cyclic subgroups of $A_6$ (\texttt{Check~6}) yields $501$ total subgroups, with order histogram $\{1\!:\!1,\, 2\!:\!45,\, 3\!:\!40,\, 4\!:\!75,\, 5\!:\!36,\, 6\!:\!120,\, 8\!:\!45,\, 9\!:\!10,\, 10\!:\!36,\, 12\!:\!30,\, 18\!:\!10,\, 24\!:\!30,\, 36\!:\!10,\, 60\!:\!12,\, 360\!:\!1\}$. Because $A_6$ has \emph{no} subgroups of orders $15, 20, 30, 40, 45, 72, 90, 120, 180$, the only inhabited nontrivial divisor pairs $d_1 d_2 = 360$ ($1 < d_1 \le d_2$) are $(6, 60)$ ($120\times 12 = 1{,}440$ pairs, all failing Part~(1) in both $6$-point actions of $A_6$) and $(10, 36)$ ($36\times 10 = 360$ pairs, every one intersecting in at least an involution).
+\end{proof}
+
+% =============================================================================
+\section{Sub-Strassen Projective Wreath Constructions and Fixed-Base Victory Over Symmetric Wreaths}
+\label{sec:substrassen}
+% =============================================================================
+
+\subsection{Log-convexity bootstrapping and shifted Coppersmith--Winograd base gadget}
+Before certifying explicit sub-Strassen exponents via Theorem~\ref{thm:cksu}, we isolate a crucial convex-analytic requirement when $V^{1/3} < d_{\max}(G)$:
+
+\begin{lemma}[Log-convexity root dichotomy and standalone $L(3) > P_G(3)$ bootstrap]
+\label{lem:log-convexity}
+For an $\STPP$ of $s$ equi-voluminous blocks of volume $V = |A_i||B_i||C_i|$ in $G$, set $L(\beta) := s V^{\beta/3}$ and $P_G(\beta) := \sum_{\rho\in\Irr(G)} d_\rho^\beta$. Since $\log L(\beta)$ is affine and $\log P_G(\beta)$ is convex on $[2,\infty)$ with $L(2) \le |G| = P_G(2)$:
+\begin{enumerate}
+  \item If $V^{1/3} < d_{\max}(G)$, $\{\beta \ge 2 : L(\beta) > P_G(\beta)\}$ can be a bounded open interval $(\alpha_-, \alpha_+)$ with $\alpha_+ < 3$ (e.g., for degree multiset $\{1^{360000}, 200^1\}$ and $s = 6200$ blocks of $\langle 8,8,8\rangle$, $L(2) = 396{,}800 \le 400{,}000 = P(2)$ and $L(2.5) > P(2.5)$, yet $L(3) = 3{,}174{,}400 < 8{,}360{,}000 = P(3)$, so $L(2.5) > P(2.5)$ alone does not rule out $\omega = 3$).
+  \item Whenever \emph{both} $L(3) > P_G(3)$ \emph{and} $L(\beta_0) > P_G(\beta_0)$ hold for $\beta_0 \in (2, 3]$, convexity of $\log P_G - \log L$ implies $L(\beta) > P_G(\beta)$ on the entire interval $[\beta_0, 3]$. Since $\omega \le 3$ unconditionally, Theorem~\ref{thm:cksu} forces $\omega < \beta_0$ completely standalone.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $f(\beta) := \log P_G(\beta) - \log L(\beta)$ is convex, $\{f < 0\} = \{L > P_G\}$ is convex; thus $f(\beta_0) < 0$ and $f(3) < 0$ imply $f(\beta) < 0$ for all $\beta \in [\beta_0, 3]$, excluding $\omega \in [\beta_0, 3]$ via~\eqref{eq:cksu-ineq}. The numerical counterexample in~(1) satisfies $2\cdot 393600^2 > 360000^2$ (\texttt{Check~8}).
+\end{proof}
+
+To fuse combinatorial puzzles~\cite{CW90,CKSU05} with Zappa--Sz\'ep and projective-line actions, we embed Coppersmith--Winograd's $3$-slice support into $\Z_{q+2}$ via a unit shift on $B(3)$:
+
+\begin{theorem}[Shifted $\Z_{q+2}$ gadget and CRT + Zappa--Sz\'ep sub-Strassen witnesses]
+\label{thm:cw-gadget-crt}
+For $q \ge 2$ and $m = q + 2$, define subsets $A(u), B(u), C(u) \subseteq \Z_m$ ($u \in \{1,2,3\}$) by
+\begin{align*}
+  A(1) &= \{1,\dots,q\}, & B(1) &= \{0\}, & C(1) &= \{0\},\\
+  A(2) &= \{0\}, & B(2) &= \{2,\dots,q+1\}, & C(2) &= \{0\},\\
+  A(3) &= \{0\}, & B(3) &= \{1\}, & C(3) &= \{2,\dots,q+1\}.
+\end{align*}
+Let $\eta(u,v,w) := \mathbf{1}_{\{u=3\}} + \mathbf{1}_{\{v=1\}} + \mathbf{1}_{\{w=2\}} \in \{0,1,2,3\}$.
+\begin{enumerate}
+  \item \emph{(Exact $7/20$ difference blocking)} Setting $\Delta_X(u) = B(u)-A(u)$, $\Delta_Y(v) = C(v)-B(v)$, $\Delta_Z(w) = A(w)-C(w) \pmod{q+2}$, across every $q \ge 2$ we have $0 \notin \Delta_X(u) + \Delta_Y(v) + \Delta_Z(w) \pmod{q+2}$ \emph{if and only if} $\eta(u,v,w) \ge 2$ ($7$ blocked triples vs.\ $20$ zero-attaining triples in $\{1,2,3\}^3$), and matched $(u,u,u)$ zero sums are unique.
+  \item \emph{(Zappa--Sz\'ep puzzle fusion)} Let $G_0 = H \cdot K$ ($H\cap K = \{1\}$) act on $\Omega$ ($|\Omega|=M$), and let $P \subseteq \{1,2,3\}^M$ be a $(k_1, k_2, k_3)$-puzzle ($k_1+k_2+k_3 = M$) satisfying
+  \begin{equation}\label{eq:puzzle-dagger}
+    S_3(r) \sqcup S_1(r') \sqcup S_2(r'') \;=\; \Omega \quad\Longleftrightarrow\quad r = r' = r'',
+  \end{equation}
+  where $S_u(r) := \{t \in \Omega : r_t = u\}$. Then $A_r := (\prod_{t\in\Omega} A(r_t))\times K$, $B_r := (\prod_{t\in\Omega} B(r_t))\times \{1\}$, $C_r := (\prod_{t\in\Omega} C(r_t))\times H$ ($r \in P$) form a $|P|$-block $\STPP$ in $\Z_{q+2} \wr_\Omega G_0$ of per-block volume $V = |G_0|\,q^M$.
+  \item \emph{(CRT multi-slice sub-Strassen witnesses)} For width $W = 3k$, pairwise coprime moduli $m_j = q_j + 2$ ($j = 1,\dots,W$, $n = \prod_j m_j$, $Q = \prod_j q_j$), and a $(k,k,k)$-puzzle $P_W \subseteq \{1,2,3\}^W$, the $G_0$-equivariant isomorphism $\Z_n^M \cong \bigoplus_{j=1}^W \Z_{m_j}^M$ lifts $(P_W)^M$ to an $\STPP$ in $\Z_n \wr_\Omega G_0$ of $s = |P_W|^M$ blocks of volume $V = |G_0|\,Q^M$, certifying via Lemma~\ref{lem:log-convexity}(2) at $\beta_0 = 14/5 = 2.8 < \log_2 7$ (\texttt{Check~7}, Table~\ref{tab:substrassen}): $\omega_{\CKSU} \le 2.786283$ in $\Z_n \wr A_5 \cong \Z_n \wr \PSL(2,4)$, $\le 2.777760$ in $\Z_n \wr \PSL(2,7)$, and $\le 2.780181$ in $\Z_n \wr \PSL(2,8)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Directly mod $q+2$, $\Delta_X(1) = \Delta_X(2) = \{2,\dots,q+1\}$, $\Delta_X(3) = \{1\}$; $\Delta_Y(1) = \{0\}$, $\Delta_Y(2) = \Delta_Y(3) = \{1,\dots,q\}$; $\Delta_Z(2) = \{0\}$, $\Delta_Z(1) = \Delta_Z(3) = \{1,\dots,q\}$. At $\eta = 3$, $(u,v,w) = (3,1,2)$ gives $\{1\}+\{0\}+\{0\} = \{1\} \not\ni 0$ (which is precisely why the shift $B(3)=\{1\}$ is indispensable); at $\eta = 2$, each of the $6$ triples $(3,1,1), (3,1,3), (3,2,2), (3,3,2), (1,1,2), (2,1,2)$ sums to $\{2,\dots,q+1\} \not\ni 0$. Matched uniqueness holds because in each $(u,u,u)$, two of $A(u), B(u), C(u)$ are singletons.
+
+(2) Suppose $(u_1, k_1)^{-1}(v_1, 1)\cdot (v_2, 1)^{-1}(z_2, h_2)\cdot (z_3, h_3)^{-1}(u_3, k_3) = (0, 1)$ for $r, r', r'' \in P$. Projecting to $G_0$ gives $k_1^{-1} h_2 h_3^{-1} k_3 = 1$, i.e., $h_2 h_3^{-1} = k_1 k_3^{-1} \in H \cap K = \{1\}$, forcing $h_2 = h_3$ and $k_1 = k_3$. Conjugating the wreath product equation by $(0, k_1)$ then reduces the base component to $(v_1 - u_1) + (z_2 - v_2) + (u_3 - z_3) \equiv 0 \pmod{q+2}$ coordinatewise on $\Omega$. By Part~(1), $\eta(r_t, r'_t, r''_t) \le 1$ for every $t \in \Omega$. Yet $\sum_{t\in\Omega} \eta(r_t, r'_t, r''_t) = |S_3(r)| + |S_1(r')| + |S_2(r'')| = k_3 + k_1 + k_2 = M$. Hence $\eta = 1$ everywhere on $\Omega$, so $S_3(r) \sqcup S_1(r') \sqcup S_2(r'') = \Omega$; \eqref{eq:puzzle-dagger} gives $r = r' = r''$, and matched uniqueness gives $u_1 = u_3$, $v_1 = v_2$, $z_2 = z_3$. Part~(3) sums $\sum_{t\in\Omega}\sum_{j=1}^W \eta_j = MW$, forcing $\sum_{j=1}^W \eta_j = W$ for each $t \in \Omega$ individually; exact integer verification via~\eqref{eq:bell-poly} is carried out in \texttt{Check~7}.
+\end{proof}
+
+\subsection{Full-\texorpdfstring{$G_0$}{G\_0} orbit folding at fixed base \texorpdfstring{$n = 10$}{n = 10} and victory over \texorpdfstring{$\Z_{10} \wr S_{24}$}{Z\_10 wr S\_24}}
+Can projective-line wreaths cross Strassen's $\log_2 7$ barrier at \emph{fixed tiny base $n = 10$} ($q_{\mathrm{CW}} = 8$) without Chinese Remainder modulus inflation, and without even needing a Zappa--Sz\'ep factorization of $G_0$? Theorem~\ref{thm:orbit-folding} answers affirmatively via full-$G_0$ orbit folding (adapting~\cite[Lemma~4.3]{CKSU05} to sparse $\Theta(q^3)$ groups).
+
+\begin{theorem}[Full-$G_0$ orbit-folding $\STPP$ theorem and fixed-$n=10$ sub-Strassen witnesses]
+\label{thm:orbit-folding}
+Let $G_0 \le \Sym(\Omega)$ ($|\Omega| = M = 3k$), and suppose $r^{(1)},\dots,r^{(s_0)} \in \{1,2,3\}^M$ are balanced $(k,k,k)$-rows whose block stabilizers $\Stab_{G_0}^{\mathrm{set}}(S_c(r^{(i)})) = \{1\}$ are trivial ($c \in \{1,2,3\}$), whose $G_0$-block orbits $G_0 \cdot S_c(r^{(i)})$ are pairwise disjoint across $i = 1,\dots,s_0$, and which satisfy
+\begin{equation}\label{eq:orbit-fold-cond}
+  g_1\bigl(S_1(r^{(j)})\bigr) \;\sqcup\; g_2\bigl(S_2(r^{(\ell)})\bigr) \;=\; \Omega \setminus S_3(r^{(i)})
+  \quad\Longleftrightarrow\quad
+  i = j = \ell \;\;\text{and}\;\; g_1 = g_2 = 1_{G_0}
+\end{equation}
+for all $1 \le i, j, \ell \le s_0$ and $g_1, g_2 \in G_0$. For any $q_{\mathrm{CW}} \ge 2$ and $n = q_{\mathrm{CW}} + 2$, set
+\[
+  \mathcal{A}_i := \Bigl(\prod_{t\in\Omega} A(r^{(i)}_t)\Bigr) \times G_0,\qquad
+  \mathcal{B}_i := \Bigl(\prod_{t\in\Omega} B(r^{(i)}_t)\Bigr) \times G_0,\qquad
+  \mathcal{C}_i := \Bigl(\prod_{t\in\Omega} C(r^{(i)}_t)\Bigr) \times G_0.
+\]
+\begin{enumerate}
+  \item $\{\mathcal{A}_i, \mathcal{B}_i, \mathcal{C}_i\}_{i=1}^{s_0}$ is an $s_0$-block $\STPP$ in $\Z_n \wr_\Omega G_0$ in which all three legs have size $|G_0|\,q_{\mathrm{CW}}^k$, per-block volume is $V = |G_0|^3 q_{\mathrm{CW}}^M$, and $L(\beta) = s_0 |G_0|^\beta q_{\mathrm{CW}}^{\beta M/3}$.
+  \item Across the $8$ projective-line actions for $q \in \{4,5,7,8,9\}$, exhaustive inspection of all $11{,}410$ canonical balanced/near-balanced partitions yields $0$ foldable rows (since $|G_0| > \binom{M}{k_c}$ forces nontrivial block stabilizers). At $q = 23$ ($M = 24$, $|\PSL(2,23)| = 6{,}072 \ll 12{,}870 = \binom{16}{8}$) and fixed $n = 10$, a \emph{single} orbit-folded $\TPP$ ($s_0 = 1$) in $\Z_{10} \wr_{\PP^1(\F_{23})} \PSL(2,23)$ satisfies $6072\cdot 8^{24} > 10^{24}$, $6072^{979}\cdot 8^{21916} > 10^{23496}$ ($\beta = \frac{5479}{1958} < 2.798264$), and $6072^5 \cdot 8^{112} > 10^{120}$, proving standalone against It\^o's ceiling $P_G(\beta) \le 6072^{\beta-1} 10^{24}$:
+  \[
+    \omega_{\CKSU}\bigl(\Z_{10} \wr_{\PP^1(\F_{23})} \PSL(2,23)\bigr) \;\le\; 2.798264 \;<\; \frac{14}{5} \;<\; \log_2 7.
+  \]
+  At $q = 32 = 2^5$ ($M = 33$, simple $|\PSL(2,32)| = 32{,}736$), $s_0 = 9$ disjoint folded orbits ($294{,}624$ puzzle rows) satisfy $294624^{468}\cdot 8^{14267} > 10^{15444}$ ($\beta = \frac{1297}{468} < 2.771368$) and $294624^{40} \cdot 8^{1221} > 10^{1320}$, proving
+  \[
+    \omega_{\CKSU}\bigl(\Z_{10} \wr_{\PP^1(\F_{32})} \PSL(2,32)\bigr) \;\le\; 2.771368 \;<\; \frac{111}{40} \;<\; \log_2 7.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) First verify intra-leg difference injectivity: suppose that $(u_1, g_1)^{-1}(v_1, h_1)$ equals $(u'_1, g'_1)^{-1}(v'_1, h'_1)$ for $(u_1, g_1) \in \mathcal{A}_i, (v_1, h_1) \in \mathcal{B}_i$ and $(u'_1, g'_1) \in \mathcal{A}_j, (v'_1, h'_1) \in \mathcal{B}_j$. Equating $G_0$-components gives $g'_1 = \sigma g_1$ and $h'_1 = \sigma h_1$ for $\sigma := g'_1 g_1^{-1} \in G_0$, and equating base components at $g_1(s)$ gives $(v'_1 - u'_1)_{\sigma^{-1}(s)} \equiv (v_1 - u_1)_s$ modulo $q_{\mathrm{CW}}+2$ for all $s \in \Omega$. By Theorem~\ref{thm:cw-gadget-crt}(1), $v - u \equiv 1$ on $S_3(r)$ and $v - u \in \{2,\dots,q_{\mathrm{CW}}+1\}$ outside $S_3(r)$, forcing $\sigma(S_3(r^{(j)})) = S_3(r^{(i)})$; disjointness of $G_0$-orbits gives $i = j$, triviality of $\Stab_{G_0}^{\mathrm{set}}(S_3(r^{(i)}))$ gives $\sigma = 1_{G_0}$, and matched uniqueness gives $u_1 = u'_1, v_1 = v'_1$ (and analogously on $\mathcal{B}^{-1}\mathcal{C}$ via $\Delta_Y(1)=\{0\}$ and $\mathcal{C}^{-1}\mathcal{A}$ via $\Delta_Z(2)=\{0\}$).
+
+Next suppose $(u_1, g_1)^{-1}(v_1, h_1)\cdot (v_2, h_2)^{-1}(z_2, m_2)\cdot (z_3, m_3)^{-1}(u_3, g_3) = (0, 1)$ across blocks $(i, j, \ell)$. Projecting to $G_0$ gives $g_1^{-1} h_1 h_2^{-1} m_2 m_3^{-1} g_3 = 1$. Setting $\alpha := h_1 h_2^{-1} \in G_0$ and $\beta := h_1 h_2^{-1} m_2 m_3^{-1} = g_1 g_3^{-1} \in G_0$, left-conjugating by $(0, g_1)$ yields
+\[
+  (v_1 - u_1)_t \;+\; (z_2 - v_2)_{\alpha(t)} \;+\; (u_3 - z_3)_{\beta(t)} \;\equiv\; 0 \pmod{q_{\mathrm{CW}}+2}
+  \qquad \forall t \in \Omega.
+\]
+By Theorem~\ref{thm:cw-gadget-crt}(1), $\eta(r^{(i)}_t, r^{(j)}_{\alpha(t)}, r^{(\ell)}_{\beta(t)}) \le 1$ for all $t \in \Omega$, while summing over $t \in \Omega$ gives $k + k + k = M$; hence $\eta = 1$ everywhere and $\alpha^{-1}(S_1(r^{(j)})) \sqcup \beta^{-1}(S_2(r^{(\ell)})) = \Omega \setminus S_3(r^{(i)})$. By~\eqref{eq:orbit-fold-cond}, $i = j = \ell$ and $\alpha = \beta = 1_{G_0}$ ($h_1 = h_2$, $m_2 = m_3$, $g_1 = g_3$), and matched uniqueness gives $u_1 = u_3, v_1 = v_2, z_2 = z_3$. The masks and integer inequalities in~(2) are verified in \texttt{Check~7}.
+\end{proof}
+
+\begin{theorem}[Matched-$(10, 24)$ symmetric-wreath emptiness and fixed-base $\log_8(4000/27)$ limit]
+\label{thm:matched-victory}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Empty feasible set on $\Z_{10} \wr S_{24}$)} By Halbig--Lomp's hook-length formula~\cite[Corollary~4.5]{HL25}, $\Z_{10} \wr_{\Omega_{24}} S_{24}$ has maximum irreducible representation degree
+  \[
+    d_{\max}(\Z_{10} \wr S_{24}) \;=\; 283{,}698{,}400{,}426{,}721{,}280{,}000 \;\approx\; 2.837 \times 10^{20}.
+  \]
+  For \emph{every} $(8,8,8)$-puzzle $P \subseteq \{1,2,3\}^{24}$ ($|P| \le \binom{24}{8} = 735{,}471$) twisted by $S_{24}$ ($V = 24!\,8^{24}$), exact integer arithmetic (\texttt{Check~7}) certifies $d_{\max}^3 > V$ and $\binom{24}{8}^3 V^2 < d_{\max}^6$. Consequently, $L_{\mathrm{sym}}(\beta) < d_{\max}^\beta < P_{\Z_{10}\wr S_{24}}(\beta)$ for \emph{every} $\beta \in [2,\infty)$, whereas $\Z_{10} \wr \PSL(2,23)$ achieves $\le 2.798264 < \log_2 7$ with a single $\TPP$.
+  \item \emph{(Fixed-$n=10$ simple-wreath convergence to~\cite{CW90} Display~(9))} Let $q_k := 2^{2k+1}$ ($3 \mid (q_k+1)$, $M_k = q_k+1 = 3m_k$, simple $G_0 = \PSL(2, q_k)$ of order $\Theta(M_k^3)$). Pruning nontrivial block-stabilizer rows from a Salem--Spencer $(m_k, m_k, m_k)$-puzzle of size $(27/4)^{m_k - o(m_k)}$ removes at most $(|G_0|-1) 3^{(M_k+1)/2} \ll (27/4)^{m_k}$ rows; partitioning the $G_0$-invariant survivor set into $s_0 = |G_0|^{-1}(27/4)^{m_k - o(m_k)}$ free $G_0$-orbits gives via Theorem~\ref{thm:orbit-folding}(1) at fixed $n = 10$ ($q_{\mathrm{CW}}=8$):
+  \[
+    s_0 |G_0|^\beta 8^{\beta m_k} \;=\; |G_0|^{\beta - 1}\!\left(\frac{27}{4}\cdot 8^\beta\right)^{m_k - o(m_k)}
+    \quad\text{vs.}\quad
+    P_G(\beta) \;\le\; |G_0|^{\beta - 1} 10^{3m_k},
+  \]
+  converging as $k \to \infty$ at fixed $n = 10$ to $\log_8(4000/27) \approx 2.40363226 < 2.403633$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In~(1), since $d_{\max}^3 > V$, the ratio $L_{\mathrm{sym}}(\beta)/d_{\max}^\beta \le \binom{24}{8}(V^{1/3}/d_{\max})^\beta$ is strictly decreasing on $[2,\infty)$ and already satisfies $\bigl(\binom{24}{8} V^{2/3}/d_{\max}^2\bigr)^3 = \binom{24}{8}^3 V^2 / d_{\max}^6 < 1$ at $\beta = 2$ (while full-$S_{24}$ orbit folding via Theorem~\ref{thm:orbit-folding} is barred by $\Stab_{S_{24}}^{\mathrm{set}}(S_c(r)) \cong S_8 \times S_{16} \neq \{1\}$, and a coset-transversal orbit triple of leg size $24!/(8!\,16!) = \binom{24}{8}$ has volume $\binom{24}{8}^3 8^{24} \approx 1.88\times 10^{39} \ll d_{\max}^3 \approx 2.28\times 10^{61}$). In~(2), every $1 \neq g \in \PSL(2,q_k)$ fixes $\le 2$ points of $\PP^1(\F_{q_k})$ and thus has $\le \lfloor(M_k+2)/2\rfloor = (M_k+1)/2$ cycles, so at most $3^{(M_k+1)/2}$ colorings in $\{1,2,3\}^{M_k}$ are fixed by $g$; since $3^{3/2} = \sqrt{27} < 27/4 = 6.75$, pruning preserves $(27/4)^{m_k - o(m_k)}$ rows, and $|G_0|^{\beta-1}$ cancels identically, leaving $(27/4)\cdot 8^\beta = 10^3 \iff \beta = \log_8(4000/27)$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Certified sub-cubic and sub-Strassen ($< \log_2 7 \approx 2.807355$) group-theoretic matrix multiplication ceilings (conservative $6$-decimal upward rounding) in non-solvable permutational wreaths on $\Omega = \PP^1(\F_q)$ ($|\Omega| = q+1$) at $r = 1$ (\texttt{Check~7}).}
+\label{tab:substrassen}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}llrrlrr@{}}
+\toprule
+Wreath Group $G$ ($r = 1$) & Mechanism & $|\Omega|$ & $|G_0|$ & Blocks $s$ & $L(\frac{14}{5})\!>\!P_G$ & $\omega_{\CKSU} \le$ \\
+\midrule
+$\Z_n \wr A_5 \cong \Z_n \wr \PSL(2,4)$ & CRT $W\!=\!12$ + ZS & $5$ & $60$ & $47^5$ & No ($<3$) & $2.882594$ \\
+$\Z_n \wr A_5 \cong \Z_n \wr \PSL(2,4)$ & CRT $W\!=\!18$ + ZS & $5$ & $60$ & $832^5$ & \textbf{Yes} & $\mathbf{2.786283}$ \\
+$\Z_n \wr \PSL(2,7)$ & CRT $W\!=\!15$ + ZS & $8$ & $168$ & $225^8$ & \textbf{Yes} & $\mathbf{2.799916}$ \\
+$\Z_n \wr \PSL(2,7)$ & CRT $W\!=\!18$ + ZS & $8$ & $168$ & $832^8$ & \textbf{Yes} & $\mathbf{2.777760}$ \\
+$\Z_n \wr \PSL(2,8)$ & CRT $W\!=\!18$ + ZS & $9$ & $504$ & $832^9$ & \textbf{Yes} & $\mathbf{2.780181}$ \\
+\midrule
+$\Z_{10} \wr S_{24}$ (baseline~\cite{CKSU05}) & $(8,8,8)$ + $S_{24}$ & $24$ & $24!$ & $\le \binom{24}{8}$ & Empty $\forall\beta$ & None \\
+$\Z_{10} \wr \PSL(2,23)$ & Orbit fold ($s_0\!=\!1$) & $24$ & $6{,}072$ & $1$ ($\TPP$) & \textbf{Yes} & $\mathbf{2.798264}$ \\
+$\Z_{10} \wr \PSL(2,32)$ & Orbit fold ($s_0\!=\!9$) & $33$ & $32{,}736$ & $9$ & \textbf{Yes} & $\mathbf{2.771368}$ \\
+$\Z_{10} \wr \PSL(2, 2^{2k+1})$ ($k\to\infty$) & Orbit fold & $q_k\!+\!1$ & $\Theta(q_k^3)$ & $\Theta(q_k^{-3}(\frac{27}{4})^{m_k})$ & \textbf{Yes} & $\to \mathbf{2.403633}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Universal Fiber-Untwisting and the Regular-Orbit Cancellation Barrier}
+\label{sec:barriers}
+% =============================================================================
+
+\subsection{Universal coset fiber untwisting and bounded-index normal-abelian barrier}
+Why cannot bounded-index wreath powers $(\Z_n \wr S_m)^r$ ($m$ fixed, $n \to \infty$) achieve $\omega = 2$, and why did $|G_0|^{\beta-1}$ cancel identically in Theorem~\ref{thm:matched-victory}(2)? We first prove a general coset-untwisting theorem valid for \emph{arbitrary} (not necessarily split) group extensions with abelian normal kernel.
+
+\begin{theorem}[Universal coset fiber untwisting and Two-Scale $\omega = 2$ barrier]
+\label{thm:coset-untwist}
+Let $1 \to \tilde{A} \to \mathcal{G} \xrightarrow{\pi} \tilde{Q} \to 1$ be any finite group extension with $\tilde{A}$ abelian normal, and fix a right transversal $\{g_x : x \in \tilde{Q}\} \subseteq \mathcal{G}$ ($\pi(g_x) = x$). Given any monomial degeneration $T_{\C[\mathcal{G}]} \unrhd_{\mon} \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$ ($a_k, b_k, c_k \ge 1$):
+\begin{enumerate}
+  \item \emph{(Difference-potential factorization and coset untwisting)} Fixing basepoints $(i_k^*, j_k^*, p_k^*) \in A_k\times B_k\times C_k$ and setting $s_k(i) := \gamma_k(p_k^*, i)$, $t_k(j) := s_k(i_k^*)\alpha_k(i_k^*, j)$, $r_k(p) := s_k(i_k^*)\gamma_k(p, i_k^*)^{-1}$ in $\mathcal{G}$ (and analogously $\hat{s}_k, \hat{t}_k, \hat{r}_k \in \Z$ for $u_k, v_k, w_k$), every block entry factors as $\alpha_k(i,j) = s_k(i)^{-1}t_k(j)$, $\beta_k(j,p) = t_k(j)^{-1}r_k(p)$, $\gamma_k(p,i) = r_k(p)^{-1}s_k(i)$ and $u_k(i,j) = \hat{t}_k(j) - \hat{s}_k(i)$, $v_k(j,p) = \hat{r}_k(p) - \hat{t}_k(j)$, $w_k(p,i) = \hat{s}_k(i) - \hat{r}_k(p)$. Partitioning $A_k = \bigsqcup_{x\in\tilde{Q}} A_{k,x}$, $B_k = \bigsqcup_{y\in\tilde{Q}} B_{k,y}$, $C_k = \bigsqcup_{z\in\tilde{Q}} C_{k,z}$ via $s_k(i) = \tilde{a}_k(i) g_x$, $t_k(j) = \tilde{b}_k(j) g_y$, $r_k(p) = \tilde{c}_k(p) g_z$ ($\tilde{a}_k(i), \tilde{b}_k(j), \tilde{c}_k(p) \in \tilde{A}$), every coset triple $(x,y,z) \in \tilde{Q}^3$ induces a valid pure-abelian monomial degeneration
+  \[
+    T_{\C[\tilde{A}]} \;\unrhd_{\mon}\; \bigoplus_{k=1}^K \bigl\langle |A_{k,x}|,\, |B_{k,y}|,\, |C_{k,z}|\bigr\rangle.
+  \]
+  \item \emph{(Two-cross-triple single-piece volume cap)} Every single-piece monomial degeneration $T_{\C[\tilde{A}]} \unrhd_{\mon} \langle a', b', c'\rangle$ of a finite abelian group $\tilde{A}$ satisfies $a'b'c' \le |\tilde{A}|$; hence on $\mathcal{G}$, $\lceil a/|\tilde{Q}|\rceil \lceil b/|\tilde{Q}|\rceil \lceil c/|\tilde{Q}|\rceil \le |\tilde{A}|$ and $abc \le |\tilde{Q}|^3 |\tilde{A}| = |\tilde{Q}|^2 |\mathcal{G}|$, while $\sum_{k=1}^K (a_k b_k c_k)^\tau \le |\tilde{Q}|^3 M_\tau(\tilde{A})$ for all $\tau \in (0, 1]$, where $M_\tau(\tilde{A})$ denotes the maximum of $\sum_m (a'_m b'_m c'_m)^\tau$ over monomial degenerations of $T_{\C[\tilde{A}]}$.
+  \item \emph{(Bounded-index Two-Scale $\omega = 2$ barrier)} Suppose pure finite abelian groups cannot reach $\omega = 2$ via monomial degenerations, i.e., $\omega_g(\mathcal{A}_{\ab}) =: 3\tau_1 > 2$. Then for every fixed $m \ge 2$ and $C_0 > 1$, there exists $\delta > 0$ such that \emph{every} sequence $\mathcal{G}_j = (\Z_{n_j} \wr S_m)^{r_j}$ ($n_j \to \infty$, arbitrary $r_j \ge 1$) and every monomial degeneration of $T_{\C[\mathcal{G}_j]}$ satisfies $\sum_{k=1}^K (a_k b_k c_k)^{\frac{2}{3} + \delta} < C_0^{r_j} |\mathcal{G}_j|$ (in particular barring $\omega = 2$ against $R_{\C}(T_{\C[\Z_n \wr S_2]})^{r_j} \le (7/4)^{r_j}|\mathcal{G}_j|$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Note $r_k(p_k^*) = 1_{\mathcal{G}}$ and $\gamma_k(p, i_k^*)^{-1} = s_k(i_k^*)^{-1} r_k(p)$. Evaluating $\alpha_k(i,j)\beta_k(j,p)\gamma_k(p,i) = 1_{\mathcal{G}}$ at $i = i_k^*$ gives $\beta_k(j,p) = t_k(j)^{-1}r_k(p)$; setting $p = p_k^*$ gives $\beta_k(j, p_k^*) = t_k(j)^{-1}$ and hence $\alpha_k(i,j) = s_k(i)^{-1}t_k(j)$; evaluating at $j = j_k^*$ gives $\gamma_k(p,i) = r_k(p)^{-1}s_k(i)$ (and identically in $(\Z,+)$ for $u_k, v_k, w_k$). On any coset triple $(x,y,z) \in \tilde{Q}^3$, for $(i_1,j_1) \in A_{k_1,x}\times B_{k_1,y}$, $(j_2,p_2) \in B_{k_2,y}\times C_{k_2,z}$, and $(p_3,i_3) \in C_{k_3,z}\times A_{k_3,x}$,
+\begin{align*}
+  \alpha_{k_1}(i_1,j_1)\beta_{k_2}(j_2,p_2)\gamma_{k_3}(p_3,i_3)
+  &\;=\; g_x^{-1}\bigl(\tilde{a}_{k_1}(i_1)^{-1}\tilde{b}_{k_1}(j_1)\bigr)\underbrace{g_y g_y^{-1}}_{1_{\mathcal{G}}}\bigl(\tilde{b}_{k_2}(j_2)^{-1}\tilde{c}_{k_2}(p_2)\bigr)\\
+  &\qquad\quad \cdot \underbrace{g_z g_z^{-1}}_{1_{\mathcal{G}}}\bigl(\tilde{c}_{k_3}(p_3)^{-1}\tilde{a}_{k_3}(i_3)\bigr)g_x,
+\end{align*}
+whose interior transversal factors $g_y g_y^{-1}$ and $g_z g_z^{-1}$ cancel \emph{without} commuting past $\tilde{A}$, and whose outer $g_x$-conjugation equals $1_{\mathcal{G}}$ if and only if $(\tilde{b}_{k_1}(j_1)-\tilde{a}_{k_1}(i_1)) + (\tilde{c}_{k_2}(p_2)-\tilde{b}_{k_2}(j_2)) + (\tilde{a}_{k_3}(i_3)-\tilde{c}_{k_3}(p_3)) = 0_{\tilde{A}}$ in $(\tilde{A}, +)$, preserving all valuations verbatim.
+
+(2) In $(\tilde{A}, +)$ with $K=1$, suppose $\Psi(i,j,p) := \tilde{a}(i) + \tilde{b}(j) + \tilde{c}(p)$ satisfied $\Psi(i_1,j_1,p_1) = \Psi(i_2,j_2,p_2)$ for $(i_1,j_1,p_1) \neq (i_2,j_2,p_2)$. Then the two opposite non-matched cross-triples $\mathcal{T}_+ := ((i_2,j_1),(j_2,p_1),(p_2,i_1))$ and $\mathcal{T}_- := ((i_1,j_2),(j_1,p_2),(p_1,i_2))$ both sum to $0_{\tilde{A}}$ in $\tilde{A}$, requiring spurious valuation sums $\Sigma_+ \ge 1$ and $\Sigma_- \ge 1$; yet $\Sigma_+ = (\hat{s}(i_1)+\hat{t}(j_1)+\hat{r}(p_1)) - (\hat{s}(i_2)+\hat{t}(j_2)+\hat{r}(p_2)) = -\Sigma_-$, contradicting $\Sigma_+ + \Sigma_- = 0$. Hence $\Psi$ is injective and $a'b'c' \le |\tilde{A}|$. Subadditivity $(\sum_{x,y,z} z_{x,y,z})^\tau \le \sum_{x,y,z} z_{x,y,z}^\tau$ for $\tau \in (0,1]$ yields $\sum_k (a_k b_k c_k)^\tau \le |\tilde{Q}|^3 M_\tau(\tilde{A})$.
+
+(3) Set $\eta_0 := (\tau_1 - 2/3)/2 > 0$. Note $M_{\tau_1}(\tilde{A}) \le |\tilde{A}|$ for every finite abelian $\tilde{A}$ (otherwise continuity between $\tau = 2/3$, where H\"older + leg-injectivity give $\sum (a'_m b'_m c'_m)^{2/3} \le |\tilde{A}|$, and $\tau_1$ would give $\tau^* < \tau_1$ with $\sum (a'_m b'_m c'_m)^{\tau^*} = |\tilde{A}| = \underline{R}(T_{\C[\tilde{A}]})$, implying $\omega_g(\mathcal{A}_{\ab}) \le 3\tau^* < 3\tau_1$ by~\cite{Sch81}). Partition blocks by $V_k^* := \max_{x,y,z\in\tilde{Q}} |A_{k,x}||B_{k,y}||C_{k,z}|$ at threshold $L_0 \ge 1$: for $\delta \in (0, \eta_0)$, blocks with $V_k^* > L_0$ satisfy $a_k b_k c_k \le |\tilde{Q}|^3 V_k^*$ and contribute $\le |\tilde{Q}|^{5+3\delta}(L_0+1)^{-\eta_0}|\tilde{A}| = |\tilde{Q}|^{4+3\delta}(L_0+1)^{-\eta_0}|\mathcal{G}|$, while blocks with $V_k^* \le L_0$ satisfy $a_k b_k c_k \le |\tilde{Q}|^3 L_0$ and contribute $\le (|\tilde{Q}|^3 L_0)^\delta \sum_k (a_k b_k c_k)^{2/3} \le L_0^\delta |\tilde{Q}|^{3\delta}|\mathcal{G}|$. Choosing $\varepsilon_0 := \min(1/4, (C_0-1)/4)$, $L_0(r_j) := \lceil (\varepsilon_0^{-1} |\tilde{Q}_j|^{4+3\delta})^{1/\eta_0}\rceil$ ($|\tilde{Q}_j| = (m!)^{r_j}$), and a single small $\delta \in (0,\eta_0)$ with $(2\varepsilon_0^{-1/\eta_0})^\delta \le 1+\varepsilon_0$ and $(m!)^{\frac{\delta}{\eta_0}(4+3\delta)+3\delta} \le 1+\varepsilon_0$ gives $\varepsilon_0 + (1+\varepsilon_0)^{r_j+1} < (1+4\varepsilon_0)^{r_j} \le C_0^{r_j}$ for all $r_j \ge 1$ (\texttt{Check~8}).
+\end{proof}
+
+\subsection{Diagonal-sheet fiber untwisting (\texorpdfstring{$|G_0|\times$}{|G\_0|x} sharpening)}
+When $|G_0| \to \infty$ (as in $\Z_n \wr_{\PP^1(\F_q)} \PSL(2,q)$ where $|G_0| = \Theta(q^3)$), Theorem~\ref{thm:coset-untwist}(2)'s factor $|G_0|^3$ is one factor of $|G_0|$ too loose to match $P_G(\beta) \sim |G_0|^{\beta-1}|\tilde{A}|$ at $\beta = 3$. On semidirect products $\tilde{A} \rtimes G_0$, we eliminate that extra $|G_0|$ factor globally by untwisting entire \emph{diagonal sheets} of $G_0^3$ simultaneously:
+
+\begin{theorem}[Universal diagonal-sheet fiber untwisting]
+\label{thm:diag-sheet}
+Let $G = \tilde{A} \rtimes G_0$ be any finite semidirect product with $\tilde{A}$ abelian, writing elements as $\tilde{a}\cdot(1, x)$ ($\tilde{a} \in \tilde{A}, x \in G_0$). Let $\{(A_k, B_k, C_k)\}_{k=1}^K$ be any $\STPP$ in $G$ (or monomial degeneration of $T_{\C[G]}$), with coset fibers $A_{k,x} := \{\tilde{a} \in \tilde{A} : \tilde{a}(1,x) \in A_k\}$ (and $B_{k,y}, C_{k,z}$).
+\begin{enumerate}
+  \item \emph{(Simultaneous sheet untwisting)} Partition $G_0^3 = \bigsqcup_{(u,v)\in G_0^2} \mathcal{S}_{u,v}$ into $|G_0|^2$ right-translated diagonal sheets $\mathcal{S}_{u,v} := \{(x,\, xu,\, xuv) : x \in G_0\}$ of size $|G_0|$ each. Fix $(u,v) \in G_0^2$, and for every $(k, x) \in \{1,\dots,K\}\times G_0$ with $A_{k,x}, B_{k,xu}, C_{k,xuv}$ all nonempty, set $x^{-1}(\tilde{a}) := (1,x)^{-1}\tilde{a}(1,x) \in \tilde{A}$ and define
+  \[
+    \widetilde{A}^{(u,v)}_{k,x} := x^{-1}(A_{k,x}), \qquad
+    \widetilde{B}^{(u,v)}_{k,x} := x^{-1}(B_{k,xu}), \qquad
+    \widetilde{C}^{(u,v)}_{k,x} := x^{-1}(C_{k,xuv}).
+  \]
+  Then the \emph{joint} family $\bigl\{(\widetilde{A}^{(u,v)}_{k,x}, \widetilde{B}^{(u,v)}_{k,x}, \widetilde{C}^{(u,v)}_{k,x})\bigr\}_{k,x}$ (across all $k$ and all $x \in G_0$ simultaneously) is a valid pure-abelian $\STPP$ (resp.\ monomial degeneration) inside $\tilde{A}$.
+  \item \emph{(Sharp $|G_0|^2$ Solar/Galactic sheet bound)} For every $\tau \in [2/3, 1]$, summing over $(u,v) \in G_0^2$ yields for any $\STPP$ in $G$:
+  \begin{equation}\label{eq:sheet-bound}
+    \sum_{k=1}^K (a_k b_k c_k)^\tau
+    \;\le\; \sum_{(u,v)\in G_0^2} \sum_{k,x} \bigl(|A_{k,x}|\,|B_{k,xu}|\,|C_{k,xuv}|\bigr)^\tau
+    \;\le\; |G_0|^2 \, M_\tau^{\STPP}(\tilde{A})
+    \;\le\; |G_0|^2 \, M_\tau(\tilde{A})
+  \end{equation}
+  (and $\sum_{k=1}^K (a_k b_k c_k)^\tau \le |G_0|^2 M_\tau(\tilde{A})$ for any monomial degeneration of $T_{\C[G]}$). The exponent $2$ on $|G_0|^2$ is \emph{sharp}: in $\Z_4 \wr S_2$ ($|\tilde{A}|=16, |G_0|=2$), Proposition~\ref{prop:kp-twisted}'s $\langle 6,4,2\rangle$ $\TPP$ has volume $48 > 32 = |G_0|^1 |\tilde{A}|$ while $48 \le 64 = |G_0|^2 |\tilde{A}|$.
+  \item \emph{(Shared-coset Zappa--Sz\'ep and full-$G_0$ orbit-folded collapse)} For every full-$G_0$ orbit-folded $\STPP$ (supported on $G_0 \times G_0 \times G_0$ with uniform fiber sizes $\alpha_k, \beta_k, \gamma_k$) and every shared-coset Zappa--Sz\'ep $\STPP$ ($K_{\mathrm{sub}} \times \{1\} \times H_{\mathrm{sub}}$, $|H_{\mathrm{sub}}||K_{\mathrm{sub}}| = |G_0|$, or any shared-coset support $S_A \times S_B \times S_C$ with $|S_A||S_B||S_C| \le |G_0|^{3(\beta-1)/\beta}$) at $\beta \ge 3/2$,
+  \begin{equation}\label{eq:coset-uniform-collapse}
+    L_G(\beta) \;=\; \sum_{k=1}^K \bigl(|A_k|\,|B_k|\,|C_k|\bigr)^{\beta/3}
+    \;\le\; |G_0|^{\beta - 1} \, M_{\beta/3}^{\STPP}(\tilde{A}).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Fix $(u,v) \in G_0^2$. (For a monomial degeneration, first factor $\alpha_k, \beta_k, \gamma_k$ via $s_k, t_k, r_k$ as in Theorem~\ref{thm:coset-untwist}(1), which preserves integer valuations $u_k, v_k, w_k$ verbatim.) For $\tilde{a}'_1 = x_1^{-1}(\tilde{a}_1) \in \widetilde{A}^{(u,v)}_{k_1,x_1}$ and $\tilde{b}'_1 = x_1^{-1}(\tilde{b}_1) \in \widetilde{B}^{(u,v)}_{k_1,x_1}$, computing the difference in $G$ gives
+\[
+  \bigl(\tilde{a}_1(1, x_1)\bigr)^{-1}\bigl(\tilde{b}_1(1, x_1 u)\bigr)
+  \;=\; (1, x_1)^{-1}(\tilde{a}_1^{-1}\tilde{b}_1)(1, x_1 u)
+  \;=\; (\tilde{a}'^{-1}_1 \tilde{b}'_1)\cdot (1, u),
+\]
+whose top-group factor $(1, u)$ is \emph{independent of $(k_1, x_1)$}. Analogously, $(\tilde{b}_2(1, x_2 u))^{-1}(\tilde{c}_2(1, x_2 uv)) = (1,u)^{-1}(\tilde{b}'^{-1}_2 \tilde{c}'_2)(1,u)\cdot (1,v)$ and $(\tilde{c}_3(1, x_3 uv))^{-1}(\tilde{a}_3(1, x_3)) = (1,uv)^{-1}(\tilde{c}'^{-1}_3 \tilde{a}'_3)(1,uv)\cdot (1, (uv)^{-1})$ have fixed top factors $(1,v)$ and $(1,(uv)^{-1})$. Hence intra-leg injectivity in $G$ forces intra-leg injectivity across all $(k,x)$ on $\mathcal{S}_{u,v}$. Moreover, if $(\tilde{a}'^{-1}_1\tilde{b}'_1)(\tilde{b}'^{-1}_2\tilde{c}'_2)(\tilde{c}'^{-1}_3\tilde{a}'_3) = 1_{\tilde{A}}$, multiplying the three $G$-differences cancels $(1,u)(1,u)^{-1}$ and $(1,uv)(1,uv)^{-1}$ identically:
+\[
+  \Bigl[(\tilde{a}'^{-1}_1\tilde{b}'_1)(1,u)\Bigr]\cdot \Bigl[(1,u)^{-1}(\tilde{b}'^{-1}_2\tilde{c}'_2)(1,uv)\Bigr]\cdot \Bigl[(1,uv)^{-1}(\tilde{c}'^{-1}_3\tilde{a}'_3)\Bigr]
+  \;=\; (\tilde{a}'^{-1}_1\tilde{b}'_1)(\tilde{b}'^{-1}_2\tilde{c}'_2)(\tilde{c}'^{-1}_3\tilde{a}'_3) \;=\; 1_G.
+\]
+By~\eqref{eq:stpp-cond} in $G$, $k_1 = k_2 = k_3$ and $\tilde{a}_1(1,x_1) = \tilde{a}_3(1,x_3)$, forcing $x_1 = x_3$ (and $\tilde{b}_1(1,x_1 u) = \tilde{b}_2(1,x_2 u) \implies x_1 = x_2$) as well as $\tilde{a}'_1 = \tilde{a}'_3, \tilde{b}'_1 = \tilde{b}'_2, \tilde{c}'_2 = \tilde{c}'_3$ (\texttt{Check~8}).
+
+(2) Each sheet satisfies $\sum_{k,x} (|A_{k,x}||B_{k,xu}||C_{k,xuv}|)^\tau \le M_\tau^{\STPP}(\tilde{A})$ for an $\STPP$ (and $\le M_\tau(\tilde{A})$ for a monomial degeneration) by~(1); summing over $(u,v) \in G_0^2$ and using $a_k b_k c_k = \sum_{u,v}\sum_x |A_{k,x}||B_{k,xu}||C_{k,xuv}|$ with $(\sum z_i)^\tau \le \sum z_i^\tau$ ($\tau \le 1$) gives~\eqref{eq:sheet-bound}.
+
+(3) Under full-$G_0$ orbit folding, the sheet $(u,v) = (1,1)$ activates all $|G_0|$ cosets $x \in G_0$ for every block $k$, giving $\sum_{k=1}^K |G_0|(\alpha_k\beta_k\gamma_k)^{\beta/3} \le M_{\beta/3}^{\STPP}(\tilde{A})$ and $L_G(\beta) = |G_0|^{\beta-1}\sum_k |G_0|(\alpha_k\beta_k\gamma_k)^{\beta/3} \le |G_0|^{\beta-1} M_{\beta/3}^{\STPP}(\tilde{A})$. Under shared Zappa--Sz\'ep ($K_{\mathrm{sub}}\times\{1\}\times H_{\mathrm{sub}}$), sheet $(k_0^{-1}, h_0)$ activates $x = k_0$ across all $K$ blocks, giving $\sum_k (\alpha_k\beta_k\gamma_k)^{\beta/3} \le M_{\beta/3}^{\STPP}(\tilde{A})$ and $L_G(\beta) \le |G_0|^{\beta/3} M_{\beta/3}^{\STPP}(\tilde{A}) \le |G_0|^{\beta-1} M_{\beta/3}^{\STPP}(\tilde{A})$ for $\beta \ge 3/2$.
+\end{proof}
+
+\subsection{Regular-orbit dominance and asymptotic equivalence with \texorpdfstring{$\omega_{\ab}^{\STPP}$}{omega\_ab\^{}STPP}}
+To pair Theorem~\ref{thm:diag-sheet}(3) with a matching lower bound on $P_{G_q}(\beta)$ and handle unit-volume fibers, we first record a universal combinatorial density cap on $1\times 1\times 1$ blocks:
+
+\begin{lemma}[Combinatorial TCSF density cap]
+\label{lem:solar-tcsf-cap}
+For every nontrivial finite group $H$, $z_{\solar}(H) \le \lfloor(|H|+1)/2\rfloor$. (By contrast, $\varepsilon$-valuated monomial matchings can exceed this cap: on $D_4 \cong \Z_2 \wr S_2$ of order $8$, $z_{\solar}(D_4) = 3 \le 4$ whereas $z_{\gal}(D_4) = 5 > 4$.)
+\end{lemma}
+
+\begin{proof}
+If $\{(a_i, b_i, c_i)\}_{i=1}^M \subseteq H^3$ satisfies $a_i b_j c_k = 1_H \iff i = j = k$ with $|A|=|B|=|C|=M$, then $a_1^{-1} C^{-1} \cap B = \{b_1\}$; hence $2M - 1 = |B \cup a_1^{-1} C^{-1}| \le |H|$, giving $M \le \lfloor(|H|+1)/2\rfloor$.
+\end{proof}
+
+\begin{theorem}[Regular-orbit dominance and asymptotic equivalence barrier]
+\label{thm:reg-orbit-barrier}
+Let $G_0(q) \in \{\PSL(2,q), \PGL(2,q)\}$ act on $\Omega_q = \PP^1(\F_q)$ ($M = q+1$), and set $G_q := \Z_{n_q} \wr_{\Omega_q} G_0(q)$ ($n_q \ge 2$). Define $\omega_{\ab}^{\STPP} := \inf\bigl\{\beta > 2 : \exists \text{ finite abelian } A \text{ and } \STPP \text{ in } A \text{ with } \sum_m (|A_m||B_m||C_m|)^{\beta/3} > |A|\bigr\}$ ($\omega_{\ab}^{\STPP} \in [2, 2.41]$~\cite{CKSU05}).
+\begin{enumerate}
+  \item \emph{(Cycle cap and exponential regular-orbit dominance)} Every $1 \neq g \in \PGL(2,q)$ fixes at most $2$ points of $\PP^1(\F_q)$ and decomposes $\Omega_q$ into at most $\lfloor(q+3)/2\rfloor$ cycles. Hence the fraction $\varepsilon_{q,n_q}$ of characters $\chi \in \widehat{\Z_{n_q}^{q+1}}$ with nontrivial stabilizer $|(G_0(q))_\chi| \ge 2$ satisfies
+  \begin{equation}\label{eq:eps-reg-orbit}
+    \varepsilon_{q,n_q} \;\le\; \bigl(|G_0(q)| - 1\bigr)\, n_q^{-\lceil (q-1)/2 \rceil} \;\xrightarrow{q \to \infty}\; 0
+  \end{equation}
+  uniformly across all $n_q \ge 2$ (dropping below $1/2$ already at $n_q = 2$ at the exact integer boundaries $q = 31 \to 32$ for $\PGL(2,q)$ and $q = 29 \to 31$ for $\PSL(2,q)$). Consequently, for all $\beta \ge 2$,
+  \begin{equation}\label{eq:pg-lower-reg}
+    P_{G_q}(\beta) \;\ge\; (1 - \varepsilon_{q,n_q}) \, |G_0(q)|^{\beta - 1} n_q^{q+1}.
+  \end{equation}
+  \item \emph{(Asymptotic barrier for shared-coset Zappa--Sz\'ep and full-$G_0$ orbit-folded $\STPP$s)} Every sequence of shared-coset Zappa--Sz\'ep or full-$G_0$ orbit-folded $\STPP$s in $G_q$ ($q \ge 4$, $n_q \ge 2$) along $q + n_q \to \infty$ has limiting CKSU exponent at least $\omega_{\ab}^{\STPP}$; combined with Theorem~\ref{thm:orbit-folding} and~\cite[Corollary~4.5]{CKSU05},
+  \[
+    \omega_{\ab}^{\STPP} \;\le\; \liminf_{q + n_q \to \infty} \omega_{\CKSU}^{\mathrm{ZS/fold}}\!\left(\Z_{n_q} \wr_{\PP^1(\F_q)} G_0(q)\right) \;\le\; \omega_{\mathrm{puzzle}}^{\CKSU} \;<\; 2.41.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Fixed points of $x \mapsto \frac{ax+b}{cx+d}$ satisfy $cx^2 + (d-a)x - b = 0$, which has at most $2$ roots in $\PP^1(\F_q)$ unless $c = b = d - a = 0$ ($g = 1$). Every remaining cycle of $g$ has length $\ge 2$, giving $c(g) \le 2 + \lfloor(q-1)/2\rfloor = \lfloor(q+3)/2\rfloor$ cycles and at most $n_q^{\lfloor(q+3)/2\rfloor}$ fixed characters; summing over $g \neq 1$ gives~\eqref{eq:eps-reg-orbit}. Every character with $(G_0(q))_\chi = \{1\}$ lies in a free orbit of size $|G_0(q)|$ and induces an irreducible representation of full degree $|G_0(q)|$, yielding~\eqref{eq:pg-lower-reg}.
+
+(2) Since $\lceil(q-1)/2\rceil \ge 2$ for all $q \ge 4$, both $q \to \infty$ (with $n_q \ge 2$) and bounded $q \ge 4$ with $n_q \to \infty$ force $\varepsilon_{q,n_q} \le (|G_0(q)|-1) n_q^{-\lceil(q-1)/2\rceil} \to 0$ and $|\tilde{A}| = n_q^{q+1} \to \infty$ (while fixed $(q, n_q)$ is a single finite group barred from $\omega=2$ by~\cite{Saw17,AW18}). Suppose for contradiction that $\beta < \omega_{\ab}^{\STPP}$ satisfied $L_{G_q}(\beta) \ge P_{G_q}(\beta)$ along a sequence with $q + n_q \to \infty$, and fix $\beta' = \beta + \delta \in (\beta, \omega_{\ab}^{\STPP})$ ($\delta > 0$). By~\eqref{eq:coset-uniform-collapse} and~\eqref{eq:pg-lower-reg}, there exists an untwisted pure-abelian $\STPP$ $\{(\widetilde{A}_m, \widetilde{B}_m, \widetilde{C}_m)\}_{m=1}^S$ in $\tilde{A} = \Z_{n_q}^{q+1}$ whose integer block volumes $V_m \ge 1$ satisfy $\sum_{m=1}^S V_m^{\beta/3} \ge (1 - \varepsilon_{q,n_q})|\tilde{A}|$. Partition $\{1,\dots,S\} = I_1 \sqcup I_{\ge 2}$ into unit blocks ($V_m = 1$) and blocks with $V_m \ge 2$. By Lemma~\ref{lem:solar-tcsf-cap}, $|I_1| \le z_{\solar}(\tilde{A}) \le \frac{1}{2}|\tilde{A}| + \frac{1}{2}$, so $\sum_{m\in I_{\ge 2}} V_m^{\beta/3} \ge (\frac{1}{2} - \varepsilon_{q,n_q})|\tilde{A}| - \frac{1}{2}$. Since $V_m^{\beta'/3} \ge 2^{\delta/3} V_m^{\beta/3}$ for $m \in I_{\ge 2}$,
+\[
+  \sum_{m=1}^S V_m^{\beta'/3}
+  \;\ge\; \sum_{m=1}^S V_m^{\beta/3} \;+\; (2^{\delta/3} - 1)\sum_{m\in I_{\ge 2}} V_m^{\beta/3}
+  \;\ge\; \Bigl[(1 - \varepsilon_{q,n_q}) + (2^{\delta/3}-1)\bigl(\tfrac{1}{2} - \varepsilon_{q,n_q}\bigr)\Bigr]|\tilde{A}| - \tfrac{1}{2}(2^{\delta/3}-1),
+\]
+which strictly exceeds $|\tilde{A}|$ once $\varepsilon_{q,n_q}$ is small enough and $|\tilde{A}|$ is large (\texttt{Check~8}), contradicting $\beta' < \omega_{\ab}^{\STPP}$. Conversely, pruning nontrivial block-stabilizer rows from balanced $3$-slice puzzles along $q_k = 2^{2k+1}$ via Theorem~\ref{thm:orbit-folding} while letting $n_q$ grow via Behrend spheres as in~\cite[Corollary~4.5]{CKSU05} achieves $\omega_{\mathrm{puzzle}}^{\CKSU} < 2.41$.
+\end{proof}
+
+\subsection{Conjugacy-class H\"older law and surviving group-theoretic regimes}
+We conclude by recording the conjugacy-class H\"older bound and synthesizing what group-theoretic regimes remain open beyond Theorem~\ref{thm:intro-barrier}.
+
+\begin{proposition}[Conjugacy-class H\"older law]
+\label{prop:holder-conj}
+For every finite group $G$ with $k(G) = |\Irr(G)|$ conjugacy classes and every $\beta \ge 2$,
+\[
+  P_G(\beta) \;=\; \sum_{\rho\in\Irr(G)} d_\rho^\beta \;\ge\; |G|^{\beta/2}\, k(G)^{1 - \beta/2}.
+\]
+\end{proposition}
+
+\begin{proof}
+For $\beta > 2$, H\"older's inequality with exponents $\frac{\beta}{2}$ and $\frac{\beta}{\beta-2}$ gives $|G| = \sum_{\rho=1}^{k(G)} 1\cdot d_\rho^2 \le k(G)^{(\beta-2)/\beta} P_G(\beta)^{2/\beta}$; raising both sides to $\beta/2$ yields the bound.
+\end{proof}
+
+Proposition~\ref{prop:holder-conj} immediately excludes standalone symmetric groups $S_M$, alternating groups $A_M$ ($k(A_M) = |A_M|^{o(1)} \implies P_{A_M}(\beta) \ge |A_M|^{\beta/2 - o(1)}$), and prime Heisenberg groups $H_3(\Z_p)$ ($d_{\max} = p = |G|^{1/3}$) from achieving $P_G(2+\varepsilon) = |G|^{1+o_\varepsilon(1)}$. Combining Proposition~\ref{prop:holder-conj} with~\cite{BCC17a,Saw17,BCC17b,AW18,CVZ21,BCG22} and Theorems~\ref{thm:coset-untwist}--\ref{thm:reg-orbit-barrier} isolates two sharp structural lessons:
+\begin{enumerate}
+  \item In projective-line wreaths $\Z_{n_q} \wr_{\PP^1(\F_q)} \PSL(2,q)$, bounded fixed-point count ($|\Fix(g)| \le 2$) slashes finite-$n$ overhead from $M!$ to $O(M^3)$ (delivering sub-Strassen multiplication already at $n = 10$ where $\Z_{10} \wr S_{24}$ is empty), yet forces $1 - o(1)$ of base characters into free orbits ($d_\rho = |G_0|$), cancelling $|G_0|^{\beta-1}$ against Theorem~\ref{thm:diag-sheet}(3) asymptotically.
+  \item By contrast, in $\Z_n \wr_{\Omega_M} A_M$ at \emph{fixed} $n$ and $M \to \infty$ (or slowly-growing-index wreaths such as $\Z_{2^{m^2}} \wr S_m$ for $m \ge 5$, where simplicity of $A_m$ forces every abelian normal subgroup into the base so $\iota_{\ab}(G_m) := \min\{[G_m : H] : H \trianglelefteq G_m \text{ abelian}\} = m! \to \infty$), Theorem~\ref{thm:alt-proj-drop}(1) slashes $d_{\max}/|A_M| \to 0$ super-exponentially and breaks regular-orbit dominance ($\varepsilon_{M,n} = 1$). Any group-theoretic construction aiming strictly below $\omega_{\ab}^{\STPP}$ must therefore exploit this high-stabilizer regime via \emph{non-coset-uniform} base-coset correlations (evading~\eqref{eq:coset-uniform-collapse}, though still subject to the global $|G_0|^2 M_\tau(\tilde{A})$ cap of~\eqref{eq:sheet-bound}) or simultaneous double/triple product constructions~\cite[\S 5]{CKSU05}.
+\end{enumerate}
+
+% =============================================================================
+\section{Unbounded-Nilpotency \texorpdfstring{$p$}{p}-Groups, Unitriangular \texorpdfstring{$\TPP$}{TPP}s, and the Iterated Subnormal Barrier}
+\label{sec:nilpotent}
+% =============================================================================
+
+Two group-theoretic frontiers remained open outside both~\cite{BCC17a,BCC17b,Saw17,AW18,CVZ21,BCG22} and Section~\ref{sec:barriers}:
+\begin{enumerate}
+  \item \emph{Unbounded-nilpotency and non-split $p$-groups:} Nilpotent towers of unbounded nilpotency class and unbounded exponent evade the bounded-exponent nilpotent slice-rank barrier of~\cite{BCC17b}, while non-split extensions such as the generalized quaternion groups $Q_{2^k}$ fall outside Theorem~\ref{thm:diag-sheet}'s semidirect splitting hypothesis.
+  \item \emph{Polynomial-abelian-index $p$-towers:} In iterated Sylow wreaths $W_k(p) = \Z_p \wr \dots \wr \Z_p$ and unitriangular matrix groups $\UT(d, \F_p)$ ($d \to \infty$), the minimum index $[G : A]$ of \emph{every} abelian subgroup $A \le G$ grows polynomially in $|G|$, defeating Theorem~\ref{thm:coset-untwist}(3)'s bounded-index reduction.
+\end{enumerate}
+Throughout this section, we index maximal-class $2$-groups by their \emph{group order} $2^k$ ($k \ge 3$); in particular, $D_8$ of order $8$ is the square symmetry group denoted $D_4 \cong \Z_2 \wr S_2$ in Lemma~\ref{lem:solar-tcsf-cap}.
+
+\subsection{Maximal-class \texorpdfstring{$2$}{2}-groups, cohomology-free sheet untwisting, and isospectral \texorpdfstring{$\TPP$}{TPP} split}
+
+Recall the presentations of the dihedral, generalized quaternion, and semidihedral $2$-groups of order $2^k$:
+\begin{align*}
+  D_{2^k} &:= \bigl\langle a, x \;\big|\; a^{2^{k-1}} = 1,\; x^2 = 1,\; x a x^{-1} = a^{-1}\bigr\rangle \quad (k \ge 3), \\
+  Q_{2^k} &:= \bigl\langle a, x \;\big|\; a^{2^{k-1}} = 1,\; x^2 = a^{2^{k-2}},\; x a x^{-1} = a^{-1}\bigr\rangle \quad (k \ge 3), \\
+  SD_{2^k} &:= \bigl\langle a, x \;\big|\; a^{2^{k-1}} = 1,\; x^2 = 1,\; x a x^{-1} = a^{2^{k-2} - 1}\bigr\rangle \quad (k \ge 4).
+\end{align*}
+At the boundary $k = 3$, substituting $2^{k-2} - 1 = 1$ into $x a x^{-1} = a^{2^{k-2}-1}$ yields $x a x^{-1} = a$, collapsing to the abelian group $\Z_4 \times \Z_2$ of nilpotency class $1$; thus there are two maximal-class $2$-groups at $k = 3$ ($D_8, Q_8$) and three for every $k \ge 4$ ($D_{2^k}, Q_{2^k}, SD_{2^k}$).
+
+\begin{theorem}[Taussky classification and degree polynomial]
+\label{thm:taussky-maxclass}
+Let $G$ be a finite non-abelian $2$-group of order $2^k$ ($k \ge 3$).
+\begin{enumerate}
+  \item \emph{(Self-contained Taussky classification~\cite{Tau37})} The following are equivalent: (i)~$G$ has maximal nilpotency class $\mathrm{cl}(G) = k - 1$; (ii)~$|G/G'| = 4$; (iii)~$G$ is isomorphic to $D_8$ or $Q_8$ (for $k = 3$) or to $D_{2^k}$, $Q_{2^k}$, or $SD_{2^k}$ (for $k \ge 4$). In particular, every maximal-class $2$-group contains a cyclic normal subgroup $A = \langle a\rangle \cong \Z_{2^{k-1}}$ of index $[G : A] = 2$ and has derived length $\mathrm{dl}(G) = 2$ ($G' = \langle a^2\rangle \cong \Z_{2^{k-2}}$). Across all $14$ pairwise non-isomorphic groups of order $16$, this partitions the isomorphism classes into $3$ maximal-class groups ($\{D_{16}, Q_{16}, SD_{16}\}$, $|G/G'| = 4$), $6$ class-$2$ non-abelian groups (including $M_{16}$, all with $|G/G'| = 8$ and $P_G(\alpha) = 8 + 2\cdot 2^\alpha$), and $5$ abelian groups ($|G/G'| = 16$).
+  \item \emph{(Exact character-degree polynomial)} For every maximal-class $2$-group $G$ of order $2^k$ ($D_{2^k}, Q_{2^k}$ at $k \ge 3$, and $SD_{2^k}$ at $k \ge 4$), $\Irr(G)$ consists of $4$ linear characters and $2^{k-2} - 1$ irreducible representations of degree $2$, yielding for all $\alpha \in \R$:
+  \begin{equation}\label{eq:pg-maxclass}
+    P_G(\alpha) \;=\; 4 \;+\; \bigl(2^{k-2} - 1\bigr)\,2^\alpha,
+  \end{equation}
+  with $k(G) = P_G(0) = 2^{k-2} + 3$, Burnside sum $P_G(2) = 4 + 4(2^{k-2}-1) = 2^k = |G|$ (versus the naive $4 + 2^{k-2}\cdot 2^\alpha = 2^k + 4 \neq |G|$), $P_G(3) = 2^{k+1} - 4$, and complex algebra rank $R_{\C}(T_{\C[G]}) \le 4 + 7(2^{k-2} - 1) = 7\cdot 2^{k-2} - 3 < \frac{7}{4}|G|$ via~\cite{Str69}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For (iii)$\implies$(i)$\implies$(ii): in $D_{2^k}$ and $Q_{2^k}$ ($k \ge 3$), $[a^m, x] = a^{-2m}$, so $\gamma_j(G) = \langle a^{2^{j-1}}\rangle \cong \Z_{2^{k-j}}$ ($2 \le j \le k$); in $SD_{2^k}$ ($k \ge 4$), $[a^m, x] = a^{-2m(1 - 2^{k-3})}$ with $1 - 2^{k-3}$ odd (hence invertible modulo $2^{k-1}$), giving the same lower central series and $\mathrm{cl}(G) = k - 1$. Conversely, any non-abelian $2$-group has non-cyclic abelianization $G/G'$, so $|G/G'| \ge 4$, and $\mathrm{cl}(G) = k - 1$ forces $|\gamma_2(G)| \ge 2^{k-2}$, hence $|G/G'| = 4$.
+
+We prove (ii)$\implies$(iii) by induction on $k \ge 3$. At $k = 3$ ($|G| = 8$), non-commutativity rules out $\exp(G) = 2$, giving $A = \langle a\rangle \cong \Z_4$ of index $2$; for $x \in G \setminus A$, $x a x^{-1} = a^{-1}$ and $x^2 \in C_A(x) = \{1, a^2\}$ yield $D_8$ or $Q_8$. For $k \ge 4$ ($|G'| = 2^{k-2} \ge 4$), $G' \cap Z(G)$ contains a central subgroup $Z_0$ of order $2$, and $\bar{G} := G/Z_0$ satisfies $|\bar{G}/(\bar{G})'| = 4$. By the induction hypothesis, $\bar{G}$ contains an index-$2$ cyclic subgroup $\bar{A} \cong \Z_{2^{k-2}}$; its preimage $A \trianglelefteq G$ has order $2^{k-1}$, index $2$, and is generated by $Z_0 \le Z(G)$ and one lift, so $A$ is abelian. Fix $x \in G \setminus A$ and set $\theta(y) := x^{-1} y x$ ($y \in A$). Since $x^2 \in A$ and $A$ is abelian, $\theta^2 = \mathrm{id}_A$, and $\phi(y) := y^{-1}\theta(y)$ is a homomorphism $A \to A$ with $\theta(\phi(y)) = \phi(y)^{-1}$ and $G/\mathrm{im}(\phi)$ abelian, so $G' = \mathrm{im}(\phi)$ and $|\ker(\phi)| = |A|/|G'| = 2$. Every involution $w \in \Omega_1(G')$ satisfies $\theta(w) = w^{-1} = w \implies w \in \ker(\phi)$, forcing $|\Omega_1(G')| = 2$ and proving $G' \cong \Z_{2^{k-2}}$ is cyclic of exponent $2^{k-2}$. If $A$ were non-cyclic, then $A \cong \Z_{2^{k-2}} \times \Z_2 = \langle b\rangle \times \langle z\rangle$ ($k \ge 4 \implies 2^{k-3} \ge 2$); since $\theta(z) \in \Omega_1(A) \subseteq \langle b^2, z\rangle$, surjectivity of $\theta$ requires $\theta(b) = b^u z^\epsilon$ with $u$ odd, whence $\phi(b) = b^{u-1} z^\epsilon$ has $u - 1$ even and $\phi(b)^{2^{k-3}} = 1$, $\phi(z)^2 = 1$, giving $\exp(\mathrm{im}(\phi)) \le 2^{k-3} < 2^{k-2}$, a contradiction. Thus $A \cong \Z_{2^{k-1}}$ is cyclic, and the roots $u \in \{1, 1+2^{k-2}, -1, 2^{k-2}-1\}$ of $u^2 \equiv 1 \pmod{2^{k-1}}$ yield $|G'| = 2^{k-2}$ precisely at $u = -1$ ($D_{2^k}, Q_{2^k}$) and $u = 2^{k-2} - 1$ ($SD_{2^k}$, as $x^2 = a^{2^{k-2}}$ gives $(ax)^2 = 1$).
+
+(2) Since $|G/G'| = 4$, $G$ has $4$ linear characters, and It\^o's theorem~\cite{Ito51} applied to $A \cong \Z_{2^{k-1}} \trianglelefteq G$ ($[G : A] = 2$) forces $d_\rho \in \{1, 2\}$; Burnside's identity $4\cdot 1^2 + m_2\cdot 2^2 = 2^k$ pins $m_2 = 2^{k-2} - 1$ (\texttt{Check~9}).
+\end{proof}
+
+We now remove \emph{both} structural hypotheses of Theorems~\ref{thm:coset-untwist} and~\ref{thm:diag-sheet}: normality of $A$ in coset untwisting, and both splitting of $G \to G/H$ and commutativity of the normal subgroup $H \trianglelefteq G$ in diagonal-sheet untwisting.
+
+\begin{theorem}[Non-normal coset and cohomology-free sheet untwisting]
+\label{thm:nonsplit-untwist}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Non-normal abelian coset untwisting)} Let $G$ be any finite group and $A \le G$ \emph{any} (not necessarily normal) abelian subgroup of index $m := [G : A]$, with right coset decomposition $G = \bigsqcup_{x=1}^m A g_x$. Every monomial degeneration $T_{\C[G]} \unrhd_{\mon} \bigoplus_{k=1}^K \langle a_k, b_k, c_k\rangle$ restricts on each $(x, y, z) \in \{1,\dots,m\}^3$ via $s_k(i) = \tilde{a}_k(i) g_x$, $t_k(j) = \tilde{b}_k(j) g_y$, $r_k(p) = \tilde{c}_k(p) g_z$ ($\tilde{a}_k(i), \tilde{b}_k(j), \tilde{c}_k(p) \in A$) to a valid pure-abelian monomial degeneration of $T_{\C[A]}$, yielding for all $\tau \in (0, 1]$:
+  \[
+    \sum_{k=1}^K (a_k b_k c_k)^\tau \;\le\; [G : A]^3 \, M_\tau(A),
+    \qquad
+    a_k b_k c_k \;\le\; [G : A]^3 |A| = [G : A]^2 |G|.
+  \]
+  \item \emph{(Cohomology-free normal sheet untwisting)} Let $H \trianglelefteq G$ be \emph{any} normal subgroup (neither splitting of $1 \to H \to G \xrightarrow{\pi} Q \to 1$ nor commutativity of $H$ is required). Fix a right transversal $\{g_x : x \in Q\} \subseteq G$ ($\pi(g_x) = x$), and define the transversal $2$-cocycle $\lambda(x, u) := g_{xu}(g_x g_u)^{-1} \in H$ ($x, u \in Q$). Partitioning $Q^3 = \bigsqcup_{(u,v)\in Q^2} \mathcal{S}_{u,v}$ into $|Q|^2$ right-translated diagonal sheets $\mathcal{S}_{u,v} = \{(x, xu, xuv) : x \in Q\}$ and setting (for $A_{k,x} := \{h \in H : h g_x \in A_k\}$ and analogously $B_{k,y}, C_{k,z}$)
+  \[
+    \widetilde{A}^{(u,v)}_{k,x} := g_x^{-1} A_{k,x} g_x, \quad
+    \widetilde{B}^{(u,v)}_{k,x} := g_x^{-1}\bigl(B_{k,xu}\,\lambda(x, u)\bigr) g_x, \quad
+    \widetilde{C}^{(u,v)}_{k,x} := g_x^{-1}\bigl(C_{k,xuv}\,\lambda(x, uv)\bigr) g_x
+  \]
+  inside $H$, the joint family $\bigl\{(\widetilde{A}^{(u,v)}_{k,x}, \widetilde{B}^{(u,v)}_{k,x}, \widetilde{C}^{(u,v)}_{k,x})\bigr\}_{k,x}$ across all $k \in \{1,\dots,K\}$ and $x \in Q$ simultaneously is a valid $\STPP$ (resp.\ monomial degeneration with unmodified valuations) in $H$. Consequently, for all $\tau \in (0, 1]$:
+  \begin{equation}\label{eq:nonsplit-sheet-bound}
+    \sum_{k=1}^K (a_k b_k c_k)^\tau \;\le\; |G / H|^2 \, M_\tau(H)
+    \qquad \bigl(\text{and }\le |G / H|^2 \, M_\tau^{\STPP}(H)\text{ for }\STPP\text{s}\bigr).
+  \end{equation}
+  In particular, for \emph{all} maximal-class $2$-groups $G \in \{D_{2^k}, Q_{2^k}, SD_{2^k}\}$ (including non-split $Q_{2^k}$), $|G/A| = 2$ yields $\sum_{k=1}^K (a_k b_k c_k)^\tau \le 4\,M_\tau(\Z_{2^{k-1}})$.
+  \item \emph{(Bounded-abelian-index $\omega = 2$ collapse)} Define the unrestricted abelian-subgroup index $\mu_{\ab}(G) := \min\{[G : A] : A \le G \text{ abelian}\}$. Suppose $\omega_g(\mathcal{A}_{\ab}) =: 3\tau_1 > 2$. Then for every fixed $M_0 \ge 1$ and $C_0 > 1$, there exists $\delta > 0$ such that \emph{every} sequence of finite groups $\{G_\nu\}$ satisfying $\mu_{\ab}(G_\nu) \le M_0$---regardless of how fast $\mathrm{cl}(G_\nu) \to \infty$ or $\exp(G_\nu) \to \infty$---and \emph{every} Cartesian power $\mathcal{G}_\nu = G_\nu^{r_\nu}$ ($r_\nu \ge 1$) satisfies $\sum_{k=1}^K (a_k b_k c_k)^{\frac{2}{3}+\delta} < C_0^{r_\nu}|\mathcal{G}_\nu|$. In particular, no sequence $(D_{2^k})^{r_k}, (Q_{2^k})^{r_k}, (SD_{2^k})^{r_k}$ can yield $\omega = 2$ against $R_{\C}(T_{\C[G_k]})^{r_k} \le (7/4)^{r_k}|G_k|^{r_k}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Theorem~\ref{thm:coset-untwist}(1)'s difference factorization $\alpha_k(i,j) = s_k(i)^{-1}t_k(j)$ uses only the group axioms of $G$. Even when $A \le G$ is not normal, $h \mapsto g_x^{-1} h g_y$ is a bijection $A \to g_x^{-1} A g_y$ preserving leg-injectivity, and on $(x,y,z)$ the interior transversal factors $g_y g_y^{-1} = 1_G$ and $g_z g_z^{-1} = 1_G$ cancel without conjugating $A$:
+\[
+  \begin{aligned}
+    \alpha_{k_1}(i_1,j_1)\beta_{k_2}(j_2,p_2)\gamma_{k_3}(p_3,i_3)
+    &\;=\; g_x^{-1}\Bigl[\bigl(\tilde{a}_{k_1}(i_1)^{-1}\tilde{b}_{k_1}(j_1)\bigr)\bigl(\tilde{b}_{k_2}(j_2)^{-1}\tilde{c}_{k_2}(p_2)\bigr) \\
+    &\qquad\qquad \cdot \bigl(\tilde{c}_{k_3}(p_3)^{-1}\tilde{a}_{k_3}(i_3)\bigr)\Bigr]g_x \;=\; 1_G
+  \end{aligned}
+\]
+if and only if the bracketed product in $A$ equals $1_A$ (\texttt{Check~9}).
+
+(2) Since $H \trianglelefteq G$, conjugation by $g_x^{-1}$ maps $H$ bijectively onto $H$, and $g_{xu} = \lambda(x,u)g_x g_u$, $g_{xuv} = \lambda(x,uv)g_x g_{uv}$ with $\lambda(x,u), \lambda(x,uv) \in H$. For $\tilde{a}'_1 = g_{x_1}^{-1} a_1 g_{x_1} \in \widetilde{A}^{(u,v)}_{k_1,x_1}$ and $\tilde{b}'_1 = g_{x_1}^{-1} b_1 \lambda(x_1,u) g_{x_1} \in \widetilde{B}^{(u,v)}_{k_1,x_1}$ (and similarly $\tilde{b}'_2, \tilde{c}'_2, \tilde{c}'_3, \tilde{a}'_3$), the three $G$-differences on $\mathcal{S}_{u,v}$ evaluate to
+\begin{align*}
+  (a_1 g_{x_1})^{-1}(b_1 g_{x_1 u}) &\;=\; g_{x_1}^{-1} a_1^{-1} b_1 \lambda(x_1, u) g_{x_1} g_u \;=\; (\tilde{a}'^{-1}_1 \tilde{b}'_1)\, g_u, \\
+  (b_2 g_{x_2 u})^{-1}(c_2 g_{x_2 u v}) &\;=\; g_u^{-1} g_{x_2}^{-1} \lambda(x_2, u)^{-1} b_2^{-1} c_2 \lambda(x_2, uv) g_{x_2} g_{uv} \;=\; g_u^{-1}(\tilde{b}'^{-1}_2 \tilde{c}'_2)\, g_{uv}, \\
+  (c_3 g_{x_3 u v})^{-1}(a_3 g_{x_3}) &\;=\; g_{uv}^{-1} g_{x_3}^{-1} \lambda(x_3, uv)^{-1} c_3^{-1} a_3 g_{x_3} \;=\; g_{uv}^{-1}(\tilde{c}'^{-1}_3 \tilde{a}'_3).
+\end{align*}
+Because the outer framing factors $g_u$, $(g_u^{-1}, g_{uv})$, and $g_{uv}^{-1}$ depend solely on $(u,v)$ and are independent of $(k,x)$, intra-leg injectivity in $G$ forces intra-leg injectivity across all $(k,x)$ on $\mathcal{S}_{u,v}$ in $H$ (whereas omitting $\lambda(1,1) = a^2$ on non-split $Q_8$ already produces a live sheet collision; \texttt{Check~9}). Multiplying the three $G$-differences cancels $g_u g_u^{-1} = 1_G$ and $g_{uv} g_{uv}^{-1} = 1_G$ \emph{without} commuting elements of $H$:
+\[
+  \Bigl[(\tilde{a}'^{-1}_1\tilde{b}'_1)g_u\Bigr]\cdot \Bigl[g_u^{-1}(\tilde{b}'^{-1}_2\tilde{c}'_2)g_{uv}\Bigr]\cdot \Bigl[g_{uv}^{-1}(\tilde{c}'^{-1}_3\tilde{a}'_3)\Bigr]
+  \;=\; (\tilde{a}'^{-1}_1\tilde{b}'_1)(\tilde{b}'^{-1}_2\tilde{c}'_2)(\tilde{c}'^{-1}_3\tilde{a}'_3) \in H,
+\]
+which equals $1_H$ if and only if the $G$-triple multiplies to $1_G$. Subadditivity of $z \mapsto z^\tau$ ($\tau \in (0,1]$) over $(u,v) \in Q^2$ gives~\eqref{eq:nonsplit-sheet-bound}.
+
+(3) For $\mathcal{G}_\nu = G_\nu^{r_\nu}$ with $[G_\nu : A_\nu] \le M_0$, $A_\nu^{r_\nu} \le \mathcal{G}_\nu$ is an abelian subgroup of index $I_\nu = [G_\nu : A_\nu]^{r_\nu} \le M_0^{r_\nu}$. Applying the Two-Scale Fiber Split of Theorem~\ref{thm:coset-untwist}(3) via Part~(1) (with $I_\nu$ in place of $|\tilde{Q}_j|$, or via Part~(2) with exponent $I_\nu^{3+3\delta}$ when $A_\nu \trianglelefteq G_\nu$) at $\varepsilon_0 = \min(1/4, (C_0-1)/4)$ and $L_0(r_\nu) = \lceil (\varepsilon_0^{-1} I_\nu^{4+3\delta})^{1/\eta_0}\rceil$ gives $\sum_k (a_k b_k c_k)^{\frac{2}{3}+\delta} < C_0^{r_\nu}|\mathcal{G}_\nu|$ for all $r_\nu \ge 1$ (\texttt{Check~9}).
+\end{proof}
+
+\begin{proposition}[Order-$8$/$16$ census and isospectral $\TPP$ split]
+\label{prop:maxclass-isospectral}
+Across the five maximal-class $2$-groups $D_8, Q_8, D_{16}, Q_{16}, SD_{16}$ of orders $8$ and $16$, the $157$ candidate single-$\TPP$ shape-group pairs ($a \ge b \ge c \ge 1$, $ab, bc, ca \le |G|$) partition into $114$ realizable and $43$ obstructed pairs (\texttt{Check~9}; Table~\ref{tab:maxclass-tpp}):
+\begin{enumerate}
+  \item At $k = 3$ ($|G| = 8$), both $D_8$ and $Q_8$ realize $12$ of $14$ candidate shapes and cap at volume $8 = |G|$.
+  \item At $k = 4$ ($|G| = 16$), although $D_{16}, Q_{16}, SD_{16}$ share the identical Wedderburn decomposition $\C^4 \oplus M_2(\C)^{\oplus 3}$ ($P_G(3) = 28$, $R_{\C} \le 25$), $D_{16}$ realizes $32$ of $43$ shapes and reaches super-$|G|$ volume $20 > 16$ uniquely at $\langle 5, 2, 2\rangle$ via $S = \{1, a, a^2, x, ax\}$, $T = \{1, a^4 x\}$, $U = \{1, a^7 x\}$ (and $18$ at $\langle 3, 3, 2\rangle$), whereas $Q_{16}$ and $SD_{16}$ realize only $29$ shapes and cap at $16 = |G|$.
+  \item At $k = 5$ ($|G| = 32$), all three groups $D_{32}, Q_{32}, SD_{32}$ realize $\langle 10, 2, 2\rangle$ of volume $40 > 32$ ($\le 60 = P_G(3) < 64 = 4 M_1^{\mathrm{single}}(\Z_{16})$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Intra-leg coset injectivity and single-sheet fiber bounds ($a_x b_{x\oplus u} c_{x\oplus u\oplus v} \le 2^{k-1}$ for all $x, u, v \in \{0,1\}$ by Theorem~\ref{thm:nonsplit-untwist}(2)), combined with $\mathrm{Aut}(G) \ltimes G_R$ orbit canonicalization on the smallest leg $U$, exhaustively decide every candidate $(a,b,c)$ across all five groups (\texttt{Check~9}). At $k = 5$, $SD_{32}$ contains $\langle a^2, x\rangle \cong D_{16}$, while in $D_{32}, Q_{32}, SD_{32}$ explicit $\langle 10, 2, 2\rangle$ triples are verified directly (\texttt{Check~9}).
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $157$-pair single-$\TPP$ shape census ($114$ realizable, $43$ obstructed) across all maximal-class $2$-groups of orders $8$ and $16$ (\texttt{Check~9}).}
+\label{tab:maxclass-tpp}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Group $G$ & $|G|$ & $\mathrm{cl}(G)$ & $|\mathrm{Aut}(G)|$ & Real.\ / Obst. & Max $\TPP$ Vol & Optimal Shapes \\
+\midrule
+$D_8$ (split) & $8$ & $2$ & $8$ & $12 / 2$ & $8 = |G|$ & $\langle 2,2,2\rangle, \langle 4,2,1\rangle, \langle 8,1,1\rangle$ \\
+$Q_8$ (non-split) & $8$ & $2$ & $24$ & $12 / 2$ & $8 = |G|$ & $\langle 2,2,2\rangle, \langle 4,2,1\rangle, \langle 8,1,1\rangle$ \\
+$D_{16}$ (split) & $16$ & $3$ & $32$ & $\mathbf{32 / 11}$ & $\mathbf{20 > |G|}$ & \textbf{uniquely $\langle 5,2,2\rangle$} ($\langle 3,3,2\rangle = 18$) \\
+$Q_{16}$ (non-split) & $16$ & $3$ & $32$ & $29 / 14$ & $16 = |G|$ & $\langle 4,2,2\rangle, \langle 4,4,1\rangle, \langle 8,2,1\rangle, \langle 16,1,1\rangle$ \\
+$SD_{16}$ (split) & $16$ & $3$ & $16$ & $29 / 14$ & $16 = |G|$ & $\langle 4,2,2\rangle, \langle 4,4,1\rangle, \langle 8,2,1\rangle, \langle 16,1,1\rangle$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Iterated Sylow wreaths \texorpdfstring{$W_k(p)$}{W\_k(p)} and unitriangular matrix groups \texorpdfstring{$\UT(d,\F_p)$}{UT(d, F\_p)}}
+
+Let $W_1(p) := \Z_p$ and $W_k(p) := W_{k-1}(p) \wr \Z_p = W_{k-1}(p)^p \rtimes \Z_p$ ($k \ge 2$, $p$ prime; Kaloujnine's Sylow $p$-subgroup of $S_{p^k}$~\cite{Kal48}, of order $|W_k(p)| = p^{(p^k-1)/(p-1)}$, exponent $p^k$, nilpotency class $p^{k-1}$, and derived length $k$).
+
+\begin{theorem}[Sylow wreath recurrence, Alperin law, and irreversibility]
+\label{thm:sylow-wreath}
+Let $p \ge 2$ be prime and $k \ge 2$.
+\begin{enumerate}
+  \item \emph{(Master character-degree recurrence)} For every $\alpha \in \R$, with $P_{W_1(p)}(\alpha) = p$,
+  \begin{equation}\label{eq:wk-recurrence}
+    P_{W_k(p)}(\alpha) \;=\; p^{\alpha - 1}\bigl(P_{W_{k-1}(p)}(\alpha)\bigr)^p \;+\; \bigl(p - p^{\alpha - 1}\bigr)\,P_{W_{k-1}(p)}(p\alpha),
+  \end{equation}
+  or equivalently $F_k(t) = \frac{t}{p} F_{k-1}(t)^p + (p - \frac{t}{p})F_{k-1}(t^p)$ where $P_{W_k(p)}(\alpha) = F_k(p^\alpha)$ (Table~\ref{tab:sylow-wreath}).
+  \item \emph{(Top-degree cancellation at $p = 2$ vs.\ $p \ge 3$)} Because $W_2(2) \cong D_8$ has a \emph{unique} maximum-degree irreducible representation ($F_2(t) = 4 + t$, leading coefficient $c_2 = 1$), the top coefficient $(c_2^2 - c_2)/2 = 0$ at $t^3$ vanishes on $W_3(2)$ ($F_3(t) = 8 + 6t + 6t^2$, $c_3 = 6 > 1$), locking
+  \begin{align*}
+    d_{\max}(W_k(2)) &\;=\; 2^{2^{k-1} - 3} \;=\; \tfrac{1}{4}|W_{k-1}(2)| \quad (\forall k \ge 3), \\
+    d_{\max}(W_k(p)) &\;=\; |W_{k-1}(p)| \;=\; p^{\frac{p^{k-1}-1}{p-1}} \quad (\forall p \ge 3,\, k \ge 1).
+  \end{align*}
+  \item \emph{(Maximum abelian subgroup and minimum index~\cite{Alp65})} Every abelian subgroup $A \le W_k(p)$ satisfies $|A| \le p^{p^{k-1}}$ (attained by the normal leaf base $\Z_p^{p^{k-1}} \trianglelefteq W_k(p)$), so
+  \[
+    \mu_{\ab}(W_k(p)) \;=\; \iota_{\ab}(W_k(p)) \;=\; |W_{k-1}(p)| \;=\; |W_k(p)|^{\frac{p^{k-1}-1}{p^k - 1}} \;\sim\; |W_k(p)|^{1/p}.
+  \]
+  \item \emph{(Conjugacy-class growth and irreversibility)} For $k \ge 4$ at $p = 2$ and $k \ge 3$ at $p = 3$, $k(W_k(2)) < 2^{2^{k-1}}$ and $k(W_k(3)) < 3^{7\cdot 3^{k-3}}$; for all $p \ge 2$ and $\beta > 2$, $P_{W_k(p)}(\beta) \ge d_{\max}(W_k(p))^\beta = \Theta(|W_k(p)|^{\beta/p}) \gg |W_k(p)|$, so $W_k(p)$ has $\mathbf{i}(T_{\C[W_k(p)]}) > 1$ asymptotically if $\omega > 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)--(2) Set $H = W_{k-1}(p)$. Under cyclic shift of $\Z_p$ on $\Irr(H)^p$, each diagonal tuple $(\rho,\dots,\rho)$ extends to $H^p \rtimes \Z_p$ via cyclic tensor-factor permutation on $V_\rho^{\otimes p}$ and twists by $\widehat{\Z_p}$ to produce $p$ irreps of degree $d_\rho^p$ (contributing $p P_{W_{k-1}(p)}(p\alpha)$), while $\Irr(H)^p \setminus \mathrm{Diag}$ partitions into free $\Z_p$-orbits of size $p$, each inducing one irrep of degree $p\prod_{t=0}^{p-1} d_{\rho_t}$ (contributing $p^{\alpha-1}(P_{W_{k-1}(p)}(\alpha)^p - P_{W_{k-1}(p)}(p\alpha))$). If $D_{k-1} = \deg F_{k-1}$ with leading coefficient $c_{k-1}$, then $[t^{1+p D_{k-1}}]F_k(t) = (c_{k-1}^p - c_{k-1})/p$, which vanishes if and only if $c_{k-1} = 1$ (\texttt{Check~10}).
+
+(3) By induction on $k \ge 1$ ($k = 1$ trivial): for $A \le H^p \rtimes \Z_p$, if $A \le H^p$ then $|A| \le \prod_{t=0}^{p-1} |\mathrm{pr}_t(A)| \le (p^{p^{k-2}})^p = p^{p^{k-1}}$. If $A \not\le H^p$, pick $g = ((h_0,\dots,h_{p-1}), \sigma) \in A$ mapping to the cyclic shift $\sigma \in \Z_p$ and set $B := A \cap H^p$ ($[A : B] = p$). For any $y = ((y_0,\dots,y_{p-1}), 1) \in B$, $gy = yg$ reads $y_{(t+1)\bmod p} = h_t^{-1} y_t h_t$, so $y$ is uniquely determined by $y_0 \in \mathrm{pr}_0(B)$; hence $|B| \le p^{p^{k-2}}$ and $|A| = p|B| \le p^{1 + p^{k-2}} \le p^{p^{k-1}}$ (\texttt{Check~10}).
+
+(4) At $\alpha = 0$, $k_k = (k_{k-1}^p + (p^2-1)k_{k-1})/p < k_{k-1}^p$ whenever $k_{k-1} \ge p + 1$; starting from $k(W_4(2)) = 230 < 256 = 2^{2^3}$ and $k(W_3(3)) = 1{,}683 < 2{,}187 = 3^7$ gives the upper bounds by induction, and Proposition~\ref{prop:holder-conj} together with $d_{\max}^\beta$ proves~(4) (\texttt{Check~12}).
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact invariants and multiplicity polynomials $F_k(t)$ ($P_{W_k(p)}(\alpha) = F_k(p^\alpha)$) of iterated Sylow wreath towers $W_k(p)$ ($p = 2, 3$, $k = 1,\dots,4$; \texttt{Check~10}).}
+\label{tab:sylow-wreath}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Tower $W_k(p)$ & $|W_k(p)|$ & $\mathrm{cl}$ & $\mu_{\ab}$ & $k(W_k(p))$ & $d_{\max}$ & Exact Multiplicity Polynomial $F_k(t)$ \\
+\midrule
+$W_1(2) = \Z_2$ & $2$ & $1$ & $1$ & $2$ & $1$ & $2$ \\
+$W_2(2) \cong D_8$ & $8$ & $2$ & $2$ & $5$ & $2$ & $4 + t$ \\
+$W_3(2) = D_8 \wr \Z_2$ & $128$ & $4$ & $8$ & $20$ & $\mathbf{4 < 8}$ & $8 + 6t + 6t^2$ \\
+$W_4(2)$ & $32{,}768$ & $8$ & $128$ & $230$ & $32$ & $16 + 28t + 60t^2 + 63t^3 + 48t^4 + 15t^5$ \\
+\midrule
+$W_1(3) = \Z_3$ & $3$ & $1$ & $1$ & $3$ & $1$ & $3$ \\
+$W_2(3) = \Z_3 \wr \Z_3$ & $81$ & $3$ & $3$ & $17$ & $3$ & $9 + 8t$ \\
+$W_3(3)$ & $3^{13}$ & $9$ & $81$ & $1{,}683$ & $81$ & $27 + 240t + 648t^2 + 600t^3 + 168t^4$ \\
+$W_4(3)$ & $3^{40}$ & $27$ & $3^{13}$ & $1{,}589{,}030{,}817$ & $3^{13}$ & $81 + 6552t + 174960t^2 + \dots + 1580488t^{13}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Next, let $\UT(d, \F_p)$ ($d \ge 2$, $|\UT(d,\F_p)| = p^{\binom{d}{2}}$) denote the group of $d \times d$ upper unitriangular matrices over $\F_p$, with $\mathrm{cl}(\UT(d,\F_p)) = d - 1$, $\mathrm{dl}(\UT(d,\F_p)) = \lceil \log_2 d\rceil$, and $\exp(\UT(d,\F_p)) = p^{\lceil \log_p d\rceil}$.
+
+\begin{theorem}[Symplectic Schur law and Higman--Isaacs polynomials]
+\label{thm:ut-schur-higman}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Characteristic-free Schur law~\cite{Schur05} and anti-diagonal $d_{\max}$ saturation)} For every integer $d \ge 2$ and every prime $p \ge 2$:
+  \begin{align*}
+    |A_{\max}(\UT(d, \F_p))| &\;=\; p^{\lfloor d^2/4\rfloor}, \\
+    d_{\max}(\UT(d, \F_p)) &\;=\; \iota_{\ab}(\UT(d, \F_p)) \;=\; \mu_{\ab}(\UT(d, \F_p)) \;=\; p^{\lfloor (d-1)^2/4\rfloor}.
+  \end{align*}
+  Consequently, for every $\beta > 2$, $P_{\UT(d,\F_p)}(\beta) \ge p^{\beta\lfloor(d-1)^2/4\rfloor} = |\UT(d,\F_p)|^{\beta/2 - O(1/d)}$ (surpassing $|\UT(d,\F_p)|$ already at $d_{\max}^3$ from the exact integer boundary $d = 4 \to 5$: at $d = 4$, $3\lfloor 9/4\rfloor = 6 = \binom{4}{2}$; at $d = 5$, $3\lfloor 16/4\rfloor = 12 > 10 = \binom{5}{2}$).
+  \item \emph{(Closed-form character-degree polynomials for $d = 3, 4, 5$~\cite{Hig60,Isa95})} For every prime $p \ge 2$ and $\alpha \in \R$:
+  \begin{align*}
+    P_{\UT(3, \F_p)}(\alpha) &\;=\; p^2 \;+\; (p - 1)\,p^\alpha, \\
+    P_{\UT(4, \F_p)}(\alpha) &\;=\; p^3 \;+\; p(p^2 - 1)\,p^\alpha \;+\; p(p - 1)\,p^{2\alpha}, \\
+    P_{\UT(5, \F_p)}(\alpha) &\;=\; p^4 \;+\; p^2(2p + 1)(p - 1)\,p^\alpha \;+\; p(p - 1)(2p - 1)(p + 1)\,p^{2\alpha} \\
+      &\qquad +\; p(2p - 1)(p - 1)\,p^{3\alpha} \;+\; (p - 1)^2\,p^{4\alpha},
+  \end{align*}
+  with $k(\UT(3,\F_p)) = p^2 + p - 1$, $k(\UT(4,\F_p)) = 2p^3 + p^2 - 2p$, and $k(\UT(5,\F_p)) = 5p^4 - 5p^2 + 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Set $r := \lfloor d/2\rfloor$, $s := \lceil d/2\rceil$ ($rs = \lfloor d^2/4\rfloor$). The corner block subgroup $A_{\mathrm{Schur}} := \{\begin{psmallmatrix} I_r & B \\ 0 & I_s \end{psmallmatrix} : B \in \F_p^{r\times s}\} \cong \Z_p^{\lfloor d^2/4\rfloor}$ is abelian normal of index $p^{\binom{d}{2} - \lfloor d^2/4\rfloor} = p^{\lfloor(d-1)^2/4\rfloor}$. Conversely, for any abelian $A \le \UT(d,\F_p)$, $\mathcal{N} := \Span_{\F_p}\{g - I_d : g \in A\} \subseteq \mathfrak{n}_d(\F_p)$ is a commutative subspace of strictly upper triangular matrices with $|A| \le |I_d + \mathcal{N}| = p^{\dim\mathcal{N}}$. We prove $\dim\mathcal{N} \le \lfloor d^2/4\rfloor$ by step-$2$ induction on $d$ ($d=1:0$, $d=2:1$). For $d \ge 3$, write $X \in \mathcal{N}$ in $(1, d-2, 1)$ block form $\begin{psmallmatrix} 0 & u_X^T & z_X \\ 0 & M_X & v_X \\ 0 & 0 & 0 \end{psmallmatrix}$ and set $\pi(X) := M_X \in \mathfrak{n}_{d-2}(\F_p)$. Commutativity gives $M_X M_Y = M_Y M_X$, so $\dim\pi(\mathcal{N}) \le \lfloor(d-2)^2/4\rfloor$. On $\ker(\pi)$ ($M_X = 0$), $(XY - YX)_{1,d} = u_X^T v_Y - u_Y^T v_X = 0$, so the projection $W \subseteq \F_p^{2(d-2)}$ of $\ker(\pi)$ onto $(u_X, v_X)$ is isotropic for the standard symplectic form $\omega((u_1,v_1),(u_2,v_2)) = u_1^T v_2 - u_2^T v_1$ (nondegenerate of determinant $\pm 1$ in \emph{every} characteristic, including $p = 2$). Hence $\dim W \le d - 2$, $\dim\ker(\pi) \le d - 1$, and $\dim\mathcal{N} \le \lfloor(d-2)^2/4\rfloor + (d-1) = \lfloor d^2/4\rfloor$.
+
+By It\^o's theorem~\cite{Ito51} on $A_{\mathrm{Schur}} \trianglelefteq \UT(d,\F_p)$, $d_{\max} \le p^{\lfloor(d-1)^2/4\rfloor}$. Conversely, in the split decomposition $\UT(d,\F_p) = A_{\mathrm{Schur}} \rtimes (\UT(r,\F_p) \times \UT(s,\F_p))$, $(U_1, U_2)$ acts on $\widehat{A_{\mathrm{Schur}}} \cong \F_p^{r\times s}$ via $C \mapsto U_1^T C U_2^{-T}$. Taking the anti-diagonal reversal matrix $C^* = J_r$ ($s = r$) or $C^* = (0_{r\times 1}\;\; J_r)$ ($s = r + 1$), any stabilizer element $(U_1, U_2)$ satisfies $L_1 C^* = C^* L_2$ with $L_1 = U_1^T, L_2 = U_2^T$ lower unitriangular: for $s = r$, $L_1 = J_r L_2 J_r \in \mathrm{LT}(r) \cap \UT(r) = \{I_r\}$; for $s = r + 1$ with $L_2 = \begin{psmallmatrix} 1 & 0 \\ v & \tilde{L}_2 \end{psmallmatrix}$, equating first columns gives $J_r v = 0 \implies v = 0$ and $L_1 = J_r \tilde{L}_2 J_r = I_r$. Thus $(U_1, U_2) = (I_r, I_s)$ has trivial stabilizer, inducing an irrep of full degree $p^{\lfloor(d-1)^2/4\rfloor}$ (\texttt{Check~10}).
+
+(2) Because $\UT(d,\F_p) = A_{\mathrm{Schur}} \rtimes Q$ splits, every character $\chi_C$ extends trivially to $A_{\mathrm{Schur}} \rtimes Q_C$~\cite{Mac58}. At $d = 3$, $p - 1$ central characters induce degree $p$ and $p^2$ characters have degree $1$. At $d = 4$ ($A_{\mathrm{Schur}} \cong \F_p^{2\times 2}$, $Q \cong \Z_p^2$), $C \mapsto \begin{psmallmatrix} 1 & 0 \\ a & 1 \end{psmallmatrix} C \begin{psmallmatrix} 1 & 0 \\ -b & 1 \end{psmallmatrix}$ partitions $\F_p^{2\times 2}$ into $(p-1)p^3$ characters with $|Q_C| = 1$ ($p(p-1)$ of deg $p^2$), $(p^2-1)p$ with $|Q_C| = p$ ($p(p^2-1)$ of deg $p$), and $p$ fixed characters ($p^3$ of deg $1$). At $d = 5$ ($A_{\mathrm{Schur}} \cong \F_p^{2\times 3}$, $Q = \Z_p \times \Heis_p$ of order $p^4$), classifying $C = \begin{psmallmatrix} c_{13} & c_{14} & c_{15} \\ c_{23} & c_{24} & c_{25} \end{psmallmatrix}$ by $(c_{15}, c_{25})$ and $\Delta_{45} := c_{14}c_{25} - c_{15}c_{24}$ partitions $\F_p^{2\times 3}$ into: (i)~$c_{15} \neq 0 \neq \Delta_{45}$ ($(p-1)^2$ free orbits $\implies (p-1)^2$ of deg $p^4$); (ii)~$c_{15} \neq 0 = \Delta_{45}$ or $c_{15} = 0 \neq c_{25}, c_{14} \neq 0$ ($p(p-1) + (p-1)^2$ abelian-$p$ orbits $\implies p(2p-1)(p-1)$ of deg $p^3$); (iii)~$c_{15} = c_{14} = 0 \neq c_{25}$ or $c_{15} = c_{25} = 0 \neq c_{14}$ ($2p(p-1)$ abelian-$p^2$ orbits $\implies 2p^3(p-1)$ of deg $p^2$); (iv)~$c_{15} = c_{25} = c_{14} = 0 \neq c_{24}$ ($p-1$ abelian-$p^3$ orbits at $c_{13} = 0$ giving $p^3(p-1)$ of deg $p$, plus $(p-1)^2$ non-abelian $Q_C \cong \Heis_p$ orbits at $c_{13} \neq 0$ giving $p^2(p-1)^2$ of deg $p$ and $(p-1)^3$ of deg $p^2$); (v)~$c_{15} = c_{25} = c_{14} = c_{24} = 0 \neq c_{13}$ ($p-1$ $\Heis_p$ orbits $\implies p^2(p-1)$ of deg $p$ and $(p-1)^2$ of deg $p^2$); and (vi)~$c_{15} = c_{25} = c_{14} = c_{24} = c_{13} = 0$ ($p$ fixed characters $\implies p^4$ of deg $1$ and $p^2(p-1)$ of deg $p$), summing to the stated polynomial (\texttt{Check~10}).
+\end{proof}
+
+\subsection{Three super-\texorpdfstring{$|G|$}{|G|} twisted \texorpdfstring{$\TPP$}{TPP} families in \texorpdfstring{$\Heis_p$}{Heis\_p} and \texorpdfstring{$\UT(4,\F_p)$}{UT(4, F\_p)}}
+
+Identify the prime Heisenberg group $\Heis_p := \UT(3, \F_p) \cong H_3(\Z_p)$ with $(x, y; z) \in \F_p^3$ under $(x_1,y_1;z_1)(x_2,y_2;z_2) = (x_1+x_2,\, y_1+y_2;\, z_1+z_2+x_1 y_2)$, and set $T_{\mathrm{root}} := \{(x, 0; 0) : x \in \F_p\}$ and $U_{\mathrm{root}} := \{(0, y; 0) : y \in \F_p\}$.
+
+\begin{theorem}[Subgroup cap vs.\ hyperbolic, Paley, and norm-form $\TPP$s]
+\label{thm:ut-super-tpp}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Subgroup-$\TPP$ cap on $\Heis_p$)} Every subgroup $\TPP$ $(H_1, H_2, H_3)$ in $\Heis_p$~\cite[\S 3]{CU03} satisfies $|H_1||H_2||H_3| \le p^3 = |\Heis_p|$.
+  \item \emph{(Hyperbolic-center $\TPP$ $\langle 3p-4, p, p\rangle$ in $\Heis_p$ for all odd primes $p \ge 3$)} Define
+  \[
+    S_p^{\mathrm{hyp}} \;:=\; \bigl\{(0, 0; z_0) : 0 \le z_0 \le p - 3\bigr\}
+    \;\sqcup\; \bigl\{(x, x^{-1}; p - 1) : x \in \F_p^\times\bigr\}
+    \;\sqcup\; \bigl\{(x, -x^{-1}; p - 2) : x \in \F_p^\times\bigr\}.
+  \]
+  Then $(S_p^{\mathrm{hyp}}, T_{\mathrm{root}}, U_{\mathrm{root}})$ is an exact $\TPP$ in $\Heis_p$ of format $\langle 3p-4, p, p\rangle$ and volume $(3p-4)p^2 = 3p^3 - 4p^2 > p^3$:
+  \begin{itemize}
+    \item At $p = 3$ ($|\Heis_3| = 27$), exhaustive classification of all $89$ candidate shapes ($56$ realizable, $33$ obstructed; \texttt{Check~11}) certifies $V = 45$ ($\langle 5, 3, 3\rangle$) as the \emph{unique global single-$\TPP$ maximum}, exceeding $|G| = 27$ and the Alder--Strassen floor $2(27) - 11 = 43$~\cite{AS81}, locked at $K = 1$ $\STPP$ block ($2\times 15 > 27$), and bounded by $R_{\C}(T_{\C[\Heis_3]}) \le 9 + 2\cdot 23 = 55 < 63 = P_{\Heis_3}(3)$~\cite{Lad76}.
+    \item Its ratio $(3p-4)/p = 3 - 4/p$ strictly overtakes Proposition~\ref{prop:kp-twisted}'s asymptotic $2\times$ ceiling on $\Z_p \wr S_2$ from the exact prime boundary $p = 3 \to 5$ ($45/27 = 5/3 < 2$; $275/125 = 11/5 > 2$).
+  \end{itemize}
+  \item \emph{(Parabolic Paley-clique $\TPP$ $\langle |C|p, p, p\rangle$ in $\Heis_p$ for $p \equiv 1 \pmod 4$)} For $p \equiv 1 \pmod 4$, pick $\mu \in \F_p^\times$ with $\mu/2 \notin (\F_p^\times)^2$ and any Paley clique $C \subseteq \F_p$ ($C - C \subseteq \{0\} \cup (\F_p^\times)^2$). Setting $S_{p,C}^{\mathrm{Paley}} := \{(x, \mu x; \frac{\mu}{2}x^2 + c) : x \in \F_p,\, c \in C\}$ yields an exact $\TPP$ $(S_{p,C}^{\mathrm{Paley}}, T_{\mathrm{root}}, U_{\mathrm{root}})$ of volume $|C|p^3 = |C|\cdot|\Heis_p|$, overtaking $3p - 4$ at the exact prime boundary $p = 5 \to 13$ ($p = 5$: $10 < 11$; $p = 13$: $39 > 35$, $3|\Heis_{13}|$) and reaching $4|\Heis_{29}| = 97{,}556$ and $5|\Heis_{61}| = 1{,}134{,}905$, so $\sup V(G)/|G| = \infty$ (\texttt{Check~11}).
+  \item \emph{(Anisotropic norm-form $\TPP$ $\langle p^3, p^2, p^2\rangle$ in $\UT(4,\F_p)$)} Write elements of $\UT(4,\F_p)$ in superdiagonal coordinates $(a_{12}, a_{23}, a_{34},\allowbreak a_{13}, a_{24}, a_{14})$. For $\alpha, \beta, u_1, u_2 \in \F_p$, set $T := \{(\alpha, 0, \beta,\allowbreak 0, 0, 0)\} \cong \Z_p^2$, $U := \{(0, 0, 0,\allowbreak u_1, u_2, 0)\} \cong \Z_p^2$, and $S := S_0 \cdot \{(0, y, 0,\allowbreak 0, 0, 0) : y \in \F_p\}$, where
+  \[
+    S_0 \;:=\; \begin{cases}
+      \bigl\{(\alpha, 0, \beta,\; \alpha,\; \beta,\; \alpha + \beta) : \alpha, \beta \in \F_2\bigr\} & (p = 2), \\[4pt]
+      \bigl\{(\alpha, 0, \beta,\; -\nu\beta,\; -\alpha,\; -\tfrac{1}{2}(\alpha^2 + \nu\beta^2)) : \alpha, \beta \in \F_p\bigr\} & \bigl(p \ge 3,\; \nu \in \F_p^\times \setminus (\F_p^\times)^2\bigr).
+    \end{cases}
+  \]
+  Then $(S, T, U)$ is an exact $\TPP$ in $\UT(4, \F_p)$ for \emph{every} prime $p \ge 2$, of format $\langle p^3, p^2, p^2\rangle$ and polynomially superlinear volume $p^7 = p\,|\UT(4,\F_p)| = |\UT(4,\F_p)|^{7/6}$ (certified exact maximum $|S| = 8$ on $\UT(4,\F_2)$, doubling $D_8^2$'s $\langle 4,4,4\rangle$ volume $64 \to 128$ at matched order $64$, $> 112$~\cite{AS81}, and bounded by $R_{\C}(T_{\C[\UT(4,\F_2)]}) \le 148 < 184 = P_G(3)$; \texttt{Check~11}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Every subgroup of $\Heis_p$ of order $\ge p^2$ contains $Z(\Heis_p) = \Heis_p'$ and is normal; hence if $\max_j |H_j| \ge p^2$, $H_1 H_2$ or $H_2 H_3$ is a subgroup and $(H_1 H_2) \cap H_3 = \{1\}$ forces $|H_1||H_2||H_3| = |(H_1 H_2)H_3| \le p^3$ (while $\max_j |H_j| \le p$ trivially gives $\le p^3$).
+
+(2)--(4) Note $Q_R(S) := \{s_1 s_2^{-1} : s_1 \neq s_2 \in S\}$ makes $(S, T, U)$ a $\TPP$ once $T, U$ are subgroups with $T \cap U = \{1\}$ and $Q_R(S) \cap (T\cdot U) = \emptyset$. In $\Heis_p$, $T_{\mathrm{root}}\cdot U_{\mathrm{root}} = \{(x, y; xy) : x, y \in \F_p\}$, and $s_1 s_2^{-1} = (\Delta x, \Delta y; \Delta z - \Delta x\cdot y_2) = (\Delta x, \Delta y; \Delta x\Delta y) \iff \Delta z = \Delta x\cdot y_1$. Thus $(S, T_{\mathrm{root}}, U_{\mathrm{root}})$ is a $\TPP$ if and only if $z_1 \neq z_2$ whenever $x_1 = x_2$, and $\frac{z_1 - z_2}{x_1 - x_2} \notin \{y_1, y_2\}$ whenever $x_1 \neq x_2$:
+\begin{itemize}
+  \item For $S_p^{\mathrm{hyp}}$: fixed-$x$ fibers have distinct $z$; between $(x_1, x_1^{-1}; -1)$ and $(x_2, -x_2^{-1}; -2)$ ($x_1 \neq x_2 \in \F_p^\times$), $\frac{1}{x_1 - x_2} = x_1^{-1} \iff x_2 = 0$ and $\frac{1}{x_1 - x_2} = -x_2^{-1} \iff x_1 = 0$; between $(0, 0; z_0)$ ($0 \le z_0 \le p - 3$) and $(x, \pm x^{-1}; z_\pm)$, $z_\pm - z_0 \notin \{0, \pm 1\}$ in $\F_p$.
+  \item For $S_{p,C}^{\mathrm{Paley}}$: $\frac{(\frac{\mu}{2}x_1^2 + c_1) - (\frac{\mu}{2}x_2^2 + c_2)}{x_1 - x_2} \in \{\mu x_1, \mu x_2\} \iff c_1 - c_2 = \pm\frac{\mu}{2}(x_1 - x_2)^2$, impossible for $x_1 \neq x_2$ since $c_1 - c_2 \in \{0\} \cup (\F_p^\times)^2$ whereas $\pm\frac{\mu}{2}(x_1 - x_2)^2 \notin (\F_p^\times)^2$ ($-1 \in (\F_p^\times)^2$).
+  \item For $\UT(4,\F_p)$: $T \cdot U = \{(\alpha, 0, \beta, u_1, u_2, \alpha u_2)\}$ lies inside $H_5(\F_p) = \{a_{23} = 0\} \trianglelefteq \UT(4,\F_p)$. Right-multiplying $S_0 \subseteq H_5(\F_p)$ by $Y = \{(0, y, 0, 0, 0, 0)\}$ cancels $Y$ within each coset and produces nonzero $(2,3)$-entry $y_1 - y_2 \notin T\cdot U$ across distinct cosets. Inside $S_0$, writing $s(\alpha, \beta) = (\alpha, 0, \beta, u, v, z)$, the $(1,4)$-residual evaluates to
+  \[
+    \begin{aligned}
+      \bigl(s(\alpha_1,\beta_1)s(\alpha_2,\beta_2)^{-1}\bigr)_{1,4} - \Delta\alpha \cdot \Delta v
+      &\;=\; (z_1 - z_2) - \Delta\alpha \cdot v_1 - \Delta u \cdot \beta_2 \\
+      &\;=\; \begin{cases}
+        \Delta\alpha^2 + \Delta\alpha\Delta\beta + \Delta\beta^2 \neq 0 & (p = 2), \\[3pt]
+        +\tfrac{1}{2}\bigl(\Delta\alpha^2 - \nu\Delta\beta^2\bigr) \neq 0 & (p \ge 3)
+      \end{cases}
+    \end{aligned}
+  \]
+  whenever $(\Delta\alpha, \Delta\beta) \neq (0, 0)$, since $x^2 + xy + y^2$ and $x^2 - \nu y^2$ are anisotropic over $\F_2$ and $\F_p$ (\texttt{Check~11}).
+\end{itemize}
+Exhaustive $\mathrm{Aut}(\Heis_3) \ltimes (\Heis_3)_R$ orbit search over all $89$ shapes of $\Heis_3$ and exhaustive search over subsets of $H_5(\F_2)$ in $\UT(4,\F_2)$ complete the optimality claims (\texttt{Check~11}).
+\end{proof}
+
+\subsection{Iterated subnormal untwisting, breakdown threshold, and nilpotent pinch}
+
+Because Theorem~\ref{thm:nonsplit-untwist}(2) required \emph{neither} splitting of $G \to G/H$ \emph{nor} commutativity of $H \trianglelefteq G$, it telescopes cleanly along any subnormal series with zero step-count overhead.
+
+\begin{theorem}[Iterated subnormal sheet untwisting]
+\label{thm:iterated-subnormal}
+Let $1 = G_0 \trianglelefteq G_1 \trianglelefteq G_2 \trianglelefteq \dots \trianglelefteq G_r = G$ be \emph{any} subnormal series of a finite group $G$ ($G_{j-1} \trianglelefteq G_j$, $Q_j := G_j / G_{j-1}$) in which $A := G_1$ is abelian, and set $I := [G : A] = \prod_{j=2}^r |Q_j|$.
+\begin{enumerate}
+  \item \emph{(Zero-blowup telescoping and sharp exponent $2$)} Iterating Theorem~\ref{thm:nonsplit-untwist}(2) down $G_r \to G_{r-1} \to \dots \to G_1 = A$ untwists any $\STPP$ (resp.\ monomial degeneration) in $G$ onto $I^2 = \prod_{j=2}^r |Q_j|^2$ composed pure-abelian $\STPP$s (resp.\ monomial degenerations) inside $A$, proving for all $\tau \in (0, 1]$:
+  \begin{equation}\label{eq:subnormal-bound}
+    \sum_{k=1}^K (a_k b_k c_k)^\tau \;\le\; \Bigl(\prod_{j=2}^r |Q_j|^2\Bigr) M_\tau(A) \;=\; [G : A]^2 \, M_\tau(A)
+  \end{equation}
+  (sharpening Theorem~\ref{thm:nonsplit-untwist}(1) by a factor of $[G : A]$ with zero $C^r$ step-count blowup). The exponent $2$ on $[G : A]^2$ cannot be reduced even when all quotients $Q_j$ are abelian: in $(\Z_4 \wr S_2)^2$ ($A = \Z_4^4$, $[G : A] = 4$), $\langle 6, 4, 2\rangle^{\otimes 2}$ achieves $2{,}304 > 1{,}024 = [G : A]^1 M_1^{\mathrm{single}}(A)$, and on the $2$-step subnormal chain $V = \langle a^4, x\rangle \trianglelefteq \langle a^2, x\rangle \trianglelefteq D_{16}$ ($|V| = 4 \implies M_1(V) = 4$), $M_1(D_{16}) \ge 20 > 16 = [D_{16} : V]^1 M_1(V)$ (\texttt{Check~12}).
+  \item \emph{(Universal nilpotent exponent-$2$ law)} Since every subgroup of a finite nilpotent group is subnormal ($A < N_G(A)$ whenever $A \lneq G$), \emph{every} finite nilpotent group $G$ and \emph{every} abelian subgroup $A \le G$ satisfies $M_\tau(G) \le [G : A]^2 M_\tau(A)$, and in particular $M_\tau(G) \le \mu_{\ab}(G)^2 M_\tau(A_{\max})$.
+  \item \emph{(Optimal subnormal Two-Scale balancing)} Suppose $\omega_g(\mathcal{A}_{\ab}) =: 3\tau_1 > 2$ and set $\eta_0 := (\tau_1 - 2/3)/2 > 0$. Splitting blocks by maximum composed-sheet fiber volume $V_k^* \le L_0$ vs.\ $> L_0$ at $L_0 := \lceil I^{3/(\eta_0 + \delta)}\rceil$ yields for all $\delta \in (0, \eta_0)$:
+  \begin{equation}\label{eq:subnormal-twoscale}
+    \sum_{k=1}^K (a_k b_k c_k)^{\frac{2}{3} + \delta} \;\le\; (1 + 2^\delta) \, [G : A]^{\frac{3\delta(1 + \eta_0 + \delta)}{\eta_0 + \delta}} \, |G|.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)--(2) Apply~\eqref{eq:nonsplit-sheet-bound} inductively to $G_{j-1} \trianglelefteq G_j$ for $j = r, r-1, \dots, 2$; in a finite nilpotent group, the normalizer chain $A = N_0 \trianglelefteq N_1 \trianglelefteq \dots \trianglelefteq N_r = G$ ($N_{j+1} = N_G(N_j)$) terminates at $G$ because $\gamma_c(G) = \{1\}$. For~(3), across the $I^2$ composed sheets $(U, V)$ (each activating $I$ coset triples, total $I^3$), blocks with $V_k^* > L_0$ satisfy $a_k b_k c_k \le I^3 V_k^*$ and contribute $\le I^{4+3\delta}(L_0+1)^{-\eta_0}|A| = I^{3+3\delta}(L_0+1)^{-\eta_0}|G|$ via~\eqref{eq:subnormal-bound} at $\tau = \tau_1 - \eta_0 = \frac{2}{3} + \eta_0$, whereas blocks with $V_k^* \le L_0$ satisfy $a_k b_k c_k \le I^3 L_0$ and contribute $\le (I^3 L_0)^\delta |G|$; substituting $L_0 = \lceil I^{3/(\eta_0+\delta)}\rceil \in [I^{3/(\eta_0+\delta)}, 2 I^{3/(\eta_0+\delta)}]$ yields~\eqref{eq:subnormal-twoscale} (\texttt{Check~12}).
+\end{proof}
+
+Finally, define $\mu_{\ab}^{\mathrm{sub}}(G) := \min\{[G : A] : A \trianglelefteq\trianglelefteq G \text{ abelian}\}$ (equal to $\mu_{\ab}(G)$ for all nilpotent groups) and the \emph{subnormal abelian-index exponent} $\theta_{\ab}^{\mathrm{sub}}(G_\nu) := (\log \mu_{\ab}^{\mathrm{sub}}(G_\nu))/(\log |G_\nu|) \in [0, 1]$.
+
+\begin{theorem}[Subnormal breakdown dichotomy and $14$-family pinch]
+\label{thm:nilpotent-pinch}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Universal Frobenius--Blichfeldt sandwich)} For every finite group $G$, Frobenius reciprocity on $\mathrm{Ind}_A^G(\mathbf{1}_A)$~\cite{Ser77} gives $d_{\max}(G) \le \mu_{\ab}(G) \le \mu_{\ab}^{\mathrm{sub}}(G) \le \iota_{\ab}(G)$.
+  \item \emph{(Subnormal grip vs.\ breakdown dichotomy)} Assume $\omega_g(\mathcal{A}_{\ab}) > 2$:
+  \begin{itemize}
+    \item \emph{Subpolynomial-index grip ($\theta_{\ab}^{\mathrm{sub}}(G_\nu) \to 0$):} By~\eqref{eq:subnormal-twoscale}, $\sum_{k=1}^K (a_k b_k c_k)^{2/3+\delta} \le |G_\nu|^{1 + o_\nu(1)}$ for every fixed $\delta \in (0, \eta_0)$. Besides maximal-class $2$-groups ($\theta_{\ab} = 1/k \to 0$) and odd-$p$ metacyclic maximal-class $p$-groups, this bars fixed-rank free nilpotent towers $F_{m, c, p_c}$ ($m \ge 2$ fixed, nilpotency class $c \to \infty$): since $[\gamma_a, \gamma_a] \subseteq \gamma_{2a}$, $\gamma_{\lceil(c+1)/2\rceil} \trianglelefteq F_{m,c,p_c}$ is abelian normal, and Witt's necklace dimension formula $M_m(j) = \frac{1}{j}\sum_{d \mid j} \mu(d) m^{j/d}$ yields $\theta_{\ab}(F_{m,c,p_c}) = O(m^{-c/2}) \to 0$ (crossing below $1/10$ at $m = 2$ at the exact integer boundary $c = 8 \to 9$: $8/71 > 1/10 > 8/127$; \texttt{Check~12}), as well as exterior-square class-$2$ groups $G_{\Lambda^2}(m, p)$ as $m \to \infty$ ($\log_p d_{\max} = \lfloor m/2\rfloor$, $\log_p \mu_{\ab} = m - 1 \le 2\log_p d_{\max} + 1$, $\theta_{\ab} = 2/(m+1) \to 0$).
+    \item \emph{Polynomial-index breakdown ($\limsup \theta_{\ab}^{\mathrm{sub}}(G_\nu) = c > 0$):} Iterated subnormal untwisting incurs an $O(c\delta)$ slack in~\eqref{eq:subnormal-twoscale} and loses standalone grip if and only if $\mu_{\ab}^{\mathrm{sub}}(G_\nu) = |G_\nu|^{\Omega(1)}$ (occurring at $\mathrm{dl}(W_k(p)) = k$ with $\theta_{\ab} \to 1/p$, $\mathrm{dl}(\UT(d,\F_p)) = \lceil\log_2 d\rceil$ with $\theta_{\ab} \to 1/2$, and high-rank extraspecial groups $E_{p^{1+2m}}$ with $\theta_{\ab} \to 1/2$), where Theorems~\ref{thm:sylow-wreath}(4) and~\ref{thm:ut-schur-higman}(1) simultaneously force $d_{\max}(G_\nu) = |G_\nu|^{\Omega(1)}$ and $k(G_\nu) = |G_\nu|^{1-\Omega(1)}$, violating irreversibility~\cite{CVZ21}.
+  \end{itemize}
+  \item \emph{(Complete $14$-family nilpotent/solvable benchmark pinch)} Across the $14$-family nilpotent/solvable escape benchmark (\texttt{Check~12}), every candidate falls into one of three disjoint blocking strata with $0$ nilpotent survivors: $5$ killed by iterated subnormal untwisting ($D_{2^k}$, $Q_{2^k}$, $SD_{2^k}$, odd-$p$ metacyclic $p$-groups, $F_{2,c,p_c}$), $7$ killed by irreversibility ($W_k(2)$, $W_k(3)$, $\UT(d,\F_2)$, $\UT(d,\F_{p_d})$, $\Heis_p$, $\UT(4,\F_p)$, $E_{p_m^{1+2m}}$), and $2$ killed by~\cite{BCC17b}'s bounded-exponent slice-rank barrier ($\Z_p^r$, $D_8^{\lfloor\sqrt{r}\rfloor} \times \Z_2^r$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In~(1), $\dim \mathrm{Ind}_A^G(\mathbf{1}_A) = [G : A]$ decomposes into irreps of $G$, giving $d_\rho \le [G : A]$ for some $\rho$, and taking $A$ supporting an irrep of degree $d_{\max}$ yields $d_{\max}(G) \le \mu_{\ab}(G)$ (since $\mathbf{1}_G$ cannot absorb all $[G:A]$ dimensions when $G$ is non-abelian; more directly, restricting any $\rho \in \Irr(G)$ of degree $d_{\max}$ to $A$ contains a $1$-dimensional character $\chi \in \widehat{A}$, and Frobenius reciprocity $\langle \rho, \mathrm{Ind}_A^G(\chi)\rangle_G = \langle \rho|_A, \chi\rangle_A \ge 1$ gives $d_{\max} \le \dim\mathrm{Ind}_A^G(\chi) = [G : A]$). For $G_{\Lambda^2}(m,p) = \F_p^m \oplus \Lambda^2 \F_p^m$ ($|G| = p^{m + \binom{m}{2}}$), isotropic subspaces for $v \wedge w = 0$ have dimension $\le 1$ (plus the central $\Lambda^2 \F_p^m$), giving $|A_{\max}| = p^{1 + \binom{m}{2}}$ and $\mu_{\ab} = p^{m-1}$, while generic alternating forms on $\F_p^m$ have rank $2\lfloor m/2\rfloor$ and radical $m - 2\lfloor m/2\rfloor$, giving $d_{\max} = p^{\lfloor m/2\rfloor}$ (\texttt{Check~12}). Parts~(2) and~(3) combine Theorem~\ref{thm:iterated-subnormal}(3), Witt's dimension formula on $\bigoplus_{j=1}^c \mathcal{L}_j(F_{m,c,p_c})$, Theorems~\ref{thm:sylow-wreath}--\ref{thm:ut-schur-higman}, and~\cite{BCC17b,CVZ21} (\texttt{Check~12}).
+\end{proof}
+
+\begin{remark}[Scope and open group-theoretic problem]
+\label{rem:nilpotent-scope}
+Theorems~\ref{thm:nonsplit-untwist}(3) and~\ref{thm:iterated-subnormal} reduce subnormal extensions to pure finite abelian groups (where ruling out $\omega_g(\mathcal{A}_{\ab}) = 2$ on unbounded-exponent abelian groups $\Z_{n_\nu}^{r_\nu}$ remains open beyond~\cite{ASU13,BCC17a}); against self-referential $P_{G_\nu}(2 + 3\delta)$ as $\delta \downarrow 0$,~\eqref{eq:subnormal-twoscale} kills all super-constant sheet-fiber blocks while leaving bounded-fiber coset-coupled packings to an unbounded-exponent density-loss estimate. Finally, whether $k(G) = |G|^{1 - o(1)}$ (or $d_{\max}(G) = |G|^{o(1)}$) universally forces $\mu_{\ab}(G) = |G|^{o(1)}$ across \emph{all} finite $p$-groups---beyond the $14$ classical families and $G_{\Lambda^2}(m,p)$ settled in Theorem~\ref{thm:nilpotent-pinch}---remains an intriguing open problem in finite $p$-group character theory.
+\end{remark}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

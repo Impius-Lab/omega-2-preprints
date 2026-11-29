@@ -1,0 +1,63 @@
+# `omega-2-preprints` — Algebraic Complexity & Matrix Multiplication Preprints (With Zero-Dependency Exact Verifiers)
+
+**Author:** Houssem Aguentil (`Aguentil H.`) — Impius-Lab (`2aghous94@gmail.com`)
+
+This public repository mirrors the self-contained LaTeX sources (`amsart`), compiled PDFs, deterministic `arXiv` source bundles, compressed rational/dyadic certificate artifacts, and **zero-dependency Python 3.12+ standard-library verification & mutation-testing suites** (`0` third-party packages) for four companion preprints in algebraic complexity theory and fast matrix multiplication:
+
+---
+
+## Preprint Index & Permanent CERN Zenodo DOIs
+
+| # | Preprint | Pages | Permanent Zenodo DOI | Directory & Artifacts |
+| :---: | :--- | :---: | :--- | :--- |
+| **1** | **Exact Tensor Rank, Border Rank, and Supermultiplicative Real Subrank of the Fano Steiner Quasigroup** | `33` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24637760.svg)](https://doi.org/10.5281/zenodo.24637760) | [`papers/preprints/01-fano-quasigroup-rank/`](./papers/preprints/01-fano-quasigroup-rank/) · [PDF](./papers/preprints/01-fano-quasigroup-rank/fano_quasigroup_rank.pdf) · [`verify_paper1.py`](./papers/preprints/01-fano-quasigroup-rank/verify_paper1.py) |
+| **2** | **Sub-Quantum Geometric Rank on Tensor Powers, All-Field Subrank Gaps, and Collapse of Grassmannian Rank Loci** | `32` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24637787.svg)](https://doi.org/10.5281/zenodo.24637787) | [`papers/preprints/02-geometric-rank-subquantum/`](./papers/preprints/02-geometric-rank-subquantum/) · [PDF](./papers/preprints/02-geometric-rank-subquantum/geometric_rank_subquantum.pdf) · [`verify_paper2.py`](./papers/preprints/02-geometric-rank-subquantum/verify_paper2.py) |
+| **3** | **Fast Multiplication in Taft Hopf Algebras, Non-Solvable Projective Wreath Constructions, and Fiber-Untwisting Barriers for Group-Theoretic Matrix Multiplication** | `38` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24637810.svg)](https://doi.org/10.5281/zenodo.24637810) | [`papers/preprints/03-taft-hopf-and-wreath-barriers/`](./papers/preprints/03-taft-hopf-and-wreath-barriers/) · [PDF](./papers/preprints/03-taft-hopf-and-wreath-barriers/taft_hopf_wreath_barriers.pdf) · [`verify_paper3.py`](./papers/preprints/03-taft-hopf-and-wreath-barriers/verify_paper3.py) |
+| **4** | **Orbit-Equivariant Vertex Switching, Unpooled Wreath-Orbit Eighth- and Sixteenth-Power Laser Certificates ($`\omega \le 2.371193407`$, $`\omega_{\ell^*=5} \le 2.371196091`$), and Rectangular Border-Apolarity Barriers for Coppersmith–Winograd Core Tensors** | `35` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24637856.svg)](https://doi.org/10.5281/zenodo.24637856) | [`papers/preprints/04-combination-loss-compression-and-eq-barriers/`](./papers/preprints/04-combination-loss-compression-and-eq-barriers/) · [PDF](./papers/preprints/04-combination-loss-compression-and-eq-barriers/combination_loss_eq_barriers.pdf) · [`verify_paper4.py`](./papers/preprints/04-combination-loss-compression-and-eq-barriers/verify_paper4.py) · [`l4_q5_dyadic.bin.zlib`](./papers/preprints/04-combination-loss-compression-and-eq-barriers/l4_q5_dyadic.bin.zlib) |
+
+---
+
+## Summary of Main Results
+
+1. **[Paper 1 — Fano Steiner Quasigroup (`10.5281/zenodo.24637760`)](./papers/preprints/01-fano-quasigroup-rank/README.md)** (`MSC 68Q17, 15A69, 14N07`):
+   - Pins complex, real, $`\mathbb{Q}(\sqrt{5})`$, and $`\mathbb{Q}(\sqrt{2})`$ rank and border rank of the $`7\times 7\times 7`$ Fano Steiner quasigroup multiplication tensor $`T_{\mathrm{Fan}}`$ at **`11`** (and **`10`** on its $`6\times 6\times 6`$ mean-zero core $`\bar{T}_{\mathrm{Fan}}`$), establishes $`R_{\mathbb{Q}}(\bar{T}_{\mathrm{Fan}}) \in [10, 12]`$, smooth $`4`$-dimensional $`\mathrm{VSP}(X_{\mathrm{Fan}}, 10)`$ geometry, and $`179`$-subgroup $`\mathrm{GL}(3,2)`$ Galois obstructions ($`R_{\mathbb{Q}}^{\mathrm{sym}, G}(\bar{T}_{\mathrm{Fan}}) \ge 11 > 10`$ across `108` subgroups; $`R_{\mathbb{F}_2}^{\mathrm{sym}}(T_{\mathrm{Fan}}) = 14`$).
+   - Proves strict real subrank supermultiplicativity over a totally real degree-`16` radical field $`K_{16} \subset \mathbb{R}`$: $`Q_{\mathbb{R}}(T_{\mathrm{Fan}}) = 5 > 4`$, $`Q_{\mathbb{R}}(\bar{T}_{\mathrm{Fan}}^{\otimes 2}) \ge 19 > 16`$, $`Q_{\mathbb{R}}(T_{\mathrm{Fan}}^{\otimes 2}) \ge 28 > 25`$, $`Q_{\mathbb{R}}(T_{\mathrm{Fan}}^{\otimes 3}) \ge 149 > 140`$, and $`Q_{\mathbb{R}}(T_{\mathrm{Fan}}^{\otimes 4}) \ge 808 > 784`$, lifting $`V_{\mathbb{C}}(T_{\mathrm{Fan}}) \in [1 + \sqrt{19}, 7]`$.
+
+2. **[Paper 2 — Sub-Quantum Geometric Rank (`10.5281/zenodo.24637787`)](./papers/preprints/02-geometric-rank-subquantum/README.md)** (`MSC 68Q17, 15A69, 14M12, 14N07`):
+   - Proves $`R_{\mathbb{F}}(CD_2) = 7 > 6 = \underline{R}_{\mathbb{F}}(CD_2)`$ over *every* field $`\mathbb{F}`$ (including $`\operatorname{char}(\mathbb{F}) = 2`$) and constructs a $`2^{N-1}`$-dimensional partial-transpose skew-symmetrization algebra establishing $`\underline{Q}_{\mathbb{C}}(CD_q^{\otimes N}) \le \mathrm{GR}(CD_q^{\otimes N}) \le (2q)^N - 2^{N-1} < (2q)^N = F^{\min}(CD_q^{\otimes N})`$ across all $`q \ge 2, N \ge 1`$.
+   - Establishes $`\mathrm{GR}(CD_2^{\otimes 2}) = 14 < 16`$ ($`Q_{\mathbb{F}} \le 13`$), $`56 \le \mathrm{GR}(CD_2^{\otimes 3}) \le 60`$ ($`Q_{\mathrm{toric}} \ge 51`$), strict $`N = 4`$ supermultiplicativity $`197 \le \mathrm{GR}(CD_2^{\otimes 4}) \le 248`$ ($`197 > 14^2 = 196`$, $`Q_{\mathrm{toric}} \ge 181 > 13^2 = 169`$), exact entangled two-copy toric subranks $`Q_{\mathrm{toric}}(E_q^{\otimes 2}) = 4q^2 - 1 = 15, 35, 63, 99`$ ($`2 \le q \le 5`$), and the Universal Grassmannian Collapse Theorem $`\mathrm{GR}_{k,r}(T) + r \ge \mathrm{GR}(T)`$.
+
+3. **[Paper 3 — Taft Hopf Algebras & Wreath Barriers (`10.5281/zenodo.24637810`)](./papers/preprints/03-taft-hopf-and-wreath-barriers/README.md)** (`MSC 68Q17, 16T05, 20C15`):
+   - Proves $`\underline{R}_{\mathbb{F}}(T_{\mathrm{Taft}_n}) \le \underline{R}_{\mathbb{F}}(\langle n,n,n\rangle)`$ via carry-truncated quiver isomorphism ($`O(n^{\omega + o(1)})`$), pins $`\underline{R}_{\mathbb{F}}(T_{\mathrm{Taft}_2}) = 5 < 6 = R_{\mathbb{F}}(T_{\mathrm{Taft}_2})`$, and proves symbolically across all fields containing $`\omega_3`$ (including $`\mathbb{F}_4`$) that $`R_{\mathbb{F}}(T_{\mathrm{Taft}_3}) \in \{16, 17, 18\} > 15`$ strictly exceeds the Alder–Strassen bound.
+   - Exhibits fixed-base sub-Strassen orbit-folded triples in $`\mathbb{Z}_{10} \wr_{\mathbb{P}^1(\mathbb{F}_{23})} \mathrm{PSL}(2,23)`$ ($`\omega_{\mathrm{CKSU}} \le 2.798264 < \log_2 7`$) and $`\mathbb{Z}_{10} \wr_{\mathbb{P}^1(\mathbb{F}_{32})} \mathrm{PSL}(2,32)`$ ($`\le 2.771368`$), proves Universal Diagonal-Sheet Fiber Untwisting ($`\sum (a_k b_k c_k)^\tau \le |G_0|^2 M_\tau(\tilde{A})`$), and pinches all `14` benchmark unbounded-nilpotency $`p`$-group escape families via $`M_\tau(G) \le [G : A]^2 M_\tau(A)`$.
+
+4. **[Paper 4 — Wreath-Orbit Laser Certificates & $`E_q`$ Barriers (`10.5281/zenodo.24637856`)](./papers/preprints/04-combination-loss-compression-and-eq-barriers/README.md)** (`MSC 68Q17, 15A69, 14N07`):
+   - Proves a non-concave $`6 \to 1`$ root-equivariant reduction, Hexagonal Split Marginal Rigidity, and Strategy-3 $`B_{2^{\ell-1}}`$ wreath-orbit compression (`277.1x` on $`CW_5^{\otimes 16}`$, reducing `5,207,789,652` raw sequence parameters to `18,795,787` canonical parameters across `B = 30` 2D banks + `25,338` unpooled `c_zero4` leaves), certifying $`\omega \le 2.371193407`$ on $`CW_5^{\otimes 8}`$ (`89.87%` of `[ADV+25] -> [Dup+26]`) and $`\omega_{\ell^*=5} \le 2.371196091`$ on $`CW_5^{\otimes 16}`$ (`88.22%` capture) in outward-rounded `Q15.112` interval arithmetic over $`D = 2^{30}`$.
+   - Proves the all-$`(q, N)`$ Symmetric-Syzygy $`p = 1`$ Koszul Boundary Theorem $`\operatorname{rank} K_1^{(0)}(E_q^{\otimes N}) \le (2q)^{2N} - 1`$ and an unconditional $`N = 2`$ border-degeneration floor $`\omega^* \ge 2.34194 > 2.3349`$ on $`E_5^{\otimes 2}`$ ($`\ge 2.34123`$ on $`E_6^{\otimes 2}`$).
+
+---
+
+## Standalone Verification (Zero Third-Party Packages Required)
+
+Every verifier uses **100% pure Python 3.12+ standard library** (`fractions`, `decimal`, `itertools`, `math`, `zlib`, `struct`, `hashlib`) and includes a fail-first adversarial `--selftest` mutation suite:
+
+```bash
+python3 papers/preprints/01-fano-quasigroup-rank/verify_paper1.py
+python3 papers/preprints/01-fano-quasigroup-rank/verify_paper1.py --selftest
+
+python3 papers/preprints/02-geometric-rank-subquantum/verify_paper2.py
+python3 papers/preprints/02-geometric-rank-subquantum/verify_paper2.py --selftest
+
+python3 papers/preprints/03-taft-hopf-and-wreath-barriers/verify_paper3.py
+python3 papers/preprints/03-taft-hopf-and-wreath-barriers/verify_paper3.py --selftest
+
+python3 papers/preprints/04-combination-loss-compression-and-eq-barriers/verify_paper4.py
+python3 papers/preprints/04-combination-loss-compression-and-eq-barriers/verify_paper4.py --selftest
+```
+
+---
+
+## License
+
+- **Manuscripts (`*.tex`, `*.bib`, `*.pdf`)**: [Creative Commons Attribution 4.0 International (`CC-BY-4.0`)](https://creativecommons.org/licenses/by/4.0/)
+- **Verification Suites & Certificate Bundles (`verify_paper*.py`, `*.bin.zlib`)**: [MIT License](./LICENSE)

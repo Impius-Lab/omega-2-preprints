@@ -1,0 +1,1009 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+\pdfstringdefDisableCommands{%
+  \def\TFan{T_Fan}\def\Tbar{bar T_Fan}\def\GL{GL}\def\Q{Q}\def\R{R}\def\C{C}%
+  \def\le{<=}\def\ge{>=}\def\subset{subset }\def\sqrt#1{sqrt(#1)}%
+}
+
+\sloppy
+\emergencystretch=1.5em
+\raggedbottom
+\hbadness=10000
+\vbadness=10000
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Operators and macros
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\sr}{sr}
+\DeclareMathOperator{\GR}{GR}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\PG}{PG}
+\DeclareMathOperator{\Disc}{Disc}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\fl}{fl}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Qbar}{\overline{\Q}}
+\newcommand{\Fbar}{\overline{\F}}
+\newcommand{\TFan}{T_{\mathrm{Fan}}}
+\newcommand{\Tbar}{\bar{T}_{\mathrm{Fan}}}
+\newcommand{\Rul}{\underline{R}}
+\newcommand{\Qul}{\underline{Q}}
+\newcommand{\Qcoord}{Q_{\mathrm{coord}}}
+\newcommand{\Qasym}{\underset{\sim}{Q}}
+\newcommand{\Fbal}{F^{\mathrm{bal}}}
+\newcommand{\one}{\mathbf{1}}
+
+\title[Rank, Border Rank, and Supermultiplicative Subrank of the Fano Quasigroup]{Exact Tensor Rank, Border Rank, and Supermultiplicative Real Subrank of the Fano Steiner Quasigroup}
+
+\author[Aguentil H.]{Houssem Aguentil}
+\address{Impius-Lab}
+\email{2aghous94@gmail.com}
+
+\subjclass[2020]{Primary 68Q17, 15A69; Secondary 14N07, 05B07, 11R04}
+\keywords{Tensor rank, border rank, free subrank, asymptotic spectrum of tensors, Fano plane, Steiner quasigroup, Koszul flattenings, Waring decomposition, Galois obstruction}
+
+\begin{document}
+
+\begin{abstract}
+Let $(P, \circ)$ be the $7$-element Steiner quasigroup associated with the Fano projective plane $\PG(2,2) = \F_2^3 \setminus \{0\}$, defined by $x \circ y = x + y$ for $x \neq y$ and $x \circ x = x$, and let $\TFan \in \Sym^3(\Z^7)$ be its $7 \times 7 \times 7$ multiplication tensor together with its $6 \times 6 \times 6$ mean-zero core $\Tbar \in \Sym^3(\Z^6)$. Unlike associative group algebras, $(P, \circ)$ is non-associative and non-medial, so Fourier diagonalization fails. We establish three structural results governing the bilinear, arithmetic, and asymptotic complexity of $\TFan$ and $\Tbar$:
+\begin{enumerate}
+\item \textbf{Exact complex, real, and quadratic-algebraic rank and border rank ($11$ and $10$) with Sylow-$3$/Sylow-$2$ quadratic duality.} Using a punctured Walsh--Hadamard decomposition $\TFan = W + \Delta_7$ ($R_{\Q}(W) = \Rul_{\C}(W) = 8$), $5$-slice subspace-restricted skew-Koszul flattenings with nonvanishing integer Bareiss minors, an explicit $C_3$-equivariant ($3+3+3+1=10$) golden-ratio Waring decomposition over $\Q(\sqrt{5})$, and an explicit Sylow-$2$ $D_4$-equivariant ($4+4+1+1=10$) silver-ratio Waring decomposition over $\Q(\sqrt{2})$ with denominators coprime to $5$, we prove that
+\[
+R_{\Q(\sqrt{5})}(\Tbar) = R_{\Q(\sqrt{2})}(\Tbar) = R_{\R}(\Tbar) = R_{\C}(\Tbar) = \Rul_{\C}(\Tbar) = 10,
+\]
+\[
+R_{\Q(\sqrt{5})}(\TFan) = R_{\Q(\sqrt{2})}(\TFan) = R_{\R}(\TFan) = R_{\C}(\TFan) = \Rul_{\C}(\TFan) = 11,
+\]
+with lower bounds $11$ on $\TFan$ (and $10$ on $\TFan/\langle\one_P\rangle$) holding over every field of characteristic $\neq 2$, and $10$ on $\Tbar$ over every field of characteristic $\notin \{2, 7\}$.
+\item \textbf{Rational rank bounds, smooth $4$-dimensional $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$ geometry, $179$-subgroup $\GL(3,2)$ Galois obstructions, and characteristic-$2$ / finite-field ranks.} Constructing explicit $12$-term rational, $11$-term $\Q(\sqrt{6})$, and parametric $11$-term $\Q(\sqrt{D(t_1)})$ symmetric Waring decompositions, we prove $R_{\Q}(\Tbar) \in [10, 12]$ and $R_{\Q}(\TFan) \in [11, 13]$, paired with an unconditional $2$-adic valuation obstruction on the symmetric $V_4^{\mathrm{cap}}$ $(4+2+2+2+1=11)$ locus. We certify that the $\GL(3,2)$-invariant Fano cubic fourfold $X_{\mathrm{Fan}} = \{P_{\Tbar}(x) = 0\} \subset \mathbb{P}^5_{\C}$ is smooth and that its variety of sums of powers $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$ is smooth of exact dimension $60 - 56 = 4$ at both the $\Q(\sqrt{5})$ golden-ratio and $\Q(\sqrt{2})$ silver-ratio $\Q$-points. Classifying all $179$ subgroups of $\GL(3,2)$ ($15$ conjugacy classes), we prove $R_{\C}^{\mathrm{sym}, G}(\Tbar) \ge 14$ whenever $7 \mid |G|$ ($17$ subgroups) and $R_{\Q}^{\mathrm{sym}, G}(\Tbar) \ge 11 > 10 = R_{\C}(\Tbar)$ across all $108$ subgroups in $\{V_4^{\mathrm{cap}}, V_4^{\mathrm{star}}, D_4, S_3, A_4^{\mathrm{pt}}, A_4^{\mathrm{cap}}, S_4^{\mathrm{pt}}, S_4^{\mathrm{cap}}, C_7, F_{21}, \GL(3,2)\}$, narrowing open rational rank-$10$ symmetries to the remaining $71$ subgroups ($50$ of types $\{1, \Z_2, C_3\}$ plus $21$ cyclic $C_4$ subgroups whose $4+4+1+1$ stratum is obstructed via $a_1^2 = 2$). In characteristic $2$, $2^{22}$ binary nullspace enumeration pins $R_{\F_2}^{\mathrm{sym}}(\Tbar) = 13$ and $R_{\F_2}^{\mathrm{sym}}(\TFan) = 14$ ($R_{\F_4}^{\mathrm{sym}}(\Tbar) \le 10$), while Singer--Fourier transformation over $\F_8$ ($\F_4 \not\subset \F_8$) yields $25$ unit atoms (vanishing on the $6$ permutations of $(3,5,6) \bmod 7$) and $R_{\Fbar_2}(N_6) = R_{\F_2}(N_6) = 5 > 4 = R_{\C}(N_6)$ establishes $R_{\F_8}(\Tbar) \in [9, 12]$ and $R_{\F_8}(\TFan) \in [10, 13]$, alongside a generic $\Fbar_2$ skew-Koszul ceiling of $9$ on $\Tbar$ ($10$ on $\TFan$) and exact $R_{\F_p}(\Tbar) = 10$ across $18$ of the $28$ primes $p \le 107$.
+\item \textbf{Single-copy free subrank ($5 > 4$), three-copy real supermultiplicativity ($79 > 76$ and $149 > 140$), and binomial value lift $V_{\C}(\TFan) \ge 1 + \sqrt{19} > 2\sqrt{7}$.} Combining Sylvester's rank inequality, Macaulay slice-rank stratification, and an exact rational Newton--Kantorovich certificate, we determine $Q_{\R}(\TFan) = Q_{\C}(\TFan) = 5 > 4 = \Qcoord(\TFan)$. Over a totally real degree-$16$ radical number field $K_{16} \subset \R$, two- and three-copy Kronecker slack-transfer couplings certify $Q_{\R}(\Tbar^{\otimes 2}) \ge 19 > 16$, $Q_{\R}(\TFan^{\otimes 2}) \ge 28 > 27 > 25$, and $Q_{\R}(\Tbar^{\otimes 3}) \ge 79 > 76 = 4 \cdot 19$. Expanding $(\Delta_1 \oplus \Tbar)^{\otimes N}$ binomially yields $Q_{\R}(\TFan^{\otimes 3}) \ge 149 > 140$, $Q_{\R}(\TFan^{\otimes 4}) \ge 808 > 784 = 28^2$, and the closed-form Lucas lower bound $S_N = 2S_{N-1} + 18S_{N-2}$, lifting Strassen's asymptotic subrank and value to
+\[
+1 + \sqrt{19} \approx 5.3588989 > 2\sqrt{7} \approx 5.2915026, \qquad V_{\C}(\TFan) \in [1 + \sqrt{19},\, 7],
+\]
+alongside the complete classification of all $63$ sum-free affine character hyperplanes in $P^2$ ($14\, S_{28} + 49\, S_{24}$).
+\end{enumerate}
+\end{abstract}
+
+\maketitle
+
+% ===========================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+% ===========================================================================
+
+Since Strassen's discovery that $2 \times 2$ matrices can be multiplied using $7$ scalar multiplications~\cite{Str69}, the algebraic complexity of bilinear maps---encoded as $3$-tensors $T \in U \otimes V \otimes W$ over a field $\F$---has stood at the center of computational complexity, invariant theory, and algebraic geometry~\cite{BCS97,Bla13,Lan17}. Alongside the matrix multiplication tensors $\langle n,n,n\rangle$ and Coppersmith--Winograd tensors~\cite{Sch81,Str87,CW90,DWZ23,ADV+25}, multiplication tensors of finite algebraic and combinatorial structures play a decisive dual role: abelian and non-abelian group algebras underpin the Cohn--Umans framework and its cap-set barriers~\cite{BCC+17a,AW18,Alm19}, while irreversible and non-associative tensors test the gap between Strassen's asymptotic spectrum~\cite{Str88,Str91,CVZ21,CVZ23,SDW26}, border rank~\cite{Lan06,LO15,LM18,CHL23}, and geometric rank~\cite{KMZ23}.
+
+Whenever $(G, \cdot)$ is a finite abelian group of order $n$ and $\F$ is an algebraically closed field with $\operatorname{char}(\F) \nmid n$, character orthogonality diagonalizes the group multiplication tensor $T_G = \sum_{x,y \in G} e_x \otimes e_y \otimes e_{x\cdot y}$, collapsing all complexity invariants simultaneously to $n$:
+\[
+\Qcoord(T_G) \le Q_{\F}(T_G) = \Qul_{\F}(T_G) = \GR(T_G) = \sr_{\F}(T_G) = \Fbal(T_G) = \Rul_{\F}(T_G) = R_{\F}(T_G) = n.
+\]
+Even for non-abelian finite groups in characteristic $0$, Wedderburn's theorem decomposes $\C[G] \cong \bigoplus_i M_{d_i}(\C)$ into matrix blocks whose flattening rank and balanced quantum functional still coincide ($\Fbal(T_G) = \sum_i d_i^2$). To observe genuinely non-Wedderburn phenomena on a Latin-square tensor---where every coordinate slice is a permutation matrix so all three flattening ranks equal $n$ and $\Fbal(T) = n$, yet associativity fails globally---one is led naturally to the smallest non-affine Steiner triple system: the Fano projective plane $\PG(2,2)$.
+
+Let $P := \F_2^3 \setminus \{0\}$ denote the $7$ points of $\PG(2,2)$, ordered lexicographically as
+\begin{equation}\label{eq:lex-basis}
+\begin{gathered}
+p_0 = (0,0,1),\quad p_1 = (0,1,0),\quad p_2 = (0,1,1),\quad p_3 = (1,0,0),\\
+p_4 = (1,0,1),\quad p_5 = (1,1,0),\quad p_6 = (1,1,1).
+\end{gathered}
+\end{equation}
+Equipping $P$ with the idempotent Steiner quasigroup binary operation
+\begin{equation}\label{eq:fano-op}
+x \circ y \;:=\; \begin{cases} x \oplus y & \text{if } x \neq y, \\ x & \text{if } x = y, \end{cases}
+\end{equation}
+where $\oplus$ denotes bitwise addition in $\F_2^3$, turns $(P, \circ)$ into a totally symmetric Latin quasigroup ($x \circ y = z \iff y \circ x = z \iff x \circ z = y$). Its structure tensor is the symmetric cubic tensor
+\begin{equation}\label{eq:tfan-def}
+\TFan \;:=\; \sum_{x \in P} \sum_{y \in P} e_x \otimes e_y \otimes e_{x \circ y} \;\in\; \Sym^3(\Z^7),
+\end{equation}
+supported on $49$ atoms in $P^3$: the $7$ idempotent diagonal triples $(x,x,x)$ and the $7 \times 6 = 42$ ordered collinear triples $(x, y, x \oplus y)$ spanning the $7$ projective lines of $\PG(2,2)$. Because $(P, \circ)$ is non-medial---that is, $(x \circ y) \circ (u \circ v) \neq (x \circ u) \circ (y \circ v)$ generically---Toyoda's theorem implies that $(P, \circ)$ is not isotopic to any group. By contrast, the $9$-point affine plane $\mathrm{AG}(2,3)$ defines a medial Steiner quasigroup $x \circ y = 2(x + y)$ over $\F_3^2$ that is isotopic to the abelian group $(\F_3^2, +)$ and therefore has border rank and rank equal to $9$ over $\C$. Thus $\TFan$ is the unique minimal projective Steiner quasigroup tensor exhibiting genuine non-group complexity.
+
+Because every row and column of $(P, \circ)$ is a bijection, the all-ones vector $\one_P = \sum_{x \in P} e_x$ spans a $1$-dimensional invariant direct summand over $\Z[\frac{1}{7}]$. Explicitly, letting $M \in \Z^{7 \times 7}$ have row $0$ equal to $\one_P^T$ and rows $a = 1,\dots,6$ equal to $(e_a - e_0)^T$ ($\det M = 7$), we show in Theorem~\ref{thm:direct-sum} that all $126$ mixed cross-terms vanish over $\Z$:
+\begin{equation}\label{eq:intro-split}
+M^{\otimes 3} \TFan \;=\; 49\, e_0^{\otimes 3} \;\oplus\; \Tbar, \qquad \Tbar \in \Sym^3(\Z^6),
+\end{equation}
+inducing exact $+1$ additivity between $\Tbar$ and $\TFan$ for tensor rank, complex border rank, slice rank, and general linear free subrank over every field of characteristic $\neq 7$.
+
+\subsection{Statement of main theorems}
+
+Naive decomposition of $\TFan$ across the $7$ collinear Fano lines ($\TFan = \sum_{L} T_L - 2\Delta_7$, where each $3$-element Steiner line $T_L$ is isotopic to $\Z_3$ of complex rank $3$) gives only $R_{\C}(\TFan) \le 7 \cdot 3 + 7 = 28$, whereas full-leg Koszul flattenings yield $\Rul_{\C}(\TFan) \ge 10$ and $\Rul_{\C}(\Tbar) \ge 9$. Our first main theorem closes this gap completely over $\Q(\sqrt{5})$, $\R$, and $\C$, proving that neither $\TFan$ nor $\Tbar$ has a gap between tensor rank and border rank over $\R$ or $\C$, and establishing characteristic-free lower bounds outside characteristic $2$.
+
+\begin{theorem}[Exact Rank, Border Rank, and Punctured Walsh--Hadamard Structure]\label{thm:main-rank}
+Let $\TFan \in \Sym^3(\Z^7)$ be the Fano Steiner quasigroup tensor~\eqref{eq:tfan-def} and $\Tbar \in \Sym^3(\Z^6)$ its mean-zero core~\eqref{eq:intro-split}.
+\begin{enumerate}
+\item \emph{(Punctured Walsh--Hadamard decomposition and circuit rigidity.)} Over $\Q$, $\TFan = W + \Delta_7$, where $\Delta_7 = \sum_{x \in P} e_x^{\otimes 3}$ and
+\[
+W \;=\; \sum_{x \neq y \in P} e_x \otimes e_y \otimes e_{x \oplus y} \;=\; \frac{1}{8} \sum_{\chi \in \F_2^3} (\hat{e}_\chi|_P)^{\otimes 3}, \qquad (\hat{e}_\chi|_P)_x = (-1)^{\langle \chi, x\rangle}.
+\]
+The $8$ restricted characters $\{\hat{e}_\chi|_P\}$ form a matroid circuit in $\Q^7$ whose $7 \times 7$ minors all equal $\pm 512$, and Koszul flattenings certify $R_{\C}(W) = \Rul_{\C}(W) = R_{\Q}(W) = 8$. Moreover, the $15$ cubes $\{(\hat{e}_\chi|_P)^{\otimes 3}\} \cup \{e_x^{\otimes 3}\}$ are linearly independent in $\Sym^3(\Q^7)$ ($14$ in $\Sym^3(\Q^6)$), so $\TFan$ has unique full-support representation of length $15$ within the Walsh--diagonal dictionary.
+\item \emph{(Subspace-restricted skew-Koszul lower bounds across characteristics.)} Restricting leg $1$ to $5$-dimensional subspaces ($2p+1 = 5$, rank-$1$ block constant $\kappa = \binom{4}{2} = 6$), the $60 \times 60$ integer Koszul flattening $\Phi_2^{A'_5}(\Tbar)$ has exact $\Z$-rank $55$ ($1$-leg quotient Bareiss pivot minor $4 = 2^2$), while $\Phi_2^{C_5}(\TFan)$ and $\Phi_2^{C'_5}(\TFan)$ ($70 \times 70$) both have exact $\Z$-rank $61$ with $61 \times 61$ pivot minors whose greatest common divisor is $2^{16}$. Consequently, for \emph{every} field $\F$ with $\operatorname{char}(\F) \neq 2$,
+\[
+R_{\F}(\TFan) \ge \Rul_{\Fbar}(\TFan) \ge \left\lceil \frac{61}{6} \right\rceil = 11,
+\]
+and for $\operatorname{char}(\F) \notin \{2, 7\}$, $R_{\F}(\Tbar) \ge \Rul_{\Fbar}(\Tbar) \ge \lceil 55/6 \rceil = 10$.
+\item \emph{(Dual real-quadratic Waring decompositions over $\Q(\sqrt{5})$ and $\Q(\sqrt{2})$.)} Over $\Q(\sqrt{5}) \subset \R$ ($\varphi = \frac{1+\sqrt{5}}{2}$), $\TFan$ admits an explicit $11$-term $C_3$-equivariant ($3+3+3+1=10$ on $\Tbar$) golden-ratio symmetric Waring decomposition; over the linearly disjoint real quadratic field $\Q(\sqrt{2}) \subset \R$ ($\Q(\sqrt{5}) \cap \Q(\sqrt{2}) = \Q$), $\TFan$ admits an explicit $11$-term Sylow-$2$ $D_4$-equivariant ($4+4+1+1=10$ on $\Tbar$) silver-ratio symmetric Waring decomposition with denominator primes $\{2, 3, 7\}$. Hence
+\[
+R_{\Q(\sqrt{5})}(\Tbar) = R_{\Q(\sqrt{2})}(\Tbar) = R_{\R}(\Tbar) = R_{\C}(\Tbar) = \Rul_{\C}(\Tbar) = 10,
+\]
+\[
+R_{\Q(\sqrt{5})}(\TFan) = R_{\Q(\sqrt{2})}(\TFan) = R_{\R}(\TFan) = R_{\C}(\TFan) = \Rul_{\C}(\TFan) = 11.
+\]
+\end{enumerate}
+\end{theorem}
+
+Because computing exact tensor rank over $\Q$ is NP-hard~\cite{Has90} and rank can jump strictly under restriction of scalars from quadratic extensions to $\Q$~\cite{Berg69,Shi19}, Theorem~\ref{thm:main-rank}(3) raises a sharp arithmetic question: what is the geometry of the variety of $10$-term decompositions of $\Tbar$, how widely is rational rank $10$ obstructed across the subgroup lattice of $\GL(3,2)$, and how do symmetric and asymmetric ranks behave in characteristic $2$ and across prime fields $\F_p$? Our second main theorem narrows $R_{\Q}(\Tbar)$ to $\{10, 11, 12\}$, certifies smoothness of the Fano cubic fourfold $X_{\mathrm{Fan}} \subset \mathbb{P}^5_{\C}$ and of its $4$-dimensional variety of sums of powers $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$~\cite{IR01}, establishes rational rank-$10$ Galois obstructions across $108$ of the $179$ subgroups of $\GL(3,2)$, and resolves characteristic-$2$ symmetric Waring ranks, $\F_8$ Singer--Fourier bounds, generic $\Fbar_2$ skew-Koszul ceilings, and the $\F_p$ Frobenius spectrum.
+
+\begin{theorem}[Rational Rank Bounds, Smooth $4$-Dimensional $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$, $179$-Subgroup $\GL(3,2)$ Obstructions, and Finite-Field Spectrum]\label{thm:main-rational}
+\leavevmode
+\begin{enumerate}
+\item \emph{(Rational, $\Q(\sqrt{6})$, parametric quadratic $11$-term bounds, $2$-adic obstruction, and smooth $4$-dimensional $\mathrm{VSP}$.)} The mean-zero core $\Tbar$ admits an explicit $12$-term symmetric Waring decomposition over $\Q$, an explicit $11$-term $S_3$-symmetric decomposition over $\Q(\sqrt{6})$, and a closed-form $1$-parameter $11$-term symmetric Waring family over $\Q(\sqrt{D(t_1)})$ ($t_1 \in \Q$, $4t_1^2 + 3t_1 - 6 \neq 0$) with $D(t_1) = 105t_1^4 + 148t_1^3 - 260t_1^2 - 220t_1 + 232$, while the symmetric $V_4^{\mathrm{cap}}$ $(4+2+2+2+1=11)$ locus has an unconditional $2$-adic valuation obstruction $v_2(\Disc_R(p/q)) \equiv 3 \text{ or } 9 \pmod{12}$. Moreover, $X_{\mathrm{Fan}} = \{P_{\Tbar}(x) = 0\} \subset \mathbb{P}^5_{\C}$ is a smooth cubic fourfold, and its variety of sums of powers $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$~\cite{IR01} is smooth of exact dimension $60 - 56 = 4$ at both the $\Q(\sqrt{5})$ golden-ratio and $\Q(\sqrt{2})$ silver-ratio $\Q$-points. In particular,
+\[
+10 \le R_{\Q}(\Tbar) \le 12, \qquad 11 \le R_{\Q}(\TFan) \le 13, \qquad 10 \le R_{\Q(\sqrt{D(t_1)})}(\Tbar) \le 11.
+\]
+\item \emph{(Complete $179$-subgroup $\GL(3,2)$ obstruction hierarchy at $r = 10$.)} The automorphism group $\GL(3,2)$ ($|\GL(3,2)| = 168$) has exactly $179$ subgroups partitioned into $15$ conjugacy classes. Every subgroup $G$ with $7 \mid |G|$ ($17$ subgroups) satisfies $R_{\C}^{\mathrm{sym}, G}(\Tbar) \ge 14$. Across all $28$ subgroups $H \cong S_3$ (degree-$2$ apolar locus with discriminants $+5$ and $-13/2$) and all $14$ Klein four-subgroups $V_4^{\mathrm{cap}}(7)$ and $V_4^{\mathrm{star}}(7)$ (all $12$ $\{1,2,4\}$-orbit partitions obstructed over $\Q$), subgroup monotonicity proves
+\[
+R_{\Q}^{\mathrm{sym}, G}(\Tbar) \ge 11 > 10 = R_{\C}(\Tbar)
+\]
+for all $108$ subgroups $G \in \{V_4^{\mathrm{cap}}, V_4^{\mathrm{star}}, D_4, S_3, A_4^{\mathrm{pt}}, A_4^{\mathrm{cap}}, S_4^{\mathrm{pt}}, S_4^{\mathrm{cap}}, C_7, F_{21}, \GL(3,2)\}$, narrowing open rational rank-$10$ symmetries to the remaining $71$ subgroups: $50$ subgroups of types $\{1\,(1),\, \Z_2\,(21),\, C_3\,(28)\}$ and $21$ cyclic $C_4$ subgroups (whose $4+4+1+1$ stratum is likewise obstructed over $\Q$ via $a_1^2 = 2$).
+\item \emph{(Characteristic-$2$ symmetric, $\F_8$ Singer--Fourier, and $\Fbar_2$ Koszul bounds, and $\F_p$ Frobenius spectrum.)} Exhaustive enumeration of all $2^{22} = 4{,}194{,}304$ affine binary Waring solutions pins $R_{\F_2}^{\mathrm{sym}}(\Tbar) = 13$ and $R_{\F_2}^{\mathrm{sym}}(\TFan) = 14$ ($R_{\F_4}^{\mathrm{sym}}(\Tbar) \le 10$). Over $\F_8 = \F_2[t]/(t^3 + t + 1)$ ($\F_4 \not\subset \F_8$, $\zeta = t$), Singer--Fourier transformation reduces $\TFan$ to $25$ unit atoms (vanishing on the $6$ permutations of $(3,5,6) \bmod 7$) as $\TFan \cong_{\F_8} f_0^{\otimes 3} + \sum_{x \in \Z_7} h_x^{\otimes 3} + N_6$ with $R_{\Fbar_2}(N_6) = R_{\F_2}(N_6) = 5 > 4 = R_{\C}(N_6)$, establishing
+\[
+R_{\F_8}(\Tbar) \in [9, 12], \qquad R_{\F_8}(\TFan) \in [10, 13],
+\]
+while generic skew-Koszul flattenings over $\Fbar_2$ cap at $9$ on $\Tbar$ ($10$ on $\TFan$). Over prime fields $\F_p$, exact $R_{\F_p}(\Tbar) = R_{\F_p}^{\mathrm{sym}}(\Tbar) = 10$ holds whenever $p \notin \{2,5,7\}$ with $(\frac{5}{p}) = +1$, $p \notin \{2,3,7\}$ with $(\frac{2}{p}) = +1$, or $p \notin \{2,3,7,13\}$ with $2t^3 + 4t^2 - t - 4 \equiv 0 \pmod p$ splitting completely (attaining $R_{\F_{107}}(\Tbar) = 10$ at doubly-inert $p = 107$; Chebotarev density $\frac{19}{24}$), pinning $18$ of the $28$ primes $p \le 107$ at exact $10$ and certifying all $7$ remaining primes $p \ge 5, p \neq 7$ in $\{10, 11\}$ ($R_{\F_7}(\TFan) \in [11, 15]$).
+\end{enumerate}
+\end{theorem}
+
+Our third main theorem turns from decompositions (maps \emph{from} diagonal tensors $\Delta_r \to T$) to restrictions and asymptotic value (maps \emph{to} diagonal tensors $T \to \Delta_q$). In the defining point basis---and likewise in the Walsh character basis via projective caps in $\PG(2,2)$---combinatorial coordinate subrank saturates at $\Qcoord(\TFan) = 4$. Allowing general linear maps strictly breaks this combinatorial barrier already at $N=1$, exhibits two- and three-copy real algebraic supermultiplicativity over a totally real degree-$16$ number field $K_{16} \subset \R$, and lifts Strassen's asymptotic value strictly above $2\sqrt{7}$ via binomial direct-sum coupling.
+
+\begin{theorem}[Exact $N=1$ Free Subrank, Three-Copy Real Supermultiplicativity, and Binomial Value Lift]\label{thm:main-subrank}
+\leavevmode
+\begin{enumerate}
+\item \emph{(Single-copy slice-rank floor and exact free subrank.)} Every nonzero slice $\Tbar(c)$ ($0 \neq c \in \C^6$) has matrix rank $\ge 4$, and the complex slice ranks are full: $\sr_{\C}(\Tbar) = 6$ and $\sr_{\C}(\TFan) = 7$. Over $\Qbar \cap \R$, $\R$, and $\C$, the general linear (free) subranks are pinned at
+\begin{gather*}
+Q_{\Qbar \cap \R}(\Tbar) = Q_{\R}(\Tbar) = Q_{\C}(\Tbar) = 4,\\
+Q_{\Qbar \cap \R}(\TFan) = Q_{\R}(\TFan) = Q_{\C}(\TFan) = 5 > 4 = \Qcoord(\TFan),
+\end{gather*}
+attained already by symmetric real-algebraic contractions $(A^*)^{\otimes 3}(\Tbar) = \Delta_4$.
+\item \emph{(Two- and three-copy Kronecker slack-transfer over totally real $K_{16} \subset \R$.)} There exists an explicit totally real degree-$16$ radical number field $K_{16} = \Q[r_1, s_3, u_3] \subset \R$ ($[K_{16} : \Q] = 16$, all $16$ complex embeddings real) over which explicit contractions certify $(A_{19} \otimes B_{19} \otimes C_{19})(\Tbar^{\otimes 2}) = \Delta_{19}$, $(A_{28} \otimes B_{28} \otimes C_{28})(\TFan^{\otimes 2}) = \Delta_{28}$, and---via an exact $32$-dimensional slack isomorphism $\mathcal{S}_{32} \xrightarrow{\sim} V_{15}^*$---$(A_{79} \otimes B_{79} \otimes C_{79})(\Tbar^{\otimes 3}) = \Delta_{79}$:
+\[
+Q_{\R}(\Tbar^{\otimes 2}) \ge 19 > 16 = Q_{\C}(\Tbar)^2, \quad Q_{\R}(\TFan^{\otimes 2}) \ge 28 > 27 > 25, \quad Q_{\R}(\Tbar^{\otimes 3}) \ge 79 > 76 = 4 \cdot 19.
+\]
+\item \emph{(Binomial direct-sum expansion and asymptotic value lift $1 + \sqrt{19} > 2\sqrt{7}$.)} Expanding $\TFan^{\otimes N} \cong_{\Q} \bigoplus_{j=0}^N \binom{N}{j} \Tbar^{\otimes j}$ yields
+\[
+Q_{\R}(\TFan^{\otimes 3}) \ge 149 > 146 > 140 = 5 \cdot 28, \qquad Q_{\R}(\TFan^{\otimes 4}) \ge 808 > 796 > 784 = 28^2,
+\]
+and the closed-form Lucas lower bound $Q_{\R}(\TFan^{\otimes N}) \ge S_N = 2S_{N-1} + 18S_{N-2} = (\frac{1}{2}+\frac{2}{\sqrt{19}})(1+\sqrt{19})^N + (\frac{1}{2}-\frac{2}{\sqrt{19}})(1-\sqrt{19})^N$. Consequently, for every $\tau \in [\frac{1}{2}, \frac{2}{3}]$,
+\[
+1 + \sqrt{19} \;\le\; \Qasym_{\R}(\TFan) \;\le\; \Qasym_{\C}(\TFan) \;\le\; V_\tau(\TFan) \;\le\; V_{\C}(\TFan) \;\le\; \Fbal(\TFan) = \sr_{\C}(\TFan) = 7,
+\]
+where $1 + \sqrt{19} \approx 5.3588989 > 2\sqrt{7} \approx 5.2915026 > 5$.
+\end{enumerate}
+\end{theorem}
+
+Finally, in the character basis of $\TFan^{\otimes 2}$ indexed by $P^2 \subset \F_2^6$ ($|P^2| = 49$), eliminating additive Cayley collisions $\chi + \chi' + \chi'' = 0$ in $\Delta_7^{\otimes 2}$ leads directly to sum-free subsets of $P^2$. Our fourth theorem classifies all $126$ nontrivial affine hyperplanes of $\F_2^6$ restricted to $P^2$ and resolves the algebraic anatomy of both sum-free orbits.
+
+\begin{theorem}[$N=2$ Sum-Free Hyperplane Classification and Entangled $S_{24}$ Anatomy]\label{thm:main-hyperplanes}
+Among the $126$ nontrivial affine hyperplanes $H_{\alpha_1, \alpha_2, b} = \{(\chi, \psi) \in P^2 : \langle \alpha_1, \chi\rangle \oplus \langle \alpha_2, \psi\rangle = b\}$:
+\begin{enumerate}
+\item All $63$ linear hyperplanes ($b = 0$) contain zero-sum triples in $P^2$, whereas all $63$ shifted affine hyperplanes ($b = 1$) are strictly sum-free and decompose under $G_{\mathrm{amb}} = (\GL(3,2) \times \GL(3,2)) \rtimes \Z_2$ ($|G_{\mathrm{amb}}| = 56{,}448$) into two transitive orbits:
+\begin{itemize}
+\item $14$ factor-aligned hyperplanes $S_{28}$ of size $28$, on which $(\TFan^{\otimes 2})|_{S_{28}} \cong_{\Q} K_4(\gamma) \otimes \TFan$ where $K_4(\gamma) = \Delta_4 + \gamma \one_4^{\otimes 3}$ ($\gamma = -\frac{3}{16}$ primal, $-\frac{149}{16}$ dual) satisfies $R_{\Q}(K_4(\gamma)) = \Rul_{\C}(K_4(\gamma)) = 5$, $\sr_{\C}(K_4(\gamma)) = 4$, and $Q_{\Q}(K_4(\gamma)) = Q_{\C}(K_4(\gamma)) = 3$;
+\item $49$ entangled hyperplanes $S_{24} = (C_4 \times L_3) \sqcup (L_3 \times C_4)$ of size $24$, with canonical wreath-product stabilizer $\Stab_{G_{\mathrm{amb}}}(S_{24}) \cong S_4 \wr \Z_2$ of order $1{,}152$.
+\end{itemize}
+\item On $S_{24}$, both primal and dual character-basis subtensors have zero vanishing entries ($\Qcoord = 1$), whereas Hadamard transformation $H_{24} = I_2 \otimes H_4 \otimes I_3$ sparsifies support from $13{,}824$ to $1{,}350$ nonzeros ($468$ over $\Z[\omega_3]$) and splits the $18$-dimensional mean-zero cap subspace $W_{18} = (C_4^0 \otimes L_3) \oplus (L_3 \otimes C_4^0)$ over $\Q$ as
+\[
+(\TFan^{\otimes 2})\big|_{W_{18}} \;\cong_{\Q}\; H_9 \oplus H_9, \qquad H_9 = \lambda\, T_{\mathrm{perm}, 3} \otimes \TFan|_{L_3},
+\]
+yielding the invariant profile $1 = \Qcoord < 8 \le Q_{\C}((T_{\mathrm{Fan}}^{\otimes 2})|_{S_{24}}) \le \Qul_{\C} \le \GR \in [18, 24]$ and $41 \le \Rul_{\C}((T_{\mathrm{Fan}}^{\otimes 2})|_{S_{24}}) \le R_{\C} \le R_{\Q}^{\mathrm{sym}} \le 94$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:atlas} summarizes the exact invariants and bounds established across all tensors studied in this work.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of exact complexity invariants and bounds established in Theorems~\ref{thm:main-rank}--\ref{thm:main-hyperplanes}. In characteristic $2$, $R_{\F_2}^{\mathrm{sym}}(\Tbar) = 13$, $R_{\F_2}^{\mathrm{sym}}(\TFan) = 14$, $R_{\F_4}^{\mathrm{sym}}(\Tbar) \le 10$, $R_{\F_8}(\Tbar) \in [9, 12]$, and $R_{\F_8}(\TFan) \in [10, 13]$.}\label{tab:atlas}
+{\footnotesize\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Tensor & Format & $\Qcoord$ & $Q_{\R}$ & $Q_{\C}$ & $\GR$ / $\sr$ & $\Rul_{\C}$ & $R_{\C}, R_{\R}$ & $R_{\Q}$ \\
+\midrule
+$\TFan$ & $7 \times 7 \times 7$ & $4$ & $5$ & $5$ & $7$ / $7$ & $11$ & $11$ & $[11, 13]$ \\
+$\Tbar$ & $6 \times 6 \times 6$ & --- & $4$ & $4$ & $6$ / $6$ & $10$ & $10$ & $[10, 12]$ \\
+$W = \TFan - \Delta_7$ & $7 \times 7 \times 7$ & $2$ & $6$ & $6$ & $7$ / $7$ & $8$ & $8$ & $8$ \\
+$K_4(\gamma)$ ($\gamma \in \{-\tfrac{3}{16}, -\tfrac{149}{16}\}$) & $4 \times 4 \times 4$ & --- & $3$ & $3$ & $4$ / $4$ & $5$ & $5$ & $5$ \\
+$(\TFan^{\otimes 2})|_{S_{28}}$ & $28 \times 28 \times 28$ & --- & $\ge 15$ & $\ge 15$ & $[22,28]$ / $\le 28$ & $\le 55$ & $\le 55$ & $\le 65$ \\
+$(\TFan^{\otimes 2})|_{S_{24}}$ & $24 \times 24 \times 24$ & $1$ & $\ge 4$ & $\ge 8$ & $[18,24]$ / $\le 24$ & $[41, 94]$ & $[41, 94]$ & $[41, 94]$ \\
+$\Tbar^{\otimes 2}$ & $36 \times 36 \times 36$ & --- & $\ge 19$ & $\ge 19$ & $[19,36]$ / $36$ & $\le 100$ & $\le 100$ & $\le 144$ \\
+$\TFan^{\otimes 2}$ & $49 \times 49 \times 49$ & $[16, 25]$ & $\ge 28$ & $\ge 28$ & $[32,49]$ / $49$ & $\le 121$ & $\le 121$ & $\le 169$ \\
+$\Tbar^{\otimes 3}$ & $216 \times 216 \times 216$ & --- & $\ge 79$ & $\ge 79$ & $[79,216]$ / $216$ & $\le 1000$ & $\le 1000$ & $\le 1728$ \\
+$\TFan^{\otimes 3}$ & $343 \times 343 \times 343$ & $\ge 64$ & $\ge 149$ & $\ge 149$ & $[149,343]$ / $343$ & $\le 1331$ & $\le 1331$ & $\le 2197$ \\
+$\TFan^{\otimes 4}$ & $2401 \times 2401 \times 2401$ & $\ge 256$ & $\ge 808$ & $\ge 808$ & $[808,2401]$ / $2401$ & $\le 14641$ & $\le 14641$ & $\le 28561$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Organization of the paper}
+Section~\ref{sec:prelim} defines all tensor invariants from first principles and proves the universal $3$-leg block diagonalization of $\TFan$ (Theorem~\ref{thm:direct-sum}). Section~\ref{sec:walsh-rank} establishes the punctured Walsh--Hadamard circuit structure, the minimum slice-rank theorem, the $5$-slice skew-Koszul lower bounds, and the dual $\Q(\sqrt{5})$ golden-ratio and $\Q(\sqrt{2})$ silver-ratio Waring decompositions (proving Theorem~\ref{thm:main-rank}). Section~\ref{sec:rational} constructs the $12$-term rational, $11$-term $\Q(\sqrt{6})$, and parametric $11$-term $\Q(\sqrt{D(t_1)})$ decompositions, proves the $179$-subgroup $\GL(3,2)$ Galois obstruction hierarchy across $108$ subgroups, certifies smoothness of $X_{\mathrm{Fan}} \subset \mathbb{P}^5_{\C}$ and $4$-dimensionality of $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$, and resolves the $\F_2$ symmetric Waring ranks, $\F_8$ Singer--Fourier bounds, generic $\Fbar_2$ skew-Koszul ceilings, and $\F_p$ Frobenius spectrum (proving Theorem~\ref{thm:main-rational}). Section~\ref{sec:subrank} proves $Q_{\R}(\TFan) = Q_{\C}(\TFan) = 5 > 4$, establishes total reality and degree $16$ of $K_{16} \subset \R$, proves the two- and three-copy Kronecker slack-transfer theorems ($Q_{\R}(\Tbar^{\otimes 3}) \ge 79$), and derives the binomial value lift $V_{\C}(\TFan) \ge 1 + \sqrt{19} > 2\sqrt{7}$ (proving Theorem~\ref{thm:main-subrank}). Section~\ref{sec:hyperplanes} proves the $N=2$ sum-free hyperplane classification and $S_{24}$ anatomy (Theorem~\ref{thm:main-hyperplanes}). Section~\ref{sec:open} records open problems, and Appendix~\ref{app:verify} documents the exact rational $K_{16}$ generator coordinates and our standalone zero-dependency verification script \texttt{verify\_paper1.py}.
+
+% ===========================================================================
+\section{Preliminaries and Three-Leg Direct-Sum Decomposition}\label{sec:prelim}
+% ===========================================================================
+
+\subsection{Tensor invariants from first principles}
+Let $\F$ be a field and $U, V, W$ finite-dimensional $\F$-vector spaces of dimensions $a, b, c$. A $3$-tensor $T \in U \otimes V \otimes W$ has \emph{flattening ranks} $\fl(T) = (\fl_1(T), \fl_2(T), \fl_3(T))$, where $\fl_1(T) = \rk(T_{(1)} : U^* \to V \otimes W)$ and similarly on legs $2$ and $3$; $T$ is \emph{concise} if $\fl(T) = (a, b, c)$. For $T \in \F^a \otimes \F^b \otimes \F^c$ and $S \in \F^{a'} \otimes \F^{b'} \otimes \F^{c'}$, we say that $T$ \emph{restricts} to $S$ over $\F$, written $T \succeq_{\F} S$ (or $S \preceq_{\F} T$), if there exist linear maps $A \in \F^{a' \times a}$, $B \in \F^{b' \times b}$, $C \in \F^{c' \times c}$ such that $(A \otimes B \otimes C)(T) = S$. Let $\Delta_r = \langle r \rangle := \sum_{i=1}^r e_i \otimes e_i \otimes e_i \in \F^r \otimes \F^r \otimes \F^r$ denote the $r$-unit diagonal tensor, and $\langle E, H, L \rangle \in \F^{EH} \otimes \F^{HL} \otimes \F^{LE}$ the $E \times H$ by $H \times L$ matrix multiplication tensor.
+
+\begin{definition}[Rank, border rank, slice rank, subrank, geometric rank, and value]\label{def:invariants}
+Let $T \in \F^a \otimes \F^b \otimes \F^c$.
+\begin{enumerate}
+\item \textbf{Tensor rank and symmetric Waring rank:} $R_{\F}(T) := \min\{r \ge 0 : \Delta_r \succeq_{\F} T\}$ is the minimum length of a decomposition $T = \sum_{m=1}^r u_m \otimes v_m \otimes w_m$. When $a=b=c$ and $T \in \Sym^3(\F^a)$, the \emph{symmetric Waring rank} $R_{\F}^{\mathrm{sym}}(T)$ is the minimum $r$ such that $T = \sum_{m=1}^r c_m u_m^{\otimes 3}$ with $c_m \in \F$ and $u_m \in \F^a$; clearly $R_{\F}(T) \le R_{\F}^{\mathrm{sym}}(T)$.
+\item \textbf{Border rank:} Over $\C$, $\Rul_{\C}(T)$ is the smallest $r \ge 0$ such that $T$ lies in the Euclidean (equivalently Zariski) closure of $\{S \in \C^a \otimes \C^b \otimes \C^c : R_{\C}(S) \le r\}$, or equivalently the smallest $r$ such that $\varepsilon^d T + O(\varepsilon^{d+1}) = \sum_{m=1}^r u_m(\varepsilon) \otimes v_m(\varepsilon) \otimes w_m(\varepsilon)$ over $\C[\![\varepsilon]\!]$~\cite{Bla13,Lan17}. Over an arbitrary field $\F$ with algebraic closure $\Fbar$, $\Rul_{\Fbar}(T)$ denotes the smallest $r$ such that $[T]$ lies in the Zariski closure of the $r$-th secant of the Segre variety in $\mathbb{P}((\Fbar)^a \otimes (\Fbar)^b \otimes (\Fbar)^c)$.
+\item \textbf{Slice rank:} Following Tao and Blasiak et al.~\cite{BCC+17a}, $\sr_{\F}(T)$ is the minimum $s = r_1 + r_2 + r_3$ such that
+\[
+T \;=\; \sum_{i=1}^{r_1} u_i \otimes M_i + \sum_{j=1}^{r_2} M'_j \otimes_2 v_j + \sum_{k=1}^{r_3} M''_k \otimes_3 w_k,
+\]
+equivalently the minimum $r_1 + r_2 + r_3$ over subspaces $U_0 \subseteq (\F^a)^*, V_0 \subseteq (\F^b)^*, W_0 \subseteq (\F^c)^*$ of codimensions $(r_1, r_2, r_3)$ on whose product $U_0 \times V_0 \times W_0$ the trilinear form $T$ vanishes identically.
+\item \textbf{Coordinate subrank, free subrank, and border subrank:} Fixing defining bases, the \emph{combinatorial coordinate subrank} $\Qcoord(T)$ is the largest $q \ge 0$ for which there exist subsets $I \subseteq [a], J \subseteq [b], K \subseteq [c]$ of size $q$ such that $T|_{I \times J \times K}$ is up to permutation and nonzero diagonal scaling equal to $\Delta_q$. The \emph{general linear (free) subrank} is $Q_{\F}(T) := \max\{q \ge 0 : T \succeq_{\F} \Delta_q\}$, and the \emph{border subrank} $\Qul_{\C}(T)$ is the largest $q$ such that $\Delta_q$ lies in the orbit closure $\overline{(\GL_a \times \GL_b \times \GL_c) \cdot T} \subseteq \C^a \otimes \C^b \otimes \C^c$.
+\item \textbf{Geometric rank:} Over an algebraically closed field of characteristic $0$ (such as $\C$), Kopparty, Moshkovitz, and Zuiddam~\cite{KMZ23} define $\GR(T) := \codim_{\C^a \times \C^b}\{(x, y) : T(x, y, \cdot) = 0\}$, which is $S_3$-leg-invariant and satisfies $\Qcoord(T) \le Q_{\C}(T) \le \Qul_{\C}(T) \le \GR(T) \le \sr_{\C}(T)$.
+\item \textbf{Asymptotic subrank, quantum functionals, and value:} The \emph{asymptotic subrank} is $\Qasym_{\F}(T) := \lim_{N \to \infty} Q_{\F}(T^{\otimes N})^{1/N} = \sup_{N \ge 1} Q_{\F}(T^{\otimes N})^{1/N}$ (by Fekete's lemma, as $Q_{\F}(S \otimes T) \ge Q_{\F}(S) Q_{\F}(T)$)~\cite{Str88}. For $\tau \in [\frac{1}{2}, 1]$, the symmetrized Coppersmith--Winograd \emph{$\tau$-value} $V_\tau(T)$ over $\C$~\cite{CW90} is the supremum over $N \ge 1$ and border degenerations $(T \otimes \pi T \otimes \pi^2 T)^{\otimes N} \unrhd \bigoplus_k \langle E_k, H_k, L_k \rangle$ of $(\sum_k (E_k H_k L_k)^\tau)^{1/(3N)}$; following standard usage at the $\omega = 2$ threshold $\tau = \frac{2}{3}$, we write $V_{\C}(T) := V_{2/3}(T)$. Since $\Delta_q = \bigoplus_{i=1}^q \langle 1,1,1\rangle$ has content $\sum_{i=1}^q 1^\tau = q$ and $(E_k H_k L_k)^\tau \le (E_k H_k L_k)^{2/3} = \Fbal(\langle E_k, H_k, L_k\rangle)$ for every $\tau \in [\frac{1}{2}, \frac{2}{3}]$, universal spectral-point monotonicity gives $Q_{\R}(T^{\otimes N})^{1/N} \le Q_{\C}(T^{\otimes N})^{1/N} \le \Qasym_{\C}(T) \le V_\tau(T) \le V_{\C}(T) \le \Fbal(T)$~\cite{Str88,CVZ23,SDW26}, where $\Fbal(T)$ is the balanced quantum functional at weights $(\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$, and when $T \in \Sym^3(\C^a)$ is $S_3$-symmetric, $\Fbal(T) = \lim_{N \to \infty} \sr_{\C}(T^{\otimes N})^{1/N} \le a$~\cite[Thm.~5.3]{CVZ23}.
+\end{enumerate}
+\end{definition}
+
+We also recall the Landsberg--Ottaviani Koszul flattening~\cite{LO15,Lan17,LM18}. Given $T = \sum_{i=1}^a e_i \otimes M_i \in \F^a \otimes \F^b \otimes \F^c$, a subspace $U' \subseteq (\F^a)^*$ of dimension $a'$ (equivalently an $a'$-slice projection $T' = \sum_{i=1}^{a'} e_i \otimes M'_i$), and $1 \le k \le a' - 1$, the skew-Koszul flattening is the linear map
+\begin{equation}\label{eq:koszul-def}
+\Phi_k^{U'}(T) : \Lambda^k(\F^{a'}) \otimes (\F^b)^* \longrightarrow \Lambda^{k+1}(\F^{a'}) \otimes \F^c, \qquad \zeta \otimes \beta \longmapsto \sum_{i=1}^{a'} (\zeta \wedge e_i) \otimes M'_i(\beta).
+\end{equation}
+For any rank-$1$ tensor $u \otimes v \otimes w$, if $u' \neq 0 \in \F^{a'}$ is the image of $u$, wedge multiplication $-\wedge u'$ has kernel $u' \wedge \Lambda^{k-1}(\F^{a'})$ and hence rank $\binom{a'}{k} - \binom{a'-1}{k-1} = \binom{a'-1}{k}$, whereas $v \otimes w$ has rank $1$. By subadditivity of matrix rank and lower semicontinuity of determinantal minors in the Zariski topology over $\Fbar$, every field $\F$ satisfies
+\begin{equation}\label{eq:koszul-bound}
+R_{\F}(T) \;\ge\; \Rul_{\Fbar}(T) \;\ge\; \left\lceil \frac{\rk_{\F} \Phi_k^{U'}(T)}{\binom{a' - 1}{k}} \right\rceil.
+\end{equation}
+
+\subsection{Symmetry and simultaneous three-leg block diagonalization of \texorpdfstring{$\TFan$}{T\_Fan}}
+In the lexicographic basis~\eqref{eq:lex-basis} of $P = \F_2^3 \setminus \{0\}$, $\TFan(x, y, z) = 1$ if and only if either $x = y = z$ or $x, y, z \in P$ are distinct with $x \oplus y \oplus z = 0$. Both conditions are visibly invariant under all $6$ permutations of $(x, y, z)$ and under every invertible $\F_2$-linear transformation $g \in \GL(3,2) = \Aut(\PG(2,2))$ ($|\GL(3,2)| = (8-1)(8-2)(8-4) = 168$). Moreover, because the uniform probability distribution on the $49$ support atoms has uniform marginals $\frac{1}{7} I_7$ on all three legs, the dimension cap for quantum entropy functionals~\cite{CVZ23} is attained: $\Fbal(\TFan) = 7$.
+
+Define the $7 \times 7$ integer change-of-basis matrix $M \in \Z^{7 \times 7}$ (indexed by $0, 1, \dots, 6$) by
+\begin{equation}\label{eq:m-matrix}
+M_{0, j} = 1 \quad (0 \le j \le 6), \qquad M_{a, j} = \delta_{a, j} - \delta_{0, j} \quad (1 \le a \le 6,\; 0 \le j \le 6).
+\end{equation}
+Adding columns $1, \dots, 6$ to column $0$ makes $M$ upper triangular with diagonal $(7, 1, \dots, 1)$, so $\det M = 7$. Over $\Z[\frac{1}{7}]$, $M^{-1}$ has column $0$ equal to $\frac{1}{7}\one_P$ and column $a$ ($1 \le a \le 6$) equal to $e_a - \frac{1}{7}\one_P$, spanning the $6$-dimensional mean-zero hyperplane $V_6 := \{v \in \F^7 : \sum_{j=0}^6 v_j = 0\}$.
+
+\begin{theorem}[Universal Direct-Sum Decomposition and Exact $+1$ Additivity]\label{thm:direct-sum}
+\begin{enumerate}
+\item Over $\Z$, transforming $\TFan$ on all three legs by $M$ yields the strict block direct sum
+\begin{equation}\label{eq:m3-split}
+M^{\otimes 3} \TFan \;=\; 49\, e_0^{\otimes 3} \;\oplus\; \Tbar,
+\end{equation}
+where $(M^{\otimes 3}\TFan)_{0,0,0} = 49$, all $126$ mixed coordinates $(a, b, c) \neq (0,0,0)$ having $\min(a,b,c) = 0$ vanish identically over $\Z$, and $\Tbar \in \Sym^3(\Z^6)$ is concise with $\fl(\Tbar) = (6,6,6)$.
+\item Over every field $\F$ with $\operatorname{char}(\F) \neq 7$ (in particular $\F \in \{\F_2, \Q, \Q(\sqrt{5}), \R, \C\}$), $\TFan \cong_{\F} e_0^{\otimes 3} \oplus \Tbar$, and
+\begin{align}
+R_{\F}(\TFan) &= R_{\F}(\Tbar) + 1, & \sr_{\F}(\TFan) &= \sr_{\F}(\Tbar) + 1,\label{eq:additivity-1}\\
+Q_{\F}(\TFan) &= Q_{\F}(\Tbar) + 1, & \Rul_{\C}(\TFan) &= \Rul_{\C}(\Tbar) + 1.\label{eq:additivity-2}
+\end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By the Latin-square property of $(P, \circ)$, for every $y, z \in P$ there is a unique $x = y \circ z \in P$ such that $x \circ y = z$. Contracting leg $1$ with row $0$ of $M$ ($\one_P^T$) therefore yields the $7 \times 7$ all-ones matrix:
+\[
+\sum_{x \in P} \TFan(x, y, z) \;=\; 1 \quad \forall\, y, z \in P \quad\Longrightarrow\quad \TFan(\one_P, \cdot, \cdot) \;=\; J_7 \;=\; \one_P \otimes \one_P.
+\]
+Contracting legs $2$ and $3$ with $(\one_P, \one_P)$ gives $(M^{\otimes 3}\TFan)_{0,0,0} = \langle \one_P, \one_P\rangle^2 = 7 \times 7 = 49$. Conversely, whenever at least one leg carries $\one_P$ and at least one other leg carries a difference row $e_b - e_0$ ($1 \le b \le 6$), symmetry reduces the evaluation to $\langle \one_P, e_b - e_0\rangle \cdot \langle \one_P, w\rangle = (1 - 1)\langle \one_P, w\rangle = 0$. This kills all $3 \times 6 = 18$ coordinates with two zeros and all $3 \times 36 = 108$ coordinates with one zero ($18 + 108 = 126$ mixed coordinates). Total symmetry of $\Tbar$ follows from that of $\TFan$, and $\det M = 7$ together with $\fl(\TFan) = (7,7,7)$ mod $1009$ gives $\fl(\Tbar) = (6,6,6)$.
+
+(2) Assume $\operatorname{char}(\F) \neq 7$. Then $M \in \GL_7(\F)$ and $49 \in \F^\times$; rescaling leg $1$ of $e_0$ by $49^{-1}$ gives $\TFan \cong_{\F} e_0^{\otimes 3} \oplus \Tbar$. Write $S := \Tbar$.
+\begin{itemize}
+\item \emph{Tensor rank:} Clearly $R_{\F}(e_0^{\otimes 3} \oplus S) \le R_{\F}(S) + 1$. Conversely, suppose $e_0^{\otimes 3} \oplus S = \sum_{m=1}^r u_m \otimes v_m \otimes w_m$. Evaluating leg $1$ at $e_0^*$ gives $e_0 \otimes e_0 = \sum_{m=1}^r u_{m,0} v_m \otimes w_m$, so some $u_{m,0}$---say $u_{1,0}$---is nonzero. Rescaling $u_1 = e_0 + \bar{u}_1$ so $u_{1,0} = 1$ and writing $u_m = (u_m - u_{m,0} u_1) + u_{m,0} u_1$ for $m \ge 2$ regroups the sum as
+\[
+e_0^{\otimes 3} \oplus S \;=\; u_1 \otimes \Bigl(\sum_{m=1}^r u_{m,0} v_m \otimes w_m\Bigr) + \sum_{m=2}^r (u_m - u_{m,0} u_1) \otimes v_m \otimes w_m \;=\; u_1 \otimes e_0 \otimes e_0 + \sum_{m=2}^r \tilde{u}_m \otimes v_m \otimes w_m,
+\]
+with $\tilde{u}_m := u_m - u_{m,0} u_1 \in V_6$. Projecting all three legs onto $V_6$ ($e_0 \mapsto 0$) kills $u_1 \otimes e_0 \otimes e_0$ completely, leaving $S = \sum_{m=2}^r \tilde{u}_m \otimes \bar{v}_m \otimes \bar{w}_m$ of length $r - 1$ (Winograd's substitution lemma~\cite{Win70}; see~\cite[Thm.~3.2]{Bla13}). Thus $R_{\F}(S) \le r - 1$.
+\item \emph{Border rank:} Additivity $\Rul_{\C}(e_0^{\otimes 3} \oplus S) = \Rul_{\C}(S) + 1$ for a rank-$1$ direct summand is classical (\cite[Prop.~2.3]{LM18}; \cite[Ch.~5]{Lan17}), and will also follow without appealing to general border-substitution theorems directly from $\Rul_{\C}(\Tbar) \ge 10$, $\Rul_{\C}(\TFan) \ge 11$ (Theorem~\ref{thm:koszul-5slice}) and $R_{\C}(\Tbar) \le 10$, $R_{\C}(\TFan) \le 11$ (Theorem~\ref{thm:golden-waring}).
+\item \emph{Slice rank:} Clearly $\sr_{\F}(e_0^{\otimes 3} \oplus S) \le \sr_{\F}(S) + 1$. Conversely, in any slice-rank decomposition $e_0^{\otimes 3} \oplus S = \sum_{i=1}^{r_1} u_i \otimes M_i + \sum_{j=1}^{r_2} M'_j \otimes_2 v_j + \sum_{k=1}^{r_3} M''_k \otimes_3 w_k$ of length $s = r_1 + r_2 + r_3$, the $(0,0,0)$ entry $1$ forces at least one leg-vector---say $u_1$ by symmetry---to have $u_{1,0} \neq 0$. Normalizing $u_1 = e_0 + \bar{u}_1$ and subtracting $u_{i,0} u_1$ from $u_2, \dots, u_{r_1}$ (absorbing $\sum_{i=2}^{r_1} u_{i,0} M_i$ into $M_1$) sets $u_{i,0} = 0$ ($i \ge 2$). Contracting leg $1$ with $e_0^*$ gives $M_1 = e_0 \otimes e_0 - \sum_{j=1}^{r_2} v_j \otimes \alpha_j - \sum_{k=1}^{r_3} \beta_k \otimes w_k$ where $\alpha_j = M'_j(e_0^*, \cdot)$ and $\beta_k = M''_k(e_0^*, \cdot)$. Projecting all three legs onto $V_6$ ($e_0 \mapsto 0$) sends $u_1 \otimes M_1$ into $\sum_{j=1}^{r_2} (-\bar{u}_1 \otimes \bar{\alpha}_j) \otimes_2 \bar{v}_j + \sum_{k=1}^{r_3} (-\bar{u}_1 \otimes \bar{\beta}_k) \otimes_3 \bar{w}_k$, which merges into the $r_2$ leg-$2$ and $r_3$ leg-$3$ terms and leaves $(r_1 - 1) + r_2 + r_3 = s - 1$ slice terms for $S$.
+\item \emph{Free subrank:} Clearly $Q_{\F}(e_0^{\otimes 3} \oplus S) \ge Q_{\F}(S) + 1$. Conversely, suppose $(A \otimes B \otimes C)(e_0^{\otimes 3} \oplus S) = \Delta_r$ for $A = [a_0 \mid \bar{A}], B = [b_0 \mid \bar{B}], C = [c_0 \mid \bar{C}] \in \F^{r \times (1+6)}$. Then $(\bar{A} \otimes \bar{B} \otimes \bar{C})(S) = \Delta_r - a_0 \otimes b_0 \otimes c_0$. If $a_0 = 0$, then $Q_{\F}(S) \ge r$. Otherwise fix $i_0 \in [r]$ with $a_{0, i_0} \neq 0$, let $P \in \F^{(r-1) \times r}$ have rows $e_j^T - (a_{0,j}/a_{0,i_0}) e_{i_0}^T$ for $j \neq i_0$ (so $P a_0 = 0$), and let $Q_B, Q_C \in \F^{(r-1) \times r}$ have rows $e_j^T$ ($j \neq i_0$). Because $\Delta_r$ vanishes at $(i_0, j, k)$ whenever $(j, k) \neq (i_0, i_0)$, $(P \otimes Q_B \otimes Q_C)(\Delta_r) = \Delta_{r-1}$ while $(P \otimes Q_B \otimes Q_C)(a_0 \otimes b_0 \otimes c_0) = 0$. Thus $((P\bar{A}) \otimes (Q_B\bar{B}) \otimes (Q_C\bar{C}))(S) = \Delta_{r-1}$, giving $Q_{\F}(S) \ge r - 1$.\qedhere
+\end{itemize}
+\end{proof}
+
+% ===========================================================================
+\section{Punctured Walsh--Hadamard Decomposition and Exact Rank (\texorpdfstring{$11$}{11} and \texorpdfstring{$10$}{10})}\label{sec:walsh-rank}
+% ===========================================================================
+
+\subsection{The punctured Walsh--Hadamard circuit and rigidity of \texorpdfstring{$W$}{W}}
+Observe from~\eqref{eq:fano-op} that for $x \neq y \in P = \F_2^3 \setminus \{0\}$, $x \oplus y \neq 0$ lies in $P$, whereas for $x = y$, $x \oplus x = 0 \notin P$. Thus the $42$ off-diagonal atoms of $\TFan$ coincide identically with the group multiplication tensor $T_{\F_2^3} = \sum_{x, y \in \F_2^3} e_x \otimes e_y \otimes e_{x \oplus y}$ punctured at the identity $0 \in \F_2^3$ on all three legs!
+
+\begin{theorem}[Punctured Walsh--Hadamard Identity, Circuit Anatomy, and Dictionary Rigidity]\label{thm:walsh}
+Define $\hat{e}_\chi|_P := ((-1)^{\langle \chi, x\rangle})_{x \in P} \in \{-1, +1\}^7$ for each $\chi \in \F_2^3$, where $\langle \chi, x\rangle = \sum_{i=1}^3 \chi_i x_i \bmod 2$.
+\begin{enumerate}
+\item Over $\Q$, $\TFan = W + \Delta_7$, where $\Delta_7 = \sum_{x \in P} e_x^{\otimes 3}$ and
+\begin{equation}\label{eq:w-fourier}
+W \;=\; \frac{1}{8} \sum_{\chi \in \F_2^3} (\hat{e}_\chi|_P) \otimes (\hat{e}_\chi|_P) \otimes (\hat{e}_\chi|_P).
+\end{equation}
+In particular, $R_{\Q}(\TFan) \le 8 + 7 = 15$, and since $\hat{e}_0|_P = \one_P$ projects to $0$ in $\Q^7 / \langle \one_P\rangle$, $R_{\Q}(\Tbar) \le 7 + 7 = 14$.
+\item The $8$ vectors $\{\hat{e}_\chi|_P\}_{\chi \in \F_2^3} \subset \Z^7$ form a matroid circuit: $\sum_{\chi \in \F_2^3} \hat{e}_\chi|_P = 0$, every $7$-element subset has exact determinant $\pm 512 = \pm 8^3$, and the $7 \times 7$ nontrivial character matrix $H_7 = (\hat{e}_\chi|_P)_{\chi \neq 0}$ satisfies $H_7 H_7^T = 8 I_7 - J_7$ with inverse $(8 I_7 - J_7)^{-1} = \frac{1}{8}(I_7 + J_7)$.
+\item The full-leg Koszul flattenings $\Phi_k(W)$ ($k = 1, \dots, 6$) have exact ranks $48$, $120$, $160$, $120$, $48$, and $7$, yielding $\rk \Phi_k(W) / \binom{6}{k} = 8$ for every $1 \le k \le 5$. Hence $R_{\C}(W) = \Rul_{\C}(W) = R_{\Q}(W) = 8$. Moreover, in the defining point basis $\Qcoord(W) = 2$, while setting $A_W = \frac{1}{8}(I_7 + J_7)H_7 \in \GL_7(\Q)$ gives $(8 A_W \otimes A_W \otimes A_W)(W) = \Delta_7 - \one_7^{\otimes 3}$, certifying $Q_{\Q}(W) = Q_{\R}(W) = Q_{\C}(W) = 6$ and $\GR(W) = \sr_{\C}(W) = 7$.
+\item \emph{(Walsh--diagonal dictionary rigidity.)} The $15$ symmetric cubes $\mathcal{D}_{15} = \{(\hat{e}_\chi|_P)^{\otimes 3}\}_{\chi \in \F_2^3} \cup \{e_x^{\otimes 3}\}_{x \in P}$ have full rank $15$ in $\Sym^3(\Q^7)$ ($\dim = 84$), and the $14$ nontrivial projected cubes have full rank $14$ in $\Sym^3(\Q^6)$ ($\dim = 56$). Thus no linear combination of $\mathcal{D}_{15}$ (resp.\ its quotient) decomposes $\TFan$ in $\le 14$ terms (resp.\ $\Tbar$ in $\le 13$ terms).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For any $x, y, z \in P$, character orthogonality on $\F_2^3$ gives $\frac{1}{8}\sum_{\chi \in \F_2^3} (-1)^{\langle \chi, x \oplus y \oplus z\rangle} = [x \oplus y \oplus z = 0]$. When $x = y$, $x \oplus y \oplus z = z \neq 0$ since $0 \notin P$, so $W(x,x,z) = 0$; when $x \neq y$, $x \oplus y \in P$ so $W(x,y,z) = [z = x \oplus y]$. Adding $\Delta_7(x,y,z) = [x=y=z]$ recovers $\TFan(x,y,z)$ on all $343$ entries.
+
+(2) For each $x \in P$, $\sum_{\chi \in \F_2^3} (-1)^{\langle \chi, x\rangle} = 8[x = 0] = 0$. In the $8 \times 8$ Walsh--Hadamard matrix $H_8 \in \{\pm 1\}^{8 \times 8}$, $H_8 H_8^T = 8 I_8$ implies $|\det H_8| = 8^4 = 4096$. Column $0$ ($x = 0$) is $\one_8$; since $H_8^{-1} = \frac{1}{8}H_8^T$ has column-$0$ entries all equal to $\frac{1}{8}$, Cramer's cofactor formula gives $|\det(H_8 \setminus \{\text{row }\chi_0, \text{col }0\})| = \frac{1}{8}|\det H_8| = 512$ for every $\chi_0 \in \F_2^3$. Similarly, $(H_7 H_7^T)_{\chi, \psi} = \sum_{x \in \F_2^3} (-1)^{\langle \chi \oplus \psi, x\rangle} - 1 = 8\delta_{\chi, \psi} - 1$, and $(8 I_7 - J_7)(I_7 + J_7) = 8 I_7 + 7 J_7 - 7 J_7 = 8 I_7$.
+
+(3)--(4) Evaluating $\Phi_k(8W)$ ($k=1,\dots,6$) modulo $p = 1009$ gives ranks $(48, 120, 160, 120, 48, 7)$; dividing by $\binom{6}{k} = (6, 15, 20, 15, 6, 1)$ gives $\Rul_{\C}(W) \ge 8$ via~\eqref{eq:koszul-bound}, matching~\eqref{eq:w-fourier}. On $I = \{p_0, p_1\}$, $J = \{p_0, p_2\}$, $K = \{p_1, p_2\}$, $W|_{I\times J\times K}$ is a $2 \times 2$ permutation matching while exhaustive inspection over $\binom{7}{3}^3$ boxes (Check~\texttt{1.2}) finds zero $3 \times 3$ matchings, so $\Qcoord(W) = 2$. Since $A_W H_7^T = I_7$ maps $\{\hat{e}_\chi|_P\}_{\chi \neq 0}$ to $\{e_i\}_{i=1}^7$ and $\hat{e}_0|_P = -\sum_{\chi \neq 0} \hat{e}_\chi|_P$ to $-\one_7$, $(8 A_W \otimes A_W \otimes A_W)(W) = \Delta_7 - \one_7^{\otimes 3}$. Restricting leg $1$ by $(e_i - e_7)^T$ ($1 \le i \le 6$) and legs $2, 3$ by $e_i^T$ ($1 \le i \le 6$) kills $\one_7^{\otimes 3}$ and yields $\Delta_6$ over $\Q$, whereas $Q_{\C}(W) = 7$ would force $W \cong_{\C} \Delta_7$ and $R_{\C}(W) = 7 < 8$; for slices $\diag(x) - (\sum x_i) J_7$ of $\Delta_7 - \one_7^{\otimes 3}$, rank $\le r$ ($0 \le r \le 5$) forces at least $7 - r$ zero coordinates in $x$ ($\codim \ge 7 - r$) while $x = (1,1,1,1,1,1,-6)$ has rank $7$ ($\codim S_{\le 6} = 1$), proving $\GR(W) = \sr_{\C}(W) = 7$ (with uniform marginals on the $42$ support atoms also giving $\Fbal(W) = 7$). Finally, evaluating the $15 \times 84$ and $14 \times 56$ cubic Veronese matrices of $\mathcal{D}_{15}$ and its $V_6$-projection modulo $1009$ gives ranks $15$ and $14$.
+\end{proof}
+
+\subsection{Minimum nonzero slice rank, full slice rank, and classical lower-bound saturation}
+Before turning to subspace-restricted Koszul flattenings, we establish the exact minimum nonzero slice rank of $\Tbar$ over $\F_2$, $\Q$, and $\C$. This theorem simultaneously proves $\sr_{\C}(\Tbar) = 6$, $\sr_{\C}(\TFan) = 7$, explains why $1$-leg substitution saturates at $9$ and $10$, and supplies the key rank-drop input for our $N=1$ free-subrank upper bound in Section~\ref{sec:subrank}.
+
+\begin{theorem}[Minimum Nonzero Slice Rank $= 4$, Full Slice Rank, and Commutator Dichotomy]\label{thm:slice-rank}
+Write $\Tbar(c) := \sum_{a=1}^6 c_a \Tbar[a, \cdot, \cdot]$ for a $6 \times 6$ symmetric slice of $\Tbar$.
+\begin{enumerate}
+\item Over $\F_2$, the $63$ nonzero slices $\Tbar(c)$ ($c \in \F_2^6 \setminus \{0\}$) consist of exactly $28$ slices of rank $4$ and $35$ slices of rank $6$. By primitive mod-$2$ reduction, $\min_{0 \neq c \in \Q^6} \rk_{\Q} \Tbar(c) = 4$.
+\item Over $\C$ (and hence $\R$), $\min_{0 \neq c \in \C^6} \rk_{\C} \Tbar(c) = 4$, and the complex slice ranks are full:
+\[
+\sr_{\C}(\Tbar) = \GR(\Tbar) = 6, \qquad \sr_{\C}(\TFan) = \GR(\TFan) = 7.
+\]
+Consequently, $1$-leg Winograd/Alder--Strassen substitution saturates at $(6-1) + 4 = 9$ on $\Tbar$ and $10$ on $\TFan$.
+\item Every coordinate slice $M_x = \TFan[x, \cdot, \cdot]$ ($x \in P$) is an involutory permutation matrix ($M_x^2 = I_7$, $\det M_x = -1$). Across all $\binom{7}{3} = 35$ coordinate triples $\{x, y, z\} \subset P$, Strassen's commutator $K_{x; y, z} := [M_y M_x^{-1}, M_z M_x^{-1}]$ vanishes identically on the $7$ collinear Fano lines and has rank $4$ on the $28$ Fano triangles (yielding Strassen's $3$-slice border-rank bound $7 + \frac{4}{2} = 9$~\cite[\S3.8]{Lan17}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Direct enumeration over all $63$ nonzero vectors in $\F_2^6$ yields $28$ matrices of $\F_2$-rank $4$ (including $c = e_1$) and $35$ of $\F_2$-rank $6$ (on $\TFan$, the $127$ nonzero $\F_2$-slices have rank distribution $\{1:1, 4:28, 5:28, 6:35, 7:35\}$). Any $0 \neq c \in \Q^6$ rescales to a primitive integer vector $\tilde{c} \in \Z^6$ with $\gcd(\tilde{c}_1,\dots,\tilde{c}_6) = 1$, so $\tilde{c} \bmod 2 \neq 0$ and $\rk_{\Q}\Tbar(c) \ge \rk_{\F_2}\Tbar(\tilde{c} \bmod 2) \ge 4$, attained at $c = e_1$.
+
+(2) Let $I_4 \subset \Q[c_1,\dots,c_6]$ be the homogeneous ideal generated by all $4 \times 4$ minors of the symmetric matrix $\Tbar(c)$. All $\binom{15+1}{2} = 120$ upper-triangular minor pairs are nonzero quartics. Multiplying these $120$ quartics by the $\binom{6+2-1}{2} = 21$ quadratic monomials gives a $2520 \times 462$ degree-$6$ Macaulay matrix $M_6(I_4)$ into $\Q[c]_6$ ($\dim \Q[c]_6 = \binom{11}{6} = 462$). Exact Gaussian elimination modulo $p = 1009$ gives $\rk_{\F_{1009}} M_6(I_4) = 461$, whence $\rk_{\Q} M_6(I_4) \ge 461$ and $\dim_{\C}(\C[c]/I_4)_6 \le 462 - 461 = 1$. If the rank-$\le 3$ locus $Z_{\le 3}(\C) = V(I_4) \subseteq \mathbb{P}^5(\C)$ contained two distinct points $[c^{(1)}] \neq [c^{(2)}]$, linear forms $\ell_1, \ell_2 \in (\C^6)^*$ satisfying $\ell_i(c^{(j)}) = \delta_{i,j}$ would have linearly independent $6$th powers $\ell_1^6, \ell_2^6$ modulo $I(Z_{\le 3}(\C)) \supseteq I_4$, forcing $\dim_{\C}(\C[c]/I_4)_6 \ge 2$, a contradiction. Thus $|Z_{\le 3}(\C)| \le 1$.
+
+To rule out a singleton $Z_{\le 3}(\C) = \{[c]\}$, identify $\F_2^3 \cong \F_8 = \F_2[t]/(t^3 + t + 1)$ via $(x_2,x_1,x_0) \leftrightarrow x_2 t^2 + x_1 t + x_0$. Both the Singer $7$-cycle $G_7 : x \mapsto t x$ and the Frobenius map $F : x \mapsto x^2$ are $\F_2$-linear automorphisms of $P$ satisfying $F G_7 F^{-1} = G_7^2$. Conjugating through $M$ induces contragredient slice automorphisms $\rho(G_7), \rho(F) \in \SL_6(\Z)$ preserving $Z_{\le 3}(\C)$ and satisfying $\rho(F)\rho(G_7)\rho(F)^{-1} = \rho(G_7)^2$ with $\det(\rho(G_7) - I_6) = 7 \neq 0$. A singleton $Z_{\le 3}(\C) = \{[c]\}$ would be a common projective fixed point: $\rho(G_7)c = \zeta c$ ($\zeta^7 = 1$) and $\rho(F)c = \mu c$ ($\mu \neq 0$). Then $\rho(G_7)^2(\mu c) = \rho(F)\rho(G_7)c = \zeta(\mu c)$ forces $\zeta^2 = \zeta$, so $\zeta = 1$, contradicting $\det(\rho(G_7) - I_6) = 7 \neq 0$. Thus $Z_{\le 3}(\C) = \emptyset$ and $\min_{0 \neq c \in \C^6} \rk_{\C} \Tbar(c) = 4$.
+
+Next, consider the slice-rank strata $S_{\le r} := \{c \in \C^6 : \rk_{\C} \Tbar(c) \le r\}$. We already proved $S_{\le 3} = \{0\}$ ($\codim S_{\le 3} = 6$). On the rational $2$-plane $P_2 = \spn\{(1,2,3,4,5,7),\, (2,-1,3,-2,1,4)\}$, exact polynomial interpolation (Check~\texttt{1.3}) shows that the $(0,0)$ and $(0,1)$ $5 \times 5$ minors of $\Tbar(s w^{(1)} + t w^{(2)})$ are coprime homogeneous quintics on $\mathbb{P}^1(\C)$ with zero common roots, so $\mathbb{P}(S_{\le 4}) \cap \mathbb{P}(P_2) = \emptyset$ and projective intersection dimension gives $\codim_{\C^6} S_{\le 4} \ge 2$ (likewise along the $6$ basis rows $u^{(a)}$ of $I_6 + J_6$ and $v = (1,2,3,4,5,7)$, each $f_a(t) = \det \Tbar(t u^{(a)} + v) \in \Z[t]$ is squarefree of degree $6$, so $\codim_{\C^6} S_{\le 5} = 1$). Consequently, if $\sr_{\C}(\Tbar) \le 5$ with vanishing subspaces of codimensions $r_1 \le r_2 \le r_3$ summing to $5$, partitions with $r_1 + r_2 \le 2$ force a nonzero $w \in W_0$ with $\rk_{\C}\Tbar(w) \le 2 < 4$, while $(1,2,2)$ forces $\rk_{\C}\Tbar(u) \le 4$ on a hyperplane $U_0$ of codimension $1 < 2 \le \codim S_{\le 4}$, impossible in both cases. Thus $\sr_{\C}(\Tbar) = 6$, and the stratum formula $\GR(\Tbar) = \min_{0 \le r \le 6}(\codim_{\C^6} S_{\le r} + r) = \min(6,\, \ge 6,\, 1+5,\, 6) = 6$ together with Theorem~\ref{thm:direct-sum} and direct-sum additivity~\cite{KMZ23} gives $\sr_{\C}(\TFan) = \GR(\TFan) = 7$.
+
+(3) For each $x \in P$, $y \mapsto x \circ y$ fixes $x$ and swaps the three complementary pairs $\{y, x \oplus y\}$ ($y \neq x$), so $M_x^2 = I_7$ and $\det M_x = (-1)^3 = -1$. If $L = \{x, y, z\}$ is a Fano line ($x \oplus y = z$), then $C = P \setminus L$ is a $4$-cap; each $M_u$ ($u \in L$) preserves $L$ and $C$, acting on $L$ as the three transpositions of $S_3$ (whose pairwise products $M_y M_x, M_z M_x \in A_3 \cong C_3$ commute) and on $C$ as the three non-identity translations of the Klein four-group $\{0\} \cup L$ (which already commute). Hence $K_{x; y, z} = 0$ on all $7$ lines; direct evaluation confirms $\rk_{\Q} K_{x; y, z} = 4$ on all $28$ triangles.
+\end{proof}
+
+\subsection{Five-slice skew-Koszul flattenings and golden-ratio Waring decompositions}
+Why did full-leg Koszul flattenings stop at $\lceil 188/20\rceil = 10$ on $\TFan$ ($a = 7, k = 3$) and $\lceil 84/10\rceil = 9$ on $\Tbar$ ($a = 6, k = 2$)? For a $3$-tensor on $\F^a \otimes \F^b \otimes \F^b$, the rank-$1$ Koszul ratio $a / \binom{a-1}{k}$ is maximized when $a' = 2p + 1$ is odd at $k = p$~\cite{LO15}. For $\Tbar$ ($a = 6$, even), restricting leg $1$ to a $5$-dimensional subspace $A'_5$ ($2p+1 = 5, p = 2$) reduces the rank-$1$ block rank from $\binom{5}{2} = 10$ to $\kappa = \binom{4}{2} = 6$, while $\dim \Lambda^2 A'_5 = \dim \Lambda^3 A'_5 = \binom{5}{2} = 10$ aligns $\Phi_2^{A'_5}$ as a square $60 \times 60$ matrix. Similarly, on $\TFan$ ($b = 7$), $a' = 7$ at $p = 3$ suffers dimension bottleneck $7 < \binom{6}{3} = 20$ ($140 / 20 = 7$), whereas restricting leg $1$ to an oblique $5$-slice subspace $C_5$ forms a square $70 \times 70$ matrix at $\kappa = 6$.
+
+\begin{theorem}[Five-Slice Skew-Koszul Lower Bounds Across Characteristics]\label{thm:koszul-5slice}
+\begin{enumerate}
+\item Let $A'_5 = \spn(e_1,\dots,e_5)$ on leg $1$. The $60 \times 60$ integer Koszul matrix $\Phi_2^{A'_5}(\Tbar)$ has exact $\Z$-rank $55$ with a $55 \times 55$ Bareiss pivot minor of determinant $4 \cdot 7^{20}$, while on the $6 \times 7 \times 7$ one-leg quotient $\TFan / \langle \one_P\rangle$ (surjective in every characteristic via $v \mapsto (v_1 - v_0, \dots, v_6 - v_0)$), the $60 \times 70$ integer matrix $\Phi_2^{A'_5}(\TFan / \langle \one_P\rangle)$ has exact $\Z$-rank $55$ with a $55 \times 55$ pivot minor of determinant $4 = 2^2$. Since $9 \times 6 = 54 < 55 \le 60 = 10 \times 6$,
+\[
+\Rul_{\C}(\Tbar) \ge 10, \qquad R_{\F}(\Tbar) \ge \Rul_{\Fbar}(\Tbar) \ge 10 \quad (\operatorname{char}(\F) \notin \{2, 7\}),
+\]
+and $R_{\F}(\TFan / \langle \one_P\rangle) \ge 10$ for all $\operatorname{char}(\F) \neq 2$. (Over $\F_2$, exhausting all $63$ hyperplanes in $\mathrm{Gr}(5, \F_2^6)$ gives $\max \rk_{\F_2} \Phi_2^{A'_5}(\Tbar) = 54$, yielding $54/6 = 9$; see Theorem~\ref{thm:fp-spectrum}(2) for generic subspaces over $\Fbar_2$ across all $(a', k)$, which likewise cap at $9$.)
+\item On $\TFan$, let $C_5, C'_5 \subset \Z^7$ be the $5$-dimensional slice subspaces spanned by the rows of
+\[
+C_5 = \begin{bmatrix}
+1&2&0&0&0&0&0\\ 0&1&2&0&0&0&0\\ 0&0&1&2&0&0&0\\ 0&0&0&1&2&0&0\\ 0&0&0&0&1&2&3
+\end{bmatrix}, \qquad
+C'_5 = \begin{bmatrix}
+0&1&0&1&1&-1&-1\\ 0&0&-1&0&-1&-1&0\\ 2&2&2&-1&0&0&0\\ 2&-1&1&-1&0&-1&-1\\ 1&0&1&1&0&1&0
+\end{bmatrix}.
+\]
+Both $70 \times 70$ integer Koszul matrices $\Phi_2^{C_5}(\TFan)$ and $\Phi_2^{C'_5}(\TFan)$ have exact $\Z$-rank $61$, with $61 \times 61$ Bareiss pivot minors $D_1 = 2^{16} \cdot 3^6 \cdot 11 \cdot 13 \cdot 17 \cdot 43 \cdot 975691$ and $D_2 = -15{,}662{,}816{,}690{,}176{,}000$ satisfying $\gcd(|D_1|, |D_2|) = 2^{16}$. Since $10 \times 6 = 60 < 61 \le 66 = 11 \times 6$, every field $\F$ with $\operatorname{char}(\F) \neq 2$ satisfies at least one of $D_1 \neq 0$ or $D_2 \neq 0$ in $\F$, proving unconditionally:
+\[
+R_{\F}(\TFan) \;\ge\; \Rul_{\Fbar}(\TFan) \;\ge\; \left\lceil \frac{61}{6} \right\rceil \;=\; 11 \qquad \forall\, \operatorname{char}(\F) \neq 2.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By~\eqref{eq:koszul-bound}, at $a' = 5$ and $k = 2$ every rank-$1$ term contributes matrix rank at most $\binom{4}{2} = 6$ over any field $\F$. Exact fraction-free Bareiss elimination (\texttt{verify\_paper1.py}, Check~\texttt{1.4}) certifies the stated $55 \times 55$ and $61 \times 61$ integer determinants. Whenever $\operatorname{char}(\F) \neq 2$, $\gcd(|D_1|, |D_2|) = 2^{16} \in \F^\times$ implies that either $p = \operatorname{char}(\F) \nmid D_1$ or $p \nmid D_2$, so $\max(\rk_{\F}\Phi_2^{C_5}(\TFan), \rk_{\F}\Phi_2^{C'_5}(\TFan)) \ge 61$ and~\eqref{eq:koszul-bound} yields $\Rul_{\Fbar}(\TFan) \ge \lceil 61/6\rceil = 11$.
+\end{proof}
+
+By the Alexander--Hirschowitz theorem (or directly by evaluating the $60 \times 56$ integer Terracini Jacobian of $\sum_{m=1}^{10} (u^{(m)})^{\otimes 3} \in \Sym^3(\C^6)$ at $10$ explicit points in $\Z^6$, which has full rank $56 = \binom{8}{3}$ modulo $5, 7,$ and $1009$; Check~\texttt{1.5}), the $10$th secant variety of $\nu_3(\mathbb{P}^5)$ fills $\mathbb{P}(\Sym^3(\C^6))$, immediately giving $\Rul_{\C}(\Tbar) = 10$ and $\Rul_{\C}(\TFan) = 11$. Remarkably, $\Tbar$ does not lie on a tangential locus where rank exceeds border rank: we construct an exact closed-form Waring decomposition over $\Q(\sqrt{5}) \subset \R$.
+
+Let $C_3 = \{\mathrm{id}, \sigma, \sigma^2\} \le \GL(3,2)$ be generated by cyclic coordinate-bit rotation $\sigma(x_2, x_1, x_0) = (x_1, x_0, x_2)$, acting on $\F^7$ via $(\tau u)_x := u_{\tau(x)}$. In the ordered basis $(p_0,\dots,p_6)$ of~\eqref{eq:lex-basis}, $p_6 = (1,1,1)$ is fixed while $(p_0 \mapsto p_1 \mapsto p_3 \mapsto p_0)$ and $(p_2 \mapsto p_5 \mapsto p_4 \mapsto p_2)$ form two $3$-cycles. Set $\varphi = \frac{1+\sqrt{5}}{2}$ and $\bar{\varphi} = \frac{1-\sqrt{5}}{2}$, and define in $\Q(\sqrt{5})^7$:
+\begin{equation}\label{eq:golden-vecs}
+\begin{gathered}
+v_{\mathrm{fix}} = (4, 4, -3, 4, -3, -3, -3), \qquad w^{(1)} = (0, -1, 0, -1, 0, 1, 1),\\
+v_+ = (\bar{\varphi},\, 1,\, -1,\, 1,\, -1,\, \varphi,\, -1), \qquad v_- = (\varphi,\, 1,\, -1,\, 1,\, -1,\, \bar{\varphi},\, -1).
+\end{gathered}
+\end{equation}
+
+\begin{theorem}[Golden-Ratio Waring Decompositions over $\Q(\sqrt{5})$]\label{thm:golden-waring}
+Over $\Q(\sqrt{5}) \subset \R \subset \C$, the Fano tensor satisfies the exact $11$-term symmetric Waring identity
+\begin{equation}\label{eq:golden-id}
+\TFan \;=\; \frac{1}{7} \one_P^{\otimes 3} - \frac{1}{7} v_{\mathrm{fix}}^{\otimes 3} + \sum_{\tau \in C_3} \left( (\tau w^{(1)})^{\otimes 3} + \frac{1}{\sqrt{5}\,\varphi^3} (\tau v_+)^{\otimes 3} - \frac{1}{\sqrt{5}\,\bar{\varphi}^3} (\tau v_-)^{\otimes 3} \right).
+\end{equation}
+All $10$ vectors $v_{\mathrm{fix}}, \tau w^{(1)}, \tau v_+, \tau v_-$ ($\tau \in C_3$) lie in the mean-zero hyperplane $V_6 = \ker(\one_P^T)$, so projecting via $(M|_{V_6})^{\otimes 3}$ yields an explicit $10$-term symmetric Waring decomposition of $\Tbar$.
+\end{theorem}
+
+\begin{proof}
+The coordinate sums of $v_{\mathrm{fix}}$, $w^{(1)}$, and $v_\pm$ are $3(4) + 4(-3) = 0$, $2(-1) + 2(1) = 0$, and $(\varphi + \bar{\varphi}) + 2(1) + 3(-1) = 1 + 2 - 3 = 0$, preserved by $\tau \in C_3$. Using $\varphi^2 = \varphi + 1$, $\varphi^3 = 2\varphi + 1 = 2 + \sqrt{5}$, and exact arithmetic in $\Q(\sqrt{5}) = \Q \oplus \Q\sqrt{5}$ (\texttt{verify\_paper1.py}, Check~\texttt{1.5}), evaluating the right-hand side of~\eqref{eq:golden-id} across all $7^3 = 343$ entries $(i,j,k)$ (and its $10$-term $V_6$-projection across all $6^3 = 216$ entries of $\Tbar$) yields zero discrepancy in both rational and $\sqrt{5}$ components.
+\end{proof}
+
+Remarkably, $\Q(\sqrt{5})$ is not the unique quadratic number field attaining minimal rank $10$: passing from Sylow-$3$ ($C_3 \le S_3$) symmetry to Sylow-$2$ ($D_4$) symmetry produces an arithmetic-geometrically orthogonal $10$-term decomposition over $\Q(\sqrt{2})$.
+
+\begin{theorem}[Sylow-$2$ $D_4$-Equivariant Silver-Ratio Waring Decompositions over $\Q(\sqrt{2})$]\label{thm:silver-waring}
+Let $D_4 \le \GL(3,2)$ ($|D_4| = 8$) be the Sylow-$2$ subgroup fixing $p_5 = (1,1,0)$ and the Fano line $L_3 = \{p_1, p_3, p_5\}$ ($x_0 = 0$), generated by the $4$-cap translation group $V_4^{\mathrm{cap}} = \{\begin{psmallmatrix}1&0&s_0\\0&1&s_1\\0&0&1\end{psmallmatrix} : s_0, s_1 \in \F_2\}$ on $C_4 = \{p_0, p_2, p_4, p_6\}$ ($x_0 = 1$) and the involution $\tau_{13} = \begin{psmallmatrix}0&1&0\\1&0&0\\0&0&1\end{psmallmatrix}$ swapping $p_1 \leftrightarrow p_3$. In the core basis of $\Tbar \in \Sym^3(\Z^6)$, define $10$ weighted vectors $(w_m, v_m) \in \Q(\sqrt{2}) \times \Q(\sqrt{2})^6$:
+\begin{enumerate}
+\item four integer cubes of unit weight $w_1 = w_2 = w_3 = w_4 = +1$:
+\begin{align*}
+v_1 &= (-2, -1, -2, -1, 0, -1), & v_2 &= (-1, 1, -1, 0, 1, 0),\\
+v_3 &= (-1, 0, -1, 1, 1, 0), & v_4 &= (-1, 0, -1, 0, 1, 1);
+\end{align*}
+\item an irrational $D_4$-orbit of size $4$ with weight $w_5 = w_6 = w_7 = w_8 = +\sqrt{2}$:
+\begin{align*}
+v_{5,6} &= \Bigl(\mp\tfrac{1}{2} + \tfrac{\sqrt{2}}{2},\; 0,\; \mp\tfrac{1}{2},\; \mp 1,\; \mp\tfrac{1}{2} - \tfrac{\sqrt{2}}{2},\; \mp 1\Bigr),\\
+v_{7,8} &= \Bigl(\mp\tfrac{1}{2},\; \mp 1,\; \mp\tfrac{1}{2} + \tfrac{\sqrt{2}}{2},\; 0,\; \mp\tfrac{1}{2} - \tfrac{\sqrt{2}}{2},\; \mp 1\Bigr);
+\end{align*}
+\item two Galois-conjugate $D_4$-fixed cubes with weights $w_{9,10} = -\frac{52}{189} \pm \frac{4}{21}\sqrt{2}$:
+\[
+v_{9,10} \;=\; \Bigl(-6 \mp \tfrac{15}{4}\sqrt{2},\; 0,\; -6 \mp \tfrac{15}{4}\sqrt{2},\; 0,\; \tfrac{3}{2} \pm \tfrac{9}{4}\sqrt{2},\; 0\Bigr).
+\]
+\end{enumerate}
+Then $\Tbar = \sum_{m=1}^{10} w_m v_m^{\otimes 3}$ identically across all $216$ entries over $\Q(\sqrt{2})$, and pushing $v_m$ forward via $M^{-1}_{:, 1:}$ to $v_m^{(7)} = (-\frac{s_m}{7}, v_{m,0} - \frac{s_m}{7}, \dots, v_{m,5} - \frac{s_m}{7}) \in V_6(\Q(\sqrt{2}))$ ($s_m = \sum_{c=0}^5 v_{m,c}$) yields $\TFan = \frac{1}{7}\one_P^{\otimes 3} + \sum_{m=1}^{10} w_m (v_m^{(7)})^{\otimes 3}$ across all $343$ entries (with denominator least common multiple $1{,}512 = 2^3 \cdot 3^3 \cdot 7$, coprime to $5$, and $D_4$-orbit partition $4 + 4 + 1 + 1 = 10$). Together with Theorems~\ref{thm:direct-sum}, \ref{thm:walsh}, \ref{thm:koszul-5slice}, and~\ref{thm:golden-waring}, this proves Theorem~\ref{thm:main-rank}.
+\end{theorem}
+
+\begin{proof}
+Exact evaluation in $\Q(\sqrt{2}) = \Q \oplus \Q\sqrt{2}$ (\texttt{verify\_paper1.py}, Check~\texttt{1.6}) confirms $0 / 216$ core discrepancies, $0 / 343$ full discrepancies, $\sum_{i=0}^6 v_{m,i}^{(7)} = 0$, $\gcd(1512, 5) = 1$, and exact permutation stability of $\{w_m (v_m^{(7)})^{\otimes 3}\}_{m=1}^{10}$ under all $8$ matrices of $D_4$ with orbit sizes $[1, 1, 4, 4]$.
+\end{proof}
+
+\begin{remark}[Immediate integer-cube splitting to $13$ and $14$ over $\Q$]\label{rem:rat-14}
+Writing $v_\pm = x \pm \sqrt{5} y$ with $x = (\frac{1}{2}, 1, -1, 1, -1, \frac{1}{2}, -1)$ and $y = (-\frac{1}{2}, 0, 0, 0, 0, \frac{1}{2}, 0)$, the Galois trace in~\eqref{eq:golden-id} expands via $\varphi^{-3} = \sqrt{5}-2$ and $-\bar{\varphi}^{-3} = \sqrt{5}+2$ to the rational binary cubic $2x^{\otimes 3} - 12\Sym(x^{\otimes 2}\otimes y) + 30\Sym(x\otimes y^{\otimes 2}) - 20y^{\otimes 3}$, which splits over $\Z$ via $(x-y)^3 + (x-3y)^3 + (2y)^3 = 2x^3 - 12x^2y + 30xy^2 - 20y^3$ into three zero-sum \emph{integer} cubes per $C_3$-orbit, giving an immediate $13$-term ($\Tbar$) and $14$-term ($\TFan$) rational Waring decomposition. In Section~\ref{sec:rational}, breaking $C_3$-symmetry to Klein-$V_4$ cap--line symmetry improves this further to $12$ and $13$.
+\end{remark}
+
+% ===========================================================================
+\section{Rational Waring Rank, the \texorpdfstring{$\GL(3,2)$}{GL(3,2)} Subgroup Obstruction Hierarchy, and the Finite-Field Spectrum}\label{sec:rational}
+% ===========================================================================
+
+\subsection{Explicit \texorpdfstring{$12$}{12}-term rational and \texorpdfstring{$11$}{11}-term \texorpdfstring{$\Q(\sqrt{6})$}{Q(sqrt(6))} decompositions}
+Partition $P = C_4 \sqcup L_3$ into the $4$-cap $C_4 = \{p_0, p_2, p_4, p_6\}$ ($x_0 = 1$) and the Fano line $L_3 = \{p_1, p_3, p_5\}$ ($x_0 = 0$). On $\Q^7$, define the six linearly independent zero-sum linear forms $\ell(x) = \sum_{i=0}^6 c_i x_i \in V_6^*(\Q)$ ($\sum_{i=0}^6 c_i = 0$):
+\begin{equation}\label{eq:v4-forms}
+\begin{aligned}
+A_2(x) &= \tfrac{3}{16}(x_0 + x_2 + x_4 + x_6) + \tfrac{3}{4}(x_1 - x_3 - x_5), & Z_2(x) &= \tfrac{1}{2}(x_0 + x_2 - x_4 - x_6),\\
+A_3(x) &= \tfrac{3}{16}(x_0 + x_2 + x_4 + x_6) + \tfrac{3}{4}(-x_1 + x_3 - x_5), & Z_3(x) &= \tfrac{1}{2}(x_0 - x_2 + x_4 - x_6),\\
+A_6(x) &= \tfrac{3}{16}(x_0 + x_2 + x_4 + x_6) + \tfrac{3}{4}(-x_1 - x_3 + x_5), & Z_6(x) &= \tfrac{1}{2}(x_0 - x_2 - x_4 + x_6).
+\end{aligned}
+\end{equation}
+In these Klein-$V_4$ cap--line coordinates, the cubic polynomial $P_{\TFan}(x) = \sum_{i,j=0}^6 x_i x_j x_{i \circ j}$ decomposes cleanly as $P_{\TFan}(x) = \frac{1}{7}(\sum_{i=0}^6 x_i)^3 + P_{\Tbar}(x)$, where
+\begin{equation}\label{eq:p-tbar-v4}
+\begin{split}
+189\, P_{\Tbar} \;=\; &-104(A_2 + A_3 + A_6)^3 + 56(A_2^3 + A_3^3 + A_6^3) + 336 A_2 A_3 A_6 \\
+&+ 756(A_2 Z_2^2 + A_3 Z_3^2 + A_6 Z_6^2) + 567 Z_2 Z_3 Z_6.
+\end{split}
+\end{equation}
+
+\begin{theorem}[Explicit $12$-Term Rational and $11$-Term $\Q(\sqrt{6})$ Decompositions]\label{thm:rat-12}
+\begin{enumerate}
+\item Over $\Q$, $189\, P_{\Tbar}$ equals the $12$-cube sum ($U := A_2 + A_3$, $V := A_2 - A_3$):
+\begin{align*}
+189\, P_{\Tbar} &= \frac{525}{8} \sum_{\substack{\epsilon_1,\epsilon_2,\epsilon_3 \in \{\pm 1\}\\ \epsilon_1\epsilon_2\epsilon_3 = +1}} \Bigl(\frac{24}{25} A_6 + \frac{3}{5}\epsilon_1 Z_2 + \frac{3}{5}\epsilon_2 Z_3 + \epsilon_3 Z_6\Bigr)^{\!3} \\
+&\quad + 189 \sum_{s \in \{2, 3\}} \sum_{\epsilon \in \{\pm 1\}} \Bigl(\frac{2}{3} A_s - \frac{6}{25} A_6 + \epsilon Z_s\Bigr)^{\!3}
+  + \frac{14}{5} \sum_{\epsilon \in \{\pm 1\}} \Bigl(-\frac{5}{2} U - \frac{7}{5} A_6 + \epsilon V\Bigr)^{\!3} \\
+&\quad - \frac{135}{19}\Bigl(U + \frac{10}{3} A_6\Bigr)^{\!3} - \frac{889}{38}\Bigl(U - \frac{18}{25} A_6\Bigr)^{\!3}.
+\end{align*}
+Dividing by $189$ gives $R_{\Q}(\Tbar) \le R_{\Q}^{\mathrm{sym}}(\Tbar) \le 12$, and adding $\frac{1}{7}(\sum_{i=0}^6 x_i)^3$ gives $R_{\Q}(\TFan) \le R_{\Q}^{\mathrm{sym}}(\TFan) \le 13$.
+\item Over $\Q(\sqrt{6})$, setting $S := A_2 + A_3 + A_6$, $189\, P_{\Tbar}$ equals the $11$-cube $S_3$-invariant sum
+\begin{align*}
+189\, P_{\Tbar} &= \frac{189}{8} \sum_{\epsilon_1\epsilon_2\epsilon_3 = +1} \Bigl(\frac{8}{9} S + \epsilon_1 Z_2 + \epsilon_2 Z_3 + \epsilon_3 Z_6\Bigr)^{\!3} \\
+&\quad + 63\sqrt{6} \sum_{s \in \{2,3,6\}} \sum_{\epsilon \in \{\pm 1\}} \Bigl(\frac{\sqrt{6}}{9}(3 A_s - S) + \epsilon Z_s\Bigr)^{\!3} - \frac{4096}{27} S^3,
+\end{align*}
+proving $R_{\Q(\sqrt{6})}(\Tbar) \in \{10, 11\}$ and $R_{\Q(\sqrt{6})}(\TFan) \in \{11, 12\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Subtracting the $4$-cube $V_4$-orbit $\frac{189}{8 r^2}\sum_{\epsilon_1\epsilon_2\epsilon_3=+1}(\frac{8r^2}{3}A_6 + r\epsilon_1 Z_2 + r\epsilon_2 Z_3 + \epsilon_3 Z_6)^3$ kills both $567 Z_2 Z_3 Z_6$ and $756 A_6 Z_6^2$; subtracting the two $C_2$-pairs at weight $\frac{756}{s}$ kills $756(A_2 Z_2^2 + A_3 Z_3^2)$, and subtracting the $V$-pair at parameter $q_v$ leaves a binary cubic $B_2(U, A_6)$. Evaluating its Hessian discriminant over rational parameters locates $(r, s, q_v) = (\frac{3}{5}, 4, \frac{5}{14})$, where $\Disc(B_2)$ is a positive rational square and the Hessian quadratic factors as $(U + \frac{10}{3}A_6)(U - \frac{18}{25}A_6)$, solving uniquely to $\lambda_1 = -\frac{135}{19}$ and $\lambda_2 = -\frac{889}{38}$. Entrywise verification across all $216$ entries of $\Tbar$ and $343$ entries of $\TFan$ over $\Q$ (\texttt{verify\_paper1.py}, Check~\texttt{2.1}) confirms zero error.
+
+(2) In the symmetric specialization $r = 1$, each of the four $V_4$-orbit cubes contributes $\binom{3}{1}\frac{8}{9} S Z_s^2$, giving total coefficient $4 \cdot 3 \cdot \frac{189}{8} \cdot \frac{8}{9} S = 252 S$ on $Z_s^2$ and leaving $(756 A_s - 252 S)Z_s^2 = 252(3A_s - S)Z_s^2$. Choosing $w_p = 63\sqrt{6}$ ($w_p^2 = 23{,}814 \notin \Q^2$ as $154^2 < 23{,}814 < 155^2$) matches $6 w_p \frac{\sqrt{6}}{9}(3A_s - S) = 252(3A_s - S)$ while simultaneously matching the symmetric $(A_2^3+A_3^3+A_6^3) / (A_2 A_3 A_6)$ ratio so the $10$-cube residual collapses to $-\frac{4096}{27} S^3$ (verified across all $216$ and $343$ entries in Check~\texttt{2.2}).
+\end{proof}
+
+\subsection{Conjugacy of \texorpdfstring{$S_3 \le \GL(3,2)$}{S\_3 <= GL(3,2)} and the degree-\texorpdfstring{$2$}{2} Galois obstruction at \texorpdfstring{$r = 10$}{r = 10}}
+
+\begin{proposition}[Subgroups of order $6$ in $\GL(3,2)$]\label{prop:s3-conj}
+The group $\GL(3,2)$ ($|\GL(3,2)| = 168$) has zero elements of order $6$, zero cyclic $C_6$ subgroups, and exactly $28$ subgroups of order $6$, all isomorphic to $S_3$ and forming a single $\GL(3,2)$-conjugacy class.
+\end{proposition}
+
+\begin{proof}
+An element $g \in \GL(3,2)$ of order $6$ would commute with $g^3$ (an involution, which over $\F_2$ is transvection $I_3 + u v^T$ with centralizer of order $8$, a $2$-group) and with $g^2$ (order $3$, whose characteristic polynomial $t^3 - 1 = (t-1)(t^2+t+1)$ has centralizer $\F_2^\times \times \F_4^\times \cong C_3$ of order $3$), impossible since $\gcd(8, 3) = 1$. Thus $\GL(3,2)$ has no elements of order $6$ and every order-$6$ subgroup is isomorphic to $S_3$. Now let $\mathcal{F}_{\notin} = \{(p, L) : p \in P,\; L \text{ a line of }\PG(2,2),\; p \notin L\}$ be the set of non-incident point--line anti-flags; $|\mathcal{F}_{\notin}| = 7 \times (7 - 3) = 28$. Because $\F_2^3 = \F_2 p \oplus V_L$ ($\dim V_L = 2$), $\GL(3,2)$ acts transitively on $\mathcal{F}_{\notin}$ with stabilizer $\GL(V_L) \cong \GL(2,2) \cong S_3$ of order $168/28 = 6$. Conversely, for any $H \cong S_3$ in $\GL(3,2)$, its unique order-$3$ subgroup $C_3 \triangleleft H$ fixes a unique line--point decomposition $\F_2^3 = V_L \oplus \F_2 p$ ($t^3 - 1 = (t+1)(t^2+t+1)$ over $\F_2$), which normalizer invariance forces $H$ to preserve, so $H = \Stab_{\GL(3,2)}(p, L)$. Transitivity on $\mathcal{F}_{\notin}$ implies that all $28$ subgroups $H \cong S_3$ are $\GL(3,2)$-conjugate (verified exhaustively in Check~\texttt{2.3}).
+\end{proof}
+
+By Proposition~\ref{prop:s3-conj}, any $H \cong S_3$ in $\GL(3,2)$ is $\GL(3,2)$-conjugate over $\Q$ to the coordinate-bit permutation group $S_3$ acting on $P = \{p_3, p_1, p_0\} \sqcup \{p_2, p_4, p_5\} \sqcup \{p_6\}$ ($3 + 3 + 1$, where $p_2, p_4, p_5$ are paired opposite $p_3, p_1, p_0$). Under $S_3$, $V_6 \cong \one^2 \oplus E^2$ where $E$ is the $2$-dimensional standard reflection representation; by Molien/character averaging over cycle types $(1^3, 2\cdot 1, 3)$, $\dim(\Sym^3 V_6)^{S_3} = \frac{1}{6}(1 \cdot 56 + 3 \cdot 8 + 2 \cdot 2) = 14$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-rational}(2)]
+Let $\Tbar = \sum_{m=1}^{10} c_m \ell_m^{\otimes 3}$ ($c_m \in \C^\times$, $\ell_m \in V_6^*(\C) \setminus \{0\}$) be an $S_3$-invariant $10$-term symmetric Waring decomposition whose projective set $\{[\ell_m]\}_{m=1}^{10} \subset \mathbb{P}(V_6^*(\C))$ is $S_3$-stable.
+
+\smallskip\noindent\textbf{Step 1: Linear independence and allowable $S_3$-orbits ($\chi(h)^3 = 1$).}
+Because $R_{\C}(\Tbar) = 10$ is minimal (Theorem~\ref{thm:main-rank}), the $10$ tensors $\{\ell_m^{\otimes 3}\}_{m=1}^{10}$ are linearly independent in $\Sym^3 V_6^*(\C)$ (any linear dependence would eliminate at least one cube and yield $R_{\C}(\Tbar) \le 9 < 10$). Applying $h \in H_m := \Stab_{S_3}([\ell_m])$, where $h \cdot \ell_m = \chi(h) \ell_m$ ($\chi : H_m \to \C^\times$), $S_3$-invariance of $\Tbar$ and linear independence of $\{\ell_k^{\otimes 3}\}$ force $c_m \chi(h)^3 = c_m$, hence $\chi(h)^3 = 1$ for all $h \in H_m$. In particular, for any transposition $\tau \in H_m$, $\chi(\tau)^2 = 1$ and $\chi(\tau)^3 = 1$ force $\chi(\tau) = +1$, ruling out reflection-negated stabilizers ($\tau \cdot \ell = -\ell$). The allowable projective orbit sizes in $\{[\ell_m]\}$ are therefore $\{1, 2, 3, 6\}$:
+\begin{itemize}
+\item \emph{Size $1$} ($H_m = S_3$, $\chi = 1$): $\ell \in (\one^2)^*$;
+\item \emph{Size $2$} ($H_m = A_3 = \langle \sigma\rangle$, $\sigma \cdot \ell = \omega^{\pm 1} \ell$, $\omega = e^{2\pi i/3}$): $\ell$ lies purely in the $\omega^{\pm 1}$-eigenspace of $(E^2)^* \otimes \C$ with \emph{zero} $(\one^2)^*$-component, swapped by reflections into $c(\ell^{\otimes 3} + (\tau\ell)^{\otimes 3}) \in \Sym^3(E^2)^*$;
+\item \emph{Size $3$} ($H_m = \langle \tau\rangle$, $\tau \cdot \ell = +\ell$) and \emph{size $6$} ($H_m = \{1\}$, regular orbit).
+\end{itemize}
+
+\smallskip\noindent\textbf{Step 2: Elimination of $17$ of the $18$ complex orbit partitions.}
+Parameterize a linear form on $\F^7$ restricted to $V_6$ by assigning $\frac{1}{3}S_a + z_i$ on $\{p_3, p_1, p_0\}$ ($\sum z_i = 0$), $\frac{1}{3}S_b + w_i$ on $\{p_2, p_4, p_5\}$ ($\sum w_i = 0$), and $-S_a - S_b$ on $p_6$. Evaluating $P_{\Tbar}$ on the $\tau_{23}$-fixed slice $z = (2X, -X, -X)$, $w = (2Y, -Y, -Y)$ gives
+\begin{equation}\label{eq:s3-slice}
+\begin{split}
+P_{\Tbar}\big|_{\mathrm{fix}} \;=\; &-\frac{8}{9} S_a^3 - \frac{13}{3} S_a^2 S_b - 5 S_a S_b^2 - \frac{2}{3} S_b^3 \\
+&+ S_a(6 X^2 - 48 XY) + S_b(-6 X^2 - 36 XY) + 6(X^3 + 6 X^2 Y + 3 Y^3).
+\end{split}
+\end{equation}
+Crucially, the $\one^2 \otimes (\Sym^2 E^2)^{S_3}$ coupling $S_a \otimes (6 X^2 - 48 XY) + S_b \otimes (-6 X^2 - 36 XY)$ has matrix rank $2$ ($\det \begin{psmallmatrix} 6 & -48 \\ -6 & -36\end{psmallmatrix} = -504 \neq 0$), spanning $\spn_{\C}\{X^2, XY\}$. Enumerating all $18$ nonnegative integer solutions $(n_6, n_3, n_2, n_1)$ to $6n_6 + 3n_3 + 2n_2 + n_1 = 10$:
+\begin{enumerate}
+\item \emph{$13$ partitions with $n_6 + n_3 \le 1$:} Size-$1$ orbits lie in $(\one^2)^*$ and size-$2$ orbits lie in $(E^2)^*$, so neither contributes to $\one^2 \otimes (\Sym^2 E^2)^{S_3}$, while a single size-$3$ or size-$6$ orbit contributes a rank-$\le 1$ tensor $L(S_a, S_b) \otimes Q(X, Y)$. Thus their coupling has rank $\le 1 < 2$, impossible over $\C$.
+\item \emph{$3$ partitions with $(n_6, n_3) = (0, 2)$} ($3+3+2+2$, $3+3+2+1+1$, $3+3+1^4$): Two size-$3$ orbits contribute $\spn_{\C}\{(a_1 X + b_1 Y)^2, (a_2 X + b_2 Y)^2\}$ to $(\Sym^2 E^2)^{S_3}$. Because the target $\spn_{\C}\{X^2, XY\}$ has vanishing $Y^2$-coefficient (it is tangent to the Veronese conic $\nu_2(\mathbb{P}^1)$ at $[1:0:0]$) and the two coupling forms on $(\one^2)^*$ must be linearly independent to achieve rank $2$, both $b_1^2 = 0$ and $b_2^2 = 0$ are forced, whence $b_1 = b_2 = 0$ and the span collapses to $\C \cdot X^2$ of rank $\le 1 < 2$.
+\item \emph{The partition $(n_6, n_3, n_2, n_1) = (1, 1, 0, 1)$ ($6 + 3 + 1 = 10$):} Write the size-$3$ orbit with $(a_3, b_3, g_3, d_3)$ and the regular $6$-orbit with $E$-coordinates $(p_1, p_2; q_1, q_2)$ and $(\one^2)^*$-weights $(g_6, d_6)$. Matching the coupling~\eqref{eq:s3-slice} (divided by $6$) and pure $E^{\otimes 3}$ moments $(1, 2, 0, 3)$ yields $10$ equations $f_0 = \dots = f_9 = 0$ (explicitly verified in Check~\texttt{2.3}), whose first six read in matrix form:
+\[
+\begin{bmatrix}
+a_3^2 & 6(p_1^2 + p_1 p_2 + p_2^2) \\
+a_3 b_3 & 3(2p_1 q_1 + p_1 q_2 + p_2 q_1 + 2p_2 q_2) \\
+b_3^2 & 6(q_1^2 + q_1 q_2 + q_2^2)
+\end{bmatrix}
+\begin{bmatrix} g_3 & d_3 \\ g_6 & d_6 \end{bmatrix}
+\;=\; \begin{bmatrix} 1 & -1 \\ -4 & -3 \\ 0 & 0 \end{bmatrix}.
+\]
+Because $\det \begin{psmallmatrix} 1 & -1 \\ -4 & -3 \end{psmallmatrix} = -7 \neq 0$, the matrix $G = \begin{psmallmatrix} g_3 & d_3 \\ g_6 & d_6 \end{psmallmatrix}$ is invertible over $\C$; multiplying row $3$ by $G^{-1}$ forces $b_3 = 0$ and $R_2 := q_1^2 + q_1 q_2 + q_2^2 = 0$. Substituting $b_3 = 0$ into the $Y^3$-moment equation $b_3^3 - 27 q_1 q_2(q_1 + q_2) = 3$ gives $q_1 q_2(q_1 + q_2) = -\frac{1}{9} \neq 0$, so $q_1 \neq 0$, $q_2 \neq 0$, and $q_1 \neq q_2$ (as $q_1 = q_2$ in $R_2 = 0$ gives $3q_1^2 = 0$). Next, at $b_3 = 0$, the $XY^2$-moment equation $-9(2p_1 q_1 q_2 + p_1 q_2^2 + p_2 q_1^2 + 2p_2 q_1 q_2) = 0$ rewrites as $-9(q_2 - q_1)(p_1 q_1 - p_2 q_2) - 9(p_1 + p_2)R_2 = 0$, forcing $L_{pq} := p_1 q_1 - p_2 q_2 = 0$. Finally, the exact polynomial identity
+\[
+q_1^2\bigl(p_1^2 q_2 + 2p_1 p_2(q_1 + q_2) + p_2^2 q_1\bigr) \;=\; L_{pq}\bigl(p_1 q_1 q_2 + p_2 q_2^2 + 2p_2 q_1(q_1 + q_2)\bigr) + p_2^2(q_1 + q_2) R_2
+\]
+forces $p_1^2 q_2 + 2p_1 p_2(q_1 + q_2) + p_2^2 q_1 = 0$, reducing the $X^2 Y$-moment equation $a_3^2 b_3 - 9(p_1^2 q_2 + 2p_1 p_2(q_1 + q_2) + p_2^2 q_1) - 2 = 0$ to $-2 = 0$, a contradiction over $\C$.
+\end{enumerate}
+
+\smallskip\noindent\textbf{Step 3: Exact companion-matrix solution of $3 + 3 + 3 + 1 = 10$.}
+The sole surviving partition is $(n_6, n_3, n_2, n_1) = (0, 3, 0, 1)$. Because $(E^2)^{S_3} = 0$, restricting $(\Sym^3 V_6^*)^{S_3}$ ($\dim = 14$) to the $\tau_{23}$-fixed slice~\eqref{eq:s3-slice} is a linear isomorphism onto the $4 + 6 + 4 = 14$ coefficients of $(S_a, S_b)^3$, $(S_a, S_b)\otimes(X,Y)^2$, and $(X,Y)^3$ (Check~\texttt{2.4}). By Step~2(2), the three size-$3$ orbits must have pairwise distinct projective ratios $[a_m : b_m] \in \mathbb{P}^1(\C)$ ($m = 1,2,3$), else their squares span at most two rays in $(\Sym^2 E^2)^{S_3}$.
+\begin{itemize}
+\item \emph{Projective boundary ($a_1 = 0$):} Setting $t_m = b_m/a_m$ ($m=2,3$) with $Q(t) = (t-t_2)(t-t_3) = t^2 - s_1 t + s_2$, matching $\sum_{m=2}^3 w_m(1, t_m, t_m^2) = (1, 2, 0)$ ($w_m = a_m^3 \neq 0$) forces $s_2 = 2s_1$. Eliminating $w_2, w_3, b_1^3$ and the $(\one^2)^*$-coefficients via the $2 \times 2$ companion matrix of $Q(t)$ expresses the $1$-orbit residual $R_0(S_a, S_b) = \sum_{k=0}^3 \binom{3}{k} c_{\infty, k}(s_1) S_a^{3-k} S_b^k$, whose third Hessian $2 \times 2$ minor simplifies identically over $\Q(s_1)$ (Check~\texttt{2.4}) to $m_{2,\infty}(s_1) = c_{\infty,1} c_{\infty,3} - c_{\infty,2}^2 \equiv -\frac{49}{16} \neq 0$. Thus $R_0$ is never a single cube on the boundary.
+\item \emph{Affine chart ($a_1, a_2, a_3 \neq 0$):} Absorbing each $3$-orbit's nonzero scalar weight into its linear form, write its $\tau_{23}$-fixed representative on~\eqref{eq:s3-slice} as $\hat{\gamma}_m S_a + \hat{\delta}_m S_b + 2 a_m(X + t_m Y)$ (so the $3$-orbit sum is $(\hat{\gamma}_m S_a + \hat{\delta}_m S_b + 2a_m(X+t_m Y))^3 + 2(\hat{\gamma}_m S_a + \hat{\delta}_m S_b - a_m(X+t_m Y))^3$), and set $w_m = a_m^3 \neq 0$ and $P(t) = \prod_{m=1}^3 (t - t_m) = t^3 - e_1 t^2 + e_2 t - e_3$ ($\det M_{P'} \neq 0$). Matching $6\sum_{m=1}^3 w_m(1, t_m, t_m^2, t_m^3) = 6(1, 2, 0, 3)$ pins $e_3 = 2e_2 + 3$ and Lagrange interpolation gives $w_m = A_w(t_m)/P'(t_m)$ where $A_w(t) = t^2 + (2 - e_1)t + (e_2 - 2e_1)$ has resultant $\det M_{A_w} = 12 e_1 + 16 e_2 + 33 \neq 0$. Similarly, matching the coupling $18\sum_{m=1}^3 (\hat{\gamma}_m S_a + \hat{\delta}_m S_b) a_m^2(X + t_m Y)^2$ to~\eqref{eq:s3-slice} solves via Lagrange interpolation to $a_m^2\hat{\gamma}_m = A_\gamma(t_m)/P'(t_m)$ and $a_m^2\hat{\delta}_m = A_\delta(t_m)/P'(t_m)$ with $A_\gamma(t) = \frac{1}{3}(t^2 - (e_1+4)t + e_2 + 4e_1)$ and $A_\delta(t) = -\frac{1}{3}(t^2 + (3-e_1)t + e_2 - 3e_1)$, whence $\hat{\gamma}_m^{3-k}\hat{\delta}_m^k = A_\gamma(t_m)^{3-k} A_\delta(t_m)^k P'(t_m)^{-1} A_w(t_m)^{-2}$ (as $a_m^6 = w_m^2 = A_w(t_m)^2 P'(t_m)^{-2}$). Evaluating $3\sum_{m=1}^3 \hat{\gamma}_m^{3-k}\hat{\delta}_m^k$ as traces on the $3 \times 3$ companion matrix $C_P$ of $P(t)$ yields $R_0(S_a, S_b) = \sum_{k=0}^3 \binom{3}{k} c_k(e_1, e_2) S_a^{3-k} S_b^k$ with
+\[
+c_k(e_1, e_2) \;=\; r_{0,k} - 3\tr\bigl(A_\gamma(C_P)^{3-k} A_\delta(C_P)^k P'(C_P)^{-1} A_w(C_P)^{-2}\bigr),
+\]
+where $(r_{0,0}, r_{0,1}, r_{0,2}, r_{0,3}) = (-\frac{8}{9}, -\frac{13}{9}, -\frac{5}{3}, -\frac{2}{3})$. Exact bivariate polynomial algebra over $\Q[e_1, e_2]$ (Check~\texttt{2.4}) yields the remarkable factorization of the third Hessian minor:
+\begin{equation}\label{eq:m2-hessian}
+m_2(e_1, e_2) \;=\; c_1 c_3 - c_2^2 \;=\; -\frac{49\,(3e_1 + 4e_2 + 8)^2}{(12e_1 + 16e_2 + 33)^2}.
+\end{equation}
+Thus $R_0$ is a single cube if and only if $3e_1 + 4e_2 + 8 = 0$ (along which $\det M_{A_w} = 4(3e_1 + 4e_2 + 8) + 1 \equiv +1 \neq 0$) and $m_0 = c_0 c_2 - c_1^2 = 0$, $m_1 = c_0 c_3 - c_1 c_2 = 0$. Substituting $e_1 = -\frac{4e_2 + 8}{3}$ and dividing out the nonzero factor $(\det M_{P'})^2$, the greatest common divisor of the numerators of $m_0$ and $m_1$ in $\Q[e_2]$ equals $(e_2 + 2)(2e_2 + 1) = 0$:
+\begin{enumerate}
+\item $(e_1, e_2) = (0, -2) \implies e_3 = -1$, $P(t) = t^3 - 2t + 1 = (t - 1)(t^2 + t - 1)$ with $\Disc(P) = +5 > 0$, splitting over $\Q(\sqrt{5}) \subset \R$ (recovering~\eqref{eq:golden-id});
+\item $(e_1, e_2) = (-2, -\frac{1}{2}) \implies e_3 = 2$, $2P(t) = 2t^3 + 4t^2 - t - 4$, which has zero rational roots in $\{\pm 1, \pm 2, \pm 4, \pm \frac{1}{2}\}$ and negative discriminant $\Disc(P) = -\frac{13}{2} < 0$.
+\end{enumerate}
+\end{itemize}
+In any rational $S_3$-equivariant $10$-term decomposition ($\ell_m \in V_6^*(\Q)$), size-$2$ orbits cannot occur ($x^2 + x + 1 \neq 0$ on $\Q$) and size-$3$ orbits have rational parameters $t_m \in \mathbb{P}^1(\Q)$, so $P(t)$ would split completely over $\Q$. Since neither $P(t)$ splits over $\Q$, $R_{\Q}^{\mathrm{sym}, H}(\Tbar) \ge 11$ for all $H \cong S_3$ in $\GL(3,2)$.
+\end{proof}
+
+\subsection{Complete \texorpdfstring{$179$}{179}-subgroup \texorpdfstring{$\GL(3,2)$}{GL(3,2)} obstruction hierarchy and parametric \texorpdfstring{$11$}{11}-term quadratic loci}
+We now extend the $S_3$ obstruction to the entire subgroup lattice of $\GL(3,2)$ and extract a parametric $11$-term quadratic Waring family along the Hessian-vanishing line $3e_1 + 4e_2 + 8 = 0$ of~\eqref{eq:m2-hessian}.
+
+\begin{theorem}[$\GL(3,2)$ Subgroup Lattice and $108$-Subgroup Obstruction]\label{thm:gl32-obstruction}
+Let $\Tbar \in \Sym^3(\Z^6)$ carry the natural core action of $\Aut(\TFan) = \GL(3,2)$.
+\begin{enumerate}
+\item \emph{(Subgroup lattice and order-$7$ complex obstruction.)} The group $\GL(3,2)$ has exactly $179$ subgroups ($1$ trivial and $178$ nontrivial) partitioned into $15$ conjugacy classes as recorded in Table~\ref{tab:gl32}. For every subgroup $G \le \GL(3,2)$ with $7 \mid |G|$ ($8$ Singer $C_7$, $8$ Frobenius $F_{21} = C_7 \rtimes C_3$, and $\GL(3,2)$---$17$ subgroups), $\dim V_6^G = 0$ and $\gcd(3,7) = 1$ force $C_7 \le G$ to act freely on projective cube lines, giving $7 \mid r$ and hence $R_{\C}^{\mathrm{sym}, G}(\Tbar) \ge 14$.
+\item \emph{(Both Klein-$V_4$ classes and $108$-subgroup rational obstruction.)} Across both conjugacy classes of Klein four-subgroups---the $7$ cap-translation subgroups $V_4^{\mathrm{cap}}$ ($P$-orbits $[1,1,1,4]$) and the $7$ star-elation subgroups $V_4^{\mathrm{star}}$ ($P$-orbits $[1,2,2,2]$)---all $12$ $\{1,2,4\}$-orbit partitions of $r = 10$ have zero rational solutions: $R_{\Q}^{\mathrm{sym}, V_4^{\mathrm{cap}}}(\Tbar) \ge 11$ and $R_{\Q}^{\mathrm{sym}, V_4^{\mathrm{star}}}(\Tbar) \ge 11$. Since each of $D_4\,(21)$, $A_4^{\mathrm{pt}}\,(7)$, $A_4^{\mathrm{cap}}\,(7)$, $S_4^{\mathrm{pt}}\,(7)$, and $S_4^{\mathrm{cap}}\,(7)$ contains a copy of $V_4^{\mathrm{cap}}$ or $V_4^{\mathrm{star}}$, combining with $S_3\,(28)$ and the $17$ subgroups satisfying $7 \mid |G|$ yields
+\[
+R_{\Q}^{\mathrm{sym}, G}(\Tbar) \ge 11 \quad \text{for all } 108 \text{ subgroups } G \notin \{I_1,\, \Z_2,\, C_3,\, C_4\},
+\]
+while on $C_4\,(21)$ every $4 + 4 + 1 + 1 = 10$ symmetric decomposition forces amplitude ratio $a_1^2 = 2 \notin (\Q^\times)^2$ ($a_2^2 = 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $15$-class subgroup lattice of $\GL(3,2)$ ($179$ subgroups total) and rational rank-$10$ status of $R_{\Q}^{\mathrm{sym}, G}(\Tbar)$.}\label{tab:gl32}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Class $G$ & $|G|$ & Count & $P$-orbits & $\dim V_6^G$ & $\dim(\Sym^3 V_6)^G$ & Status of $R_{\Q}^{\mathrm{sym}, G}(\Tbar)$ \\
+\midrule
+$I_1$ & $1$ & $1$ & $[1^7]$ & $6$ & $56$ & Open in $[10, 12]$ \\
+$\Z_2$ & $2$ & $21$ & $[1,1,1,2,2]$ & $4$ & $32$ & Open in $[10, 12]$ ($\le 12$, Thm.~\ref{thm:rat-12}) \\
+$C_3$ & $3$ & $28$ & $[1,3,3]$ & $2$ & $20$ & Open in $[10, 12]$ ($10$ over $\Q(\sqrt{5})$) \\
+$C_4$ & $4$ & $21$ & $[1,2,4]$ & $2$ & $16$ & $4+4+1+1$ obstructed ($a_1^2 = 2$) \\
+$V_4^{\mathrm{cap}}$ & $4$ & $7$ & $[1,1,1,4]$ & $3$ & $20$ & $\ge 11$ over $\Q$ ($10$ over $\Q(\sqrt{2})$) \\
+$V_4^{\mathrm{star}}$ & $4$ & $7$ & $[1,2,2,2]$ & $3$ & $20$ & $\ge 11$ over $\Q$ ($10$ over $\Q(\sqrt{2})$) \\
+$S_3$ & $6$ & $28$ & $[1,3,3]$ & $2$ & $14$ & $\ge 11$ over $\Q$ ($10$ over $\Q(\sqrt{5})$) \\
+$C_7$ & $7$ & $8$ & $[7]$ & $0$ & $8$ & $\ge 14$ over $\C$ \\
+$D_4$ & $8$ & $21$ & $[1,2,4]$ & $2$ & $12$ & $\ge 11$ over $\Q$ ($10$ over $\Q(\sqrt{2})$) \\
+$A_4^{\mathrm{pt}}, A_4^{\mathrm{cap}}$ & $12$ & $7 + 7$ & $[1,6], [3,4]$ & $1$ & $8$ & $\ge 11$ over $\Q$ (contain $V_4, C_3$) \\
+$F_{21}$ & $21$ & $8$ & $[7]$ & $0$ & $4$ & $\ge 14$ over $\C$ (contains $C_7$) \\
+$S_4^{\mathrm{pt}}, S_4^{\mathrm{cap}}$ & $24$ & $7 + 7$ & $[1,6], [3,4]$ & $1$ & $6$ & $\ge 11$ over $\Q$ (contain $D_4, S_3$) \\
+$\GL(3,2)$ & $168$ & $1$ & $[7]$ & $0$ & $2$ & $\ge 14$ over $\C$ ($= 14$ Walsh--diag) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{proof}
+(1) Exhaustive subgroup closure in $\GL(3,2)$ (\texttt{verify\_paper1.py}, Check~\texttt{2.5}) certifies all $179$ subgroups, Molien--Reynolds dimensions, and subgroup inclusions. If $g \in G$ has order $7$ and $(g\cdot\ell)^{\otimes 3} = \ell^{\otimes 3}$ for $\ell \in V_6^*(\C)\setminus\{0\}$, then $g\cdot\ell = \zeta\ell$ with $\zeta^3 = \zeta^7 = 1 \implies \zeta = 1$, contradicting $\dim V_6^{C_7} = 0$; hence $7 \mid r$ and $r \ge R_{\C}(\Tbar) = 10 \implies r \ge 14$.
+
+(2) In any minimal $10$-cube $V_4$-invariant decomposition, linear independence of $\{\ell_m^{\otimes 3}\}$ forbids $h\cdot\ell_m = -\ell_m$ ($h \in V_4\setminus\{1\}$), so stabilizers act trivially and orbits have sizes $\{1, 2, 4\}$ ($12$ solutions $(n_4, n_2, n_1)$ to $4n_4 + 2n_2 + n_1 = 10$). On $V_4^{\mathrm{cap}}$~\eqref{eq:p-tbar-v4} and analogously on $V_4^{\mathrm{star}}$ (where $343\, P_{\Tbar} = P_{\mathrm{star}}(S_1, S_2, S_3) + \sum_{c=1}^3 L_c(S) W_c^2 + \kappa X_1 Y_1 Z_3$ with $\kappa \neq 0$ and $\rk[L_1, L_2, L_3] = 3$):
+\begin{itemize}
+\item The $6$ partitions with $n_4 = 0$ have zero $Z_2 Z_3 Z_6$ (resp.\ $X_1 Y_1 Z_3$) coefficient, and the $3$ partitions with $n_4 \ge 1, n_4 + n_2 \le 2$, namely $(1,0,6)$, $(1,1,4)$, and $(2,0,2)$, span a coupling subspace of dimension $\le 2 < 3 = \rk[L_1, L_2, L_3]$.
+\item On $(2, 1, 0)$ ($4 + 4 + 2 = 10$), placing the single $C_2$-pair in $Z_6$ (resp.\ $Z_3$) forces the two regular-orbit invariant forms into $\spn\{A_2, A_3\}$ (resp.\ $\spn\{S_1, S_2\}$), so matching the $A_6^3$ and $A_6 Z_6^2$ coefficients ($-48$ and $756$ on $189 P_{\Tbar}$; $294$ and $8232$ on $343 P_{\Tbar}$, Check~\texttt{2.5}) forces $w_{p,6}^2 = \frac{2 \cdot 126^3}{-48} = -83{,}349 < 0$ on $V_4^{\mathrm{cap}}$ and $w_{p,3}^2 = \frac{2 \cdot 1372^3}{294} = \frac{52{,}706{,}752}{3} = \frac{2^6 \cdot 7^7}{3} \notin (\Q^\times)^2$ on $V_4^{\mathrm{star}}$ (and full elimination gives $[1]$ over $\C$).
+\item On $(1, 3, 0)$ ($4 + 2 + 2 + 2 = 10$), $P_{\mathrm{cap}}(A) - 4w_1 L_1^3 = \sum_{i \in \{2,3,6\}} K_i(A)^3 / (108 w_{p,i}^2)$ with $K_i = 756 A_i - 12 w_1 b_i^2 L_1$; requiring $\partial_{A_j}(P_{\mathrm{cap}} - 4w_1 L_1^3) \in \spn\{K_2^2, K_3^2, K_6^2\}$ eliminates to $[1]$ over $\C$ on both $V_4^{\mathrm{cap}}$ and $V_4^{\mathrm{star}}$.
+\item On $(1, 2, 2)$ ($4 + 2 + 2 + 1 + 1 = 10$), absorbing $756 A_6 Z_6^2$ with zero $Z_6$-pair pins $12w_1 b_6^2 L_1 = 756 A_6$; vanishing of all $3 \times 3$ minors of the $3 \times 6$ middle catalecticant of the residual ternary cubic factors over $\Q$ onto $(b_2^2 - 1)(b_2^4 + 14 b_2^2 + 1) = 0$ ($b_6 = 1$), where $b_2^2 = b_3^2 = 1$ forces $s_2^2 = 8 \notin (\Q^\times)^2$ on $V_4^{\mathrm{cap}}$ and $r_1^2 = 2 \notin (\Q^\times)^2$ on $V_4^{\mathrm{star}}$ (recovering Theorem~\ref{thm:silver-waring} over $\Q(\sqrt{2})$), while $b_2^4 + 14b_2^2 + 1 = 0$ has $\Disc = 192 \notin (\Q^\times)^2$ and negative roots $-7 \pm 4\sqrt{3} < 0$.
+\end{itemize}
+Finally, on $C_4$ ($4+4+1+1=10$), matching linear-times-quadratic cross-terms between invariant forms $(S_1, S_2)$, $(-1)$-eigenforms $(D_1, D_2)$, and $(\pm i)$-eigenforms $(U_1, U_2)$ yields the $2 \times 2$ linear system $72 a_1^2 - 96 a_2^2 = 48$, $48 a_1^2 - 36 a_2^2 = 60$ ($\det = 2{,}016 \neq 0$, Check~\texttt{2.5}), uniquely forcing $a_1^2 = 2 \notin (\Q^\times)^2$ and $a_2^2 = 1$.
+\end{proof}
+
+\begin{theorem}[Parametric $11$-Term Family and $2$-Adic Obstruction]\label{thm:quad-11}
+The $11$-term equivariant Waring landscape of $\Tbar$ satisfies the following properties.
+\begin{enumerate}
+\item Along the rational line $3e_1 + 4e_2 + 8 = 0$ ($e_3 = 2e_2 + 3$, $\det M_{A_w} \equiv +1$), imposing one rational root $t_1 \in \Q$ ($4t_1^2 + 3t_1 - 6 \neq 0$) of $P(t) = t^3 - e_1 t^2 + e_2 t - (2e_2 + 3)$ factors $P(t) = (t - t_1)Q_{t_1}(t)$ with parameter and discriminant
+\[
+e_2(t_1) = -\frac{3t_1^3 + 8t_1^2 - 9}{4t_1^2 + 3t_1 - 6}, \qquad D(t_1) = 105\,t_1^4 + 148\,t_1^3 - 260\,t_1^2 - 220\,t_1 + 232.
+\]
+Because $m_2(e_1, e_2) = c_1 c_3 - c_2^2 \equiv 0$ on $3e_1 + 4e_2 + 8 = 0$ by~\eqref{eq:m2-hessian}, whenever $c_1 c_2 \neq 0$ we have $c_3 = c_2^2 / c_1 = c_1 \rho^2$ ($\rho := c_2 / c_1 \in \Q^\times$), so the residual binary cubic splits over $\Q$ into two cubes:
+\[
+R_0(S_a, S_b) \;=\; \Bigl(c_0 - \frac{c_1}{\rho}\Bigr) S_a^3 + \frac{c_1}{\rho}(S_a + \rho S_b)^3.
+\]
+Combining the $3$ rational cubes from $t_1$, the $6$ $\Q(\sqrt{D(t_1)})$-conjugate cubes from $Q_{t_1}$, and the $2$ rational cubes of $R_0$ yields an explicit $11$-term symmetric Waring family proving $R_{\Q(\sqrt{D(t_1)})}(\Tbar) \le 11$ (certified at $t_1 \in \{\frac{6}{7}, -\frac{5}{3}, -\frac{2}{3}, 0, 2, -1\}$, giving $D_{\mathrm{sf}} \in \{7, 13, 15, 58, 101, 149\}$). Meanwhile, $Y^2 = 105 p^4 + 148 p^3 q - 260 p^2 q^2 - 220 p q^3 + 232 q^4$ is locally soluble over $\R$ and modulo $p^k$ for all $11$ primes $p \le 31$, yet has zero $\Q$-points across all $4{,}407$ coprime pairs in $|p| \le 60, 1 \le q \le 60$.
+\item On the $Z_2 \leftrightarrow Z_3$-symmetric $V_4^{\mathrm{cap}}$ $(4 + 2 + 2 + 2 + 1 = 11)$ locus ($b_2^2 = b_3^2 = x \in \Q^\times, b_6 = 1$, $w_{p,2} = w_{p,3} = 63 p / q$ with $\gcd(p, q) = 1$), the single-cube condition on $(A_2 + A_3, A_6)$ has normalized quadratic-$x$ discriminant
+\[
+\Disc_R(p/q) \;=\; \frac{8\,(p^2 - 18 q^2)^2\,\bigl(71 p^8 - 1692 p^6 q^2 + 15552 p^4 q^4 - 58320 p^2 q^6 + 104976 q^8\bigr)}{q^{12}},
+\]
+whose $2$-adic valuation satisfies $v_2(\Disc_R(p/q)) \equiv 3 \pmod{12}$ for $2 \nmid p$ and $v_2(\Disc_R(p/q)) = 3 + 2 + 4 = 9 \equiv 9 \pmod{12}$ for $2 \mid p$ ($2 \nmid q$). Since $v_2(\Disc_R(p/q))$ is always odd and $\Disc_R(p/q) \neq 0$, zero $\Q_2$-rational (hence zero $\Q$-rational) solutions exist on this locus.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Verified by exact symbolic discriminant identity ($\Disc_x(f_4) = 21^8 q^{12}\Disc_R(p/q)$), $2$-adic parity analysis, and entrywise evaluation across all $6 \times 216 = 1{,}296$ entries in $\Q(\sqrt{D_{\mathrm{sf}}})$ (\texttt{verify\_paper1.py}, Check~\texttt{2.6}).
+\end{proof}
+
+\subsection{Smoothness of \texorpdfstring{$X_{\mathrm{Fan}}$}{X\_Fan} and the \texorpdfstring{$4$}{4}-dimensional variety \texorpdfstring{$\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$}{VSP(X\_Fan, 10)}}
+
+In the core coordinates $y = (y_0, \dots, y_5)$ induced by $x = M^T(0, y) \in V_6^*(\C)$ ($\sum_{i=0}^6 x_i = 0$), the core cubic form reads $P_{\Tbar}(y) = \sum_{a,b,c=0}^5 \Tbar[a,b,c]\, y_a y_b y_c \in \Z[y_0,\dots,y_5]_3$, and any symmetric Waring decomposition $\Tbar = \sum_{m=1}^{10} w_m v_m^{\otimes 3}$ writes $P_{\Tbar}(y) = \sum_{m=1}^{10} w_m (v_m \cdot y)^3$. Following Iliev and Ranestad~\cite{IR01}, let $X_{\mathrm{Fan}} := \{[y] \in \mathbb{P}^5_{\C} : P_{\Tbar}(y) = 0\}$ be the projective Fano cubic fourfold and let $\mathrm{VSP}(X_{\mathrm{Fan}}, 10) \subseteq \mathrm{Hilb}_{10}((\mathbb{P}^5_{\C})^*)$ denote the variety of sums of powers parameterizing unordered $10$-tuples of polar linear forms $\{[v_1], \dots, [v_{10}]\}$ spanning a $10$-space containing $P_{\Tbar}$ (for a general cubic fourfold $X \subset \mathbb{P}^5_{\C}$, Iliev and Ranestad~\cite{IR01} proved that $\mathrm{VSP}(X, 10)$ is a smooth $4$-dimensional hyperk\"ahler manifold). Because $X_{\mathrm{Fan}}$ carries the large automorphism group $\GL(3,2)$ of order $168$, smoothness of $X_{\mathrm{Fan}}$ and local smoothness of $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$ cannot be inferred from genericity alone; we certify both directly.
+
+\begin{proposition}[Smoothness of $X_{\mathrm{Fan}}$ and Smooth $4$-Dimensional $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$]\label{prop:vsp-smooth}
+\leavevmode
+\begin{enumerate}
+\item The projective cubic fourfold $X_{\mathrm{Fan}} = \{P_{\Tbar}(y) = 0\} \subset \mathbb{P}^5_{\C}$ is smooth over $\C$: the six partial quadrics $\frac{1}{3}\partial_{y_d} P_{\Tbar} \in \Z[y_0,\dots,y_5]_2$ ($0 \le d \le 5$) generate a degree-$7$ Macaulay matrix $M_7(\nabla P_{\Tbar})$ of size $1512 \times 792$ having exact full rank $792 = \binom{6+7-1}{7}$ modulo $1009$ (hence over $\Q$ and $\C$).
+\item Both the $C_3$-equivariant $\Q(\sqrt{5})$ golden-ratio decomposition~\eqref{eq:golden-id} and the $D_4$-equivariant $\Q(\sqrt{2})$ silver-ratio decomposition of Theorem~\ref{thm:silver-waring} are $\operatorname{Gal}(\Qbar/\Q)$-invariant as unordered $10$-tuples of weighted cubes and therefore define $\Q$-rational points $[Z_{\mathrm{gold}}], [Z_{\mathrm{silv}}] \in \mathrm{VSP}(X_{\mathrm{Fan}}, 10)(\Q)$. At both $[Z_{\mathrm{gold}}]$ and $[Z_{\mathrm{silv}}]$, the $10$ projective forms $[v_m]$ are pairwise distinct, $\{v_m^{\otimes 3}\}_{m=1}^{10}$ has rank $10$ in $\Sym^3(\C^6)$, and the $60 \times 56$ Waring differential $d\Phi_{10} : (\C^6)^{10} \to \Sym^3(\C^6)$ has exact full rank $56 = \binom{8}{3}$, certifying that $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$ is smooth of exact dimension $60 - 56 = 4$ at both $\Q$-points.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Since $\operatorname{char}(\C) = 0 \neq 3$, Euler's identity $3 P_{\Tbar}(y) = \sum_{d=0}^5 y_d \partial_{y_d} P_{\Tbar}(y)$ implies that $X_{\mathrm{Fan}}$ is smooth if and only if $V_{\C}(\partial_{y_0} P_{\Tbar}, \dots, \partial_{y_5} P_{\Tbar}) = \{0\}$. Multiplying each integer quadric $h_d := \frac{1}{3}\partial_{y_d} P_{\Tbar}$ by all $\binom{6+5-1}{5} = 252$ degree-$5$ monomials gives $M_7(\nabla P_{\Tbar}) \in \Z^{1512 \times 792}$. Exact elimination modulo $p = 1009$ (\texttt{verify\_paper1.py}, Check~\texttt{2.8}) yields $\rk_{\F_{1009}} M_7(\nabla P_{\Tbar}) = 792 = \dim \Q[y]_7$, whence $\rk_{\Q} M_7(\nabla P_{\Tbar}) = 792$, so $y_d^7 \in (h_0,\dots,h_5)\Q[y]$ for every $0 \le d \le 5$ and $V_{\C}(\nabla P_{\Tbar}) = \{0\}$ by Hilbert's Nullstellensatz.
+
+(2) Under $\sqrt{5} \mapsto -\sqrt{5}$ (resp.\ $\sqrt{2} \mapsto -\sqrt{2}$), the irrational pairs $(\tau v_+, \tau v_-)$ in~\eqref{eq:golden-id} (resp.\ $(v_5, v_6)$, $(v_7, v_8)$, $(v_9, v_{10})$ in Theorem~\ref{thm:silver-waring}) swap together with their weights, fixing the $10$-element scheme over $\Q$. Over $\C$, writing $u_m = w_m^{1/3} v_m \in \C^6 \setminus \{0\}$ ($w_m \neq 0$) gives $\Phi_{10}(u_1,\dots,u_{10}) := \sum_{m=1}^{10} u_m^{\otimes 3} = \Tbar$, whose differential $d\Phi_{10}(\dot{u}_1,\dots,\dot{u}_{10}) = 3\sum_{m=1}^{10} u_m^{\otimes 2} \odot \dot{u}_m$ has image $\sum_{m=1}^{10} v_m^{\otimes 2} \odot \C^6 \subseteq \Sym^3(\C^6)$ depending only on the lines $\C v_m$. Because $1009$ is coprime to $2 \cdot 3 \cdot 5 \cdot 7$ and splits in both $\Q(\sqrt{5})$ ($244^2 \equiv 5 \pmod{1009}$) and $\Q(\sqrt{2})$ ($439^2 \equiv 2 \pmod{1009}$), reducing modulo the corresponding prime ideals above $1009$ (Check~\texttt{2.8}) certifies $10$ distinct points in $\mathbb{P}^5(\F_{1009})$, cube rank $10$, and $60 \times 56$ Jacobian rank $56/56$ at both points. Hence $d\Phi_{10}$ is surjective over $\C$, so $\Phi_{10}^{-1}(\Tbar) \subset (\C^6 \setminus \{0\})^{10}$ is smooth of dimension $60 - 56 = 4$; since $[v_1],\dots,[v_{10}]$ are distinct and $\{v_m^{\otimes 3}\}$ are linearly independent, $\Phi_{10}^{-1}(\Tbar) \to \mathrm{VSP}(X_{\mathrm{Fan}}, 10)$ is locally an \'etale $(\mu_3)^{10} \rtimes S_{10}$-quotient, proving smoothness and local dimension $4$ of $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$ at $[Z_{\mathrm{gold}}]$ and $[Z_{\mathrm{silv}}]$.
+\end{proof}
+
+\subsection{Characteristic-\texorpdfstring{$2$}{2} symmetric, \texorpdfstring{$\F_8$}{F\_8} Singer--Fourier, and \texorpdfstring{$\Fbar_2$}{Fbar\_2} Koszul bounds, and the \texorpdfstring{$\F_p$}{F\_p} spectrum}
+
+\begin{theorem}[Characteristic-$2$ Ranks, $\F_8$ Singer--Fourier Bounds, $\Fbar_2$ Koszul Ceiling, and $\F_p$ Spectrum]\label{thm:fp-spectrum}
+For $\TFan$ and $\Tbar$ in characteristic $2$ and modulo primes $p$, the following exact ranks and bounds hold.
+\begin{enumerate}
+\item \emph{(Exact $\F_2$ symmetric ranks and $\F_4$ Frobenius collapse.)} Over $\F_2$, the $63$ nonzero cubes $\{v^{\otimes 3} : v \in \F_2^6 \setminus \{0\}\}$ span a $41$-dimensional subspace ($\binom{6}{1}+\binom{6}{2}+\binom{6}{3} = 41$, nullity $22$). Exhausting all $2^{22} = 4{,}194{,}304$ affine binary decompositions of $\Tbar \bmod 2$ yields zero solutions of weight $\le 12$, exactly $7$ minimal solutions of weight $13$ forming a single transitive $\GL(3,2)$-orbit (stabilizer $S_4$ of order $24$) none of which lifts to $r = 13$ on $\TFan \bmod 2$, and a unique $\GL(3,2)$-invariant weight-$14$ core solution (attained at $14$ on $\TFan \bmod 2$). Conversely, reducing~\eqref{eq:golden-id} modulo $2$ via $\varphi \mapsto \omega \in \F_4$, where $\omega^2 + \omega + 1 = 0$ and $35 \equiv 1 \pmod 2$, decomposes $\Tbar$ as a sum of $10$ cubes over $\F_4$:
+\[
+R_{\F_2}^{\mathrm{sym}}(\Tbar) = 13, \qquad R_{\F_2}^{\mathrm{sym}}(\TFan) = 14, \qquad 9 \le R_{\Fbar_2}(\Tbar) \le R_{\F_4}(\Tbar) \le R_{\F_4}^{\mathrm{sym}}(\Tbar) \le 10.
+\]
+\item \emph{(Characteristic-$2$ Singer--Fourier $\F_8$ bounds and generic $\Fbar_2$ skew-Koszul ceiling.)} Identify $P \leftrightarrow \F_8^\times = \langle t\rangle$ where $\F_8 = \F_2[t]/(t^3 + t + 1)$ ($\F_4 \not\subset \F_8$, $\zeta := t$ a primitive $7$th root of unity). Under the invertible $\Z_7$-Fourier transform $F = (\zeta^{ia})_{i,a \in \Z_7} \in \GL_7(\F_8)$ ($F^{-1} = (\zeta^{-ia})$ as $7 = 1$ in $\F_8$, sending $e_{t^a} \mapsto \sum_{i \in \Z_7} \zeta^{ia} f_i$), $(F^{\otimes 3}\TFan)$ has exactly $25$ nonzero entries, all equal to $1$, vanishing on the $6$ permutations of the quadratic non-residues $(3, 5, 6) \bmod 7$:
+\begin{equation}\label{eq:f8-singer}
+\TFan \;\cong_{\F_8}\; f_0^{\otimes 3} + \sum_{x \in \Z_7} h_x^{\otimes 3} + N_6, \qquad h_x = (\zeta^{xi})_{i=1,\dots,6},
+\end{equation}
+where $N_6 = \sum_{\sigma \in S_3} f_{\sigma(3)} \otimes f_{\sigma(5)} \otimes f_{\sigma(6)}$ satisfies $R_{\Fbar_2}(N_6) = R_{\F_2}(N_6) = 5 > 4 = R_{\C}(N_6)$. Since $\F_2 \subset \F_8$ and $f_0 = \one_P$, projecting to $V_6$ yields
+\[
+9 \le R_{\F_8}(\Tbar) \le 7 + 5 = 12, \qquad 10 \le R_{\F_8}(\TFan) \le 1 + 7 + 5 = 13.
+\]
+Furthermore, over $\F_{2^{16}} \subset \Fbar_2$, generic $a'$-slice skew-Koszul flattenings $\Phi_k^{U'}(\Tbar)$ across $(a', k) \in \{(5,2), (6,2), (6,3), (4,1), (5,1)\}$ have exact ranks $(54, 84, 84, 23, 29)$ and rank-$1$ block divisors $\binom{a'-1}{k} = (6, 10, 10, 3, 4)$, yielding ceilings $(9, 9, 9, 8, 8) \le 9$ on $\Tbar$ (and ranks $(60, 94, 94, 188)$ at $(a', k) \in \{(5,2), (6,2), (6,3), (7,3)\}$, all capping at $10$ on $\TFan$).
+\item \emph{(Three-mechanism exact rank-$10$ law over $\F_p$.)} Because $\rk_{\F_p}\Phi_2^{A'_5}(\Tbar) = 55$ for all primes $p \notin \{2, 7\}$, exact equality $R_{\F_p}(\Tbar) = R_{\F_p}^{\mathrm{sym}}(\Tbar) = 10$ ($R_{\F_p}(\TFan) = 11$) holds whenever any of the following holds:
+\begin{enumerate}
+\item[(I)] $p \notin \{2, 5, 7\}$ and $(\frac{5}{p}) = +1$ ($S_3$ golden-ratio splitting, e.g.\ $p = 11$);
+\item[(II)] $p \notin \{2, 3, 7\}$ and $(\frac{2}{p}) = +1$ ($D_4$ silver-ratio splitting, e.g.\ $p = 17, 23$ where $(\frac{5}{p}) = -1$);
+\item[(III)] $p \notin \{2, 3, 7, 13\}$ and $2t^3 + 4t^2 - t - 4 \equiv 0 \pmod p$ splits into three roots in $\F_p$ (degree-$6$ $S_3$-locus splitting, attaining exact rank $10$ at doubly-inert $p = 107$ with roots $\{29, 30, 46\}$ where $(\frac{5}{107}) = (\frac{2}{107}) = -1$; Chebotarev density $\frac{3}{4} + \frac{1}{24} = \frac{19}{24}$).
+\end{enumerate}
+Across all $28$ primes $p \le 107$, $18$ primes satisfy $R_{\F_p}(\Tbar) = 10$, all $7$ remaining primes $p \ge 5, p \neq 7$ ($p \in \{5, 13, 37, 43, 53, 67, 83\}$) satisfy $R_{\F_p}(\Tbar) \in \{10, 11\}$, $R_{\F_3}(\Tbar) \in [10, 13]$, and at non-semisimple $p = 7$ ($\det M \equiv 0 \pmod 7$), $\rk_{\F_7}\Phi_2^{C_5}(\TFan) = 61$ pins $R_{\F_7}(\TFan) \in [11, 15]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) In $\F_2$, $v_i^2 = v_i$ collapses $\Sym^3(\F_2^6)$ modulo Frobenius relations to squarefree monomials of degrees $1, 2, 3$ ($6 + 15 + 20 = 41$), and lifting a weight-$13$ core solution $v_m^{(7)} = (a_m, v_m \oplus a_m \one_6)$ imposes $1 + 6 + 21 = 28$ $\F_2$-linear equations in $a \in \F_2^{13}$.
+
+(2) Writing $t^a \circ t^b = t^a + t^b$ for $a \neq b$ in $\F_8^\times$ ($1 + t^d = t^{Z(d)}$ for $1 \le d \le 6$) and expanding $(F^{\otimes 3}\TFan)_{i,j,k}$ over $a \in \Z_7$ gives $c_{ijk} = [i+j+k \equiv 0 \bmod 7](1 + \sum_{u \in \F_8 \setminus \{0,1\}} u^j (1+u)^k)$ in $\F_8$ (in characteristic $0$ over $\Q(\zeta_7)$, the corresponding Jacobi-sum weights $7(1 + J(\chi_j, \chi_k))$ are all nonzero on the $30$ triples with $i,j,k \neq 0$, giving $31$ atoms). Over $\F_8$, $c_{0,0,0} = 1 + 6 = 1$, and if exactly one index is $0$ (say $k = 0, j \neq 0$), $1 + \sum_{u \notin \{0,1\}} u^j = \sum_{u \in \F_8^\times} u^j = 0$. For $1 \le i, j, k \le 6$ with $i + j + k \equiv 0 \pmod 7$, $u = 0$ and $u = 1$ contribute $0$, so $\sum_{u \in \F_8} u^j(1+u)^k = \sum_{m=0}^k \binom{k}{m}\sum_{u \in \F_8} u^{j+m} = \binom{k}{7-j} \bmod 2$ (as $1 \le j+m \le 12$ is divisible by $7$ iff $m = 7-j$). When $i + j + k = 7$, $7 - j = i + k > k$ so $\binom{k}{7-j} = 0$ and $c_{ijk} = 1$. When $i + j + k = 14$, setting $i' = 7-i, j' = 7-j, k' = 7-k \in \{1,\dots,6\}$ gives $i' + j' + k' = 7 = (111)_2$; by Lucas's theorem, $\binom{k}{j'} = \binom{i'+j'}{j'} \equiv 1 \pmod 2$ iff $i'$ and $j'$ have disjoint binary supports, which since $i', j', k' \ge 1$ holds iff $\{i', j', k'\} = \{1, 2, 4\}$, i.e.\ $\{i, j, k\} = \{3, 5, 6\}$, where $c_{ijk} = 1 + 1 = 0$. Since $\sum_{x \in \Z_7} h_x^{\otimes 3} = \sum_{i,j,k \in \{1,\dots,6\}, 7 \mid i+j+k} f_i \otimes f_j \otimes f_k$, adding $N_6$ in characteristic $2$ cancels the $6$ permutations of $(3,5,6)$, proving~\eqref{eq:f8-singer}.
+
+To prove $R_{\Fbar_2}(N_6) = R_{\F_2}(N_6) = 5$ (whereas $\frac{1}{4}\sum_{\epsilon_1,\epsilon_2 \in \{\pm 1\}} \epsilon_1\epsilon_2(e_3 + \epsilon_1 e_5 + \epsilon_2 e_6)^{\otimes 3}$ gives $R_{\C}(N_6) = 4$), observe first that over $\F_2$ (indexing $\{f_3, f_5, f_6\}$ as $\{e_0, e_1, e_2\}$),
+\begin{align*}
+N_6 &= e_2 \otimes e_1 \otimes (e_1 + e_2) + e_0 \otimes (e_0 + e_1 + e_2) \otimes (e_0 + e_1) + (e_0 + e_1 + e_2) \otimes e_0 \otimes (e_0 + e_2) \\
+&\quad + (e_0 + e_2) \otimes (e_0 + e_1) \otimes (e_0 + e_1 + e_2) + (e_0 + e_1) \otimes (e_0 + e_2) \otimes e_0,
+\end{align*}
+giving $R_{\F_2}(N_6) \le 5$. Conversely, suppose $R_{\Fbar_2}(N_6) \le 4$. Every nonzero slice $M(x,y,z) = \begin{psmallmatrix}0&z&y\\z&0&x\\y&x&0\end{psmallmatrix}$ in the $3$-dimensional slice space $\mathcal{M} \subset M_3(\Fbar_2)$ has principal $2 \times 2$ minors $z^2, y^2, x^2$ and hence rank $2$. Thus $\mathcal{M}$ contains no rank-$1$ matrices, so any rank-$\le 4$ decomposition embeds $\mathcal{M}$ into $\mathcal{M} \oplus \Fbar_2(p q^T)$ ($p, q \in \Fbar_2^3 \setminus \{0\}$) spanned by four rank-$1$ matrices $M(x_m, y_m, z_m) + p q^T$ whose points $(x_m, y_m, z_m)$ affinely span $\Fbar_2^3$. Vanishing of all $2 \times 2$ minors of $M(x,y,z) + p q^T$ over $\Fbar_2$ fails in both cases:
+\begin{itemize}
+\item If $p_i q_i \neq 0$ for some $i$ (say $i = 0$, rescaled to $p_0 = q_0 = 1$), adding the $(0,1;0,2)$ and $(0,2;0,1)$ minors cancels $x + yz$ and yields $(p_2 + q_2)z + (p_1 + q_1)y = 0$, confining $(x,y,z)$ to a plane when $(p_1+q_1, p_2+q_2) \neq (0,0)$; when $q = p$, the principal $(0,1;0,1)$ and $(0,2;0,2)$ minors give $z^2 = y^2 = 0$ and $(0,1;0,2)$ gives $x = 0$, leaving only $(0,0,0)$.
+\item If $p_i q_i = 0$ for all $i$, disjoint nonempty supports give up to $S_3$ and transpose $p = (1,0,0)$ and $q = (0, q_1, q_2) \neq 0$; then $(1,2;1,2)$ gives $x^2 = 0$, and $z(z+q_1) = z(y+q_2) = y(z+q_1) = y(y+q_2) = 0$ leaves at most one nonzero point $(0, q_2, q_1)$.
+\end{itemize}
+Hence $R_{\Fbar_2}(N_6) = 5$. Complete $2^{22}$ enumeration, $\F_8$ entrywise contraction ($216/216$ on $\Tbar$ at $r=12$ and $343/343$ on $\TFan$ at $r=13$), exhaustive $\F_2$ rank-$4$ refutation on $N_6$, generic $\F_{2^{16}}$ skew-Koszul ranks (whereas for a rank-$1$ subspace $U'$, any $r$-term border decomposition over $\Fbar_2$ has Koszul rank $\le r\binom{a'-1}{k}$, and generic $U'$ maximizes $\rk \Phi_k^{U'}$ by Zariski openness), and $28$-prime verification are certified in Check~\texttt{2.7} of \texttt{verify\_paper1.py}, completing the proof of Theorem~\ref{thm:main-rational}.
+\end{proof}
+
+% ===========================================================================
+\section{Free Subrank \texorpdfstring{$Q = 5$}{Q = 5}, Multi-Copy Real Supermultiplicativity, and Binomial Value Lift}\label{sec:subrank}
+% ===========================================================================
+
+\subsection{Combinatorial subrank and the \texorpdfstring{$N=2$}{N=2} clean-family ceiling \texorpdfstring{$T^*(2) = 27$}{T*(2) = 27}}
+To benchmark our algebraic subrank constructions, we record the exact combinatorial ceilings for coordinate matchings and clean matrix-block families in $\TFan$ and $\TFan^{\otimes N}$. Recall that a \emph{combinatorial clean family} $\{\langle E_k, H_k, L_k\rangle\}$ in $\TFan^{\otimes N}$ consists of pairwise coordinate-disjoint index blocks inside $X \times Y \times Z \subseteq (P^N)^3$ such that the support of $\TFan^{\otimes N}|_{X \times Y \times Z}$ equals the disjoint union of the matrix-multiplication block supports; its $\tau = \frac{2}{3}$ content sum is $S = \sum_k (E_k H_k L_k)^{2/3}$.
+
+\begin{proposition}[Combinatorial Caps, Non-Attainment of $7^N$, and $T^*(2) = 27$]\label{prop:comb-ceilings}
+\begin{enumerate}
+\item In $\PG(2,2)$, there are exactly $7$ caps of size $4$ (the complements $P \setminus L$ of the $7$ Fano lines), and every $5$-point subset contains exactly $2$ lines. Moreover, $\Qcoord(\TFan) = 4$.
+\item For every $N \ge 1$, every combinatorial clean family in $\TFan^{\otimes N}$ satisfies $S < 7^N$.
+\item At $N = 2$ ($7^2 = 49$), every combinatorial clean family satisfies $S \le T^*(2) = 27$, and every coordinate diagonal matching satisfies $\Qcoord(\TFan^{\otimes 2}) \in [16, 25]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Any two lines in $\PG(2,2)$ meet in $1$ point, so $C = P \setminus L$ ($|C| = 4$) contains no line, whereas for any $2$-subset $\{p, q\}$, $3 + 3 - 1 = 5$ lines meet $\{p, q\}$, leaving $7 - 5 = 2$ lines inside $P \setminus \{p, q\}$. On a $4$-cap $C$, $x \circ x = x \in C$ while for $x \neq y \in C$, $x \circ y = x \oplus y \in L = P \setminus C$, certifying $\TFan|_{C^3} = \Delta_4$. Exhaustive inspection over all $\binom{7}{5}^3$ coordinate $5$-boxes (\texttt{verify\_paper1.py}, Check~\texttt{3.1}) confirms that no $5 \times 5 \times 5$ coordinate subtensor is a permutation matching, so $\Qcoord(\TFan) = 4$.
+
+(2)--(3) Let $e_k = E_k H_k$, $h_k = H_k L_k$, $l_k = L_k E_k$, leg sizes $A = \sum e_k, B = \sum h_k, C = \sum l_k \le L := 7^N$, and total kept atoms $M = \sum E_k H_k L_k = \sum \sqrt{e_k h_k l_k}$. Three inequalities hold unconditionally:
+\begin{itemize}
+\item[(i)] \emph{H\"older:} $S = \sum (e_k h_k l_k)^{1/3} \le (ABC)^{1/3}$;
+\item[(ii)] \emph{Latin counting:} Because $y \mapsto x \circ_N y$ is a bijection on $P^N$ for each $x \in X$, at least $|Y| + |Z| - L$ choices of $y \in Y$ land in $Z$, giving $M \ge \max(0, A(B+C-L), B(A+C-L), C(A+B-L))$;
+\item[(iii)] \emph{Cauchy--Schwarz:} $M = \sum \sqrt{e_k}\sqrt{h_k l_k} \le \sqrt{A \sum h_k l_k} \le \sqrt{ABC}$.
+\end{itemize}
+If $S = L$, (i) forces $A = B = C = L$, whence (ii) and (iii) give $L^2 \le M \le L^{3/2}$, impossible for $L = 7^N \ge 7$. At $N = 2$ ($L = 49$), maximizing $ABC$ over $1 \le A, B, C \le 49$ subject to $\max(0, A(B+C-49), \text{cyc})^2 \le ABC$ gives $\max ABC = 27^3 = 19{,}683$ at $(27, 27, 27)$, whence $S \le 27$. For pure unit matchings ($A = B = C = M = u$), $u(2u - 49) \le u \implies u \le 25$, while $C^2 \subset P^2$ gives $\Qcoord(\TFan^{\otimes 2}) \ge 4^2 = 16$.
+\end{proof}
+
+\subsection{Single-copy free subrank \texorpdfstring{$Q_{\R}(\TFan) = Q_{\C}(\TFan) = 5 > 4$}{Q\_R(T\_Fan) = Q\_C(T\_Fan) = 5 > 4}}
+
+\begin{theorem}[Exact Single-Copy Free Subrank]\label{thm:q-single}
+Over every subfield $\F \subseteq \C$ (and over $\F_2$), $Q_{\F}(\Tbar) \le 4$ and $Q_{\F}(\TFan) \le 5$. Conversely, over $\Qbar \cap \R$, there exists an isolated real-algebraic matrix $A^* \in (\Qbar \cap \R)^{4 \times 6}$ of rank $4$ satisfying $(A^*)^{\otimes 3}(\Tbar) = \Delta_4$. Hence
+\[
+Q_{\Qbar \cap \R}(\Tbar) = Q_{\R}(\Tbar) = Q_{\C}(\Tbar) = 4, \qquad Q_{\Qbar \cap \R}(\TFan) = Q_{\R}(\TFan) = Q_{\C}(\TFan) = 5.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound ($Q_{\F}(\Tbar) \le 4$):} Suppose $(A \otimes B \otimes C)(\Tbar) = \Delta_5$ for $A, B, C \in \F^{5 \times 6}$ ($\F \subseteq \C$ or $\F = \F_2$). Conciseness of $\Delta_5$ forces $\rk_{\F}(A) = \rk_{\F}(B) = \rk_{\F}(C) = 5$. Let $a_1 \in \F^6 \setminus \{0\}$ be row $1$ of $A$. Contracting leg $1$ with $a_1$ yields $B\, \Tbar(a_1)\, C^T = E_{1,1}$, which has matrix rank $1$. Applying Sylvester's rank inequality $\rk(PQ) \ge \rk(P) + \rk(Q) - 6$ twice gives
+\[
+1 \;=\; \rk_{\F}\bigl(B\, \Tbar(a_1)\, C^T\bigr) \;\ge\; \rk_{\F} \Tbar(a_1) - (6 - 5) - (6 - 5) \;=\; \rk_{\F} \Tbar(a_1) - 2,
+\]
+forcing $\rk_{\F} \Tbar(a_1) \le 3$ for $a_1 \neq 0$, which contradicts Theorem~\ref{thm:slice-rank} ($\min_{c \neq 0} \rk \Tbar(c) = 4$). Thus $Q_{\F}(\Tbar) \le 4$, and Theorem~\ref{thm:direct-sum} gives $Q_{\F}(\TFan) \le 5$.
+
+\emph{Lower bound ($Q_{\Qbar \cap \R}(\Tbar) \ge 4$):} Because $\Tbar$ and $\Delta_4$ are symmetric cubics, $A^{\otimes 3}(\Tbar) = \Delta_4$ imposes $\binom{4+3-1}{3} = 20$ cubic equations on $A \in \R^{4 \times 6}$ ($24$ entries). Freezing the four gauge entries $A_{0,4} = \frac{1}{4}$, $A_{1,0} = -1$, $A_{2,0} = -\frac{7}{8}$, $A_{3,4} = \frac{7}{8}$ defines a polynomial map $F : \R^{20} \to \R^{20}$ over $\Q$. At the explicit rational point $x_0 \in (\frac{1}{10^9}\Z)^{20}$ in Check~\texttt{3.2} of \texttt{verify\_paper1.py}, exact \texttt{Fraction} Gauss--Jordan inversion of the $20 \times 20$ Jacobian $DF(x_0)$ certifies invertibility and yields exact rational bounds in $(\R^{20}, \|\cdot\|_\infty)$: $\beta = \|DF(x_0)^{-1}\|_{\infty\to\infty}$, $\eta = \|DF(x_0)^{-1}F(x_0)\|_\infty$ with $2\eta < r_{\mathrm{ball}} := 10^{-3}$, entry bound $|A_{r,c}| \le 2$ on $\overline{B_\infty(x_0, r_{\mathrm{ball}})}$, exact Hessian $L^1$-Lipschitz constant $K_{\mathrm{lip}}$, and Kantorovich parameter
+\[
+h \;:=\; \beta K_{\mathrm{lip}} \eta \;\approx\; 1.552 \times 10^{-5} \;<\; \frac{1}{2}.
+\]
+By the Newton--Kantorovich theorem, $F(x) = 0$ has a unique root $x^* \in \overline{B_\infty(x_0, 2\eta)} \subset \R^{20}$ with $\det DF(x^*) \neq 0$. Because $F$ has rational coefficients and $\ker_{\C} DF(x^*) = \{0\}$, the $\Q$-Zariski closure of $x^*$ has dimension $0$, so $x^* \in (\Qbar \cap \R)^{20}$. Theorem~\ref{thm:direct-sum} then gives $Q_{\Qbar \cap \R}(\TFan) = 4 + 1 = 5$. (An independent closed-form asymmetric proof over $K_{16} \subset \Qbar \cap \R$ also follows immediately from the top $4$ rows of Gadget~I in Theorem~\ref{thm:gadgets} below.)
+\end{proof}
+
+\subsection{The degree-\texorpdfstring{$16$}{16} real radical number field \texorpdfstring{$K_{16} \subset \R$}{K\_16 subset R}}
+At $N = 2$, single-copy multiplicativity gives $Q_{\R}(\Tbar^{\otimes 2}) \ge 4^2 = 16$ and $Q_{\R}(\TFan^{\otimes 2}) \ge 5^2 = 25$. Can two copies of $\Tbar$ interact across legs to diagonalize strictly \emph{more} than $16$ units? We answer this affirmatively by constructing an explicit degree-$16$ real radical field $K_{16}$.
+
+\begin{proposition}[Structure, Total Reality, and Irreducibility of $K_{16} \subset \R$]\label{prop:k16}
+Define the three-step algebraic tower $K_{16} = \Q[r_1, s_3, u_3]$ by:
+\begin{enumerate}
+\item $K'_4 = \Q[r_1] / (p_{r_1}(r_1))$ where $p_{r_1}(x) = 27x^4 + 81x^3 - 342x^2 + 39x + 97$, embedded in $\R$ at its unique root in $(\frac{6678}{10000}, \frac{6679}{10000})$:
+\begin{gather*}
+r_1 \;=\; \frac{-9 + \sqrt{105} + \sqrt{1050 - 98\sqrt{105}}}{12} \;\approx\; 0.66787,\\
+s_{105} \;:=\; \frac{-54r_1^3 - 342r_1^2 + 90r_1 + 1041}{91} \;=\; +\sqrt{105};
+\end{gather*}
+\item $K_8 = K'_4[s_3] / (s_3^2 - 3)$ at $s_3 = +\sqrt{3} \in (\frac{17320}{10000}, \frac{17321}{10000})$, containing $\eta_4 := \frac{(-219 - 15r_1 + 57r_1^2 + 9r_1^3)s_3}{364} = -\frac{\sqrt{3} + \sqrt{35}}{8}$ ($16\eta_4^4 - 19\eta_4^2 + 4 = 0$);
+\item $K_{16} = K_8[u_3] / (79 u_3^2 - (1313 + 91 s_{105}) u_3 + 79)$ at its unique root in $(\frac{352}{10000}, \frac{353}{10000})$:
+\[
+u_3 \;=\; \frac{1313 + 91\sqrt{105} - \sqrt{2{,}568{,}510 + 238{,}966\sqrt{105}}}{158} \;\approx\; 0.03523.
+\]
+\end{enumerate}
+Then $K_{16}$ is a totally real number field of exact degree $[K_{16} : \Q] = 16$ (all $16$ complex embeddings of $K_{16}$ lie in $\R$).
+\end{proposition}
+
+\begin{proof}
+Setting $y = 3r_1$ transforms $3 p_{r_1}(r_1) = 0$ into the monic integral quartic $\tilde{p}(y) = y^4 + 9y^3 - 114y^2 + 39y + 291 = 0$, whose discriminant is $\Disc(\tilde{p}) = 2^3 \cdot 3^3 \cdot 5^3 \cdot 7^6 \cdot 13^2$.
+\begin{itemize}
+\item \emph{Step 1 ($[K'_4 : \Q] = 4$ and total reality of $K'_4$):} Modulo $p_1 = 11$, $\tilde{p}(y) \equiv y^4 + 9y^3 + 7y^2 + 6y + 5 \pmod{11}$ has zero roots in $\F_{11}$ and zero monic quadratic factors over $\F_{11}$ (Check~\texttt{3.3}), so $\tilde{p}(y)$ is irreducible over $\Q$. Evaluating $p_{r_1}$ at $(-6, -5, 0, 2, 3)$ yields $(5047, -1898, 97, -113, 1510)$ with four strict sign changes, isolating all four roots of $p_{r_1}$ in $\R$; Sturm's chain on $[\frac{6678}{10000}, \frac{6679}{10000}]$ isolates $r_1$, where $s_{105}^2 \equiv 105 \pmod{p_{r_1}}$ and $s_{105}(r_1) > 0$.
+\item \emph{Step 2 ($[K_8 : K'_4] = 2$ and total reality of $K_8$):} Since $s_3^2 = 3 > 0$, adjoining $\pm\sqrt{3}$ keeps all $8$ embeddings real. At $p_2 = 41 \nmid \Disc(\tilde{p})$, $y_2 = 37 \equiv 3 \cdot 26 \pmod{41}$ is a simple root of $\tilde{p}(y) \bmod 41$. By Dedekind--Kummer, $\mathcal{O}_{K'_4}$ has a degree-$1$ prime ideal $\mathfrak{p}_{41}$ with residue field $\F_{41}$; since $3^{20} \equiv -1 \pmod{41}$, $3 \notin (K'_4)^2$.
+\item \emph{Step 3 ($[K_{16} : K_8] = 2$ and total reality of $K_{16}$):} Under every real embedding $\iota : K_8 \hookrightarrow \R$, $\iota(s_{105})^2 = 105 < 11^2 \implies |91\,\iota(s_{105})| < 91 \cdot 11 = 1001$, so $\iota(\Delta_{u_3}) = (1313 + 91\iota(s_{105}))^2 - 4 \cdot 79^2 > (1313 - 1001)^2 - 24{,}964 = 72{,}380 > 0$, proving all $16$ embeddings of $K_{16}$ lie in $\R$. At $p_3 = 23 \nmid 12 \cdot \Disc(\tilde{p})$, $y_3 = 21 \pmod{23}$ is a simple root of $\tilde{p}(y) \bmod 23$ and $3 \equiv 7^2 \pmod{23}$, inducing $\mathcal{O}_{K_8}/\mathfrak{P}_{23} \cong \F_{23}$ under which $\Delta_{u_3} \equiv 7 \pmod{23}$ and $7^{11} \equiv -1 \pmod{23}$, proving $\Delta_{u_3} \notin (K_8)^2$ and $[K_{16} : \Q] = 16$.\qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Single-copy gadgets and the Kronecker slack-transfer theorem}
+How can $\Tbar^{\otimes 2}$ reach subrank $19 > 4^2$ when $Q_{\C}(\Tbar) = 4$? Although $\Tbar$ cannot produce $\Delta_5$ ($5 \times 5 \times 5$), it \emph{can} produce asymmetrically compressed and slack-bearing degenerations of dimensions $4 \times 5 \times 4$ and $5 \times 4 \times 5$!
+
+\begin{theorem}[Single-Copy Algebraic Gadgets I and II over $K_{16}$]\label{thm:gadgets}
+Over $K_{16} \subset \R$:
+\begin{enumerate}
+\item \emph{(Gadget I: Slack-bearing $4 \times 5 \times 4$ restriction.)} Let $U_{\mathrm{I}} \in K_{16}^{4 \times 6}$ be given by Appendix~\ref{app:verify} and $W_{\mathrm{I}} = \Pi_{(1\,0\,2\,3)}(U_{\mathrm{I}} R_{54})$, where $R_{54} \in \GL_6(\Z)$ is induced by the $\GL(3,2)$ involution swapping $p_0 \leftrightarrow p_5$ and $p_2 \leftrightarrow p_3$. Then all $12$ off-diagonal contractions $f_{ac} := \Tbar(u_{\mathrm{I}, a}, \cdot, w_{\mathrm{I}, c}) \in K_{16}^6$ ($0 \le a \neq c \le 3$) span a $1$-dimensional line $K_{16} \cdot f_{01}$, the $5$ vectors $\{f_{00}, f_{11}, f_{22}, f_{33}, f_{01}\}$ are linearly independent, and $\eta_{\mathrm{I}} := (0, 1, -1, 0, \eta_4, 0) \in K_{16}^6$ annihilates all $16$ vectors $\{f_{ac}\}_{0 \le a,c \le 3}$. Letting $B_{\mathrm{I}} \in K_{16}^{4 \times 6}$ be dual to $\{f_{00}, f_{11}, f_{22}, f_{33}\}$ modulo $f_{01}$ and $P_{\mathrm{I}} = \begin{bsmallmatrix} B_{\mathrm{I}} \\ \eta_{\mathrm{I}} \end{bsmallmatrix} \in K_{16}^{5 \times 6}$ ($\rk P_{\mathrm{I}} = 5$), we have exact equality across all $80$ entries:
+\begin{equation}\label{eq:gadget1}
+(U_{\mathrm{I}} \otimes P_{\mathrm{I}} \otimes W_{\mathrm{I}})(\Tbar) \;=\; \sum_{p=0}^3 e_p \otimes e_p \otimes e_p \;\in\; K_{16}^{4 \times 5 \times 4} \qquad \bigl(\Delta_4 \oplus \langle 0, 1, 0\rangle\bigr).
+\end{equation}
+\item \emph{(Gadget II: Compressed $5 \times 4 \times 5$ restriction.)} Indexing the $6$ difference coordinates of $V_6$ as $0,\dots,5$, let $\sigma \in \GL_6(\Z)$ swap $0 \leftrightarrow 5$ and $1 \leftrightarrow 4$ (induced by the $p_0$-fixing involution in $\GL(3,2)$ swapping $p_1 \leftrightarrow p_6$ and $p_2 \leftrightarrow p_5$), and let $U_{\mathrm{II}} = [u_0,\, \sigma u_0,\, u_2,\, \sigma u_2,\, u_4]^T \in K_{16}^{5 \times 6}$ with $u_0, u_2$ in Appendix~\ref{app:verify} and $u_4 = (-2, -2, 5, -2, -2, -2)$. Then all $20$ off-diagonal contractions $\Tbar(u_{\mathrm{II}, a}, \cdot, u_{\mathrm{II}, c})$ ($0 \le a \neq c \le 4$) span a $2$-dimensional subspace $J_2 \subset (K_{16}^6)^\sigma$, and quotienting leg $2$ by $J_2$ and inverting the $4 \times 4$ diagonal block on $a = 0,\dots,3$ yields $P_{\mathrm{II}} \in K_{16}^{4 \times 6}$ satisfying exact equality across all $100$ entries:
+\begin{equation}\label{eq:gadget2}
+(U_{\mathrm{II}} \otimes P_{\mathrm{II}} \otimes U_{\mathrm{II}})(\Tbar) \;=\; H_{5,4} \;:=\; \sum_{b=0}^3 e_b \otimes e_b \otimes e_b + e_4 \otimes \Bigl(\sum_{b=0}^3 c_b e_b\Bigr) \otimes e_4,
+\end{equation}
+where $c_0 = c_1 = -\frac{99}{10} - \frac{333\sqrt{105}}{350} \in K_{16}^\times$ ($875 c_0^2 + 17325 c_0 + 2592 = 0$) and $c_2 = c_3 \in K_{16}^\times$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Verified by exact linear algebra and entrywise polynomial evaluation in $K_{16}$ (\texttt{verify\_paper1.py}, Check~\texttt{3.4}: $0 / 80$ and $0 / 100$ nonzero residuals).
+\end{proof}
+
+\begin{theorem}[Kronecker Slack-Transfer Theorem: $Q_{\R}(\Tbar^{\otimes 2}) \ge 19$ and $Q_{\R}(\TFan^{\otimes 2}) \ge 28$]\label{thm:slack-transfer}
+Let $G_0, G_1, G_2, G_3 \in \GL_6(\Z)$ be the four automorphisms of $\Tbar$ ($G_b^{\otimes 3}\Tbar = \Tbar$) induced via $M$ by the $\GL(3,2)$ matrices with columns $(p_0, p_1, p_{3+b})$ ($0 \le b \le 3$), and define $U^{(b)} = U_{\mathrm{I}} G_b^{-1}$, $W^{(b)} = W_{\mathrm{I}} G_b^{-1}$, $B^{(b)} = B_{\mathrm{I}} G_b^{-1}$, $\eta^{(b)} = \eta_{\mathrm{I}} G_b^{-1}$. Let $E_{4,c} = [c_0 \eta^{(0)};\, c_1 \eta^{(1)};\, c_2 \eta^{(2)};\, c_3 \eta^{(3)}] \in K_{16}^{4 \times 6}$ and $W_4 = [f_{00},\, f_{11},\, f_{22},\, f_{01}] \in K_{16}^{6 \times 4}$.
+\begin{enumerate}
+\item The $4 \times 4$ matrix $M_4 := E_{4,c} W_4$ is invertible over $K_{16}$ ($\rk_{K_{16}} M_4 = 4$).
+\item Define $A_{19}, B_{19}, C_{19} \in K_{16}^{19 \times 36}$ by setting:
+\begin{itemize}
+\item for $0 \le b, p \le 3$ (row $4b + p$): $A_{19}[4b+p] = U^{(b)}_p \otimes U_{\mathrm{II}, b}$, $C_{19}[4b+p] = W^{(b)}_p \otimes U_{\mathrm{II}, b}$, and
+\[
+B_{19}[4b+p] \;=\; B^{(b)}_p \otimes P_{\mathrm{II}, b} - \sum_{b'=0}^3 \lambda_{b,p,b'}\,\bigl(\eta^{(b')} \otimes P_{\mathrm{II}, b'}\bigr), \quad \lambda_{b,p,b'} := \sum_{m=0}^3 \bigl(c_b B^{(b)}_p \cdot W_{4,m}\bigr)(M_4^{-1})_{m, b'};
+\]
+\item for $0 \le r \le 2$ (row $16 + r$): $A_{19}[16+r] = U_{\mathrm{I}, r} \otimes U_{\mathrm{II}, 4}$, $C_{19}[16+r] = W_{\mathrm{I}, r} \otimes U_{\mathrm{II}, 4}$, and
+\[
+B_{19}[16+r] \;=\; \sum_{b'=0}^3 (M_4^{-1})_{r, b'}\,\bigl(\eta^{(b')} \otimes P_{\mathrm{II}, b'}\bigr).
+\]
+\end{itemize}
+Then $(A_{19} \otimes B_{19} \otimes C_{19})(\Tbar^{\otimes 2}) = \Delta_{19}$ identically over $K_{16} \subset \R$.
+\item Via $\TFan^{\otimes 2} \cong_{\Q} \Delta_1 \oplus \Tbar^{\oplus 2} \oplus \Tbar^{\otimes 2}$, assembling $1 + 4 + 4 + 19 = 28$ rows with $M \otimes M \in \Z^{49 \times 49}$ yields explicit $A_{28}, B_{28}, C_{28} \in K_{16}^{28 \times 49}$ satisfying $(A_{28} \otimes B_{28} \otimes C_{28})(\TFan^{\otimes 2}) = \Delta_{28}$ over $K_{16} \subset \R$. Moreover, direct-sum additivity of geometric rank~\cite{KMZ23} over $\C$ gives $\GR(\TFan^{\otimes 2}) = 1 + 2\GR(\Tbar) + \GR(\Tbar^{\otimes 2}) = 13 + \GR(\Tbar^{\otimes 2}) \ge 13 + Q_{\C}(\Tbar^{\otimes 2}) \ge 32$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Applying $I_6^{\otimes 3} \otimes (U_{\mathrm{II}} \otimes P_{\mathrm{II}} \otimes U_{\mathrm{II}})$ first maps $\Tbar^{\otimes 2}$ by~\eqref{eq:gadget2} to $\sum_{b=0}^3 \Tbar \otimes e_b^{\otimes 3} + \Tbar \otimes (e_4 \otimes \sum_{b=0}^3 c_b e_b \otimes e_4)$.
+\begin{itemize}
+\item Whenever the $(A_{19}, C_{19})$ row indices lie in distinct $U_{\mathrm{II}}$-blocks ($a \neq c$ in $\{0,\dots,4\}$), the second tensor factor vanishes on leg $2$ under $P_{\mathrm{II}}$ by Theorem~\ref{thm:gadgets}(2).
+\item Within block $b \in \{0,1,2,3\}$ on $(4b+p, 4b+q)$: the second factor is $e_b$ and the first factor is $\Tbar(U^{(b)}_p, \cdot, W^{(b)}_q) = G_b f_{pq}$. Because $\eta^{(b')} = \eta_{\mathrm{I}} G_{b'}^{-1}$ paired with $P_{\mathrm{II}, b'}$ vanishes for $b' \neq b$ on the second factor and $\eta^{(b)}(G_b f_{pq}) = \eta_{\mathrm{I}}(f_{pq}) = 0$ on the first factor by Theorem~\ref{thm:gadgets}(1), every slack functional $\eta^{(b')} \otimes P_{\mathrm{II}, b'}$ evaluates to $0$ on $(4b+p, 4b+q)$! Thus rows $16+r$ of $B_{19}$ vanish on $(4b+p, 4b+q)$, while row $4b'+p'$ evaluates to $\delta_{b,b'} B^{(b)}_{p'}(G_b f_{pq}) = \delta_{b,b'}\delta_{p',p}\delta_{p,q}$.
+\item Within the $5$th cluster on $(16+r, 16+s)$ ($0 \le r, s \le 2$): after $I_6 \otimes P_{\mathrm{II}}$, leg $2$ equals $\sum_{b'=0}^3 v_{rs} \otimes c_{b'} e_{b'}$, where $v_{rr} = f_{rr} = W_{4,r}$ ($r=0,1,2$) and $v_{rs} = \mu_{rs} f_{01} = \mu_{rs} W_{4,3}$ for $r \neq s$ ($\mu_{rs} \in K_{16}$, since $\rk\{f_{ac}\}_{a \neq c} = 1$). Evaluating row $16+r'$ of $B_{19}$ gives $\sum_{b'=0}^3 (M_4^{-1})_{r',b'} c_{b'}(\eta^{(b')} \cdot v_{rs})$, which equals $(M_4^{-1} M_4)_{r', r} = \delta_{r', r}$ when $r = s$ and $\mu_{rs}(M_4^{-1} M_4)_{r', 3} = 0$ when $r \neq s$ (since $r' \in \{0,1,2\} \neq 3$). Finally, evaluating row $4b+p$ of $B_{19}$ on $\sum_{b'=0}^3 W_{4,m} \otimes c_{b'} e_{b'}$ ($0 \le m \le 3$) gives $c_b(B^{(b)}_p \cdot W_{4,m}) - \sum_{b'=0}^3 \lambda_{b,p,b'} M_{4,b',m} = q_{b,p,m} - (q_{b,p} M_4^{-1} M_4)_m = 0$ for all $m \in \{0,1,2,3\}$, cancelling both diagonal and off-diagonal spill into blocks $0,\dots,3$.
+\end{itemize}
+Independently of this structural derivation, Check~\texttt{3.5} of \texttt{verify\_paper1.py} clears denominators of $(A_{19}, B_{19}, C_{19})$ and $(A_{28}, B_{28}, C_{28})$ over $\Z$ ($S_{\mathrm{DEN}} = 6{,}399 = 79 \cdot 81$) and verifies literal contraction on $\Tbar^{\otimes 2}$ ($109{,}744$ integer entries) and $\TFan^{\otimes 2}$ ($351{,}232$ integer entries) via exact Chinese Remainder Theorem isomorphism across $K_{16}$-splitting primes ($\prod p_m > 2 M_{\max}$), confirming $0$ discrepancies and $5^6 = 15{,}625 < 28^3 = 21{,}952 < 7^6 = 117{,}649$.
+\end{proof}
+
+\subsection{Three-copy slack transfer (\texorpdfstring{$79 > 76$}{79 > 76}) and binomial asymptotic value lift \texorpdfstring{$1 + \sqrt{19} > 2\sqrt{7}$}{1 + sqrt(19) > 2 sqrt(7)}}
+We now break the $N = 2$ Kronecker rate $\sqrt{28} = 2\sqrt{7}$ via two complementary mechanisms: a three-copy Kronecker slack-transfer isomorphism on $\Tbar^{\otimes 3}$ and binomial direct-sum expansion of $(\Delta_1 \oplus \Tbar)^{\otimes N}$.
+
+\begin{theorem}[Three-Copy Kronecker Slack-Transfer Theorem: $Q_{\R}(\Tbar^{\otimes 3}) \ge 79 > 76$]\label{thm:n3-slack}
+Order $\GL(3,2)$ lexicographically by columns $(c_0, c_1, c_2) \in P^3$ ($c_1 \neq c_0$, $c_2 \notin \{c_0, c_1, c_0 \oplus c_1\}$), and let $(g_{1,0}, g_{1,1}, g_{1,2}, g_{1,3})$ and $(g_{2,0}, g_{2,1}, g_{2,2}, g_{2,3})$ have indices $(73, 39, 144, 87)$ and $(95, 125, 9, 40)$.
+\begin{enumerate}
+\item Placing $(\mathrm{Gadget\ I})^{(g_{1,b})} \otimes (\mathrm{Gadget\ I})^{(g_{2,b})}$ on Copies~$1$ and~$2$ tensored with $(U_{\mathrm{II}, b}, P_{\mathrm{II}, b}, U_{\mathrm{II}, b})$ on Copy~$3$ ($0 \le b \le 3$) extracts $4 \times 16 = 64$ pure diagonals while generating on Copy~$3$'s fifth slice $U_{\mathrm{II}, 4}$ the slack subspace
+\[
+\mathcal{S}_{32} \;:=\; E_1 \otimes K_{16}^6 + K_{16}^6 \otimes E_2 \;\subset\; (K_{16}^{36})^*, \qquad E_m := \spn_{K_{16}}\{\eta_{\mathrm{I}} G_{m,b}^{-1}\}_{b=0}^3.
+\]
+Because $\rk_{K_{16}}(E_1) = \rk_{K_{16}}(E_2) = 4$, $\dim_{K_{16}}(\mathcal{S}_{32}) = 36 - (6 - 4)(6 - 4) = 32$.
+\item Let $I_{15} = \{0,1,2, 4,5,6, 8,9,10, 12,13,14, 16,17,18\} \subset \{0,\dots,18\}$ select three rows from each of the five clusters of $(A_{19}, C_{19})$ on Copies~$1$ and~$2$, tensored with $U_{\mathrm{II}, 4}$ on Copy~$3$, and let $V_{15} \in K_{16}^{225 \times 36}$ collect all $15^2 = 225$ leg-$(1,3)$ contractions on $\Tbar^{\otimes 2}$. Over $K_{16}$, restriction to $V_{15}$ is a linear isomorphism $\mathcal{S}_{32} \xrightarrow{\sim} V_{15}^*$ ($\dim_{K_{16}} \mathcal{S}_{32} = \dim_{K_{16}} \spn V_{15} = 32$), yielding explicit matrices $A_{79}, B_{79}, C_{79} \in K_{16}^{79 \times 216}$ with $(A_{79} \otimes B_{79} \otimes C_{79})(\Tbar^{\otimes 3}) = \Delta_{79}$ and
+\[
+Q_{\Qbar \cap \R}(\Tbar^{\otimes 3}) = Q_{\R}(\Tbar^{\otimes 3}) \ge 64 + 15 = 79 > 76 = 4 \cdot 19 > 64 = 4^3.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+On Copy~$1$, $W_{3 \times 3} := \spn_{0 \le a, c \le 2} f_{ac} \subset K_{16}^6$ is annihilated by the linearly independent functionals $B_{\mathrm{I}, 3}$ and $\eta_{\mathrm{I}}$ (Theorem~\ref{thm:gadgets}(1)), so $\dim_{K_{16}} W_{3 \times 3} \le 6 - 2 = 4$. Quotienting $K_{16}^6 \otimes K_{16}^6$ by $K_{16}^6 \otimes J_2$ ($\dim = 6 \cdot 2 = 12$) via $I_6 \otimes P_{\mathrm{II}}$ maps $\spn V_{15}$ into $(\bigoplus_{b=0}^3 G_{0,b} W_{3 \times 3} \otimes e_b) + W_{3 \times 3} \otimes (\sum_{b=0}^3 c_b e_b)$, proving $\dim_{K_{16}}(\spn V_{15}) \le 12 + 4(4) + 4 = 32$. Conversely, at the good-reduction primes $p_1 = 683$ and $p_2 = 719$ where $K_{16}$ splits completely, evaluating the ring homomorphism $\mathcal{O}_{K_{16}, (p_i)} \to \F_{p_i}$ (Check~\texttt{3.8}) yields $\rk_{\F_{683}}(S_{\mathrm{scaled}} V_{15}^T) = 32$. Hence a $32 \times 32$ minor is nonzero in $\F_{683}$ and therefore nonzero in $K_{16}$:
+\[
+32 = \rk_{\F_{683}}(S_{\mathrm{scaled}} V_{15}^T) \le \rk_{K_{16}}(S_{\mathrm{scaled}} V_{15}^T) \le \min\bigl(\dim_{K_{16}} \mathcal{S}_{32},\, \dim_{K_{16}} \spn V_{15}\bigr) \le 32.
+\]
+Thus $\mathcal{S}_{32} \xrightarrow{\sim} V_{15}^*$ over $K_{16} \subset \R$ (Proposition~\ref{prop:k16}), uniquely synthesizing all $15$ Cluster-$5$ diagonals while cancelling all base-row spill onto Cluster~$5$ (with $0 / 493{,}039$ discrepancies across all $79^3$ entries at both $p_1 = 683$ and $p_2 = 719$).
+\end{proof}
+
+\begin{theorem}[Binomial Direct-Sum Expansion and Asymptotic Value Lift $V_{\C}(\TFan) \ge 1 + \sqrt{19}$]\label{thm:binomial-lift}
+Because $\TFan \cong_{\Q} \Delta_1 \oplus \Tbar$ (Theorem~\ref{thm:direct-sum}), expanding the $N$-fold Kronecker power over $\Q$ gives $\TFan^{\otimes N} \cong_{\Q} \bigoplus_{j=0}^N \binom{N}{j} \Tbar^{\otimes j}$ and $Q_{\R}(\TFan^{\otimes N}) \ge \sum_{j=0}^N \binom{N}{j} Q_{\R}(\Tbar^{\otimes j})$.
+\begin{enumerate}
+\item Substituting $(q_0, q_1, q_2, q_3, q_4) = (1, 4, 19, 79, 361)$ ($q_4 \ge q_2^2 = 19^2$) gives
+\[
+Q_{\R}(\TFan^{\otimes 3}) \ge 1 + 3(4) + 3(19) + 79 = 149 > 146 > 140 = 5 \cdot 28,
+\]
+\[
+Q_{\R}(\TFan^{\otimes 4}) \ge 1 + 4(4) + 6(19) + 4(79) + 361 = 808 > 796 > 784 = 28^2,
+\]
+and supermultiplicative dynamic programming at $N = 6$ gives $Q_{\R}(\TFan^{\otimes 6}) \ge \tilde{S}_6 = 23{,}170 > 21{,}952 = 28^3$.
+\item Setting $q_{2m}^{(2)} = 19^m$ and $q_{2m+1}^{(2)} = 4 \cdot 19^m$ ($m \ge 0$), the binomial sum $S_N := \sum_{j=0}^N \binom{N}{j} q_j^{(2)}$ satisfies the exact integer Lucas recurrence $S_N = 2S_{N-1} + 18S_{N-2}$ ($S_0 = 1, S_1 = 5$) with closed form
+\[
+S_N \;=\; \Bigl(\frac{1}{2} + \frac{2}{\sqrt{19}}\Bigr)(1 + \sqrt{19})^N + \Bigl(\frac{1}{2} - \frac{2}{\sqrt{19}}\Bigr)(1 - \sqrt{19})^N.
+\]
+Consequently, $\Qasym_{\R}(\TFan) \ge \lim_{N \to \infty} S_N^{1/N} = 1 + \sqrt{19} \in (5.358898, 5.358899) > 2\sqrt{7}$, proving Theorem~\ref{thm:main-subrank}(2)--(3).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Splitting $S_N$ into even and odd $j$ sums $\frac{1}{2}((1+\sqrt{19})^N + (1-\sqrt{19})^N)$ and $\frac{4}{\sqrt{19}} \cdot \frac{1}{2}((1+\sqrt{19})^N - (1-\sqrt{19})^N)$, annihilated by $(\lambda - 1)^2 - 19 = \lambda^2 - 2\lambda - 18 = 0$. Since $|1 - \sqrt{19}| < 1 + \sqrt{19}$, $\lim_{N\to\infty} S_N^{1/N} = 1 + \sqrt{19}$; exact integer arithmetic gives $4 \cdot 19 = 76 > 64 = 8^2 \iff 20 + 2\sqrt{19} > 28 \iff 1 + \sqrt{19} > 2\sqrt{7}$ and $4{,}358{,}898^2 < 19 \cdot 10^{12} < 4{,}358{,}899^2$ (Check~\texttt{3.9}).
+\end{proof}
+
+% ===========================================================================
+\section{Level-\texorpdfstring{$N=2$}{N=2} Sum-Free Hyperplane Classification and \texorpdfstring{$S_{24}$}{S\_24} Anatomy}\label{sec:hyperplanes}
+% ===========================================================================
+
+In the character basis $\{v_\chi = \hat{e}_\chi|_P\}_{\chi \in P}$ (and dual complement $\tilde{w}_\chi = \frac{1 - v_\chi}{2} \in \{0,1\}^7$, satisfying $V_{\mathrm{prim}} \tilde{W}_{\mathrm{dual}}^T = -4 I_7$), $\Delta_7(v_\chi, v_\psi, v_\theta) = \sum_{x \in P} (-1)^{\langle \chi \oplus \psi \oplus \theta, x\rangle} = 8[\chi \oplus \psi \oplus \theta = 0] - 1$. Passing to $N = 2$ on $P^2 \subset \F_2^6$ ($49$ character pairs), Cayley collisions in $\Delta_7^{\otimes 2}$ vanish on a subset $S \subset P^2$ whenever $S$ is \emph{sum-free} ($w_1 \oplus w_2 \oplus w_3 \neq 0$ for all $w_1, w_2, w_3 \in S$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-hyperplanes}(1)]
+Every nontrivial affine hyperplane of $\F_2^6$ has the form $H_{\alpha_1, \alpha_2, b} = \{(\chi, \psi) \in \F_2^6 : \langle \alpha_1, \chi\rangle \oplus \langle \alpha_2, \psi\rangle = b\}$ for $(\alpha_1, \alpha_2) \in \F_2^6 \setminus \{0\}$ ($63$ normals) and $b \in \{0, 1\}$ ($126$ hyperplanes).
+\begin{itemize}
+\item When $b = 0$, $H_{\alpha_1, \alpha_2, 0}$ is a $5$-dimensional $\F_2$-subspace; exhaustive verification (Check~\texttt{3.6}) confirms all $63$ contain zero-sum triples in $P^2$ (e.g., on $\chi_3 = 0$: $(010,001) \oplus (100,010) = (110,011) \in P^2$).
+\item When $b = 1$, any three elements satisfy $1 \oplus 1 \oplus 1 = 1 \neq 0$, so all $63$ shifted hyperplanes are strictly sum-free. If $\alpha_2 = 0$ ($\alpha_1 \in P$) or $\alpha_1 = 0$ ($\alpha_2 \in P$) ($7 + 7 = 14$ hyperplanes), $H_{\alpha_1, 0, 1} \cap P^2 = C_{\alpha_1} \times P$ has size $4 \times 7 = 28$. Because $\{v_\psi\}_{\psi \in P}$ is a basis of $\Q^7$, $(\TFan^{\otimes 2})|_{C_4 \times P} = (\TFan|_{C_4}) \otimes (\TFan|_P) \cong_{\Q} (\TFan|_{C_4}) \otimes \TFan$. On $C_4$, $\Delta_7(v_{\chi_a}, v_{\chi_b}, v_{\chi_c}) = -1$ identically, giving entries $41$ ($a=b=c$), $-7$ (two equal), and $+1$ (all distinct); applying $Q_4 = 4I_4 + J_4$ ($\det Q_4 = 512$) yields $Q_4^{\otimes 3}(\TFan|_{C_4}^{\mathrm{prim}}) = 4096\, K_4(-\frac{3}{16})$ and $Q_4^{\otimes 3}(\TFan|_{C_4}^{v - \one}) = 4096\, K_4(-\frac{149}{16})$. For both $\gamma \in \{-\frac{3}{16}, -\frac{149}{16}\}$, $3$-slice Koszul $\Phi_1$ ($12 \times 12$, $\kappa = 2$) has rank $10 \implies R_{\Q}(K_4(\gamma)) = \Rul_{\C}(K_4(\gamma)) = 5$; restricting leg $1$ to $\one_4^\perp$ kills $\gamma \one_4^{\otimes 3}$ and gives $Q_{\Q}(K_4(\gamma)) = Q_{\C}(K_4(\gamma)) = 3$ ($Q = 4$ would force $R_{\C} = 4 < 5$); nonzero slices have rank $\ge 2$ and $\dim S_{\le 2}(K_4(\gamma)) = 1$, giving $\GR(K_4(\gamma)) = \sr_{\C}(K_4(\gamma)) = 4$; scaling $H_4^{\otimes 3} K_4(\gamma) = 4 T_{\F_2^2} + 64\gamma e_0^{\otimes 3}$ by $\diag(t,1,1,1)^{\otimes 3}$ at $(4+64\gamma)^2 t^6 + 16t^2 = 32$ ($t > 0$) yields marginals $\frac{1}{4}I_4$, so $\Fbal(K_4(\gamma)) = 4$ and multiplicativity~\cite[Thm.~5.3]{CVZ23} gives $\lim_{N\to\infty}\sr_{\C}(((\TFan^{\otimes 2})|_{S_{28}})^{\otimes N})^{1/N} = \Fbal(K_4(\gamma)\otimes\TFan) = 28$; and via $K_4(\gamma)\otimes\TFan \cong_{\Q} K_4(\gamma) \oplus (K_4(\gamma)\otimes\Tbar)$, slices $M(v_1,\dots,v_4) = \diag(B_1,\dots,B_4) + \gamma J_4\otimes\sum_i B_i$ of $K_4(\gamma)\otimes\Tbar$ satisfy $\rk M \ge \sum_{j\neq i}\rk B_j$ whenever $v_i = 0$ ($\codim+\rk \ge 6 + 3\GR(\Tbar) = 24$) and $\rk M \ge \sum_i \rk B_i - 6$ otherwise ($\codim+\rk \ge 4\GR(\Tbar) - 6 = 18$), giving $\GR((\TFan^{\otimes 2})|_{S_{28}}) = 4 + \GR(K_4(\gamma)\otimes\Tbar) \in [22, 28]$.
+\item If $\alpha_1 \in P$ and $\alpha_2 \in P$ ($7 \times 7 = 49$ hyperplanes), $S_{24}(\alpha_1, \alpha_2) = (C_{\alpha_1} \times L_{\alpha_2}) \sqcup (L_{\alpha_1} \times C_{\alpha_2})$ has size $4 \cdot 3 + 3 \cdot 4 = 24$. Transitivity of $\GL(3,2)$ on $P$ implies $G_{\mathrm{amb}} = (\GL(3,2) \times \GL(3,2)) \rtimes \Z_2$ acts transitively on all $49$ hyperplanes $S_{24}(\alpha_1, \alpha_2)$. An element $(g_1, g_2) \in \GL(3,2)^2$ fixes $S_{24} = (C_4 \times L_3) \sqcup (L_3 \times C_4)$ iff $g_1 C_4 = C_4$ and $g_2 C_4 = C_4$ (since $|C_4| = 4 \neq 3 = |L_3|$), where $P_i = \Stab_{\GL(3,2)}(C_4) \cong \F_2^2 \rtimes \GL(2,2) \cong S_4$ has order $24$, and factor swap $\tau$ exchanges the two $12$-blocks, giving $\Stab_{G_{\mathrm{amb}}}(S_{24}) = (P_1 \times P_2) \rtimes \langle \tau\rangle \cong S_4 \wr \Z_2$ of order $2 \cdot 24^2 = 1{,}152 = 56{,}448 / 49$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-hyperplanes}(2)]
+Order $S_{24} = V_A \oplus V_B$ with $V_A = C_4 \otimes L_3$ and $V_B = L_3 \otimes C_4$ ($c \in \{0,1,2,3\}$ outer, $\ell \in \{0,1,2\}$ inner). Direct evaluation (Check~\texttt{3.7}) shows all $24^3 = 13{,}824$ entries of $(\TFan^{\otimes 2})|_{S_{24}}$ in both primal and dual character bases are nonzero, forcing $\Qcoord = 1$ (as $\Delta_2$ requires $6$ off-diagonal zeros). Applying $H_{24} = I_2 \otimes H_4 \otimes I_3$ ($h_0 = \one_{C_4}$ and $h_1, h_2, h_3 \in C_4^0$) reduces nonzeros to $1{,}350 / 13{,}824$ across $56 / 512$ $(3 \times 3 \times 3)$-blocks ($468$ nonzeros under $I_2 \otimes H_4 \otimes F_3$ over $\Z[\omega_3]$). Because $(I_3 \otimes I_3 \otimes H_4)(\TFan|_{L_3 \times L_3 \times C_4})$ is invariant under Klein-$V_4$ translations on $C_4$, it is supported solely on $h_0$ and vanishes identically on $C_4^0$. Consequently, on $W_{18} = (C_4^0 \otimes L_3) \oplus (L_3 \otimes C_4^0)$, all mixed blocks between $V_A$ and $V_B$ vanish, leaving $(\TFan^{\otimes 2})|_{W_{18}} \cong_{\Q} H_9 \oplus H_9$ with $H_9 = \lambda\, T_{\mathrm{perm},3} \otimes \TFan|_{L_3}$ ($\lambda = 256$ primal, $-32$ dual).
+\begin{itemize}
+\item \emph{Rank and border rank:} Subspace-restricted Koszul flattening at $(a', k) = (7, 3)$ ($\kappa = \binom{6}{3} = 20$) has rank $818 / 840$ modulo $1009$ and $10007$, giving $\Rul_{\C} \ge \lceil 818/20\rceil = 41$. Conversely, decomposing $H_4(\TFan|_{C_4})$ into $5$ rational cubes and $\TFan|_{L_3}$ into $4$ rational cubes ($2 \times 20 = 40$ pure-block cubes) and polarizing the $3$-square decomposition of $M_{L_3}$ across $c = 0,1,2,3$ ($54$ cross-block cubes, merging $c = 0$ into $h_0 \otimes \one_{L_3}$) yields an exact $94$-term rational symmetric Waring decomposition across all $13{,}824$ entries.
+\item \emph{Subrank and geometric rank:} On $T_{\mathrm{perm},3}$, restricting via $\begin{psmallmatrix}1&0&0\\0&1&1\end{psmallmatrix}$, $\begin{psmallmatrix}0&1&-1\\1&0&0\end{psmallmatrix}$, $\frac{1}{2}\begin{psmallmatrix}0&-1&1\\0&1&1\end{psmallmatrix}$ yields $\Delta_2$ over $\Q$, while $F_3(\TFan|_{L_3}) = a_0 x_0^3 + a_1(x_1^3 + x_2^3) + 6b x_0 x_1 x_2$ ($a_1 \neq 0$) restricts on $\{x_1, x_2\}$ to $a_1 \Delta_2$ over $\Q(\omega_3)$, giving $Q_{\C}(H_9 \oplus H_9) \ge 2(2 \cdot 2) = 8$. Finally, mod-$1009$ Veronese slice minor evaluations across all $r = 0,\dots,8$ certify $\codim S_{\le r}(H_9) \ge 9 - r$, hence $\GR(H_9) = 9$ and $\GR(S_{24}) \ge \GR(W_{18}) = 18$ by monotonicity and direct-sum additivity~\cite{KMZ23}, while $\det M_{S_{24}}(a + tb) \bmod 1009$ is squarefree of degree $24$, confirming $\GR(S_{24}) \in [18, 24]$.\qedhere
+\end{itemize}
+\end{proof}
+
+% ===========================================================================
+\section{Open Problems}\label{sec:open}
+% ===========================================================================
+
+Our results leave three concrete, sharply bracketed open problems on the Fano Steiner quasigroup:
+\begin{enumerate}
+\item \textbf{Exact unconditional rational rank in $\{10, 11, 12\}$ and $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$ arithmetic:} Theorem~\ref{thm:main-rational} proves $10 \le R_{\Q}(\Tbar) \le 12$, rules out $G$-equivariant rational $10$-term symmetric Waring decompositions across $108$ of the $179$ subgroups of $\GL(3,2)$ (and the $4+4+1+1$ stratum of $C_4$), and certifies in Proposition~\ref{prop:vsp-smooth} that $X_{\mathrm{Fan}} \subset \mathbb{P}^5_{\C}$ is smooth while $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$ is smooth of exact dimension $60 - 56 = 4$ at both the golden-ratio and silver-ratio $\Q$-points $[Z_{\mathrm{gold}}], [Z_{\mathrm{silv}}]$. (For a general cubic fourfold $X$, Iliev and Ranestad~\cite{IR01} proved that $\mathrm{VSP}(X, 10)$ is a smooth hyperk\"ahler fourfold, on which $\Q$-points need not be dense.) Deforming along $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)(\Q)$ to a point with $8$ rational forms and one quadratic-conjugate pair would yield $R_{\Q}(\Tbar) \le 8 + 3 = 11$, while a fully $\Q$-split point would give $R_{\Q}(\Tbar) = 10$. Conversely, because symmetric Waring rank can strictly exceed asymmetric tensor rank~\cite{Shi18}, ruling out all $\Q$-split points on $\mathrm{VSP}(X_{\mathrm{Fan}}, 10)$ would establish $R_{\Q}^{\mathrm{sym}}(\Tbar) \ge 11$, whereas proving $R_{\Q}(\Tbar) > 10$ unconditionally must also exclude non-symmetric $10$-term decompositions.
+\item \textbf{Asymptotic value $V_{\C}(\TFan) \in [1 + \sqrt{19}, 7]$, spectral uniformity, and higher-power subrank:} Theorems~\ref{thm:n3-slack}--\ref{thm:binomial-lift} establish $Q_{\R}(\Tbar^{\otimes 3}) \ge 79 > 76$, $Q_{\R}(\TFan^{\otimes 3}) \ge 149$, $Q_{\R}(\TFan^{\otimes 4}) \ge 808 > 784$, and $\Qasym_{\R}(\TFan) \ge 1 + \sqrt{19} \approx 5.3589$. Every known point in Strassen's asymptotic spectrum evaluates to $7$ on $\TFan$: uniform marginals $\frac{1}{7}I_7$ on all three legs force every quantum functional to equal $7$, Strassen's support functionals coincide with the quantum functionals~\cite{SDW26}, and asymptotic slice rank equals $\Fbal(\TFan) = 7$. Meanwhile, Strassen's tight-tensor characterization~\cite{Str91} is inapplicable in the defining basis because $\TFan$ is not tight: if $a(x) + b(y) + c(z) = 0$ on $\operatorname{supp}(\TFan)$, comparing collinear $(x, y, x\oplus y)$ with $(y, x, x\oplus y)$ ($x \neq y$) forces $a - b$ constant (and symmetrically $a - c$ constant), whereupon the idempotent diagonal triples $(x, x, x)$ force $a, b, c$ to be constant on $P$ (verified via exact incidence rank $19 / 21$ in Check~\texttt{3.9}). Furthermore, geometric rank $\GR$ is \emph{not} submultiplicative (for instance, $\GR(CD_2^{\otimes N})^{1/N}$ grows strictly with $N$ from $3$ to $\sqrt{14} \approx 3.7417$, $\ge 56^{1/3} \approx 3.8259$, and $\ge 197^{1/4} > \sqrt{14}$~\cite{Agu26b}), so proving $\GR(\TFan^{\otimes 2}) < 49$ inside $\GR(\TFan^{\otimes 2}) = 13 + \GR(\Tbar^{\otimes 2}) \in [32, 49]$ would cap only two-copy border subrank $\Qul_{\C}(\TFan^{\otimes 2}) < 49$, not $\Qasym_{\C}(\TFan)$ or $V_{\C}(\TFan)$. Proving $V_{\C}(\TFan) < 7$ would therefore require an obstruction outside the known asymptotic spectrum, while lifting $\Qasym_{\R}(\TFan)$ strictly above $1 + \sqrt{19}$ via $(\Delta_1 \oplus \Tbar)^{\otimes N}$ asks whether $Q_{\R}(\Tbar^{\otimes 4}) \ge 362 > 19^2 = 361$.
+\item \textbf{Asymmetric rank and border rank in characteristic $2$:} Theorem~\ref{thm:fp-spectrum}(1)--(2) pins $R_{\F_2}^{\mathrm{sym}}(\Tbar) = 13$ and $R_{\F_2}^{\mathrm{sym}}(\TFan) = 14$, shows $R_{\F_4}^{\mathrm{sym}}(\Tbar) \le 10$, proves $R_{\F_8}(\Tbar) \in [9, 12]$ and $R_{\F_8}(\TFan) \in [10, 13]$ via the $25$-atom $\F_8$ Singer--Fourier decomposition ($\F_4 \not\subset \F_8$, $R_{\Fbar_2}(N_6) = R_{\F_2}(N_6) = 5 > 4$), and shows that generic skew-Koszul flattenings over $\Fbar_2$ cap at $9$ on $\Tbar$ ($10$ on $\TFan$). Determining exact asymmetric $R_{\F_2}(\Tbar) \in [9, 13]$, $R_{\F_8}(\Tbar) \in [9, 12]$, $R_{\F_4}(\Tbar) \in \{9, 10\}$, and whether $\Rul_{\Fbar_2}(\Tbar)$ genuinely drops to $9$ (or equals $10$ via equations beyond skew-Koszul flattenings) remains open.
+\end{enumerate}
+
+% ===========================================================================
+\appendix
+\section{Exact Algebraic Coordinates and Standalone Verification}\label{app:verify}
+% ===========================================================================
+
+All $23$ theorem checks and $20$ live mutation self-tests accompanying this paper are implemented in the standalone script \texttt{verify\_paper1.py}, which uses \emph{exclusively} the Python~3.12 standard library (\texttt{fractions}, \texttt{itertools}, \texttt{math}, \texttt{sys}, \texttt{time}---zero external packages) so any reader can run \texttt{python3 verify\_paper1.py} and \texttt{python3 verify\_paper1.py --selftest} out of the box.
+
+For complete self-containedness on paper, we record the exact $K_{16}$-coordinates of all generator vectors $U_{\mathrm{I}} \in K_{16}^{4 \times 6}$ and $u_0, u_2 \in K_{16}^6$ of Theorems~\ref{thm:gadgets}--\ref{thm:slack-transfer}. Write elements of $K_{16} = \Q[r_1, s_3, u_3]$ in the ordered $\Q$-basis $e_{8 c_u + 4 c_s + c_r} = r_1^{c_r} s_3^{c_s} u_3^{c_u}$ ($c_r \in \{0,1,2,3\}$, $c_s, c_u \in \{0,1\}$) as $\frac{1}{D}[c_0, c_1, \dots, c_{15}]$:
+\begin{itemize}
+\item \textbf{Gadget I rows $U_{\mathrm{I}}[0..3]$} (with $\eta_4 = \frac{1}{364}[0,0,0,0,-219,-15,57,9,0,\dots,0]$):
+{\footnotesize
+\begin{align*}
+U_{\mathrm{I}}[0,0] &= -2 + s_3, \quad U_{\mathrm{I}}[0,3] = 1, \quad U_{\mathrm{I}}[0,5] = \tfrac{1}{2}(1 - s_3),\\
+U_{\mathrm{I}}[0,1] &= \tfrac{1}{25480}\bigl([13043,-34467,13257,3645,\, 191,34077,-11775,-3411] \\[-1pt]
+&\qquad\qquad \oplus [-741,585,-2223,-351,\, 247,-195,741,117]\bigr),\\
+U_{\mathrm{I}}[0,2] &= \tfrac{1}{25480}\bigl([-25783,34467,-13257,-3645,\, 12549,-34077,11775,3411] \\[-1pt]
+&\qquad\qquad \oplus [741,-585,2223,351,\, -247,195,-741,-117]\bigr),\\
+U_{\mathrm{I}}[0,4] &= \tfrac{1}{101920}\bigl([96531,121167,-35865,-9801,\, -99699,-43119,22329,4905] \\[-1pt]
+&\qquad\qquad \oplus [-4333,-945,3591,567,\, 4333,945,-3591,-567]\bigr);\\[2pt]
+U_{\mathrm{I}}[1,0] &= -2 + s_3, \quad U_{\mathrm{I}}[1,3] = 1, \quad U_{\mathrm{I}}[1,5] = \tfrac{1}{2}(1 - s_3),\\
+U_{\mathrm{I}}[1,1] &= \tfrac{1}{25480}\bigl([13919,33297,-8811,-2943,\, -685,-33687,10293,3177] \\[-1pt]
+&\qquad\qquad \oplus [-741,585,-2223,-351,\, 247,-195,741,117]\bigr),\\
+U_{\mathrm{I}}[1,2] &= \tfrac{1}{25480}\bigl([-26659,-33297,8811,2943,\, 13425,33687,-10293,-3177] \\[-1pt]
+&\qquad\qquad \oplus [741,-585,2223,351,\, -247,195,-741,-117]\bigr),\\
+U_{\mathrm{I}}[1,4] &= \tfrac{1}{101920}\bigl([106035,-112977,4743,4887,\, -102867,34929,8793,9] \\[-1pt]
+&\qquad\qquad \oplus [-4333,-945,3591,567,\, 4333,945,-3591,-567]\bigr);\\[2pt]
+U_{\mathrm{I}}[2,0] &= \tfrac{1}{23933}[23947,-2835,10773,1701,\, -5328,1935,-7353,-1161,\, 0,\dots,0], \quad U_{\mathrm{I}}[2,3] = 1,\\
+U_{\mathrm{I}}[2,1] &= \tfrac{1}{765856}\bigl([-139497,67035,-254733,-40221,\, 152684,-44940,170772,26964] \\[-1pt]
+&\qquad\qquad \oplus [-25577,-26085,99123,15651,\, 10540,19620,-74556,-11772]\bigr),\\
+U_{\mathrm{I}}[2,2] &= \tfrac{1}{765856}\bigl([-115863,-51915,197277,31149,\, -124268,34620,-131556,-20772] \\[-1pt]
+&\qquad\qquad \oplus [25577,26085,-99123,-15651,\, -10540,-19620,74556,11772]\bigr),\\
+U_{\mathrm{I}}[2,4] &= \tfrac{1}{9190272}\bigl([-13748076,-1097820,4171716,658692,\, 2224259,305775,-1161945,-183465] \\[-1pt]
+&\qquad\qquad \oplus [541332,232740,-884412,-139644,\, -156413,-97425,370215,58455]\bigr),\\
+U_{\mathrm{I}}[2,5] &= \tfrac{1}{47866}[15912,8775,-33345,-5265,\, -5300,-3735,14193,2241,\, 0,\dots,0];\\[2pt]
+U_{\mathrm{I}}[3,0] &= \tfrac{1}{14287}[-72737,-6615,25137,3969,\, -40972,-3735,14193,2241,\, 0,\dots,0], \quad U_{\mathrm{I}}[3,3] = 1,\\
+U_{\mathrm{I}}[3,1] &= \tfrac{1}{228592}\bigl([1733162,127710,-485298,-76626,\, 979215,74175,-281865,-44505] \\[-1pt]
+&\qquad\qquad \oplus [-86454,-15570,59166,9342,\, -43505,-10185,38703,6111]\bigr),\\
+U_{\mathrm{I}}[3,2] &= \tfrac{1}{228592}\bigl([-373930,-24390,92682,14634,\, -10319,-10455,39729,6273] \\[-1pt]
+&\qquad\qquad \oplus [86454,15570,-59166,-9342,\, 43505,10185,-38703,-6111]\bigr),\\
+U_{\mathrm{I}}[3,4] &= \tfrac{1}{914368}\bigl([-6218565,-110745,420831,66447,\, -4548186,-125730,477774,75438] \\[-1pt]
+&\qquad\qquad \oplus [180923,-21465,81567,12879,\, 140198,-7650,29070,4590]\bigr),\\
+U_{\mathrm{I}}[3,5] &= \tfrac{1}{28574}[146980,3105,-11799,-1863,\, 107344,3195,-12141,-1917,\, 0,\dots,0],
+\end{align*}
+}%
+where $[a_0,\dots,a_7] \oplus [a_8,\dots,a_{15}]$ denotes concatenation $[a_0,\dots,a_{15}]$.
+\item \textbf{Gadget II generators $u_0, u_2 \in K_{16}^6$} (with $u_1 = \sigma u_0$, $u_3 = \sigma u_2$, and $u_4 = (-2,-2,5,-2,-2,-2)$):
+{\footnotesize
+\begin{align*}
+u_{0,0} &= \tfrac{1}{364}[188,150,-570,-90,\, 39,156,-156,-39,\, 0,\dots,0], \quad u_{0,1} = r_1, \quad u_{0,3} = 1,\\
+u_{0,2} &= \tfrac{1}{546}[-666,-270,1026,162,\, 202,45,-171,-27,\, 0,\dots,0], \quad u_{0,4} = \tfrac{1}{91}[37,-76,-57,-9,\, 0,\dots,0],\\
+u_{0,5} &= \tfrac{1}{364}[188,150,-570,-90,\, -39,-156,156,39,\, 0,\dots,0];\\[2pt]
+u_{2,0} &= u_3, \quad u_{2,3} = \tfrac{1}{5824}(1 + u_3)[-4297,-45,171,27,\, 0,\dots,0], \quad u_{2,5} = 1,\\
+u_{2,1} &= \tfrac{1}{5824}\bigl([-2557,-225,855,135,\, 2048,240,-912,-144] \\[-1pt]
+&\qquad\qquad \oplus [-2557,-225,855,135,\, -2048,-240,912,144]\bigr),\\
+u_{2,2} &= \tfrac{1}{11648}(1 + u_3)[3587,495,-1881,-297,\, 2486,270,-1026,-162,\, 0,\dots,0],\\
+u_{2,4} &= \tfrac{1}{5824}\bigl([-2557,-225,855,135,\, -2048,-240,912,144] \\[-1pt]
+&\qquad\qquad \oplus [-2557,-225,855,135,\, 2048,240,-912,-144]\bigr).
+\end{align*}
+}%
+\end{itemize}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

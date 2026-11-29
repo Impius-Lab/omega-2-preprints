@@ -1,0 +1,974 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\emergencystretch=1.5em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\GR}{\mathrm{GR}}
+\newcommand{\uGR}{\underline{\mathrm{GR}}}
+\newcommand{\oGR}{\overline{\mathrm{GR}}}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Fbal}{F^{\mathrm{bal}}}
+\newcommand{\Qcoord}{Q_{\mathrm{coord}}}
+\newcommand{\Qtoric}{Q_{\mathrm{toric}}}
+\newcommand{\uR}{\underline{R}}
+\newcommand{\uQ}{\underline{Q}}
+\newcommand{\asymQ}{\underset{\sim}{Q}}
+\newcommand{\CD}{CD_2}
+\newcommand{\Fan}{\mathrm{Fan}}
+\newcommand{\STS}{\mathrm{STS}}
+\newcommand{\Tline}{T_{\mathrm{line}}}
+
+\title[Sub-Quantum Geometric Rank and Collapse of Grassmannian Rank Loci]{Sub-Quantum Geometric Rank on Tensor Powers,\\ All-Field Subrank Gaps, and Collapse of\\ Grassmannian Rank Loci}
+
+\author[Aguentil H.]{Houssem Aguentil}
+\address{Impius-Lab}
+\email{2aghous94@gmail.com}
+
+\subjclass[2020]{Primary 68Q17, 15A69; Secondary 14M12, 14N07, 20C30}
+\keywords{Geometric rank, border subrank, asymptotic spectrum of tensors, quantum functionals, slice rank, determinantal varieties, border rank, Schur--Weyl duality}
+
+\begin{document}
+
+\begin{abstract}
+Let $\GR(T)$ denote the geometric rank of a $3$-tensor $T$ introduced by Kopparty, Moshkovitz, and Zuiddam, which bounds border subrank from above via $\uQ_{\C}(T) \le \GR(T) \le \sr_{\C}(T)$. On quantum-uniform tensors---whose normalized quantum marginals are scalar multiples of the identity, so Strassen's balanced quantum functional satisfies $\Fbal(T) = \sr_{\C}(T) = n$---multiplicative spectral functionals yield only the trivial subrank ceiling $\uQ_{\C}(T^{\otimes N}) \le n^N$. We study the $4\times 4\times 4$ bipartite partial-transpose tensor $\CD$ (the cornerless level-$(1,1,2)$ constituent of the square of the Coppersmith--Winograd tensor $CW_2^{\otimes 2}$), which is quantum-uniform with $\Fbal(\CD) = \sr_{\F}(\CD) = 4$, alongside the general-$q$ cornerless and exceptional constituent families $CD_q$ and $E_q$. First, we prove an all-field rank-to-border-rank separation $R_{\F}(\CD) = 7 > 6 = \uR_{\F}(\CD)$ valid over \emph{every} field $\F$ (including $\operatorname{char}(\F) = 2$), and construct a $2^{N-1}$-dimensional space of partial-transpose skew-symmetrization operators proving $\uQ_{\C}(CD_q^{\otimes N}) \le \GR(CD_q^{\otimes N}) \le (2q)^N - 2^{N-1} < (2q)^N = F^{\min}(CD_q^{\otimes N})$ for all $q \ge 2$ and $N \ge 1$. Second, at $N=2$ we establish $\GR(\CD^{\otimes 2}) = 14 < 16$, prove $Q_{\F}(\CD^{\otimes 2}) \le 13 < 14$ over every field $\F$, and pin $\Qcoord(\CD^{\otimes 2}) = 9 < \Qtoric^{S_2}(\CD^{\otimes 2}) = 11 < \Qtoric(\CD^{\otimes 2}) = 13$. At $N=3$, determinantal stratification across all $495$ partial-transpose rank profiles via an idempotent commutator fiber formula tightens the cube bracket to $56 \le \GR(\CD^{\otimes 3}) \le 60$ ($\ge 57$ across the open invertible-block locus, with $491$ of $495$ profiles $\ge 60$) alongside a $51$-atom toric lift $\Qtoric(\CD^{\otimes 3}) \ge 51$. At $N=4$, stratifying all $735{,}471$ partial-transpose rank $8$-tuples proves $197 \le \GR(\CD^{\otimes 4}) \le 248$ ($197 > 14^2 = \GR(\CD^{\otimes 2})^2$), while an explicit $181$-atom $\Z[\varepsilon]$-lift certifies $\Qtoric(\CD^{\otimes 4}) \ge 181 > 13^2 = \Qtoric(\CD^{\otimes 2})^2$. Third, across general $q$ we determine $\Qcoord(CD_q) = \lfloor 4q/3\rfloor$, $\Qcoord(E_q) = \max(q+1, \lfloor 4q/3\rfloor)$ (with a König phase jump $8 > 7$ at $q = 6$), all-field Sylvester caps $Q_{\F} \le 2q - 2$ ($Q_{\F}(CD_3) = 4$), $\GR(CD_q^{\otimes 2}) \in \{4q^2 - 3, 4q^2 - 2\}$, $\Q(i)$ Bell-pencil contractions on $E_q^{\otimes 2}$, and exact entangled two-copy toric subranks $\Qtoric(E_q^{\otimes 2}) = 4q^2 - 1 = 15, 35, 63, 99$ pinning $\GR(E_q^{\otimes 2}) \in \{4q^2 - 1, 4q^2\}$ ($2 \le q \le 5$; $\GR(E_1^{\otimes 2}) = 4$). Finally, we prove the \emph{Universal Grassmannian Collapse Theorem} $\GR_{k,r}(T) + r \ge \GR(T)$, determine the $S_2$ Schur--Weyl sector profile $\GR = (9, 5, 5, 5)$ of $\CD^{\otimes 2}$, prove mandatory $S_2$-symmetry breaking on $\langle n,n,n\rangle^{\otimes 2}$ for $n \ge 3$, and compile a $15$-tensor complexity atlas.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Background: Asymptotic Subrank, Quantum Functionals, and Geometric Rank}
+A central problem in algebraic complexity theory is to understand the preorder of restriction and degeneration among concise $3$-tensors $T \in V_1 \otimes V_2 \otimes V_3$, governed asymptotically by Strassen's asymptotic spectrum of tensors~\cite{Str87,Str88,Str91,BCS97}. While tensor rank $R_{\F}(T)$ and border rank $\uR_{\F}(T)$ measure the cost of synthesizing $T$ from the diagonal unit tensor $\Delta_r := \sum_{\ell=1}^r e_\ell \otimes e_\ell \otimes e_\ell$, the dual Extraction Problem asks for the largest diagonal unit tensor $\Delta_q$ obtainable from $T$ by linear restriction ($Q_{\F}(T)$, subrank), monomial degeneration ($\Qtoric(T)$, toric subrank), or border degeneration ($\uQ_{\F}(T)$, border subrank), and asymptotically for the \emph{asymptotic subrank}
+\[
+  \asymQ_{\F}(T) \;:=\; \lim_{N\to\infty} Q_{\F}\bigl(T^{\otimes N}\bigr)^{1/N} \;=\; \lim_{N\to\infty} \uQ_{\F}\bigl(T^{\otimes N}\bigr)^{1/N}.
+\]
+Both matrix multiplication algorithms via the laser method~\cite{Str87,CW90,DWZ23,ADV25} and impossibility barriers for the group-theoretic, galactic, and universal methods~\cite{BCC17,AW18,Alm21,CVZ21} hinge on upper bounds for $\uQ_{\F}(T^{\otimes N})$ and $\asymQ_{\F}(T)$.
+
+Over $\C$, Christandl, Vrana, and Zuiddam~\cite{CVZ18} constructed the universal family of \emph{quantum functionals} $F^\theta$ ($\theta = (\theta_1,\theta_2,\theta_3)$ in the probability $2$-simplex $\mathcal{P}([3])$), recently shown by Sakabe, Do\u{g}an, and Walter~\cite{SDW26} to coincide with Strassen's upper support functionals~\cite{Str91}. Because each $F^\theta$ is an element of the asymptotic spectrum---monotone under border degeneration, normalized on $\Delta_r$, additive under $\oplus$, and multiplicative under $\otimes$---the \emph{balanced quantum functional} and \emph{minimum quantum ceiling}
+\[
+  \Fbal(T) \;:=\; F^{(1/3,1/3,1/3)}(T), \qquad F^{\min}(T) \;:=\; \min_{\theta \in \mathcal{P}([3])} F^\theta(T) \;\le\; \Fbal(T)
+\]
+satisfy $\uQ_{\C}(T^{\otimes N}) \le F^{\min}(T)^N \le \Fbal(T)^N$ for all $N \ge 1$, with $F^{\min}(T)$ characterizing asymptotic slice rank~\cite{CVZ18} and $F^{\min}(T) = \Fbal(T)$ whenever $T$ is $C_3$-symmetric or $n\times n\times n$ quantum-uniform. However, multiplicative spectral homomorphisms face a structural blind spot on \emph{quantum-uniform} (marginally maximally entangled) $n\times n\times n$ tensors: whenever there exist bases in which the three normalized marginals of $T$ equal $\frac{1}{n} I_n$, the von Neumann entropy of all three legs achieves its maximum $\log_2 n$, forcing $F^\theta(T) = n$ for every $\theta \in \mathcal{P}([3])$ and yielding only the trivial flattening ceiling $F^{\min}(T^{\otimes N}) = \Fbal(T^{\otimes N}) = n^N$. The classical instance is the $m\times m$ matrix multiplication tensor $\langle m,m,m\rangle \in \C^{m^2}\otimes\C^{m^2}\otimes\C^{m^2}$ ($n = m^2$), where $\Fbal(\langle m,m,m\rangle) = m^2$, yet Strassen~\cite{Str91} proved $\uQ_{\C}(\langle m,m,m\rangle) \le \lceil 3m^2/4\rceil$ because $\langle m,m,m\rangle$ is tight in the standard matrix-unit basis.
+
+For non-tight tensors---where no support basis admits an injective additive labeling blocking $3$-term progressions---support functionals fail to improve upon $\Fbal$. To bound border subrank beyond tight supports, Kopparty, Moshkovitz, and Zuiddam~\cite{KMZ20} introduced the \emph{geometric rank}
+\[
+  \GR(T) \;:=\; \codim_{V_1 \times V_2}\bigl\{(x, y) \in V_1 \times V_2 : T(x, y, \cdot) = 0\bigr\}
+\]
+over an algebraically closed field, proving $S_3$-invariance under leg permutations, direct-sum additivity, border-degeneration monotonicity $\uQ(T) \le \GR(T) \le \sr(T)$, and $\GR(\langle m,m,m\rangle) = \lceil 3m^2/4\rceil$. Unlike spectral points, $\GR$ is \emph{not} multiplicative under $\otimes$; precisely because it escapes the homomorphism axioms, one may ask whether $\GR(T^{\otimes N})$ can strictly undercut $\Fbal(T)^N$ on non-tight, quantum-uniform tensor powers, whether $\GR(T^{\otimes N})^{1/N}$ decays below its finite-power values, and whether higher-rank Grassmannian analogues of $\GR$ yield strictly sharper Zariski-monotone ceilings on $\uQ(T)$.
+
+In this paper we resolve all three questions and establish accompanying characteristic-free rank and subrank separations, toric hierarchies, and Schur--Weyl symmetry-breaking theorems.
+
+\subsection{Tensor Invariants from First Principles}\label{subsec:defs}
+Throughout, let $\F$ be an arbitrary field with algebraic closure $\overline{\F}$, and let $V_1 = \F^{n_1}$, $V_2 = \F^{n_2}$, $V_3 = \F^{n_3}$. Given a $3$-tensor $T = \sum_{i=1}^{n_1}\sum_{j=1}^{n_2}\sum_{k=1}^{n_3} T_{i,j,k}\, e_i \otimes e_j \otimes e_k \in V_1 \otimes V_2 \otimes V_3$, we associate the three linear slice maps
+\[
+  M_T^{(1)}(x)_{j,k} = \sum_{i=1}^{n_1} x_i T_{i,j,k}, \qquad
+  M_T^{(2)}(y)_{i,k} = \sum_{j=1}^{n_2} y_j T_{i,j,k}, \qquad
+  M_T^{(3)}(z)_{i,j} = \sum_{k=1}^{n_3} z_k T_{i,j,k},
+\]
+for $x \in \F^{n_1}$, $y \in \F^{n_2}$, $z \in \F^{n_3}$. We say $T$ is \emph{concise} if its three flattenings have full ranks $(n_1, n_2, n_3)$, equivalently $\ker(x \mapsto M_T^{(1)}(x)) = 0$ and cyclically. For integers $a, b, c \ge 1$, the rectangular matrix multiplication tensor is
+\[
+  \langle a, b, c\rangle \;:=\; \sum_{i=1}^a \sum_{j=1}^b \sum_{k=1}^c E_{i,j} \otimes E_{j,k} \otimes E_{k,i} \;\in\; \F^{ab} \otimes \F^{bc} \otimes \F^{ca}.
+\]
+
+A tensor $S \in W_1 \otimes W_2 \otimes W_3$ is a \emph{restriction} of $T$ over $\F$, written $S \le_{\F} T$, if $S = (A \otimes B \otimes C)(T)$ for linear maps $A : V_1 \to W_1$, $B : V_2 \to W_2$, $C : V_3 \to W_3$. More generally, $S$ is a \emph{(border) degeneration} of $T$ over $\F$, written $S \trianglelefteq_{\F} T$, if there exist an integer $d \ge 0$ and polynomial matrices $A(\varepsilon) \in \Hom(V_1, W_1)[\varepsilon]$, $B(\varepsilon) \in \Hom(V_2, W_2)[\varepsilon]$, $C(\varepsilon) \in \Hom(V_3, W_3)[\varepsilon]$ over the polynomial ring $\F[\varepsilon]$ such that
+\begin{equation}\label{eq:border-degen}
+  \bigl(A(\varepsilon) \otimes B(\varepsilon) \otimes C(\varepsilon)\bigr)(T) \;=\; \varepsilon^d S + \varepsilon^{d+1} \widetilde{S}(\varepsilon)
+\end{equation}
+for some $\widetilde{S}(\varepsilon) \in (W_1 \otimes W_2 \otimes W_3)[\varepsilon]$ (over $\F = \C$, this algebraic definition coincides with containment in the Euclidean and Zariski orbit closures~\cite[Section~20.6]{BCS97}). We compare nine invariants of $T$ across this preorder:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Tensor rank and border rank}: $R_{\F}(T) := \min\{r \ge 0 : T \le_{\F} \Delta_r\}$ and $\uR_{\F}(T) := \min\{r \ge 0 : T \trianglelefteq_{\F} \Delta_r\}$.
+  \item \emph{Linear subrank and border subrank}: $Q_{\F}(T) := \max\{q \ge 0 : \Delta_q \le_{\F} T\}$ and $\uQ_{\F}(T) := \max\{q \ge 0 : \Delta_q \trianglelefteq_{\F} T\}$.
+  \item \emph{Coordinate (induced-matching) subrank}: relative to a fixed basis, let $\operatorname{supp}(T) = \{(i,j,k) : T_{i,j,k} \neq 0\}$. Then $\Qcoord(T)$ is the maximum size $q$ of a subset $M = \{(i_\ell,j_\ell,k_\ell)\}_{\ell=1}^q \subseteq \operatorname{supp}(T)$ with pairwise distinct coordinates on each leg such that $(I \times J \times K) \cap \operatorname{supp}(T) = M$, where $I = \{i_\ell\}$, $J = \{j_\ell\}$, $K = \{k_\ell\}$.
+  \item \emph{Monomial (toric) subrank}: relative to the same basis, $\Qtoric(T)$ is the maximum size $q$ of a $3$-dimensional matching $M \subseteq \operatorname{supp}(T)$ for which there exist integer weight vectors $u \in \Z^{n_1}$, $v \in \Z^{n_2}$, $w \in \Z^{n_3}$ and $d \in \Z$ satisfying
+  \[
+    u_i + v_j + w_k \;=\; d \quad \forall (i,j,k) \in M, \qquad
+    u_i + v_j + w_k \;>\; d \quad \forall (i,j,k) \in \operatorname{supp}(T) \setminus M.
+  \]
+  Evaluating $(\operatorname{diag}(\varepsilon^{u_i}) \otimes \operatorname{diag}(\varepsilon^{v_j}) \otimes \operatorname{diag}(\varepsilon^{w_k}))(T)$ (after shifting $u,v,w$ by non-negative constants and scaling rows by $T_{i,j,k}^{-1}$) exhibits $\Delta_q \trianglelefteq_{\F} T$ over \emph{every} field $\F$. Thus
+  \begin{equation}\label{eq:subrank-chain}
+    \Qcoord(T) \;\le\; \Qtoric(T) \;\le\; \uQ_{\F}(T) \qquad \text{and} \qquad \Qcoord(T) \;\le\; Q_{\F}(T) \;\le\; \uQ_{\F}(T),
+  \end{equation}
+  while $\Qtoric(T)$ and $Q_{\F}(T)$ are in general incomparable (for example, $Q_{\F}(\langle 2,2,2\rangle) = 2 < 3 = \Qtoric(\langle 2,2,2\rangle)$, whereas $\Qtoric(T_{\STS(9)}) = 5 < 9 = Q_{\C}(T_{\STS(9)})$; see Section~\ref{sec:atlas}).
+  \item \emph{Slice rank}: following Tao and Blasiak et al.~\cite{BCC17}, $\sr_{\F}(T)$ is the minimum $r_1 + r_2 + r_3$ over decompositions $T = T^{(1)} + T^{(2)} + T^{(3)}$ such that $T^{(m)}$ has leg-$m$ flattening rank at most $r_m$.
+  \item \emph{Geometric rank}: over an algebraically closed field (which we take to be $\C$ unless explicitly subscripted by $\overline{\F}$), define the affine bilinear zero locus
+  \[
+    Z_T \;:=\; \bigl\{(x, y) \in \C^{n_1} \times \C^{n_2} : T(x, y, \cdot) = 0\bigr\} \;=\; \bigl\{(x, y) : y^{\mathsf{T}} M_T^{(1)}(x) = 0\bigr\},
+  \]
+  and set $\GR(T) := \codim_{\C^{n_1}\times\C^{n_2}}(Z_T) = n_1 + n_2 - \dim Z_T$, where $\dim Z_T$ denotes the maximum dimension among irreducible components of $Z_T$~\cite{KMZ20}.
+  \item \emph{Quantum functionals and $\Fbal(T)$}: for $T \in \C^{n_1}\otimes\C^{n_2}\otimes\C^{n_3} \setminus \{0\}$ equipped with the standard Hermitian inner product, let $\rho_m(S) := \Tr_{\{1,2,3\}\setminus\{m\}}(S S^*) / \|S\|^2$ denote the $m$-th reduced density operator of $S \neq 0$, with von Neumann entropy $H(\rho) = -\Tr(\rho \log_2 \rho)$. For $\theta = (\theta_1,\theta_2,\theta_3) \in \mathcal{P}([3])$, the quantum functional~\cite{CVZ18} is
+  \[
+    F^\theta(T) \;:=\; \sup\Bigl\{ 2^{\sum_{m=1}^3 \theta_m H(\rho_m(S))} \;:\; S \in (\mathrm{GL}_{n_1}(\C)\times\mathrm{GL}_{n_2}(\C)\times\mathrm{GL}_{n_3}(\C))\cdot T \Bigr\},
+  \]
+  with $F^\theta(0) = 0$, $\Fbal(T) := F^{(1/3,1/3,1/3)}(T)$, and $F^{\min}(T) := \min_{\theta \in \mathcal{P}([3])} F^\theta(T) \le \Fbal(T)$ (with equality $F^{\min}(T) = \Fbal(T)$ whenever $T$ is $C_3$-symmetric or $n\times n\times n$ quantum-uniform). Over $\C$, every nonzero tensor satisfies $\GR(T) \le \sr_{\C}(T)$, $F^{\min}(T) \le \Fbal(T)$, and the universal chain
+  \begin{equation}\label{eq:universal-chain}
+  \begin{split}
+    \Qcoord(T) &\;\le\; \max\bigl(\Qtoric(T), Q_{\C}(T)\bigr) \;\le\; \uQ_{\C}(T) \;\le\; \min\bigl(\GR(T), F^{\min}(T)\bigr) \\
+               &\;\le\; \max\bigl(\sr_{\C}(T), \Fbal(T)\bigr) \;\le\; \uR_{\C}(T) \;\le\; R_{\C}(T),
+  \end{split}
+  \end{equation}
+  whereas on single copies $\Fbal(T)$ is incomparable with both $\GR(T)$ and $\sr_{\C}(T)$ ($\Fbal(CW^+_1) \approx 2.7551 < 3 = \GR(CW^+_1) = \sr_{\C}(CW^+_1)$, while $\GR(CW^+_2) = \sr_{\C}(CW^+_2) = 3 < 3.5717 \approx \Fbal(CW^+_2)$; Proposition~\ref{prop:cw-plus}); asymptotically, $\limsup_{N\to\infty}\GR(T^{\otimes N})^{1/N} \le F^{\min}(T) \le \Fbal(T)$ by Theorem~\ref{thm:asym-gr}.
+\end{enumerate}
+
+\subsection{The Bipartite Partial-Transpose Tensor \texorpdfstring{$\CD$}{CD2}}\label{subsec:cd2-def}
+Our primary object of study is a concise $4\times 4\times 4$ integer $\{0,1\}$-tensor arising canonically in the constituent decomposition of the Coppersmith--Winograd family. Recall that for $q \ge 1$, the cornerless Coppersmith--Winograd tensor in $\F^{q+1}\otimes\F^{q+1}\otimes\F^{q+1}$ is $CW_q = \sum_{i=1}^q (e_0 \otimes e_i \otimes e_i + e_i \otimes e_0 \otimes e_i + e_i \otimes e_i \otimes e_0)$. Under the $\Z_{\ge 0}$-grading $\deg(e_0) = 0$, $\deg(e_i) = 1$ ($1 \le i \le q$), the tensor square $CW_q^{\otimes 2}$ decomposes by total degree on each leg; its middle level-$(1,1,2)$ component is supported on $(e_0\otimes e_i, e_j\otimes e_0, e_i\otimes e_j)$ and $(e_j\otimes e_0, e_0\otimes e_i, e_j\otimes e_i)$. At $q = 2$, setting $r_i = e_0\otimes e_{i+1}$, $\ell_j = e_{j+1}\otimes e_0$ on leg~$1$, $s_i = e_{i+1}\otimes e_0$, $m_j = e_0\otimes e_{j+1}$ on leg~$2$, and $e_{ij} = e_{i+1}\otimes e_{j+1}$ on leg~$3$ ($i, j \in \{0,1\}$) yields the following canonical tensor.
+
+\begin{definition}[The bipartite partial-transpose tensor $\CD$]\label{def:cd2}
+Let $\F$ be any field, and choose ordered bases $(r_0, r_1, \ell_0, \ell_1)$ of $V_1 = \F^4$, $(s_0, s_1, m_0, m_1)$ of $V_2 = \F^4$, and $(e_{00}, e_{01}, e_{10}, e_{11})$ of $V_3 = \F^4$. Define $\CD \in V_1 \otimes V_2 \otimes V_3$ by
+\begin{equation}\label{eq:cd2-def}
+  \CD \;:=\; \sum_{i,j \in \{0,1\}} \bigl(r_i \otimes m_j + \ell_j \otimes s_i\bigr) \otimes e_{ij}.
+\end{equation}
+Identifying $w = \sum_{i,j\in\{0,1\}} w_{ij} e_{ij} \in V_3$ with the $2\times 2$ matrix $w = \begin{psmallmatrix} w_{00} & w_{01} \\ w_{10} & w_{11} \end{psmallmatrix} \in \F^{2\times 2}$, the leg-$3$ slice matrix of $\CD$ in the block decompositions $V_1 = V_R \oplus V_L$ and $V_2 = V_S \oplus V_M$ is the symmetric transpose-pairing block matrix
+\begin{equation}\label{eq:cd2-slice3}
+  M_{\CD}^{(3)}(w) \;=\; \begin{pmatrix} 0 & w \\ w^{\mathsf{T}} & 0 \end{pmatrix} \;\in\; \F^{4\times 4}.
+\end{equation}
+\end{definition}
+
+\begin{remark}[Distinction between $\CD$, $\langle 2,2,2\rangle$, and quaternion multiplication]\label{rem:cd2-vs-quat}
+Because $\CD$ has format $4\times 4\times 4$, bilinear rank $7$, and quantum-uniform marginals $\Fbal = \sr = 4$, it is instructive to contrast $\CD$ with the $2\times 2$ matrix multiplication tensor $\langle 2,2,2\rangle$ and with the multiplication tensor $T_{\mathbb{H}} \in \R^4\otimes\R^4\otimes\R^4$ of the real Cayley--Dickson quaternion division algebra $\mathbb{H}$. Since $\mathbb{H} \otimes_{\R} \C \cong M_2(\C)$, $T_{\mathbb{H}}$ becomes $\mathrm{GL}_4(\C)^{\times 3}$-isomorphic over $\C$ to $\langle 2,2,2\rangle$, which has nonvanishing leg-$1$ slice determinant $\det M_{\langle 2,2,2\rangle}^{(1)}(X) = (\det X)^2 \not\equiv 0$, rank $R_{\F}(\langle 2,2,2\rangle) = 7$~\cite{Str69,Win71}, border rank $\uR_{\C}(\langle 2,2,2\rangle) = 7$~\cite{Lan06}, and tensor-square geometric rank $\GR(\langle 2,2,2\rangle^{\otimes 2}) = \GR(\langle 4,4,4\rangle) = 12$~\cite{KMZ20}. By contrast, $\CD$ is \emph{not} isomorphic over $\C$ to $\langle 2,2,2\rangle$: on leg~$1$, writing $x = x_0 r_0 + x_1 r_1 + y_0 \ell_0 + y_1 \ell_1$, one checks directly in the ordered bases $(s_0, s_1, m_0, m_1)$ and $(e_{00}, e_{01}, e_{10}, e_{11})$ that
+\[
+  M_{\CD}^{(1)}(x) \;=\; \begin{pmatrix}
+    y_0 & y_1 & 0 & 0 \\
+    0 & 0 & y_0 & y_1 \\
+    x_0 & 0 & x_1 & 0 \\
+    0 & x_0 & 0 & x_1
+  \end{pmatrix}
+  \;\implies\; \det M_{\CD}^{(1)}(x) \;\equiv\; 0,
+\]
+because for $K := \operatorname{diag}(1, 1, -1, -1) : V_1 \to V_2$, $(K x)^{\mathsf{T}} M_{\CD}^{(1)}(x) = (x_0, x_1, -y_0, -y_1) M_{\CD}^{(1)}(x) = (0, 0, 0, 0)$ vanishes identically over $\Z[x_0, x_1, y_0, y_1]$, forcing $\rk M_{\CD}^{(1)}(x) \le 3$ everywhere. Consequently, $\CD$ exhibits a strict all-field border-rank drop $\uR_{\F}(\CD) = 6 < 7 = R_{\F}(\CD)$ (Theorem~\ref{thm:main-cd2}) and strictly larger square geometric rank $\GR(\CD^{\otimes 2}) = 14 > 12$ (Theorem~\ref{thm:main-n2}).
+\end{remark}
+
+\subsection{Summary of Main Results}\label{subsec:main-results}
+Our first main theorem establishes the all-field complexity parameters of $\CD$ and proves that $\GR(\CD^{\otimes N})$ strictly separates from $\Fbal(\CD^{\otimes N}) = 4^N$ for every $N \ge 1$.
+
+\begin{theorem}[All-field rank gap and sub-quantum geometric rank on $\CD^{\otimes N}$]\label{thm:main-cd2}
+The $4\times 4\times 4$ tensor $\CD$ of Definition~\ref{def:cd2} satisfies the following properties:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Quantum uniformity, slice rank, and linear subrank}: Over $\C$, the three reduced density operators of $\frac{1}{\sqrt{8}}\CD$ equal $\frac{1}{4} I_4$, so $F^\theta(\CD) = 4$ for every $\theta \in \mathcal{P}([3])$, $F^{\min}(\CD) = \Fbal(\CD) = 4$, and $\uQ_{\C}(\CD) = \GR(\CD) = 3$. Moreover, over \emph{every} field $\F$,
+  \[
+    \sr_{\F}(\CD) = 4, \qquad \Qcoord(\CD) = Q_{\F}(\CD) = 2 < 3 = \Qtoric(\CD).
+  \]
+  \item \emph{All-field rank versus border-rank separation}: Over \emph{every} field $\F$ (of arbitrary characteristic, finite or infinite, including $\F_2$ and $\F_4$),
+  \begin{equation}\label{eq:allfield-rank-gap}
+    \uR_{\F}(\CD) \;=\; 6 \;<\; 7 \;=\; R_{\F}(\CD),
+  \end{equation}
+  with both upper bounds realized over $\Z[\varepsilon]$ and $\Z$, respectively, using coefficients in $\{-1, 0, +1\}$.
+  \item \emph{All-$N$ sub-quantum geometric rank}: For every integer $N \ge 1$, the space of constant linear operators $\mathcal{N}_N := \{K \in \Hom(V_1^{\otimes N}, V_2^{\otimes N}) : x^{\mathsf{T}} M_{\CD^{\otimes N}}^{(3)}(W) K x = 0 \;\forall x \in V_1^{\otimes N},\; \forall W \in V_3^{\otimes N}\}$ has exact dimension $\dim \mathcal{N}_N = 2^{N-1}$ over any field of characteristic $\neq 2$, and over $\C$ one has
+  \begin{equation}\label{eq:subquantum-allN}
+    \uQ_{\C}\bigl(\CD^{\otimes N}\bigr) \;\le\; \GR\bigl(\CD^{\otimes N}\bigr) \;\le\; 4^N - 2^{N-1} \;<\; 4^N \;=\; \Fbal\bigl(\CD^{\otimes N}\bigr) \;=\; \sr_{\C}(\CD)^N.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:main-cd2}(iii) raises an immediate quantitative question: at $N = 1$, $\GR(\CD) = 3 = \frac{3}{4}\cdot 4^1$, while at $N = 2$ the constant null-operator ceiling gives $\GR(\CD^{\otimes 2}) \le 14$. Does $\GR(\CD^{\otimes 2})$ drop further via non-constant determinantal rank-drop loci, or is $14$ exact? And does linear or toric subrank attain $14$? Our second main theorem resolves the $N=2$ hierarchy completely, including a characteristic-free linear subrank separation.
+
+\begin{theorem}[Exact $N=2$ geometric rank, all-field subrank ceiling, and toric hierarchy]\label{thm:main-n2}
+On the $16\times 16\times 16$ tensor square $\CD^{\otimes 2}$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Exact geometric rank}: Over $\C$, $\GR(\CD^{\otimes 2}) = 14 < 16 = \Fbal(\CD^{\otimes 2})$. In particular, $\GR(\CD^{\otimes 2}) = 14 > 9 = \GR(\CD)^2$, witnessing strict supermultiplicativity of geometric rank.
+  \item \emph{All-field linear subrank gap}: Over \emph{every} field $\F$ (of arbitrary characteristic, finite or infinite),
+  \begin{equation}\label{eq:qf-cd2-sq}
+    Q_{\F}\bigl(\CD^{\otimes 2}\bigr) \;\le\; 13 \;<\; 14 \;=\; \GR\bigl(\CD^{\otimes 2}\bigr).
+  \end{equation}
+  \item \emph{Strict combinatorial and toric hierarchy}: Across coordinate restrictions, $S_2$-equivariant toric degenerations (invariant under the factor-swap involution $\tau(v_1\otimes v_2) = v_2\otimes v_1$ on all three legs), and unrestricted toric degenerations,
+  \begin{equation}\label{eq:toric-hierarchy-n2}
+    \Qcoord\bigl(\CD^{\otimes 2}\bigr) \;=\; 9 \;<\; \Qtoric^{S_2}\bigl(\CD^{\otimes 2}\bigr) \;=\; 11 \;<\; \Qtoric\bigl(\CD^{\otimes 2}\bigr) \;=\; 13.
+  \end{equation}
+  Consequently, $\uQ_{\F}(\CD^{\otimes 2}) \ge 13$ over every field $\F$, and $\uQ_{\C}(\CD^{\otimes 2}) \in \{13, 14\}$.
+\end{enumerate}
+\end{theorem}
+
+The $N=2$ determination $\GR(\CD^{\otimes 2}) = 14$ yielded the quadratic root $14^{1/2} \approx 3.7417 < 4$, prompting the question of whether $\GR(\CD^{\otimes N})$ satisfies submultiplicativity from $N=2$ onward---either on the odd cube $N=3$ (where submultiplicativity would force $\GR(\CD^{\otimes 3}) \le \lfloor 14^{3/2}\rfloor = 52$) or along even powers $(\CD^{\otimes 2})^{\otimes 2} = \CD^{\otimes 4}$ (where submultiplicativity would force $\GR(\CD^{\otimes 4}) \le 14^2 = 196$). Our third main theorem refutes $(14^{1/2})^N$ rate decay at \emph{both} $N=3$ and $N=4$, tightening the cube bracket to $[56, 60]$ across all $495$ partial-transpose profiles and establishing strict even-power supermultiplicativity for both $\GR$ and $\Qtoric$ at $N=4$.
+
+\begin{theorem}[Cube bounds and $N=4$ supermultiplicativity]\label{thm:main-n3}
+On the third and fourth tensor powers $\CD^{\otimes 3}$ ($64\times 64\times 64$) and $\CD^{\otimes 4}$ ($256\times 256\times 256$):
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Tightened $N=3$ stratification and open-locus clearance}: Over $\C$,
+  \begin{equation}\label{eq:gr-cd2-cube}
+    56 \;\le\; \GR\bigl(\CD^{\otimes 3}\bigr) \;\le\; 60 \;<\; 64 \;=\; \Fbal\bigl(\CD^{\otimes 3}\bigr),
+  \end{equation}
+  with $56 > 53 > 14\sqrt{14} \approx 52.3832$ ($56^2 = 3136 > 2744 = 14^3$). Moreover, across the dense open invertible-corner locus $\{s = 4\} \subset \C^{8\times 8}$, the stratum objective $\codim_{\C^{64}} + 2\sum_{i=0}^3 r_i$ is at least $57$ ($491$ of the $495$ sorted profiles satisfy $\ge 60$ on $\{s = 4\}$), all $2^8 = 256$ block-coordinate subspaces of $V_1^{\otimes 3}$ achieve $\ge 60$, and every irreducible component of $\mathcal{Z}_{\le}(7,7,7,7)$ has exact codimension~$4$ ($4 + 56 = 60$).
+  \item \emph{Global $51$-atom cube lift and asymptotic subrank}: An explicit $51$-atom matching $M_{51} \subset \operatorname{supp}(\CD^{\otimes 3})$ with integer weights $(u, v, w) \in \Z^{64}\times\Z^{64}\times\Z^{64}$ certifies
+  \begin{equation}\label{eq:qtoric-cd2-cube}
+    \Qtoric\bigl(\CD^{\otimes 3}\bigr) \;\ge\; 51, \qquad \asymQ_{\F}(\CD) \;\ge\; 51^{1/3} \;\approx\; 3.7084 \;>\; \sqrt{13} \;\approx\; 3.6056 \;>\; 3 \;=\; \GR(\CD)
+  \end{equation}
+  over every field $\F$ ($51^2 = 2601 > 2197 = 13^3 > 729 = 3^6$).
+  \item \emph{Fourth-power supermultiplicativity and $181$-atom toric lift}: On $\CD^{\otimes 4}$ ($\dim \mathcal{N}_4 = 8$), complete stratification across all $\binom{24}{8} = 735{,}471$ sorted partial-transpose rank $8$-tuples proves
+  \begin{equation}\label{eq:gr-cd2-n4}
+    197 \;\le\; \GR\bigl(\CD^{\otimes 4}\bigr) \;\le\; 248 \;<\; 256 \;=\; \Fbal\bigl(\CD^{\otimes 4}\bigr),
+  \end{equation}
+  establishing strict even-power supermultiplicativity $\GR(\CD^{\otimes 4}) \ge 197 > 196 = 14^2 = \GR(\CD^{\otimes 2})^2$ ($197^{1/4} \approx 3.7464 > \sqrt{14}$). Simultaneously, an explicit $181$-atom matching $M_{181} \subset \operatorname{supp}(\CD^{\otimes 4})$ with integer weights in $[-25885, 77660]^{256}$ certifies
+  \begin{equation}\label{eq:qtoric-cd2-n4}
+    \Qtoric\bigl(\CD^{\otimes 4}\bigr) \;\ge\; 181 \;>\; 169 \;=\; 13^2 \;=\; \Qtoric\bigl(\CD^{\otimes 2}\bigr)^2 \qquad \bigl(> 153 = 51\cdot 3\bigr)
+  \end{equation}
+  over every field $\F$.
+\end{enumerate}
+\end{theorem}
+
+Next, we ask whether replacing single vectors $x \in V_1$ by $k$-dimensional subspaces $E \in \mathrm{Gr}(k, V_1)$ (or linear maps $U \in \Hom(\C^k, V_1)$) and tracking rank-drop loci $\{\rk(M_T^{(2)}(y) \circ U) \le r\}$ can produce a Zariski-monotone tensor invariant strictly sharper than $\GR(T)$ on $\Delta_q$ ($\GR_{k,r}(\Delta_q) + r = q$). Surprisingly, we prove that the projective Grassmannian formulation fails restriction monotonicity under zero-padding for $k \ge 2$, while its affine repair on $\Hom(\C^k, V_1)$ is border-degeneration monotone yet \emph{collapses universally} to an upper envelope of $\GR(T)$.
+
+\begin{theorem}[Universal Grassmannian Collapse Theorem]\label{thm:main-collapse}
+Let $T \in V_1 \otimes V_2 \otimes V_3$ over $\C$, and for integers $k \ge 1$ and $0 \le r < k$, consider the affine determinantal incidence locus
+\begin{align*}
+  Z_{k,r}(T) &\;:=\; \bigl\{(U, y) \in \Hom(\C^k, V_1) \times V_2 \;:\; \rk\bigl(M_T^{(2)}(y) \circ U\bigr) \le r\bigr\}, \\
+  \GR_{k,r}(T) &\;:=\; \codim_{\Hom(\C^k, V_1)\times V_2} Z_{k,r}(T).
+\end{align*}
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Projective Grassmannian non-monotonicity under zero-padding}: On the projective Grassmannian $\mathrm{Gr}(2, V_1) \times V_2$, the codimension of $\{(E, y) : M_T^{(2)}(y)|_E = 0\}$ is \emph{not} monotone under linear restriction: for $B = \langle 1,2,2\rangle \in \C^2\otimes\C^4\otimes\C^2$ and its zero-padded lift $A = B \oplus 0_{1\times 0\times 0} \in \C^3\otimes\C^4\otimes\C^2$, one has $B \le_{\C} A$ (and $A \le_{\C} B$), yet the Grassmannian codimension drops strictly from $4$ on $B$ to $3$ on $A$.
+  \item \emph{Monotonicity, closed form, and universal collapse of $\GR_{k,r}$}: The affine invariant $\GR_{k,r}(T)$ is invariant under zero-padding, monotone under border degeneration ($S \trianglelefteq_{\C} T \implies \GR_{k,r}(S) \le \GR_{k,r}(T)$), normalized by $\GR_{k,r}(\Delta_q) + r = q$ for $q \ge r$, and admits the exact fiber formula
+  \begin{equation}\label{eq:gr-kr-closed}
+    \GR_{k,r}(T) \;=\; \min_{0 \le s \le \min(n_1, n_3)} \Bigl(\codim_{V_2} S_{\le s}^{(2)}(T) \;+\; (k - r)\max(0, s - r)\Bigr),
+  \end{equation}
+  where $S_{\le s}^{(2)}(T) = \{y \in V_2 : \rk M_T^{(2)}(y) \le s\}$. Consequently, for \emph{every} $3$-tensor $T$, \emph{every} $k \ge 1$, and \emph{every} $0 \le r < k$,
+  \begin{equation}\label{eq:universal-collapse}
+    \GR_{k,r}(T) + r \;\ge\; \GR(T),
+  \end{equation}
+  with $\min_{0 \le r < k}(\GR_{k,r}(T) + r) = \GR(T)$ whenever $k \ge \min(n_1, n_3)$. Thus no $(k, r)$ pair can ever improve the geometric-rank upper bound $\uQ_{\C}(T) \le \GR(T)$.
+\end{enumerate}
+\end{theorem}
+
+Our fifth main theorem explains why tensor squares $T^{\otimes 2}$ gain subrank beyond factor-symmetric constructions by decomposing $T^{\otimes 2}$ into its active $S_2$ Schur--Weyl isotypic sectors and proving that \emph{every} subrank-optimal border degeneration of $\langle n,n,n\rangle^{\otimes 2}$ for $n \ge 3$ must break $S_2$ factor-exchange symmetry.
+
+\begin{theorem}[Schur--Weyl sector anatomy and mandatory $S_2$-symmetry breaking]\label{thm:main-sw}
+For any concise $T \in V_1 \otimes V_2 \otimes V_3$ over a field $\F$ of characteristic $\neq 2$, decompose each leg $V_m^{\otimes 2} = \Sym^2(V_m) \oplus \Lambda^2(V_m)$ into $(+1)$- and $(-1)$-eigenspaces of the factor-swap involution $\tau_m(u \otimes v) = v \otimes u$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Universal parity vanishing and $\CD^{\otimes 2}$ sector profile}: Among the eight projections $\Pi_{\varepsilon_1,\varepsilon_2,\varepsilon_3}(T^{\otimes 2})$ ($\varepsilon_m \in \{+,-\}$), the four odd-parity sectors ($\varepsilon_1\varepsilon_2\varepsilon_3 = -$) vanish identically, so
+  \[
+    T^{\otimes 2} \;\cong_{\F}\; \Pi_{+,+,+}(T^{\otimes 2}) \;\oplus\; \Pi_{+,-,-}(T^{\otimes 2}) \;\oplus\; \Pi_{-,+,-}(T^{\otimes 2}) \;\oplus\; \Pi_{-,-,+}(T^{\otimes 2})
+  \]
+  as subspaces on each leg, though with \emph{shared} leg summands. On $\CD^{\otimes 2}$ over $\C$, the four active sectors have formats $(10,10,10)$, $(10,6,6)$, $(6,10,6)$, $(6,6,10)$ and exact geometric ranks
+  \begin{equation}\label{eq:cd2-sw-profile}
+    \bigl(\GR(\Pi_{+,+,+}),\, \GR(\Pi_{+,-,-}),\, \GR(\Pi_{-,+,-}),\, \GR(\Pi_{-,-,+})\bigr) \;=\; (9, 5, 5, 5),
+  \end{equation}
+  whose direct-sum upper bound $9 + 5 + 5 + 5 = 24$ exceeds $\GR(\CD^{\otimes 2}) = 14$ by $10$ units of cross-sector subspace coupling; restricting to $S_2$-invariant maps ($\operatorname{End}_{S_2}$) decouples $V_m^{\otimes 2} = \Sym^2(V_m)\oplus\Lambda^2(V_m)$ on legs $1$ and $2$ only up to $\Pi_{+,+,+}$ and $\Pi_{-,-,+}$.
+  \item \emph{Mandatory $S_2$-symmetry breaking on $\langle n,n,n\rangle^{\otimes 2}$}: Let $n \ge 2$, $p = \binom{n+1}{2}$, and $q = \binom{n}{2}$. Over $\Q$, the active Schur--Weyl sectors of $\langle n,n,n\rangle^{\otimes 2} \cong \langle n^2, n^2, n^2\rangle$ satisfy the exact tensor isomorphisms
+  \begin{equation}\label{eq:mm-sw-iso}
+    \Pi_{+,+,+}\bigl(\langle n,n,n\rangle^{\otimes 2}\bigr) \;\cong_{\Q}\; \langle p,p,p\rangle \oplus \langle q,q,q\rangle, \qquad
+    \Pi_{+,-,-}\bigl(\langle n,n,n\rangle^{\otimes 2}\bigr) \;\cong_{\Q}\; \langle q,p,p\rangle \oplus \langle q,q,p\rangle
+  \end{equation}
+  (and cyclically for $\Pi_{-,+,-}$ and $\Pi_{-,-,+}$). Moreover, $\Qtoric(\langle m,m,m\rangle) = \uQ_{\C}(\langle m,m,m\rangle) = \GR(\langle m,m,m\rangle) = \lceil 3m^2/4\rceil$ for every $m \ge 1$. For any border degeneration $(A(\varepsilon)\otimes B(\varepsilon)\otimes C(\varepsilon))(\langle n,n,n\rangle^{\otimes 2}) \to \Delta_r$ over $\C$ whose target $\Delta_r$ carries an $S_2$-permutation action making $A(\varepsilon), B(\varepsilon), C(\varepsilon)$ $S_2$-equivariant, one has
+  \begin{equation}\label{eq:s2-sym-break}
+  \begin{split}
+    r &\;\le\; \left\lceil\frac{3p^2}{4}\right\rceil + \left\lceil\frac{3q^2}{4}\right\rceil + \left(pq - \left\lfloor\frac{q^2}{4}\right\rfloor\right) + \left(q^2 - \left\lfloor\frac{(2q - p)_+^2}{4}\right\rfloor\right) \\
+    &\;<\; \left\lceil\frac{3n^4}{4}\right\rceil \;=\; \Qtoric\bigl(\langle n,n,n\rangle^{\otimes 2}\bigr) \;=\; \uQ_{\C}\bigl(\langle n,n,n\rangle^{\otimes 2}\bigr)
+  \end{split}
+  \end{equation}
+  strictly for \emph{every} $n \ge 3$ (evaluating to $59 < 61$ at $n=3$, $188 < 192$ at $n=4$, $463 < 469$ at $n=5$, and $964 < 972$ at $n=6$), with equality $12 = 12$ at the unique boundary $n = 2$.
+\end{enumerate}
+\end{theorem}
+
+Our sixth main theorem extends the subrank and geometric-rank hierarchy from $q = 2$ to the general-$q$ Coppersmith--Winograd level-$(1,1,2)$ constituent families: the cornerless tensor $CD_q \in \F^{2q}\otimes\F^{2q}\otimes\F^{q^2}$ and the two-corner exceptional constituent $E_q \in \F^{2q}\otimes\F^{2q}\otimes\F^{q^2+2}$ of $(CW^+_q)^{\otimes 2}$.
+
+\begin{theorem}[General-$q$ $CD_q$ and $E_q$ subrank laws]\label{thm:main-cdq-eq}
+Let $q \ge 1$ be an integer and $\F$ an arbitrary field.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Cornerless constituents $CD_q$ ($2q\times 2q\times q^2$)}: For $q \ge 3$, $F^{\min}(CD_q) = \sr_{\F}(CD_q) = 2q < (4q^4)^{1/3} = \Fbal(CD_q)$, whereas the cyclic symmetrization $CD_q^* = CD_q \otimes \pi CD_q \otimes \pi^2 CD_q$ has full generic contraction rank $4q^4$ ($CD_2^* \not\cong \CD^{\otimes 3}$). For every $q \ge 2$ and $N \ge 1$ over $\C$, $\GR(CD_q^{\otimes N}) \le (2q)^N - 2^{N-1} < (2q)^N = F^{\min}(CD_q^{\otimes N})$. On single copies and squares:
+  \begin{gather*}
+    \Qcoord(CD_q) = \lfloor 4q/3\rfloor \;\;(q \ge 1), \qquad Q_{\F}(CD_q) \le 2q - 2 \;\;(q \ge 2,\;\; Q_{\F}(CD_3) = 4), \\
+    \Qtoric(CD_q) = \uQ_{\C}(CD_q) = \GR(CD_q) = 2q - 1, \qquad \uR_{\F}(CD_q) \le q^2 + q, \\
+    4q^2 - 3 \;\le\; \GR\bigl(CD_q^{\otimes 2}\bigr) \;\le\; 4q^2 - 2 \;<\; 4q^2 \quad (q \ge 2),
+  \end{gather*}
+  contrasted with $\GR(CD_1^{\otimes 2}) = 1 \neq 4(1)^2 - 2$.
+  \item \emph{Exceptional constituents $E_q$ ($2q\times 2q\times (q^2+2)$) and entangled squares $E_q^{\otimes 2}$}: For all $q \ge 1$,
+  \begin{equation}\label{eq:eq-single-laws}
+    \Qcoord(E_q) \;=\; \max\bigl(q + 1,\, \lfloor 4q/3\rfloor\bigr), \qquad \GR(E_q) \;=\; \sr_{\C}(E_q) \;=\; 2q,
+  \end{equation}
+  exhibiting a K\"onig rectangle-avoidance phase jump at $q = 6$ ($\Qcoord(E_6) = 8 > 7 = 6 + 1$), while $Q_{\F}(E_q) \le 2q - 2$ for all $q \ge 4$ over every field $\F$ and $\Qtoric(E_q) = 2q - 1$ for all $q \ge 2$ ($\Qtoric(E_1) = 2$). On tensor powers, $\Qcoord(E_q^{\otimes N}) \le \lfloor(2(2q)^N + 2^N)/3\rfloor$, with $\Qcoord(E_2^{\otimes 2}) = 10$ and constructive witnesses $\Qcoord(E_q^{\otimes 2}) \ge 4, 10, 22, 39, 59$ for $q = 1,\dots,5$. Over $\Q(i)$, $E_q$ contracts onto a $(q+1)$-slice diagonal Bell pencil $H_{2q,2q,q+1}$ (provably impossible on cornerless $CD_q$), yielding explicit Kronecker and Core+Extension $\Q(i)$ contractions of ranks $(11, 18, 29, 41)$ and $(11, 19, 32, 48)$ on $E_q^{\otimes 2}$ ($q = 2, 3, 4, 5$). Finally, entangled integer weight vectors saturate the transpose-involution cap across $1 \le q \le 5$:
+  \begin{equation}\label{eq:eq-sq-toric-gr}
+    \Qtoric\bigl(E_1^{\otimes 2}\bigr) = \GR\bigl(E_1^{\otimes 2}\bigr) = 4, \qquad
+    \Qtoric\bigl(E_q^{\otimes 2}\bigr) = 4q^2 - 1 = 15, 35, 63, 99 \;\;(q = 2, 3, 4, 5),
+  \end{equation}
+  strictly surpassing the Kronecker-separable toric cap $(2q - 1)^2 + 2 = 11, 27, 51, 83$, while two-minor projective-line coprimality pins $4q^2 - 1 \le \GR(E_q^{\otimes 2}) \le 4q^2$ for $2 \le q \le 5$.
+\end{enumerate}
+\end{theorem}
+
+Finally, in Section~\ref{sec:atlas} we also compute the closed-form geometric rank of rectangular matrix multiplication $\langle a,b,c\rangle$ across all aspect ratios and assemble a $15$-tensor complexity atlas (Table~\ref{tab:atlas}) comparing $\Qcoord$, $\Qtoric$, $Q_{\C}$, $\uQ_{\C}$, $\GR$, $\sr_{\C}$, $\Fbal$, $\uR_{\C}$, and $R_{\C}$ across Steiner triple systems ($T_{\Fan}$, $\bar{T}_{\Fan}$, $T_{\STS(9)}$), punctured Walsh--Hadamard ($W$), affine-line incidence tensors ($\Tline^{(2)}$, $\Tline^{(3)}$), Coppersmith--Winograd tensors ($CW_q$, $CW^+_q$), $\CD$, $\CD^{\otimes 2}$, and level-$(1,1,2)$ constituents ($E_2$, $E_3$, $T^*(1)$).
+
+{\tolerance=1000\hbadness=10000\emergencystretch=1.5em
+\subsection{Organization and Computational Verification}
+Section~\ref{sec:foundations} develops the fiber-stratification formula for $\GR$, biconical semicontinuity under border degeneration, our exact finite-field-to-$\C$ Veronese/Macaulay and toric Farkas certification lemmas, and asymptotic regularization bounds. Section~\ref{sec:cd2} proves Theorem~\ref{thm:main-cd2}. Section~\ref{sec:powers} proves Theorems~\ref{thm:main-n2} and~\ref{thm:main-n3}. Section~\ref{sec:collapse} proves Theorem~\ref{thm:main-collapse}. Section~\ref{sec:schur-weyl} proves Theorem~\ref{thm:main-sw}. Section~\ref{sec:atlas} proves Theorem~\ref{thm:main-cdq-eq}, the rectangular matrix multiplication closed form, and the $15$-tensor complexity atlas.\par}
+
+All algebraic identities, finite-field Koszul ranks, Macaulay degree-drop rank certificates, exhaustive matching and stratum censuses, integer Farkas hypercycle certificates, Gaussian-rational $\Q(i)$ contractions, and global $\Z[\varepsilon]$-degeneration weights used in this paper are independently verified by the accompanying zero-dependency Python~3.12 standard-library script \texttt{verify\_paper2.py} ($12$ theorem checks using exact integer, \texttt{Fraction}, $\Q(i)$, $K_{16} \subset \R$, $\F_2$, $\F_4$, $\F_{1009}$, $\F_{1013}$, $\F_{10007}$, and $\F_{65521}$ arithmetic, with a $19$-mutant adversarial self-test via \texttt{--selftest}).
+
+% ===========================================================================
+\section{Foundations of Geometric Rank, Certification Calculus, and Asymptotic Bounds}\label{sec:foundations}
+% ===========================================================================
+
+\subsection{Determinantal Fiber Stratification and Border-Degeneration Monotonicity}
+Let $T \in V_1 \otimes V_2 \otimes V_3$ over $\C$ with $\dim V_m = n_m$. Projecting the bilinear zero locus $Z_T = \{(x, y) \in V_1 \times V_2 : y^{\mathsf{T}} M_T^{(1)}(x) = 0\}$ onto $V_1$ decomposes $Z_T$ into linear fibers $\ker(M_T^{(1)}(x)^{\mathsf{T}})$ of dimension $n_2 - \rk M_T^{(1)}(x)$. Stratifying $V_1$ by the determinantal rank loci
+\[
+  S_{\le r}^{(1)}(T) \;:=\; \bigl\{x \in V_1 : \rk M_T^{(1)}(x) \le r\bigr\}, \qquad
+  S_r^{(1)}(T) \;:=\; \bigl\{x \in V_1 : \rk M_T^{(1)}(x) = r\bigr\}
+\]
+($0 \le r \le \min(n_2, n_3)$) yields the foundational algebraic properties of $\GR(T)$~\cite{KMZ20}, which we state and prove self-containedly in a form tailored to our determinantal calculations.
+
+\begin{proposition}[Fiber formula, invariance, additivity, and border monotonicity {\cite{KMZ20}}]\label{prop:gr-foundations}
+For all $T \in V_1 \otimes V_2 \otimes V_3$ and $S \in W_1 \otimes W_2 \otimes W_3$ over $\C$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Determinantal fiber formula}: Setting $\codim_{V_1}(\varnothing) = +\infty$,
+  \begin{equation}\label{eq:gr-fiber}
+    \GR(T) \;=\; \min_{0 \le r \le \min(n_2, n_3)} \Bigl(\codim_{V_1} S_r^{(1)}(T) + r\Bigr)
+    \;=\; \min_{0 \le r \le \min(n_2, n_3)} \Bigl(\codim_{V_1} S_{\le r}^{(1)}(T) + r\Bigr).
+  \end{equation}
+  \item \emph{$S_3$-invariance, padding invariance, and $\oplus$-additivity}: $\GR(T)$ is invariant under all six leg permutations in $S_3$ and under embedding $V_m \hookrightarrow V_m \oplus \C^d$ by zero-padding; moreover, $\GR(T \oplus S) = \GR(T) + \GR(S)$ and $\GR(\Delta_q) = q$.
+  \item \emph{Border-degeneration monotonicity}: If $S \trianglelefteq_{\C} T$, then $\GR(S) \le \GR(T)$. Consequently,
+  \[
+    \uQ_{\C}(T) \;\le\; \GR(T) \;\le\; \sr_{\C}(T).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Over each locally closed stratum $S_r^{(1)}(T) \subseteq V_1$, the projection $\pi_1 : \pi_1^{-1}(S_r^{(1)}(T)) \to S_r^{(1)}(T)$ is a vector bundle of fiber dimension $n_2 - r$, so $\dim \pi_1^{-1}(S_r^{(1)}(T)) = \dim S_r^{(1)}(T) + n_2 - r$. Since $V_1 = \bigsqcup_r S_r^{(1)}(T)$ is a finite constructible partition, $\dim Z_T = \max_r(\dim S_r^{(1)}(T) + n_2 - r)$, whence $\GR(T) = n_1 + n_2 - \dim Z_T = \min_r(\codim_{V_1} S_r^{(1)}(T) + r)$. Because $S_{\le r}^{(1)}(T) = \bigsqcup_{s \le r} S_s^{(1)}(T)$ has $\codim S_{\le r}^{(1)}(T) = \min_{s \le r} \codim S_s^{(1)}(T)$, we have $\codim S_{\le r}^{(1)}(T) + r \ge \min_{s \le r}(\codim S_s^{(1)}(T) + s) \ge \GR(T)$, while equality holds at the minimizing $r$.
+
+(ii) Clearly $Z_T$ is symmetric under $V_1 \leftrightarrow V_2$. Under $V_2 \leftrightarrow V_3$, let $r_{\max} = \max_{x \in V_1} \rk M_T^{(1)}(x)$. Every $S_r^{(1)}(T)$ depends only on $\rk M_T^{(1)}(x) = \rk(M_T^{(1)}(x)^{\mathsf{T}})$, so~\eqref{eq:gr-fiber} is visibly invariant under $V_2 \leftrightarrow V_3$; together $(1\,2)$ and $(2\,3)$ generate $S_3$. Appending $\C^d$ to $V_1$ on which $T$ vanishes replaces $Z_T$ by $(Z_T) \times \C^d$ inside $(V_1 \oplus \C^d)\times V_2$, preserving codimension. For $T \oplus S$, $Z_{T \oplus S} = Z_T \times Z_S$ inside $(V_1 \oplus W_1)\times(V_2 \oplus W_2)$, and $\dim(Z_T \times Z_S) = \dim Z_T + \dim Z_S$ over $\C$, giving $\GR(T \oplus S) = \GR(T) + \GR(S)$. For $\Delta_1 = e_1^{\otimes 3}$, $Z_{\Delta_1} = \{x_1 y_1 = 0\} \subset \C^2$ has codimension $1$, so $\GR(\Delta_q) = q$ by additivity.
+
+(iii) By zero-padding invariance, we may embed both $T$ and $S$ into the same ambient tensor space $V_1 \otimes V_2 \otimes V_3$. First suppose $S = (A \otimes B \otimes C)(T)$ is a linear restriction with $A, B, C \in \End(V_m)$. If $A, B, C$ are invertible, $(x, y) \mapsto (A^{\mathsf{T}} x, B^{\mathsf{T}} y)$ maps $Z_S$ isomorphically onto $Z_T$. For singular $A$ or $B$, choose $A(\varepsilon), B(\varepsilon), C(\varepsilon) \in \mathrm{GL}(V_m)$ converging to $A, B, C$ as $\varepsilon \to 0$; thus linear restriction is a special case of border degeneration $T(\varepsilon) \to S$, where $\GR(T(\varepsilon)) = \GR(T)$ for all $\varepsilon \neq 0$. To prove $\GR(S) \le \GR(T)$ under a polynomial family $T(\varepsilon) \to T(0) = S$ over $\mathbb{A}^1_{\C}$, consider the relative incidence scheme
+\[
+  \mathcal{Z} \;:=\; \bigl\{(\varepsilon, x, y) \in \mathbb{A}^1 \times V_1 \times V_2 \;:\; T(\varepsilon)(x, y, \cdot) = 0\bigr\} \;\xrightarrow{\;\pi\;}\; \mathbb{A}^1.
+\]
+Note that $\mathcal{Z}_\varepsilon = \pi^{-1}(\varepsilon)$ is conical in $(x, y)$, so $(0, 0) \in \mathcal{Z}_\varepsilon$ for every $\varepsilon \in \mathbb{A}^1$. Let $\sigma : \mathbb{A}^1 \to \mathcal{Z}$ be the zero section $\sigma(\varepsilon) = (\varepsilon, 0, 0)$. For $\varepsilon \neq 0$, every irreducible component of $\mathcal{Z}_\varepsilon$ is conical and therefore contains $\sigma(\varepsilon)$, so the local fiber dimension $\dim_{\sigma(\varepsilon)}(\mathcal{Z}_\varepsilon)$ equals $\dim \mathcal{Z}_\varepsilon = n_1 + n_2 - \GR(T)$, and likewise $\dim_{\sigma(0)}(\mathcal{Z}_0) = \dim \mathcal{Z}_0 = n_1 + n_2 - \GR(S)$. By Chevalley's upper semicontinuity of fiber dimension along a section of a morphism of finite-type schemes~\cite[Exercise~II.3.22]{Har77} (applied to $\pi$), the locus $\{\varepsilon \in \mathbb{A}^1 : \dim_{\sigma(\varepsilon)}(\mathcal{Z}_\varepsilon) \ge d\}$ is Zariski-closed in $\mathbb{A}^1$ for every $d$. Taking $d = \dim \mathcal{Z}_\varepsilon$ ($\varepsilon \neq 0$), closure of $\mathbb{A}^1 \setminus \{0\}$ gives $\dim \mathcal{Z}_0 \ge d$, hence $\GR(S) \le \GR(T)$. Finally, if $T = T^{(1)} + T^{(2)} + T^{(3)}$ witnesses $\sr_{\C}(T) = r_1 + r_2 + r_3$ with $\operatorname{im}(M_{T^{(m)}}^{(m)}) \subseteq U_m$ ($\dim U_m = r_m$), then $U_1^\perp \times U_2^\perp \subseteq \C^{n_1}\times\C^{n_2}$ has codimension $\le r_1 + r_2$, and on $U_1^\perp \times U_2^\perp$ both $T^{(1)}$ and $T^{(2)}$ vanish while $T^{(3)}(x, y, \cdot)$ takes values in the $r_3$-dimensional space $U_3$, imposing at most $r_3$ bilinear equations. By Krull's principal ideal theorem, every component of $Z_T$ meeting $(0,0)$ has codimension at most $r_1 + r_2 + r_3$, so $\GR(T) \le \sr_{\C}(T)$.
+\end{proof}
+
+\subsection{Exact Finite-Field Certification Calculus for \texorpdfstring{$\C$}{C}-Codimensions and Toric Lifts}\label{subsec:cert-calculus}
+To prove exact values of $\GR(T)$ over $\C$ without floating-point tolerances or symbolic Gr\"obner blowup on large polynomial systems, we pair smooth/Krull witness upper bounds on $\codim S_{\le r}^{(1)}(T)$ with exact $\F_p$-to-$\C$ Macaulay lower-bound certificates.
+
+\begin{lemma}[Linear-slice Veronese/Macaulay certification over $\F_p \implies \C$]\label{lem:macaulay-cert}
+Let $f_1, \dots, f_M \in \Z[x_1, \dots, x_n]$ be homogeneous polynomials cutting out a conical algebraic set $Y = V_{\C}(f_1, \dots, f_M) \subseteq \C^n$, and let $c \ge 1$ be an integer. Suppose there exist an $n \times c$ integer matrix $L \in \Z^{n \times c}$, a prime $p$, and a degree $D \ge \max_i \deg(f_i)$ such that:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item $L \bmod p$ has rank $c$ over $\F_p$ (hence $\operatorname{im}(L_{\C}) \subseteq \C^n$ has dimension $c$); and
+  \item writing $g_i(u_1, \dots, u_c) := f_i(L u) \in \Z[u_1, \dots, u_c]$, the degree-$D$ homogeneous shifted multiples $\{u^\alpha g_i(u) \bmod p : 1 \le i \le M,\; |\alpha| = D - \deg(f_i)\}$ span the entire degree-$D$ monomial space $\F_p[u_1, \dots, u_c]_D$ of dimension $Q_D := \binom{c + D - 1}{D}$.
+\end{enumerate}
+Then $\codim_{\C^n}(Y) \ge c$. Moreover, condition~\textup{(b)} holds whenever evaluating any subset of degree-$D$ forms in $\langle g_1, \dots, g_M\rangle_D \bmod p$ at $N_{\mathrm{pts}} \ge Q_D$ points of $\F_p^c$ yields an evaluation matrix of rank $Q_D$ over $\F_p$.
+\end{lemma}
+
+\begin{proof}
+Since the degree-$D$ Macaulay matrix of $(g_1, \dots, g_M)$ has integer entries and achieves full column rank $Q_D$ modulo $p$, one of its $Q_D \times Q_D$ integer minors is nonzero modulo $p$ and hence nonzero in $\Q$ and $\C$. Thus $\langle g_1, \dots, g_M\rangle_{\C, D} = \C[u_1, \dots, u_c]_D$, which contains $u_1^D, \dots, u_c^D$. By Hilbert's Nullstellensatz, $V_{\C}(g_1, \dots, g_M) = \{0\} \subseteq \C^c$, meaning $Y \cap \operatorname{im}(L_{\C}) = \{0\}$. By the affine projective dimension theorem~\cite[Proposition~I.7.1]{Har77}, if $Y$ possessed an irreducible component $Y_0$ of dimension $> n - c$ (all components of $Y$ are conical and contain $0$), then $\dim(Y_0 \cap \operatorname{im}(L_{\C})) \ge \dim Y_0 + c - n \ge 1$, contradicting $Y \cap \operatorname{im}(L_{\C}) = \{0\}$. Finally, evaluating $h_1, \dots, h_s \in \langle g_1, \dots, g_M\rangle_D \bmod p$ at $N_{\mathrm{pts}}$ points factors as $E = C \cdot V_{\mathrm{mon}}$, where $C$ is the $s \times Q_D$ coefficient matrix in the monomial basis of $\F_p[u]_D$; hence $\rk_{\F_p}(C) \ge \rk_{\F_p}(E) = Q_D$.
+\end{proof}
+
+\begin{lemma}[Balanced Farkas hypercycle obstruction for $\Qtoric$]\label{lem:farkas-toric}
+Let $T \in \F^{n_1}\otimes\F^{n_2}\otimes\F^{n_3}$ and let $M = \{(i_1, j_1, k_1), \dots, (i_q, j_q, k_q)\} \subseteq \operatorname{supp}(T)$ be a $3$-dimensional matching, with induced cross-atoms $\mathcal{C}(M) := \{(a, b, c) \in \{1,\dots,q\}^3 \setminus \{(r,r,r)\} : (i_a, j_b, k_c) \in \operatorname{supp}(T)\}$. Then $M$ cannot be isolated by any monomial degeneration weights $(u, v, w) \in \R^{n_1}\times\R^{n_2}\times\R^{n_3}$ if and only if there exist non-negative integers $\{\lambda_{a,b,c} \in \Z_{\ge 0} : (a,b,c) \in \mathcal{C}(M)\}$, not all zero, satisfying the balanced marginal identities
+\begin{equation}\label{eq:farkas-balanced}
+  \sum_{(r, b, c) \in \mathcal{C}(M)} \lambda_{r,b,c} \;=\;
+  \sum_{(a, r, c) \in \mathcal{C}(M)} \lambda_{a,r,c} \;=\;
+  \sum_{(a, b, r) \in \mathcal{C}(M)} \lambda_{a,b,r}
+  \qquad \forall\, r \in \{1, \dots, q\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+After absorbing $-d/3$ into $u, v, w$ and setting $u'_{r} = u_{i_r}$, $v'_{r} = v_{j_r} = d - u_{i_r} - w_{k_r}$, toric feasibility of $M$ is equivalent to the homogeneous strict inequality system $(u'_a - u'_c) + (v'_b - v'_c) > 0$ for all $(a, b, c) \in \mathcal{C}(M)$. If $\lambda \ge 0$ ($\lambda \neq 0$) satisfies~\eqref{eq:farkas-balanced} with common marginal weight $\mu_r$ on index $r$, summing $\lambda_{a,b,c}(u_{i_a} + v_{j_b} + w_{k_c} - d) > 0$ over $(a,b,c) \in \mathcal{C}(M)$ yields
+\[
+  0 \;<\; \sum_{(a,b,c) \in \mathcal{C}(M)} \lambda_{a,b,c}(u_{i_a} + v_{j_b} + w_{k_c} - d)
+  \;=\; \sum_{r=1}^q \mu_r(u_{i_r} + v_{j_r} + w_{k_r} - d) \;=\; 0,
+\]
+a contradiction. Conversely, if the rational homogeneous system has no solution, Farkas' lemma over $\Q$ produces non-negative rational multipliers---which clear denominators to $\Z_{\ge 0}$---whose coefficients on $u_{i_r}, v_{j_r}, w_{k_r}$ must each equal the coefficient $\mu_r$ of the equality constraint $u_{i_r} + v_{j_r} + w_{k_r} - d = 0$.
+\end{proof}
+
+\subsection{Asymptotic Regularization and Symmetrized Value Ceiling}\label{subsec:asym-gr}
+Unlike quantum functionals, $\GR$ is neither submultiplicative nor supermultiplicative on general $3$-tensors: Theorem~\ref{thm:main-n2}(i) exhibits strict supermultiplicativity $\GR(\CD^{\otimes 2}) = 14 > 9 = \GR(\CD)^2$, whereas for $CW_1$ one has $\GR(CW_1) = 2$ yet $\lim_{N\to\infty}\sr_{\C}(CW_1^{\otimes N})^{1/N} = \Fbal(CW_1) = 3/2^{2/3} \approx 1.8899 < 2$~\cite{CVZ18}, forcing $\GR(CW_1^{\otimes N}) \le \sr_{\C}(CW_1^{\otimes N}) < 2^N = \GR(CW_1)^N$ for all sufficiently large $N$ (already $\sr_{\C}(CW_1^{\otimes 6}) \le 55 < 64 = 2^6$). Because the Fekete limit need not exist a priori, we define the lower and upper asymptotic geometric ranks
+\[
+  \uGR(T) \;:=\; \liminf_{N\to\infty} \GR\bigl(T^{\otimes N}\bigr)^{1/N}, \qquad
+  \oGR(T) \;:=\; \limsup_{N\to\infty} \GR\bigl(T^{\otimes N}\bigr)^{1/N}.
+\]
+
+\begin{theorem}[Asymptotic geometric-rank sandwich and Coppersmith--Winograd value ceiling]\label{thm:asym-gr}
+For every nonzero $3$-tensor $T$ over $\C$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Asymptotic sandwich}:
+  \begin{equation}\label{eq:asym-sandwich}
+    \asymQ_{\C}(T) \;\le\; \uGR(T) \;\le\; \oGR(T) \;\le\; \lim_{N\to\infty} \sr_{\C}\bigl(T^{\otimes N}\bigr)^{1/N} \;=\; F^{\min}(T) \;\le\; \Fbal(T),
+  \end{equation}
+  with $F^{\min}(T) = \Fbal(T)$ whenever $T$ is $C_3$-symmetric or $n\times n\times n$ quantum-uniform.
+  \item \emph{Unconditional symmetrized value bound}: Let $T^* := T \otimes \pi T \otimes \pi^2 T$ denote the $S_3$-cyclic symmetrization of $T$, and for $\tau \in [2/3, 1]$ let $V_\tau(T) := \sup_{N \ge 1}\sup\bigl\{\bigl(\sum_\ell (a_\ell b_\ell c_\ell)^\tau\bigr)^{1/(3N)} : \bigoplus_\ell \langle a_\ell, b_\ell, c_\ell\rangle \trianglelefteq_{\C} (T^*)^{\otimes N}\bigr\}$ denote the Coppersmith--Winograd symmetrized value~\cite{Sch81,CW90,ALP26}. Then
+  \begin{equation}\label{eq:value-ceiling}
+    V_\tau(T) \;\le\; \oGR(T^*)^{\tau/2}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) For every $N \ge 1$, Proposition~\ref{prop:gr-foundations}(iii) gives $\uQ_{\C}(T^{\otimes N})^{1/N} \le \GR(T^{\otimes N})^{1/N} \le \sr_{\C}(T^{\otimes N})^{1/N}$. Taking $\liminf$ and $\limsup$ and invoking the asymptotic slice-rank theorem $\lim_{N\to\infty}\sr_{\C}(T^{\otimes N})^{1/N} = \min_{\theta \in \mathcal{P}([3])} F^\theta(T) = F^{\min}(T) \le \Fbal(T)$ of Christandl, Vrana, and Zuiddam~\cite[Theorem~5.3]{CVZ18} yields~\eqref{eq:asym-sandwich}.
+
+(ii) Suppose $\bigoplus_{\ell=1}^s \langle a_\ell, b_\ell, c_\ell\rangle \trianglelefteq_{\C} (T^*)^{\otimes N}$ with $a_\ell, b_\ell, c_\ell \ge 1$. For any integer $M \ge 1$, raise this degeneration to the $M$-th tensor power on each of the three cyclic leg permutations $(1, \pi, \pi^2)$ of $(T^*)^{\otimes N} \cong \pi((T^*)^{\otimes N}) \cong \pi^2((T^*)^{\otimes N})$ and form their tensor product inside $(T^*)^{\otimes 3NM}$. For each composition $k = (k_1, \dots, k_s) \in \Z_{\ge 0}^s$ with $\sum_{\ell=1}^s k_\ell = M$, retaining the $\binom{M}{k_1,\dots,k_s}^3$ summands in which index $\ell$ is selected $k_\ell$ times in each of the three $M$-fold factors produces $\binom{M}{k_1,\dots,k_s}^3$ disjoint direct summands isomorphic to the square matrix multiplication tensor $\langle \mu_k, \mu_k, \mu_k\rangle$, where $\mu_k := \prod_{\ell=1}^s (a_\ell b_\ell c_\ell)^{k_\ell}$. By Proposition~\ref{prop:gr-foundations}(ii)--(iii) and $\GR(\langle \mu_k, \mu_k, \mu_k\rangle) = \lceil 3\mu_k^2/4\rceil \ge \frac{3}{4}\mu_k^2$~\cite{KMZ20} (re-proved in Theorem~\ref{thm:rect-gr}),
+\[
+  \binom{M}{k_1,\dots,k_s}^{\!3} \frac{3}{4}\mu_k^2 \;\le\; \GR\bigl((T^*)^{\otimes 3NM}\bigr).
+\]
+Because $\tau \ge 2/3$ implies $2/\tau \le 3$ and $\binom{M}{k_1,\dots,k_s} \ge 1$, we have $\binom{M}{k_1,\dots,k_s}^{2/\tau} \le \binom{M}{k_1,\dots,k_s}^3$, whence
+\[
+  \binom{M}{k_1,\dots,k_s} \prod_{\ell=1}^s (a_\ell b_\ell c_\ell)^{\tau k_\ell}
+  \;=\; \left(\binom{M}{k_1,\dots,k_s}^{\!2/\tau} \mu_k^2\right)^{\!\tau/2}
+  \;\le\; \left(\frac{4}{3}\GR\bigl((T^*)^{\otimes 3NM}\bigr)\right)^{\!\tau/2}.
+\]
+Summing over all $\binom{M + s - 1}{s - 1}$ compositions $k$ of $M$ yields
+\[
+  \Bigl(\sum_{\ell=1}^s (a_\ell b_\ell c_\ell)^\tau\Bigr)^{\!M} \;\le\; \binom{M + s - 1}{s - 1}\left(\frac{4}{3}\GR\bigl((T^*)^{\otimes 3NM}\bigr)\right)^{\!\tau/2}.
+\]
+Extracting $3NM$-th roots and letting $M \to \infty$ along a sequence witnessing $\limsup$, the subexponential prefactors $\binom{M + s - 1}{s - 1}^{1/(3NM)}$ and $(4/3)^{\tau/(6NM)}$ converge to $1$, yielding $\bigl(\sum_{\ell=1}^s (a_\ell b_\ell c_\ell)^\tau\bigr)^{1/(3N)} \le \oGR(T^*)^{\tau/2}$. Taking the supremum over $N \ge 1$ proves~\eqref{eq:value-ceiling}.
+\end{proof}
+
+% ===========================================================================
+\section{Quantum Uniformity, All-Field Rank Separation \texorpdfstring{$7 > 6$}{7 > 6}, and Sub-Quantum Powers \texorpdfstring{$\CD^{\otimes N}$}{CD2\^N}}\label{sec:cd2}
+% ===========================================================================
+
+In this section we prove Theorem~\ref{thm:main-cd2} in three steps: first the quantum marginals, slice rank, and linear subrank of $\CD$; second the all-field border-rank and rank determinations $\uR_{\F}(\CD) = 6 < 7 = R_{\F}(\CD)$; and third the partial-transpose skew-symmetrization algebra on $\CD^{\otimes N}$ for all $N \ge 1$.
+
+\subsection{Quantum Uniformity, All-Field Slice Rank, and All-Field Linear Subrank}
+\begin{proposition}[Marginals, slice rank, and subrank of $\CD$]\label{prop:cd2-basic}
+For $\CD$ as in Definition~\ref{def:cd2}:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Over $\C$, $\rho_1(\CD) = \rho_2(\CD) = \rho_3(\CD) = \frac{1}{4} I_4$, whence $F^\theta(\CD) = 4$ for all $\theta \in \mathcal{P}([3])$ and $\Fbal(\CD) = 4$.
+  \item Over \emph{every} field $\F$, $\sr_{\F}(\CD) = 4$ and $\Qcoord(\CD) = Q_{\F}(\CD) = 2 < 3 = \Qtoric(\CD)$.
+  \item Over $\C$, $\uQ_{\C}(\CD) = \GR(\CD) = 3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) In the orthonormal bases $(r_0, r_1, \ell_0, \ell_1)$, $(s_0, s_1, m_0, m_1)$, $(e_{00}, e_{01}, e_{10}, e_{11})$, $\CD$ is the sum of $8$ pairwise orthogonal unit basis triples: each of the $4$ vectors on each leg appears in exactly $2$ terms with disjoint partner pairs on the remaining two legs (for instance, $r_0$ pairs with $m_0\otimes e_{00}$ and $m_1\otimes e_{01}$, while $r_1$ pairs with $m_0\otimes e_{10}$ and $m_1\otimes e_{11}$). Thus $\|\CD\|^2 = 8$ and $\Tr_{\{2,3\}}(\CD \CD^*) = 2 I_4$, so $\rho_1(\CD) = \frac{1}{4}I_4$, and identically $\rho_2(\CD) = \rho_3(\CD) = \frac{1}{4}I_4$. Since $H(\frac{1}{4}I_4) = 2$ attains the global maximum $\log_2 4 = 2$ on $\C^4$, $F^\theta(\CD) = 2^{2(\theta_1+\theta_2+\theta_3)} = 4$ for all $\theta \in \mathcal{P}([3])$.
+
+(ii) Suppose $\CD = T^{(1)} + T^{(2)} + T^{(3)}$ over an arbitrary field $\F$ with leg-flattening ranks $c_1 + c_2 + c_3 \le 3$. Let $U_3 := \operatorname{im}(V_1^*\otimes V_2^* \to V_3)$ be the leg-$3$ image of $T^{(3)}$, of dimension $\dim U_3 \le c_3 \le 3$, and let $U_3^\perp \subseteq V_3^* \cong \F^{2\times 2}$ be its annihilator, of dimension $\dim U_3^\perp \ge 4 - c_3 \ge 1$. Contracting leg~$3$ of $\CD$ with any $\omega \in U_3^\perp$ kills $T^{(3)}$ and leaves $M_{\CD}^{(3)}(\omega) = M_{T^{(1)}}^{(3)}(\omega) + M_{T^{(2)}}^{(3)}(\omega)$ of rank at most $c_1 + c_2 \le 3 - c_3$. Inspecting $c_3 \in \{0, 1, 2, 3\}$:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $c_3 = 0$, taking $\omega = I_2 \in \F^{2\times 2}$ gives $3 \ge c_1 + c_2 \ge \rk M_{\CD}^{(3)}(I_2) = 4$, impossible.
+  \item If $c_3 = 1$, then $c_1 + c_2 \le 2$ and $\dim U_3^\perp \ge 3$, so $U_3^\perp$ contains a hyperplane $\ker(\ell) = \{w \in \F^{2\times 2} : \alpha_{00}w_{00} + \alpha_{01}w_{01} + \alpha_{10}w_{10} + \alpha_{11}w_{11} = 0\}$. Over \emph{every} field $\F$, $\ker(\ell)$ contains an invertible $2\times 2$ matrix: if $\alpha_{01} = \alpha_{10} = 0$, take $w = \begin{psmallmatrix} 0 & 1 \\ 1 & 0 \end{psmallmatrix}$ ($\det w = -1 \neq 0$); otherwise assume by symmetry $\alpha_{01} \neq 0$ and take $w = \begin{psmallmatrix} 1 & -(\alpha_{00}+\alpha_{11})/\alpha_{01} \\ 0 & 1 \end{psmallmatrix}$ ($\det w = 1 \neq 0$). At this $w$, $\rk M_{\CD}^{(3)}(w) = 2\rk(w) = 4 > 2 \ge c_1 + c_2$, impossible.
+  \item If $c_3 \in \{2, 3\}$, then $c_1 + c_2 \le 1$ and $\dim U_3^\perp \ge 1$; any nonzero $w \in U_3^\perp \setminus \{0\}$ has $\rk(w) \ge 1$, giving $\rk M_{\CD}^{(3)}(w) = 2\rk(w) \ge 2 > 1 \ge c_1 + c_2$, impossible.
+\end{itemize}
+Thus $\sr_{\F}(\CD) = 4$ over every field $\F$.
+
+Next, $\{(r_0, m_0, e_{00}), (\ell_1, s_1, e_{11})\}$ is an induced $2$-matching, whereas any $3$-subset of leg~$1$ contains either $\{r_0, r_1\}$ or $\{\ell_0, \ell_1\}$; if $\{r_0, r_1\}$ are chosen with leg-$3$ coordinates $e_{0j_0}, e_{1j_1}$, then $j_0 = j_1$ collides on $m_{j_0}$ while $j_0 \neq j_1$ induces the cross-atoms $(r_0, m_{j_1}, e_{0j_1})$ and $(r_1, m_{j_0}, e_{1j_0})$, proving $\Qcoord(\CD) = 2$. For $\Qtoric(\CD) \ge 3$, setting $u = (0, 0, 1, 1)$ on $(r_0, r_1, \ell_0, \ell_1)$, $v = (0, 2, 1, 0)$ on $(s_0, s_1, m_0, m_1)$, and $w = (0, 1, 2, 1)$ on $(e_{00}, e_{01}, e_{10}, e_{11})$ assigns weight sum $1$ to $(r_0, m_1, e_{01})$, $(r_1, m_0, e_{10})$, $(\ell_0, s_0, e_{00})$ and weight sums in $\{2, 3, 4\} > 1$ to the other five support atoms.
+
+To prove $Q_{\F}(\CD) = 2$ over \emph{every} field $\F$, suppose $(A \otimes B \otimes C)(\CD) = \Delta_3$ for $A, B, C \in \F^{3\times 4}$ ($\rk A = \rk B = \rk C = 3$). For each $t \in \{1, 2, 3\}$, let $c_t \in \F^{2\times 2}$ correspond to row $t$ of $C$, so $A M_{\CD}^{(3)}(c_t) B^{\mathsf{T}} = E_{t,t}$. Since $c_t \neq 0$ and $\rk M_{\CD}^{(3)}(c_t) = 2\rk(c_t)$, Sylvester's rank inequality $1 = \rk(E_{t,t}) \ge 2\rk(c_t) - (4-3) - (4-3) = 2\rk(c_t) - 2$ forces $\rk(c_t) = 1$, say $c_t = p_t \otimes q_t$ with nonzero $p_t, q_t \in \F^2$. Writing $A = [a_R \mid a_L]$ and $B = [b_S \mid b_M]$ with $a_R, a_L, b_S, b_M : \F^2 \to \F^3$, equation~\eqref{eq:cd2-slice3} gives
+\[
+  e_t \otimes e_t \;=\; E_{t,t} \;=\; a_R(p_t) \otimes b_M(q_t) \;+\; a_L(q_t) \otimes b_S(p_t).
+\]
+For a two-term sum $x_1\otimes y_1 + x_2\otimes y_2$ to equal the rank-$1$ matrix $e_t\otimes e_t$, either $x_1$ and $x_2$ are linearly dependent in $\F^3$ (meaning $\Span\{(p_t, 0), (0, q_t)\} \cap \ker A \neq \{0\}$) or $x_1, x_2$ are linearly independent, in which case $y_1$ and $y_2$ must be linearly dependent (meaning $\Span\{(p_t, 0), (0, q_t)\} \cap \ker B \neq \{0\}$). We check that the $1$-dimensional line $\ker A = \F \cdot (\tilde{p}, \tilde{q}) \subseteq \F^2 \oplus \F^2$ can meet $\Span\{(p_t, 0), (0, q_t)\}$ nontrivially for at most \emph{one} index $t \in \{1, 2, 3\}$:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $\tilde{q} = 0$ ($\tilde{p} \neq 0$), then $\Span\{(p_t, 0), (0, q_t)\} \cap \ker A \neq \{0\}$ forces $p_t \parallel \tilde{p}$, so $a_R(p_t) = 0$ and $e_t \otimes e_t = a_L(q_t) \otimes b_S(p_t) \implies e_t \parallel b_S(\tilde{p})$, which holds for at most one $t$ since $e_1, e_2, e_3$ are linearly independent.
+  \item If $\tilde{p} = 0$ ($\tilde{q} \neq 0$), then $q_t \parallel \tilde{q}$, $a_L(q_t) = 0$, and $e_t \parallel b_M(\tilde{q})$, again possible for at most one $t$.
+  \item If $\tilde{p} \neq 0$ and $\tilde{q} \neq 0$, then $p_t \parallel \tilde{p}$ and $q_t \parallel \tilde{q}$, so $c_t = p_t \otimes q_t \parallel \tilde{p}\otimes\tilde{q}$, possible for at most one $t$ since $c_1, c_2, c_3$ are linearly independent ($\rk C = 3$).
+\end{itemize}
+By identical reasoning on $\ker B$, $\ker A$ and $\ker B$ together account for at most $1 + 1 = 2 < 3$ indices $t \in \{1, 2, 3\}$, a contradiction. Thus $Q_{\F}(\CD) = 2$ over every field $\F$.
+
+(iii) Over $\C$, on leg~$3$ we have $\rk M_{\CD}^{(3)}(w) = 2\rk(w) \in \{0, 2, 4\}$ with $\codim S_0^{(3)} = 4$, $\codim S_2^{(3)} = \codim\{\det w = 0\} = 1$, and $\codim S_4^{(3)} = 0$. Proposition~\ref{prop:gr-foundations}(i) gives $\GR(\CD) = \min(4+0, 1+2, 0+4) = 3$, and $3 \le \Qtoric(\CD) \le \uQ_{\C}(\CD) \le \GR(\CD) = 3$ forces $\Qtoric(\CD) = \uQ_{\C}(\CD) = 3$.
+\end{proof}
+
+\subsection{All-Field Rank vs.\ Border Rank Separation \texorpdfstring{$R_{\F}(\CD) = 7 > 6 = \uR_{\F}(\CD)$}{R\_F(CD2) = 7 > 6 = R\_bar\_F(CD2)}}\label{subsec:cd2-rank-gap}
+\begin{theorem}[All-field rank and border rank of $\CD$]\label{thm:cd2-allfield-rank}
+Over \emph{every} field $\F$ (of arbitrary characteristic, finite or infinite),
+\[
+  \uR_{\F}(\CD) \;=\; 6 \qquad \text{and} \qquad R_{\F}(\CD) \;=\; 7.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $\uR_{\F}(\CD) \le 6$ and $R_{\F}(\CD) \le 7$ over $\Z$.}
+In $\Z[\varepsilon]$, expanding the six rank-$1$ products
+\begin{equation}\label{eq:cd2-border6}
+  \sum_{i,j \in \{0,1\}} (r_i + \varepsilon \ell_j) \otimes (s_i + \varepsilon m_j) \otimes e_{ij}
+  \;-\; \sum_{i \in \{0,1\}} r_i \otimes s_i \otimes (e_{i0} + e_{i1})
+  \;=\; \varepsilon\, \CD \;+\; \varepsilon^2 \sum_{i,j \in \{0,1\}} \ell_j \otimes m_j \otimes e_{ij}
+\end{equation}
+shows $\CD \trianglelefteq_{\F} \Delta_6$ over every field $\F$, so $\uR_{\F}(\CD) \le 6$. Likewise, over $\Z$ one verifies directly by expanding each triple product that the unimodular $\{-1, 0, +1\}$ seven-term identity
+\begin{align}
+  \CD &\;=\; (r_0 + \ell_0)\otimes(s_0 + m_1)\otimes(e_{00} + e_{01})
+  \;-\; r_0 \otimes (s_0 - m_0 + m_1) \otimes e_{00} \nonumber\\
+  &\quad -\; (r_0 + \ell_0 - \ell_1) \otimes s_0 \otimes e_{01}
+  \;+\; (r_1 + \ell_0)\otimes(s_1 + m_1)\otimes(e_{10} + e_{11}) \nonumber\\
+  &\quad -\; r_1 \otimes (s_1 - m_0 + m_1) \otimes e_{10}
+  \;-\; (r_1 + \ell_0 - \ell_1) \otimes s_1 \otimes e_{11} \nonumber\\
+  &\quad -\; \ell_0 \otimes m_1 \otimes (e_{00} + e_{01} + e_{10} + e_{11}) \label{eq:cd2-rank7}
+\end{align}
+cancels all $r_i \otimes s_i$ and $\ell_0 \otimes m_1$ cross-terms and equals $\CD$ identically over $\Z$, proving $R_{\F}(\CD) \le 7$ over every field $\F$.
+
+\smallskip
+\emph{Step 2: All-field Koszul lower bound $\uR_{\F}(\CD) \ge 6$.}
+Let $\F$ be any field, and consider the degree-$1$ Landsberg--Ottaviani Koszul flattening~\cite{LO15,LM18,Lan17,CHL23} wedging leg~$3$ ($V_3$, $\dim V_3 = 4$): define the $\F$-linear map
+\[
+  K_1(\CD) \;:\; V_3 \otimes V_1^* \;\longrightarrow\; \Lambda^2 V_3 \otimes V_2, \qquad
+  v \otimes \alpha \;\longmapsto\; \sum_{i,j,k} \CD(e_i, e_j, e_k)\,\alpha(e_i)\,(v \wedge e_k) \otimes e_j,
+\]
+where $\Lambda^2 V_3$ is the $6$-dimensional exterior square over $\F$ with basis $\{e_a \wedge e_b : a < b\}$ (and $v \wedge v = 0$ in all characteristics, including $\operatorname{char}(\F) = 2$). For any rank-$1$ tensor $u \otimes y \otimes w \in V_1 \otimes V_2 \otimes V_3$, $K_1(u \otimes y \otimes w)(v \otimes \alpha) = \alpha(u)\,(v \wedge w) \otimes y$; for $w \neq 0$, $v \mapsto v \wedge w$ on $\F^4$ has kernel $\F w$ and rank $4 - 1 = 3$, so $\rk_{\F} K_1(u \otimes y \otimes w) \le 3$. Extending scalars to the Laurent series field $\mathbb{K} := \F(\!(\varepsilon)\!)$, if $\sum_{t=1}^r u_t(\varepsilon)\otimes y_t(\varepsilon)\otimes w_t(\varepsilon) = \varepsilon^d \CD + O(\varepsilon^{d+1})$ over $\F[\![\varepsilon]\!]$, then $K_1(\varepsilon^{-d} \sum_{t=1}^r u_t \otimes y_t \otimes w_t)$ has rank at most $3r$ over $\mathbb{K}$. Because any nonvanishing minor of $K_1(\CD)$ over $\F$ has constant determinant $\delta \in \F^\times$, the corresponding minor of $K_1(\CD + \varepsilon \widetilde{S}(\varepsilon))$ equals $\delta + O(\varepsilon) \neq 0$ in $\F[\![\varepsilon]\!] \subset \mathbb{K}$, so $3r \ge \rk_{\F} K_1(\CD)$.
+
+We prove that $K_1(\CD) : \F^{16} \to \F^{24}$ is injective ($\rk_{\F} K_1(\CD) = 16$) over \emph{every} field $\F$. Decompose $V_1^* = V_R^* \oplus V_L^* = \Span(r_0^*, r_1^*) \oplus \Span(\ell_0^*, \ell_1^*)$ and $V_2 = V_S \oplus V_M = \Span(s_0, s_1) \oplus \Span(m_0, m_1)$. From~\eqref{eq:cd2-def}, $K_1(\CD)$ maps $V_3 \otimes V_R^*$ into $\Lambda^2 V_3 \otimes V_M$ and $V_3 \otimes V_L^*$ into $\Lambda^2 V_3 \otimes V_S$, splitting as a direct sum of two $8 \to 12$ maps. Any element $\xi = c^{(0)} \otimes r_0^* + c^{(1)} \otimes r_1^* \in \ker K_1(\CD)|_{V_3 \otimes V_R^*}$ ($c^{(0)}, c^{(1)} \in V_3$) satisfies
+\[
+  0 \;=\; K_1(\CD)(\xi) \;=\; \bigl(c^{(0)} \wedge e_{00} + c^{(1)} \wedge e_{10}\bigr) \otimes m_0 \;+\; \bigl(c^{(0)} \wedge e_{01} + c^{(1)} \wedge e_{11}\bigr) \otimes m_1,
+\]
+so $c^{(0)} \wedge e_{00} + c^{(1)} \wedge e_{10} = 0$ and $c^{(0)} \wedge e_{01} + c^{(1)} \wedge e_{11} = 0$ in $\Lambda^2 V_3$. Wedging the first relation with $e_{10}$ gives $c^{(0)} \wedge e_{00} \wedge e_{10} = 0$, forcing $c^{(0)} \in \Span_{\F}(e_{00}, e_{10})$; wedging the second with $e_{11}$ forces $c^{(0)} \in \Span_{\F}(e_{01}, e_{11})$. Since $\Span_{\F}(e_{00}, e_{10}) \cap \Span_{\F}(e_{01}, e_{11}) = \{0\}$ over every field $\F$, we obtain $c^{(0)} = 0$, and symmetrically $c^{(1)} = 0$. The same calculation on $V_3 \otimes V_L^*$ shows $\ker K_1(\CD)|_{V_3 \otimes V_L^*} = \{0\}$. Hence $\rk_{\F} K_1(\CD) = 8 + 8 = 16$, giving $r \ge \lceil 16/3\rceil = 6$ and $\uR_{\F}(\CD) = 6$.
+
+\smallskip
+\emph{Step 3: All-field rank lower bound $R_{\F}(\CD) \ge 7$.}
+Suppose toward a contradiction that $\CD = \sum_{t=1}^6 a_t \otimes b_t \otimes c_t$ over a field $\F$. For every $\omega = \sum_{i,j} w_{ij} e_{ij}^* \in V_3^*$, contracting leg~$3$ with $\omega$ yields $M_{\CD}^{(3)}(\omega) = \begin{psmallmatrix} 0 & w \\ w^{\mathsf{T}} & 0 \end{psmallmatrix} = \sum_{t=1}^6 \omega(c_t) X_t$, where $X_t := a_t \otimes b_t \in \F^{4\times 4}$. Note first that swapping rows $(0, 1)$ with rows $(2, 3)$ uses two transpositions (even sign $+1$ in every characteristic), so
+\begin{equation}\label{eq:det-square-allchar}
+  \det M_{\CD}^{(3)}(\omega) \;=\; (\det w)^2 \qquad \forall\, w \in \F^{2\times 2}.
+\end{equation}
+Let $\mathcal{M} := \{M_{\CD}^{(3)}(\omega) : \omega \in V_3^*\} \subseteq \F^{4\times 4}$ ($\dim \mathcal{M} = 4$) and $\mathcal{U} := \Span_{\F}\{X_1, \dots, X_6\}$. Because $\uR_{\F}(\CD) = 6$, no proper subset of $\{X_1, \dots, X_6\}$ can span a space containing $\mathcal{M}$, so $\dim \mathcal{U} = 6$ and $\rk(X_t) = 1$ for all $t$. Moreover, every nonzero matrix in $\mathcal{M}$ has even rank $2\rk(w) \in \{2, 4\} \neq 1$, so $X_t \notin \mathcal{M}$ for every $1 \le t \le 6$. Let $\pi : \mathcal{U} \to \mathcal{U}/\mathcal{M} \cong \F^2$ be the quotient map and set $q_t := \pi(X_t) \in \F^2 \setminus \{0\}$ ($1 \le t \le 6$); linear dependencies $\sum_{t=1}^6 \alpha_t q_t = 0$ correspond bijectively to matrices $\sum_{t=1}^6 \alpha_t X_t \in \mathcal{M}$. Partition $\{q_1, \dots, q_6\}$ by projective lines in $\PP(\F^2)$ with multiplicities $m_1 \ge m_2 \ge \dots \ge m_s \ge 1$ ($\sum_{u=1}^s m_u = 6$). Recall the elementary Segre-ruling fact over any field $\F$: if two linearly independent rank-$1$ matrices $u_1\otimes v_1, u_2\otimes v_2 \in \F^{2\times 2}$ have a rank-$1$ sum, then either $u_1 \parallel u_2$ (shared row space) or $v_1 \parallel v_2$ (shared column space), for otherwise $(u_1, u_2)$ and $(v_1, v_2)$ form bases of $\F^2$ in which their sum is $I_2$ of rank~$2$. We eliminate all multiplicity profiles in three cases:
+\begin{enumerate}[label=(\alph*),leftmargin=2.0em]
+  \item \emph{Case $m_1 \ge 4$}: Suppose $q_1, q_2, q_3, q_4$ lie on a single line in $\F^2$. Then $\mathcal{M}_0 := \mathcal{M} \cap \Span(X_1, X_2, X_3, X_4)$ has dimension $\ge 3$, corresponding to a $3$-plane $H \subseteq \F^{2\times 2}$. By the proof of Proposition~\ref{prop:cd2-basic}(ii), $H$ contains an invertible matrix $w_0$, so $M_{\CD}^{(3)}(\omega_0) \in \Span(X_1,\dots,X_4)$ has rank~$4$. Thus $(a_1,\dots,a_4)$ and $(b_1,\dots,b_4)$ are bases of $V_1$ and $V_2$, diagonalizing $\Span(X_1,\dots,X_4)$ so that $\det|_{\mathcal{M}_0} = d_1 d_2 d_3 d_4$ factors into four linear forms on $H \cong \F^3$. By~\eqref{eq:det-square-allchar}, $d_1 d_2 d_3 d_4 = (\det w|_H)^2$ in the unique factorization domain $\F[h_1, h_2, h_3]$. Hence $d_1, d_2, d_3, d_4$ pair into two proportional pairs, forcing $\dim \mathcal{M}_0 \le \dim \Span(d_1, d_2, d_3, d_4) \le 2 < 3$, a contradiction.
+  \item \emph{Case $m_1 = 3$}: Suppose $q_1, q_2, q_3$ are collinear in $\F^2$. Then $\mathcal{M}_L := \mathcal{M} \cap \Span(X_1, X_2, X_3)$ has dimension~$2$. Every matrix in $\Span(X_1, X_2, X_3)$ has rank $\le 3$; since matrices in $\mathcal{M}$ have even rank, $\mathcal{M}_L = \{M_{\CD}^{(3)}(\omega) : w \in P\}$ for a $2$-plane $P \subseteq \F^{2\times 2}$ consisting entirely of matrices of rank $\le 1$. By the Segre-ruling fact, $P$ is a row or column ruling; by $\mathrm{GL}_2(\F)\times\mathrm{GL}_2(\F)$ and transpose symmetry of $\CD$, we may take $P = \Span(e_{00}^*, e_{01}^*)$, spanned by $M_0 = r_0\otimes m_0 + \ell_0\otimes s_0$ and $M_1 = r_0\otimes m_1 + \ell_1\otimes s_0$. Projecting $X_1, X_2, X_3$ onto $\Span(r_0,\ell_0,\ell_1)\otimes\Span(s_0,m_0,m_1)$ yields $M_0 = \sum_{t=1}^3 \alpha_t \bar{a}_t\otimes\bar{b}_t$ and $M_1 = \sum_{t=1}^3 \beta_t \bar{a}_t\otimes\bar{b}_t$. Every nonzero $(\mu_0, \mu_1) \in \F^2 \setminus \{(0,0)\}$ gives $\rk(\mu_0 M_0 + \mu_1 M_1) = 2$ with column space $\Span(r_0,\; \mu_0\ell_0 + \mu_1\ell_1)$. If two coefficient vectors $(\alpha_1, \beta_1)$ and $(\alpha_2, \beta_2)$ were proportional, choosing $(\mu_0, \mu_1) \neq (0,0)$ orthogonal to $(\alpha_1, \beta_1)$ would leave $\mu_0 M_0 + \mu_1 M_1 = (\mu_0\alpha_3 + \mu_1\beta_3)\bar{a}_3\otimes\bar{b}_3$ of rank $\le 1 < 2$, impossible. Thus $(\alpha_t, \beta_t)$ ($t = 1, 2, 3$) are pairwise non-proportional; setting $(\mu_0, \mu_1) = (\beta_t, -\alpha_t)$ kills term $t$ and forces $\Span(r_0,\; \beta_t\ell_0 - \alpha_t\ell_1) = \Span\{\bar{a}_s : s \neq t\}$ for each $t = 1, 2, 3$. Since $\bar{a}_1, \bar{a}_2, \bar{a}_3$ span $\Span(r_0, \ell_0, \ell_1)$ of dimension~$3$, we obtain $r_0 \in \bigcap_{t=1}^3 \Span\{\bar{a}_s : s \neq t\} = \{0\}$, contradicting $r_0 \neq 0$.
+  \item \emph{Case $m_1 \le 2$}: Every projective line contains at most two of $q_1, \dots, q_6$. Choose two non-proportional vectors $q_1, q_2$ as a basis of $\F^2$; if the multiplicity profile is $(2, 2, 1, 1)$ with $q_5 \not\parallel q_6$ being the two singletons, choose $(q_5, q_6)$ instead as the basis pair $(q_1, q_2)$, so that either at least three of $\{q_3, q_4, q_5, q_6\}$ lie outside $\F q_1 \cup \F q_2$, or else the profile is $(2, 2, 2)$. Write $q_t = \lambda_t q_1 + \mu_t q_2$ and $Y_t := X_t - \lambda_t X_1 - \mu_t X_2 = M_{\CD}^{(3)}(\omega_t)$ ($t = 3, 4, 5, 6$). Because $Y_3, Y_4, Y_5, Y_6$ span $\mathcal{M}$, the matrices $w_3, w_4, w_5, w_6$ form a basis of $\F^{2\times 2}$, and since $Y_t$ is a sum of at most three rank-$1$ matrices in $\mathcal{M}$ (whose ranks are even), $\rk(w_t) = 1$ for all $t \in \{3, 4, 5, 6\}$.
+  \begin{itemize}[leftmargin=1.5em]
+    \item If $\lambda_t \mu_t \neq 0$ for at least three indices, say $t = 3, 4, 5$: if $q_3, q_4, q_5$ lie on pairwise distinct lines, then for each pair $\{s, t\} \subset \{3, 4, 5\}$, $\mu_t Y_s - \mu_s Y_t = \mu_t X_s - \mu_s X_t - (\mu_t\lambda_s - \mu_s\lambda_t) X_1 \in \mathcal{M}$ is a $3$-term sum of even rank~$2$, so $\rk(\mu_t w_s - \mu_s w_t) = 1$; if instead $q_4 = c q_3$ ($c \neq 0$, so $\mu_4 = c\mu_3$) and $q_5 \not\parallel q_3$, setting $\tilde{u}_1 = \mu_5 w_3$, $\tilde{u}_2 = c^{-1}\mu_5 w_4$, $\tilde{u}_3 = \mu_3 w_5$ likewise produces three linearly independent rank-$1$ matrices in $\F^{2\times 2}$ whose three pairwise differences $\tilde{u}_1 - \tilde{u}_2 = \mu_5(w_3 - c^{-1}w_4)$ (from $c^{-1}Y_4 - Y_3 = c^{-1}X_4 - X_3$), $\tilde{u}_1 - \tilde{u}_3 = \mu_5 w_3 - \mu_3 w_5$, and $\tilde{u}_2 - \tilde{u}_3 = c^{-1}(\mu_5 w_4 - \mu_4 w_5)$ all have rank~$1$. Two-coloring the three edges of $K_3$ on these three rank-$1$ matrices by shared row space versus shared column space forces two monochromatic edges, placing all three linearly independent matrices in a single $2$-dimensional row or column ruling, a contradiction.
+    \item Otherwise the profile is $(2, 2, 2)$: after rescaling $X_1, X_2, X_5$, we have $q_3 = q_1$, $q_4 = q_2$, and $q_6 = q_5 = q_1 + q_2$, so $M_{\CD}^{(3)}(\omega_3) = X_3 - X_1$, $M_{\CD}^{(3)}(\omega_4) = X_4 - X_2$, and $M_{\CD}^{(3)}(\omega_5) = X_5 - X_1 - X_2$ have linearly independent rank-$1$ matrices $w_3, w_4, w_5 \in \F^{2\times 2}$. Replacing $X_1$ by $X_3$ and/or $X_2$ by $X_4$ in $X_5 - X_1 - X_2$ shows that $w_5 + w_3$, $w_5 + w_4$, and $w_5 + w_3 + w_4$ are $3$-term sums in $\mathcal{M}$ and hence all have rank~$1$. Setting $u_1 = w_5 = e_0 \otimes f_0$, $u_2 = -w_3$, $u_3 = -w_4$, linear independence of $u_1, u_2, u_3$ prevents $u_2$ and $u_3$ from lying in the same Segre ruling through $u_1$; thus up to swapping rows and columns, $u_2 = e_0 \otimes (\alpha f_0 + \beta f_1)$ ($\beta \neq 0$) and $u_3 = (\gamma e_0 + \delta e_1) \otimes f_0$ ($\delta \neq 0$). In bases $(e_0, \delta e_1)$ and $(f_0, \beta f_1)$, $w_5 + w_3 + w_4 = u_1 - u_2 - u_3 = \begin{psmallmatrix} 1-\alpha-\gamma & -1 \\ -1 & 0 \end{psmallmatrix}$ has determinant $-1 \neq 0$ and rank~$2 \neq 1$ over every field $\F$, a contradiction.
+  \end{itemize}
+\end{enumerate}
+Hence $R_{\F}(\CD) = 7$ over every field $\F$.
+\end{proof}
+
+\subsection{Partial-Transpose Operator Algebra and Sub-Quantum Geometric Rank on \texorpdfstring{$\CD^{\otimes N}$}{CD2\^N}}\label{subsec:cd2-null-ops}
+On the $N$-th tensor power $\CD^{\otimes N} \in V_1^{\otimes N} \otimes V_2^{\otimes N} \otimes V_3^{\otimes N}$ ($4^N \times 4^N \times 4^N$), index the $2^N$ block summands of $V_1^{\otimes N}$ and $V_2^{\otimes N}$ by bitstrings $\alpha = (\alpha_1, \dots, \alpha_N) \in \{0, 1\}^N$, where $\alpha_m = 0$ selects $V_R = \Span(r_0, r_1)$ (resp.\ $V_S = \Span(s_0, s_1)$) and $\alpha_m = 1$ selects $V_L = \Span(\ell_0, \ell_1)$ (resp.\ $V_M = \Span(m_0, m_1)$). Identify $V_3^{\otimes N}$ with $(\F^{2\times 2})^{\otimes N} \cong \F^{2^N \times 2^N}$. For each $\eta \in \{0, 1\}^N$ and $W \in \F^{2^N \times 2^N}$, let $W^{T_\eta}$ denote the \emph{partial transpose} of $W$ transposing tensor factor $m$ whenever $\eta_m = 1$; note $(W^{T_\eta})^{\mathsf{T}} = W^{T_{\bar{\eta}}}$, where $\bar{\eta} := (1 - \eta_1, \dots, 1 - \eta_N)$. Also identify $V_1 \xrightarrow{\sim} V_2$ via $r_i \mapsto s_i$, $\ell_j \mapsto m_j$, inducing $V_1^{\otimes N} \cong V_2^{\otimes N}$ under which every leg-$3$ slice $M_{\CD^{\otimes N}}^{(3)}(W)$ is a $4^N \times 4^N$ matrix on $V_1^{\otimes N} \times V_2^{\otimes N}$.
+
+\begin{theorem}[Partial-transpose block structure and constant null-operator exhaustion]\label{thm:cd2-allN}
+Let $N \ge 1$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Leg-$3$ partial-transpose decomposition}: Under the block decompositions $V_1^{\otimes N} = \bigoplus_{\alpha \in \{0,1\}^N} V_{1,\alpha}$ and $V_2^{\otimes N} = \bigoplus_{\beta \in \{0,1\}^N} V_{2,\beta}$, the slice $M_{\CD^{\otimes N}}^{(3)}(W)$ is nonzero only on complementary block pairs $\beta = \bar{\alpha}$, where its $2^N \times 2^N$ block is $W^{T_\alpha}$. Permuting the block columns turns $M_{\CD^{\otimes N}}^{(3)}(W)$ into $\bigoplus_{\eta \in \{0,1\}^N} W^{T_\eta}$, and since $W^{T_{\bar{\eta}}} = (W^{T_\eta})^{\mathsf{T}}$ has rank $\rk(W^{T_\eta})$,
+  \begin{equation}\label{eq:cd2-pt-rank}
+    \rk M_{\CD^{\otimes N}}^{(3)}(W) \;=\; 2 \sum_{\eta \in \{0,1\}^N : \eta_1 = 0} \rk\bigl(W^{T_\eta}\bigr) \qquad \forall\, W \in \F^{2^N \times 2^N}.
+  \end{equation}
+  \item \emph{Exact null-operator dimension}: Over any field $\F$ of characteristic $\neq 2$, the space of constant linear operators $\mathcal{N}_N := \bigl\{K \in \Hom(V_1^{\otimes N}, V_2^{\otimes N}) : x^{\mathsf{T}} M_{\CD^{\otimes N}}^{(3)}(W) K x = 0 \;\forall x \in V_1^{\otimes N},\; \forall W \in \F^{2^N\times 2^N}\bigr\}$ is spanned by the $2^{N-1}$ diagonal block-antisymmetric involutions
+  \[
+    K_{\alpha, \bar{\alpha}} \;:=\; \Pi_\alpha - \Pi_{\bar{\alpha}} \qquad \bigl(\alpha \in \{0, 1\}^N,\; \alpha_1 = 0\bigr),
+  \]
+  where $\Pi_\beta : V_1^{\otimes N} \to V_{2,\beta}$ projects onto block $\beta$, so $\dim_{\F} \mathcal{N}_N = 2^{N-1}$.
+  \item \emph{All-$N$ sub-quantum geometric rank}: Over $\C$, for every $N \ge 1$,
+  \[
+    \uQ_{\C}\bigl(\CD^{\otimes N}\bigr) \;\le\; \GR\bigl(\CD^{\otimes N}\bigr) \;\le\; 4^N - 2^{N-1} \;<\; 4^N \;=\; \Fbal\bigl(\CD^{\otimes N}\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) At $N = 1$, $M_{\CD}^{(3)}(w)$ has $(0, 1)$-block $w = w^{T_0}$ and $(1, 0)$-block $w^{\mathsf{T}} = w^{T_1}$. Taking $N$-fold Kronecker products multiplies block $(\alpha_m, 1 - \alpha_m)$ on factor $m$ to produce the $(\alpha, \bar{\alpha})$-block $\bigotimes_{m=1}^N w_m^{T_{\alpha_m}} = (\bigotimes_{m=1}^N w_m)^{T_\alpha}$ on pure tensors and hence $W^{T_\alpha}$ by linearity, proving~\eqref{eq:cd2-pt-rank}.
+
+(ii) Over $\operatorname{char}(\F) \neq 2$, $x^{\mathsf{T}} A x = 0$ for all $x \in V_1^{\otimes N}$ holds if and only if $A^{\mathsf{T}} = -A$, so $K \in \mathcal{N}_N$ if and only if $(M_{\CD^{\otimes N}}^{(3)}(W) K)^{\mathsf{T}} = -M_{\CD^{\otimes N}}^{(3)}(W) K$ for all $W \in \F^{2^N\times 2^N}$. Decompose $K = (K_{\beta, \gamma})_{\beta, \gamma \in \{0,1\}^N}$ into $2^N \times 2^N$ blocks $K_{\beta,\gamma} : V_{1,\gamma} \to V_{2,\beta}$. Because block row $\alpha$ of $M_{\CD^{\otimes N}}^{(3)}(W)$ has its sole nonzero entry $W^{T_\alpha}$ in block column $\bar{\alpha}$, the $(\alpha, \gamma)$-block of $M_{\CD^{\otimes N}}^{(3)}(W) K$ equals $W^{T_\alpha} K_{\bar{\alpha}, \gamma}$. Skew-symmetry for all $W$ is equivalent to
+\[
+  K_{\bar{\alpha}, \gamma}^{\mathsf{T}} W^{T_{\bar{\alpha}}} \;=\; -\, W^{T_\gamma} K_{\bar{\gamma}, \alpha}
+  \qquad \forall\, \alpha, \gamma \in \{0,1\}^N,\;\; \forall\, W \in \F^{2^N\times 2^N}.
+\]
+\begin{itemize}[leftmargin=1.8em]
+  \item If $\gamma = \alpha$: setting $A = K_{\bar{\alpha}, \alpha}$ and $M = W^{T_\alpha}$ (which ranges over all of $\F^{2^N\times 2^N}$, with $M^{\mathsf{T}} = W^{T_{\bar{\alpha}}}$) gives $(M A)^{\mathsf{T}} = -M A$ for all $M \in \F^{2^N\times 2^N}$. Evaluating the $(c, c)$ diagonal entry at $M = E_{c, r}$ yields $2 A_{r, c} = 0$, hence $A = 0$ since $\operatorname{char}(\F) \neq 2$.
+  \item If $\gamma = \bar{\alpha}$: setting $M = W^{T_{\bar{\alpha}}}$ gives $K_{\bar{\alpha}, \bar{\alpha}}^{\mathsf{T}} M = -M K_{\alpha, \alpha}$ for all $M \in \F^{2^N\times 2^N}$. Testing matrix units $M = E_{i,j}$ forces $K_{\bar{\alpha}, \bar{\alpha}} = -c_\alpha I_{2^N}$ and $K_{\alpha, \alpha} = c_\alpha I_{2^N}$ for $c_\alpha \in \F$, yielding $\Span\{K_{\alpha, \bar{\alpha}} : \alpha_1 = 0\}$ of dimension $2^{N-1}$.
+  \item If $\gamma \notin \{\alpha, \bar{\alpha}\}$: setting $M = W^{T_{\bar{\alpha}}}$ converts $W^{T_\gamma}$ into $M^{T_\delta}$ where $\delta := \bar{\alpha} \oplus \gamma \notin \{0^N, 1^N\}$, so $K_{\bar{\alpha}, \gamma}^{\mathsf{T}} M = -M^{T_\delta} K_{\bar{\gamma}, \alpha}$ for all $M$. Split $\{1,\dots,N\} = S_1 \sqcup S_2$ with $S_1 = \{m : \delta_m = 1\} \neq \varnothing$ ($d_1 = 2^{|S_1|} \ge 2$) and $S_2 = \{m : \delta_m = 0\} \neq \varnothing$ ($d_2 = 2^{|S_2|} \ge 2$). At $M = E_{p_1, q_1} \otimes E_{p_2, q_2}$, $K_{\bar{\alpha}, \gamma}^{\mathsf{T}} M$ is supported strictly in column $(q_1, q_2)$, whereas $M^{T_\delta} K_{\bar{\gamma}, \alpha} = (E_{q_1, p_1} \otimes E_{p_2, q_2}) K_{\bar{\gamma}, \alpha}$ is supported strictly in row $(q_1, p_2)$. For any row $(r_1, r_2)$ of $K_{\bar{\alpha}, \gamma}^{\mathsf{T}}$, choosing $q_1 \in \{1,\dots,d_1\} \setminus \{r_1\}$ (possible since $d_1 \ge 2$) makes row $(r_1, r_2)$ of the right-hand side vanish identically, forcing column $(p_1, p_2)$ of $K_{\bar{\alpha}, \gamma}^{\mathsf{T}}$ in row $(r_1, r_2)$ to equal $0$ for every $(p_1, p_2)$. Thus $K_{\bar{\alpha}, \gamma} = 0$.
+\end{itemize}
+Hence $\mathcal{N}_N = \Span\{K_{\alpha, \bar{\alpha}} : \alpha_1 = 0\}$ has exact dimension $2^{N-1}$.
+
+(iii) Over $\C$, for each $x \in V_1^{\otimes N}$ and $\alpha \in \{0,1\}^N$ with $\alpha_1 = 0$, skew-symmetry gives $x^{\mathsf{T}} M_{\CD^{\otimes N}}^{(3)}(W) K_{\alpha, \bar{\alpha}} x = 0$ for all $W \in V_3^{\otimes N}$; by trilinearity, $K_{\alpha, \bar{\alpha}} x$ lies in $\ker(M_{\CD^{\otimes N}}^{(1)}(x)^{\mathsf{T}})$. On the dense Zariski-open subset $\mathcal{V}_N \subseteq V_1^{\otimes N}$ where $(\Pi_\alpha x, \Pi_{\bar{\alpha}} x) \neq (0, 0)$ for every $\alpha$ with $\alpha_1 = 0$, the $2^{N-1}$ nonzero vectors $\{K_{\alpha, \bar{\alpha}} x : \alpha_1 = 0\}$ have pairwise disjoint block supports $V_{2,\alpha} \oplus V_{2,\bar{\alpha}}$, so they are linearly independent. Hence $\rk M_{\CD^{\otimes N}}^{(1)}(x) \le 4^N - 2^{N-1}$ on $\mathcal{V}_N$, and by lower semicontinuity of matrix rank on all of $V_1^{\otimes N}$. Thus $S_{\le 4^N - 2^{N-1}}^{(1)}(\CD^{\otimes N})$ equals $V_1^{\otimes N}$ (codimension~$0$), and Proposition~\ref{prop:gr-foundations}(i),(iii) yields $\uQ_{\C}(\CD^{\otimes N}) \le \GR(\CD^{\otimes N}) \le 4^N - 2^{N-1} < 4^N = \Fbal(\CD^{\otimes N})$, completing the proofs of Theorem~\ref{thm:cd2-allN} and Theorem~\ref{thm:main-cd2}.
+\end{proof}
+
+
+% ===========================================================================
+\section{Exact \texorpdfstring{$N=2$}{N=2}, Tightened \texorpdfstring{$N=3$}{N=3}, and Supermultiplicative \texorpdfstring{$N=4$}{N=4} Powers}\label{sec:powers}
+% ===========================================================================
+
+In this section we prove Theorem~\ref{thm:main-n2} and Theorem~\ref{thm:main-n3}.
+
+\subsection{Exact \texorpdfstring{$N=2$}{N=2} Geometric Rank and Characteristic-Free Linear Subrank Ceiling}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-n2}\textup{(i)}--\textup{(ii)}]
+(i) By Theorem~\ref{thm:cd2-allN}(i),(iii) at $N = 2$, $\GR(\CD^{\otimes 2}) \le 4^2 - 2^1 = 14$, and for every $W \in \C^{4\times 4}$, $\rk M_{\CD^{\otimes 2}}^{(3)}(W) = 2(\rk W + \rk W^{T_1})$, where $(W^{T_1})_{2c+b, 2a+d} = W_{2a+b, 2c+d}$ ($a,b,c,d \in \{0,1\}$). Let $\Sigma_{\le k} := \{W \in \C^{4\times 4} : \rk W \le k\}$, which is an irreducible determinantal variety of codimension $(4 - k)^2$~\cite[Theorem~2.10]{BV88}. Partition $\C^{4\times 4}$ by $(r_1, r_2) := (\rk W, \rk W^{T_1}) \in \{0,1,2,3,4\}^2$ and set $W_* := E_{0,0} + E_{3,0} + E_{1,3} + E_{2,3}$ and $W_\dagger := E_{0,0} + E_{3,0}$ ($0$-indexed), which satisfy $(\rk W_*, \rk W_*^{T_1}) = (2, 4)$ and $(\rk W_\dagger, \rk W_\dagger^{T_1}) = (1, 2)$. By symmetry $W \leftrightarrow W^{T_1}$ we assume $r_1 \le r_2$ and evaluate $\codim_{\C^{16}}(\Sigma_{r_1} \cap T_1(\Sigma_{r_2})) + 2(r_1 + r_2)$:
+\begin{itemize}[leftmargin=1.8em]
+  \item $(r_1, r_2) = (4, 4)$ gives $0 + 16 = 16$, and $(3, 4)$ gives $1 + 14 = 15$.
+  \item $(r_1, r_2) = (3, 3)$ ($r = 12$): Both $\det W$ and $\det W^{T_1}$ are irreducible polynomials of degree~$4$; since $\det W_* = 0$ while $\det W_*^{T_1} = 1 \neq 0$, they are coprime. By Krull's principal ideal theorem~\cite[Theorem~I.1.8A]{Har77}, $\codim(\Sigma_{\le 3} \cap T_1(\Sigma_{\le 3})) = 2$, attaining $2 + 12 = 14$.
+  \item $(2, 4)$ gives $4 + 12 = 16$; for $(2, 3)$, irreducibility of $\Sigma_{\le 2}$ ($\codim = 4$) and $W_* \in \Sigma_{\le 2} \setminus T_1(\Sigma_{\le 3})$ give $\codim(\Sigma_{\le 2} \cap T_1(\Sigma_{\le 3})) = 5$ by Krull's theorem, hence $5 + 10 = 15$.
+  \item $(2, 2)$ ($r = 8$): Restricting the $32$ cubic $3\times 3$ minors of $W$ and $W^{T_1}$ to an explicit $6$-plane $L_6 \in \Z^{16\times 6}$ achieves full Macaulay rank $252 = \binom{6+5-1}{5}$ at degree $D = 5$ modulo $p = 65521$ (\texttt{verify\_paper2.py}, Check~3). By Lemma~\ref{lem:macaulay-cert}, $\codim(\Sigma_{\le 2} \cap T_1(\Sigma_{\le 2})) \ge 6$, yielding $\ge 6 + 8 = 14$. (Geometrically, on $A \in \mathrm{GL}_2$, $W = \begin{psmallmatrix} A & B \\ C & D \end{psmallmatrix}$ satisfies $\rk W = \rk W^{T_1} = 2$ iff $D = CA^{-1}B$ and $[BA^{-1}, CA^{-1}] = 0$, which has dimension $4 + 6 = 10$ and exact codimension~$6$ by Gerstenhaber's theorem~\cite{Ger61}.)
+  \item For $r_1 = 1$ and $r_2 \in \{2, 3, 4\}$, $\codim \ge \codim \Sigma_{\le 1} = 9$ gives $9 + 2(1 + r_2) \ge 15$; for $(1, 1)$, irreducibility of $\Sigma_{\le 1}$ and $W_\dagger \in \Sigma_{\le 1} \setminus T_1(\Sigma_{\le 1})$ give $\codim \ge 10$, hence $\ge 10 + 4 = 14$; and $(0, 0)$ gives $16 + 0 = 16$.
+\end{itemize}
+By Proposition~\ref{prop:gr-foundations}(i)--(ii), $\GR(\CD^{\otimes 2}) = 14$.
+
+\smallskip
+(ii) Let $\F$ be any field, and suppose $(A \otimes B \otimes C)(\CD^{\otimes 2}) = \Delta_{14}$ for surjective linear maps $A, B, C : \F^{16} \to \F^{14}$ ($\dim \ker A = \dim \ker B = 2$). Let $c_1, \dots, c_{14} \in \F^{4\times 4}$ correspond to the linearly independent rows of $C$, so $A M_{\CD^{\otimes 2}}^{(3)}(c_t) B^{\mathsf{T}} = E_{t,t}$ ($1 \le t \le 14$). By Sylvester's rank inequality and~\eqref{eq:cd2-pt-rank},
+\[
+  2\bigl(\rk c_t + \rk c_t^{T_1}\bigr) \;=\; \rk M_{\CD^{\otimes 2}}^{(3)}(c_t) \;\le\; \rk(E_{t,t}) + \dim\ker A + \dim\ker B \;=\; 5.
+\]
+Since $c_t \neq 0 \implies c_t^{T_1} \neq 0$, both $\rk c_t \ge 1$ and $\rk c_t^{T_1} \ge 1$, forcing $\rk c_t = \rk c_t^{T_1} = 1$ and $\rk M_{\CD^{\otimes 2}}^{(3)}(c_t) = 4$. Writing $(c_t)_{(i_1,i_2),(j_1,j_2)} = P_{i_1,i_2} Q_{j_1,j_2}$ with nonzero $P, Q \in \F^{2\times 2}$ identifies $c_t^{T_1}$ (up to row/column permutation) with $Q \otimes P^{\mathsf{T}}$, whose rank is $\rk(P)\rk(Q) = 1$; hence $\rk P = \rk Q = 1$, so every $c_t = u_1^{(t)} \otimes v_1^{(t)} \otimes u_2^{(t)} \otimes v_2^{(t)}$ is a pure $4$-factor tensor.
+
+Next, $\rk(A M^{(3)}(c_t) B^{\mathsf{T}}) = 1$ while $\rk M^{(3)}(c_t) = 4$ implies $\dim(\ker A \cap J_{c_t}) + \dim(\ker B \cap I_{c_t}) \ge 3$, where $J_c := \operatorname{im} M^{(3)}(c) \subseteq V_1^{\otimes 2}$ and $I_c := \operatorname{im} M^{(3)}(c)^{\mathsf{T}} \subseteq V_2^{\otimes 2}$ ($\dim J_c = \dim I_c = 4$). Because $\dim\ker A = \dim\ker B = 2$, for every $t \in \{1,\dots,14\}$ either $\ker A \subseteq J_{c_t}$ or $\ker B \subseteq I_{c_t}$. For a pure tensor $c = u_1 \otimes v_1 \otimes u_2 \otimes v_2$, Theorem~\ref{thm:cd2-allN}(i) decomposes $J_c$ across the four $4$-dimensional blocks $V_{1,00} \oplus V_{1,01} \oplus V_{1,10} \oplus V_{1,11}$ as the direct sum of four $1$-dimensional pure lines:
+\[
+  J_c \;=\; \F(u_1 \otimes u_2)_{00} \;\oplus\; \F(u_1 \otimes v_2)_{01} \;\oplus\; \F(v_1 \otimes u_2)_{10} \;\oplus\; \F(v_1 \otimes v_2)_{11}.
+\]
+Let $\pi_\alpha : V_1^{\otimes 2} \to V_{1,\alpha}$ denote block projection. If $\dim\pi_\alpha(\ker A) = 2$ for some $\alpha$, no pure $c$ satisfies $\ker A \subseteq J_c$. Otherwise $\dim\pi_\alpha(\ker A) \le 1$ for all $\alpha$, so $\dim\ker A = 2$ forces $\dim\pi_\alpha(\ker A) = 1$ on at least two distinct blocks $\alpha_1 \neq \alpha_2$. Whenever $\ker A \subseteq J_c$, equality $\pi_{\alpha_s}(J_c) = \pi_{\alpha_s}(\ker A)$ ($s = 1, 2$) fixes a pure $2$-qubit line in $V_{1,\alpha_s}$ and thereby uniquely determines both $\PP^1$-factors appearing in block $\alpha_s$. Since any two distinct blocks among $\{00, 01, 10, 11\}$ cover at least three of the four factors $([u_1], [v_1], [u_2], [v_2])$, at most one $\F^2$-factor remains free, confining $\{c \text{ pure} : \ker A \subseteq J_c\}$ to a linear subspace $W_A \subseteq \F^{16}$ of dimension $\le 2$. Symmetrically, $\{c \text{ pure} : \ker B \subseteq I_c\}$ lies in a subspace $W_B \subseteq \F^{16}$ of dimension $\le 2$. Thus $\{c_1, \dots, c_{14}\} \subseteq W_A \cup W_B \subseteq W_A + W_B$, giving $14 = \dim\Span\{c_1,\dots,c_{14}\} \le \dim W_A + \dim W_B \le 4$, a contradiction. Hence $Q_{\F}(\CD^{\otimes 2}) \le 13$ over every field $\F$.
+\end{proof}
+
+\subsection{Combinatorial and Toric Subrank Hierarchy on \texorpdfstring{$\CD^{\otimes 2}$}{CD2\^2}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-n2}\textup{(iii)}]
+Exhaustive branch-and-bound search over the $64$-atom support of $\CD^{\otimes 2}$ (\texttt{verify\_paper2.py}, Check~4) certifies $\Qcoord(\CD^{\otimes 2}) = 9 > 4 = \Qcoord(\CD)^2$. Next, $\operatorname{supp}(\CD^{\otimes 2})$ contains exactly $68{,}768$ matchings of size~$14$, which partition into $394$ orbits under the $512$-element coordinate symmetry group $\operatorname{Aut}_{\mathrm{supp}}(\CD)^{\wr S_2} \rtimes S_2^{\mathrm{leg}\,12}$. For every one of the $394$ orbit representatives, solving~\eqref{eq:farkas-balanced} produces an explicit non-negative integer balanced Farkas hypercycle, certifying by Lemma~\ref{lem:farkas-toric} that $\Qtoric(\CD^{\otimes 2}) \le 13$; conversely, an explicit $13$-matching with integer weights $(u_{13}, v_{13}, w_{13}) \in [-30, 30]^{16}$ isolates $\Delta_{13}$, proving $\Qtoric(\CD^{\otimes 2}) = 13$. Under the factor-swap involution $\tau$ on all three legs, $\operatorname{supp}(\CD^{\otimes 2})$ admits $968$ $\tau$-invariant matchings of size $\ge 12$, partitioning into $107$ centralizer orbits; every orbit representative admits an integer Farkas hypercycle, while an explicit $11$-atom $\tau$-invariant matching with $\tau$-symmetric integer weights in $[-198, 200]^{16}$ certifies $\Qtoric^{S_2}(\CD^{\otimes 2}) = 11$, establishing~\eqref{eq:toric-hierarchy-n2}.
+\end{proof}
+
+\subsection{Tightened \texorpdfstring{$N=3$}{N=3} Stratification, Idempotent Fibers, and \texorpdfstring{$51$}{51}-Atom Cube Lift}
+
+To stratify $\CD^{\otimes 3}$ ($64\times 64\times 64$) and $\CD^{\otimes 4}$ ($256\times 256\times 256$), we first verify candidate incidence families at $N=3$ and establish two structural lemmas for two-leg partial-transpose intersections $\Sigma_{r_0}(W) \cap \Sigma_{r_1}(W^{T_1}) \subset \C^{2d\times 2d}$ ($d = 2^{N-1}$).
+
+\begin{proposition}[Block subspaces and $\mathcal{E}_{\mathrm{even}}$ on $\CD^{\otimes 3}$]\label{prop:cube-incidence}
+On $\CD^{\otimes 3}$ over $\C$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Block-coordinate subspaces, $k$-secants, and Kronecker loci}: Across all $2^8 = 256$ block subspaces $Z_S = \bigoplus_{\alpha \in S} V_{1,\alpha} \subseteq V_1^{\otimes 3}$ ($S \subseteq \{0,1\}^3$), the incidence objective $\codim_{\C^{64}}(Z_S) + \max_{x \in Z_S}\rk M_{\CD^{\otimes 3}}^{(1)}(x)$ has minimum $60$, attained uniquely at $S = \{0,1\}^3$ ($255$ proper subspaces give $\ge 61$). On leg~$3$, the $k$-secant locus of pure $6$-qubit tensors in $\C^{8\times 8}$ gives $64 - 7k + 8k = 64 + k \ge 65$ ($1 \le k \le 7$), and Kronecker loci $w_1 \otimes W_{23}$ give $\ge 65$ on both legs~$1$ and~$3$.
+  \item \emph{Antipodal GHZ syzygy versus $\mathcal{E}_{\mathrm{even}}$ complete intersection}: Let $\mathcal{Z}_{\le}(7,7,7,7) := \{W \in \C^{8\times 8} : \det W = \det W^{T_1} = \det W^{T_2} = \det W^{T_3} = 0\}$. On the $16$-dimensional antipodal GHZ subspace $\mathcal{L}_{\mathrm{GHZ}} = \bigoplus_{b=0}^3 \End(\Span\{e_b, e_{7-b}\})$, a linear syzygy drops the relative codimension to $3$, but the ambient bound is $(64 - 16) + 3 + 56 = 107 > 60$. On the $32$-dimensional even-Hamming-parity subalgebra $\mathcal{E}_{\mathrm{even}} := \End(V_{\mathrm{even}}) \oplus \End(V_{\mathrm{odd}}) \cong M_4(\C) \oplus M_4(\C)$, every partial transpose $T_m$ preserves $\mathcal{E}_{\mathrm{even}}$ and factors $\det(W^{T_m})|_{\mathcal{E}_{\mathrm{even}}} = Q_{m,0}(W) Q_{m,1}(W)$ into two quartic determinants; restricting to an explicit $4$-plane $L_4 \subset \mathcal{E}_{\mathrm{even}}$ achieves full Macaulay rank $560 = \binom{4+13-1}{13}$ at $D = 13$ modulo $p = 1009$ across all $16$ quartic branches $(Q_{0,\epsilon_0},\dots,Q_{3,\epsilon_3})$. Hence every irreducible component of $\mathcal{Z}_{\le}(7,7,7,7) \subset \C^{64}$ has exact codimension~$4$ ($4 + 56 = 60$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All $256$ block-subspace evaluations over $\F_{1009}$ and $\F_{1013}$, Kronecker/secant evaluations, GHZ syzygy identities, and the $16$ mod-$1009$ Macaulay rank certificates ($560/560$) are executed in \texttt{verify\_paper2.py} (Check~9). In~(ii), Lemma~\ref{lem:macaulay-cert} gives $V_{\C}(Q_{0,\epsilon_0},\dots,Q_{3,\epsilon_3}) \cap \operatorname{im}(L_4) = \{0\}$ for every $\epsilon \in \{0,1\}^4$, so $\mathcal{Z}_{\le}(7,7,7,7) \cap \operatorname{im}(L_4) = \{0\}$ stabilizes at codimension $\ge 4$, while Krull's principal ideal theorem bounds every component codimension from above by $4$.
+\end{proof}
+
+\begin{lemma}[Bordered-Schur codimension in $\Sigma_{\le s}(\C^{d\times d})$]\label{lem:bordered-schur}
+Fix $d \ge 2$, $s \in \{1, \dots, d - 1\}$, and block-partition $B = \begin{psmallmatrix} B_{11} & B_{12} \\ B_{21} & B_{22} \end{psmallmatrix} \in \C^{d\times d}$ with $B_{11} \in \C^{s\times s}$ and $B_{22} \in \C^{(d-s)\times(d-s)}$. For $p_1, q_2 \in \{0, \dots, d - s\}$, the locally closed locus $\mathcal{B}_{d,s; p_1, q_2} := \bigl\{B \in \Sigma_{\le s}(\C^{d\times d}) : \rk[B_{21}\;\; B_{22}] = p_1,\; \rk\begin{psmallmatrix} B_{12} \\ B_{22} \end{psmallmatrix} = q_2\bigr\}$ is empty unless $\mathcal{R} := \{r_{22} \in [0, \min(p_1, q_2, d-s)] : p_1 - r_{22} \le s,\; q_2 - r_{22} \le s,\; s - p_1 - q_2 + r_{22} \ge 0\}$ is nonempty, in which case
+\[
+  \codim_{\C^{d^2}} \mathcal{B}_{d,s; p_1, q_2} \;=\; \min_{r_{22} \in \mathcal{R}} \Bigl((d - s - r_{22})^2 + (d - s - p_1)(s - p_1 + r_{22}) + (d - s - q_2)(s - q_2 + r_{22}) + p_1 q_2\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Stratifying by $r_{22} := \rk B_{22}$ imposes codimension $(d - s - r_{22})^2$ on $B_{22}$. In bases where $B_{22} = \operatorname{diag}(I_{r_{22}}, 0)$, the top $r_{22}$ rows of $B_{21}$ are free while its bottom $(d - s - r_{22})\times s$ submatrix has rank $p_1 - r_{22}$, of codimension $(d - s - p_1)(s - p_1 + r_{22})$; symmetrically $B_{12}$ acquires codimension $(d - s - q_2)(s - q_2 + r_{22})$. Eliminating these $p_1 + q_2 - r_{22}$ independent pivots reduces $\rk B \le s$ to requiring the $(s - q_2 + r_{22})\times(s - p_1 + r_{22})$ Schur block of $B_{11}$ to have rank at most $k_{\mathrm{rem}} := s - p_1 - q_2 + r_{22}$, of determinantal codimension $p_1 q_2$.
+\end{proof}
+
+\begin{lemma}[Idempotent commutator fiber dimension]\label{lem:idempotent-fiber}
+Let $d \ge 1$ and $a_0, a_1 \in \{0, \dots, d\}$. For a fixed $M \in \C^{d\times d}$ of rank $c := \rk M$, put $\mathcal{X}_d(a_0, a_1; M) := \{X \in \C^{d\times d} : \rk X = a_0,\; \rk(X + M) = a_1\}$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item If $c > a_0 + a_1$, then $\mathcal{X}_d(a_0, a_1; M) = \varnothing$.
+  \item If $c = a_0 + a_1$, then in bases where $M = \operatorname{diag}(I_c, 0_{d-c})$, every $X \in \mathcal{X}_d(a_0, a_1; M)$ has the form $X = -\operatorname{diag}(P, 0_{d-c})$ for a rank-$a_0$ idempotent $P \in \C^{c\times c}$ ($P^2 = P$). Consequently, $\mathcal{X}_d(a_0, a_1; M) \cong \mathrm{GL}_c(\C)/(\mathrm{GL}_{a_0}(\C)\times\mathrm{GL}_{a_1}(\C))$ is smooth and irreducible of dimension $2 a_0 a_1$ and codimension $d^2 - 2 a_0 a_1$ in $\C^{d\times d}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $A' := -X$ ($\rk A' = a_0$) and $B' := X + M$ ($\rk B' = a_1$), so $A' + B' = M$. Subadditivity gives $c \le a_0 + a_1$, proving~(i). When $c = a_0 + a_1$, $\operatorname{im}(M) \subseteq \operatorname{im}(A') + \operatorname{im}(B')$ and $\dim\operatorname{im}(M) = c = \dim\operatorname{im}(A') + \dim\operatorname{im}(B')$ force $\operatorname{im}(M) = \operatorname{im}(A') \oplus \operatorname{im}(B')$, so $\operatorname{im}(A') \subseteq \C^c \oplus 0_{d-c}$; applying the same argument to $M^{\mathsf{T}} = (A')^{\mathsf{T}} + (B')^{\mathsf{T}}$ gives $\operatorname{im}((A')^{\mathsf{T}}) \subseteq \C^c \oplus 0_{d-c}$. Thus $A' = \operatorname{diag}(P, 0_{d-c})$ for $P \in \C^{c\times c}$ with $\rk P = a_0$ and $\rk(I_c - P) = a_1 = c - a_0$. Since $\dim\ker P + \dim\ker(I_c - P) = (c - a_0) + a_0 = c$ and $\ker P \cap \ker(I_c - P) = \{0\}$, we have $\C^c = \ker P \oplus \ker(I_c - P)$, on which $P^2 - P = 0$. Rank-$a_0$ idempotents in $\C^{c\times c}$ correspond bijectively to complementary subspace pairs $(V_+, V_-) \in \mathrm{Gr}(a_0, c)\times\mathrm{Gr}(a_1, c)$ ($V_+ \cap V_- = \{0\}$), an open $\mathrm{GL}_c$-orbit of dimension $a_0(c - a_0) + a_1(c - a_1) = 2 a_0 a_1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-n3}\textup{(i)}--\textup{(ii)}]
+(i) By Theorem~\ref{thm:cd2-allN}(i),(iii) at $N = 3$, $\GR(\CD^{\otimes 3}) \le 60$, and $(\Z/2\Z)^2 \rtimes S_3 \cong S_4$ permutes the four partial-transpose ranks $(r_0, r_1, r_2, r_3)$ of $(W, W^{T_1}, W^{T_2}, W^{T_3})$ as the full symmetric group $S_4$ for $W \in \C^{8\times 8}$. Out of all $\binom{12}{4} = 495$ sorted $4$-tuples $0 \le r_0 \le r_1 \le r_2 \le r_3 \le 8$, $434$ immediately satisfy $(8 - r_0)^2 + 2\sum_{i=0}^3 r_i \ge 60$. For the remaining $61$ tuples ($1 \le r_0 \le 7$), Proposition~\ref{prop:cube-incidence}(ii) resolves $(7,7,7,7)$ at $4 + 56 = 60$, $(7,7,7,8)$ has codimension $2$ ($2 + 58 = 60$), and for $r_0 \le 6$ we stratify $W = \begin{psmallmatrix} A & B \\ C & D \end{psmallmatrix}$ ($W^{T_1} = \begin{psmallmatrix} A & C \\ B & D \end{psmallmatrix}$) by its maximum $4\times 4$ block rank $s := \max(\rk A, \rk B, \rk C, \rk D) \in \{0, \dots, 4\}$, assuming $\rk A = s$ by block swaps (Checks~5 and~9):
+\begin{enumerate}[label=(\arabic*),leftmargin=2.0em]
+  \item \emph{Open invertible-corner locus $\{s = 4\}$ ($r_0 \ge 4$)}: Setting $A = I_4$, $U_1 = C$, $U_2 = B$, $X = D - CB$, and $M = [U_1, U_2]$ ($c = \rk M$) gives $\rk W = 4 + \rk X$ ($a_0 = r_0 - 4$) and $\rk W^{T_1} = 4 + \rk(X + M)$ ($a_1 = r_1 - 4$). On $M_4(\C)^2$, $\codim\{c = 0\} = 4^2 - 4 = 12$ by Gerstenhaber's theorem~\cite{Ger61} (and $\ge 8$ via $L_8$ at $D=4$, rank $330/330$), while Lemma~\ref{lem:macaulay-cert} modulo $1009$ certifies $\codim\{c \le 1\} \ge 6$ ($L_6$ at $D=6$, rank $462/462$) and $\codim\{c \le 2\} \ge 4$ ($L_4$ at $D=13$, rank $560/560$), and $\det[U_1, U_2] \not\equiv 0$ gives $\codim\{c = 3\} = 1$. Combining these base codimensions with Lemma~\ref{lem:idempotent-fiber}:
+  \begin{itemize}[leftmargin=1.5em]
+    \item $(4, r_1)$ ($a_0 = 0 \implies X = 0$, $\codim_X = 16$): $c \le r_1 - 4$ gives codimension $28, 22, 20$ for $r_1 = 4, 5, 6$, hence $\ge 60$.
+    \item $(5, 5)$ ($a_0 = a_1 = 1$, $2\sum r_i \ge 40$): $c = 0 \mapsto 12 + 9 = 21$; $c = 1$ ($M = E_{00}$, $\rk(uv^{\mathsf{T}} + E_{00}) \le 1 \iff u \in \C e_0$ or $v \in \C e_0$, $\codim_X = 12$) gives $6 + 12 = 18$; and $c = 2$ gives $4 + (16 - 2) = 18$ by Lemma~\ref{lem:idempotent-fiber}, yielding $\ge 58$ ($58$ at $(5,5,5,5)$ and $\ge 60$ otherwise).
+    \item $(5, 6)$ ($a_0 = 1, a_1 = 2$, $2\sum r_i \ge 46$): $c = 1, 2$ give $6 + 9 = 15$ and $4 + 9 = 13$, while $c = 3$ gives $1 + (16 - 4) = 13$ by Lemma~\ref{lem:idempotent-fiber}, yielding $\ge 59$ ($59$ at $(5,6,6,6)$ and $\ge 61$ otherwise).
+    \item $(6, 6)$ ($a_0 = a_1 = 2$): $c = 0, 1, 2$ give $16, 10$, and $4 + 5 = 9$ (Krull on $\Sigma_{\le 2}$); $c = 3$ ($M = \operatorname{diag}(I_3, 0)$, $A' + B' = M$ with $\rk A' = \rk B' = 2$) confines $A'$ to $M Q$ or $Q M$ for a rank-$2$ idempotent $Q \in \C^{4\times 4}$ ($\dim \le 8$, $\codim_X \ge 8$), giving $1 + 8 = 9$; and $c = 4$ is the single irreducible homogeneous bundle $\mathcal{C}_{6,6} = \{(U_1, U_2, -[U_1, U_2]P) : \det[U_1, U_2] \neq 0,\; P^2 = P,\; \rk P = 2\}$ of codimension $8$ by Lemma~\ref{lem:idempotent-fiber}. An explicit integer witness $W_{66,s4} \in \mathcal{C}_{6,6}$ has partial-transpose ranks $(6, 6, 8, 8)$ (Check~9), so Krull's theorem lifts $r_2 \le 7$ to codimension $\ge 9$, yielding $57$ at $(6,6,6,6)$, $59$ at $(6,6,6,7)$, and $\ge 60$ on all other $(6,6,r_2,r_3)$.
+    \item $(6, 7)$ ($a_0 = 2, a_1 = 3$, $2\sum r_i \ge 54$): $c \in \{1, 2, 3\}$ give $\ge 10, 8, 6$, while $c = 4$ cuts out inside $\Sigma_2(\C^{4\times 4})$ ($X = U V^{\mathsf{T}}$) the affine-linear irreducible hypersurface $\det(I_2 + V^{\mathsf{T}} U) = 0$ of codimension~$5$; an explicit witness $W_{67,s4}$ with ranks $(6, 7, 8, 8)$ lifts $r_2 \le 7$ to codimension $\ge 6$, giving $6 + 54 = 60$.
+  \end{itemize}
+  Thus $\{s = 4\}$ achieves $\ge 57$ everywhere and $\ge 60$ on $491$ of the $495$ profiles.
+  \item \emph{Boundary locus $\{s \le 3\}$}: At $(r_0, r_1) = (1, 1)$, pure-tensor factorization $W = u v^{\mathsf{T}}$ gives $\codim = 64 - 9 = 55$ ($\ge 63$). For $2 \le r_0 \le 6$ and $1 \le s \le \min(3, r_0)$, stratifying $(B, C) \in \mathcal{B}_{4,s; p_1, q_2} \times \mathcal{B}_{4,s; p_2, q_1}$ via Lemma~\ref{lem:bordered-schur}, linear tensor-subspace intersection $\codim_D \ge u_1 v_1 + u_2 v_2 - \min(u_1, u_2)\min(v_1, v_2)$ when $\mathrm{rem}_1 = \mathrm{rem}_2 = 0$, the Macaulay certificate $252/252$ on $L_6 \subset M_3(\C)^2$ at $D = 5$ for $[B_{11}, C_{11}] = 0$ ($\codim = 6$), collinearity/eigenspace splitting $+2(s-1)$ on $(0,1,0,1)$ and $(1,0,1,0)$ ($s \in \{2,3\}$), and the three-regime $\PP^3$ hyperplane-pair split on $(5,5)$ at $s=3, (1,1,1,1), \mathrm{rem}=(0,0)$ ($\min(16, 17, 16) + 1 = 17$) clears every sub-bundle to $\ge 56$ except four irreducible single-condition bundles at $s = 3$ (three symmetry orbits of codimension~$15$ on $(5,5)$ and $(1,1,1,1), \mathrm{rem}=(1,1)$ of codimension~$7$ on $(6,6)$). Four explicit $\{0,1\}$-witnesses in Check~9 violate the omitted rank condition on each irreducible bundle, raising their codimensions by $+1$ via Krull's theorem to $16$ ($16 + 40 = 56$) and $8$ ($8 + 48 = 56$).
+\end{enumerate}
+Taking the minimum over all $495$ profiles proves $56 \le \GR(\CD^{\otimes 3}) \le 60$.
+
+\smallskip
+(ii) Check~5 verifies an explicit $51$-atom matching $M_{51} \subset \operatorname{supp}(\CD^{\otimes 3})$ with integer weights $(u, v, w) \in [-182, 158]^{64}$ (lifted globally to all $512$ support atoms, alongside an induced $25$-atom coordinate witness $\Qcoord(\CD^{\otimes 3}) \ge 25$), certifying $\Qtoric(\CD^{\otimes 3}) \ge 51$ and $\asymQ_{\F}(\CD) \ge 51^{1/3}$ over every field $\F$.
+\end{proof}
+
+\subsection{Fourth-Power Supermultiplicativity \texorpdfstring{$197 \le \GR(\CD^{\otimes 4}) \le 248$}{197 <= GR(CD2\^4) <= 248} and \texorpdfstring{$181$}{181}-Atom Lift}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-n3}\textup{(iii)}]
+By Theorem~\ref{thm:cd2-allN}(i)--(iii) at $N = 4$, $\dim \mathcal{N}_4 = 2^{4-1} = 8$ (verified over $\F_{1009}$ and $\F_{1013}$ as generic contraction rank $248/256$ in \texttt{verify\_paper2.py}, Check~10), $\GR(\CD^{\otimes 4}) \le 256 - 8 = 248$, and for every $W \in \C^{16\times 16}$, $\rk M_{\CD^{\otimes 4}}^{(3)}(W) = 2\sum_{i=0}^7 r_i$, where $0 \le r_0 \le \dots \le r_7 \le 16$ are the sorted ranks of the eight partial transposes $W^{T_\eta}$ ($\eta_1 = 0$). Exhaustive enumeration of all $\binom{16+8}{8} = \binom{24}{8} = 735{,}471$ sorted $8$-tuples (Check~10) shows that $735{,}461$ tuples immediately satisfy $(16 - r_0)^2 + 2\sum_{i=0}^7 r_i \ge 197$, leaving exactly $10$ tuples below $197$ under a single partial transpose:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.0em]
+  \item \emph{Unique $r_0 = 10$ tuple $(10)^8$} ($36 + 160 = 196$): On the irreducible variety $\Sigma_{\le 10}(\C^{16\times 16})$ ($\codim = 36$), define $W_{10} := W_0 \otimes \operatorname{diag}(1,1,1,0) + I_4 \otimes \operatorname{diag}(0,0,0,1) \in \Z^{16\times 16}$, where $W_0 = E_{00,00} + E_{00,11} + E_{11,00} + E_{11,11} + E_{01,01} \in \Z^{4\times 4}$ acts on factors $(1, 2)$ ($\rk W_0 = 2$, $\rk W_0^{T_1} = 4$) and the second Kronecker factor acts on factors $(3, 4)$ (fixed by $T_1$). Block orthogonality gives $\rk W_{10} = 3\cdot 2 + 4 = 10$ and $\rk W_{10}^{T_1} = 3\cdot 4 + 4 = 16 > 10$. By Krull's principal ideal theorem, $\codim(\Sigma_{\le 10}(W) \cap T_1(\Sigma_{\le 10})) \ge 36 + 1 = 37$, lifting $(10)^8$ to $37 + 160 = 197$.
+  \item \emph{Nine coupled tuples with $r_0 \in \{6, 7, 8, 9\}$} ($(6)^8$, $(7)^8$, $(7)^7(8)$, $(8)^8$, $(8)^7(9)$, $(8)^7(10)$, $(8)^6(9)^2$, $(9)^8$, $(9)^7(10)$): Stratify $W = \begin{psmallmatrix} A & B \\ C & D \end{psmallmatrix} \in \C^{16\times 16}$ into $8\times 8$ blocks along factor~$1$ ($s = \max(\rk A, \rk B, \rk C, \rk D) \in \{0,\dots,8\}$). On $\{s \le 7\}$, Lemma~\ref{lem:bordered-schur} at $d = 8$ together with the $\PP^7$ hyperplane-pair split at $s = 7, (1,1,1,1), \mathrm{rem} = (0,0)$ ($\min(62, 63, 62) \ge 50$) gives $\codim_{s \le 7} \ge 124, 95, 76, 56$ on $(6,6), (7,7), (8,8), (9,9)$. On the open locus $\{s = 8\}$ ($r_0 \in \{8, 9\}$, $M_8(\C)^2$), Lemma~\ref{lem:macaulay-cert} modulo $1009$ (Check~10) certifies $\codim\{[U_1, U_2] = 0\} \ge 9$ ($L_9 \subset \Z^{128}$ at $D = 4$, rank $495/495$; Gerstenhaber~\cite{Ger61} gives $56$) and $\codim\{\rk[U_1, U_2] \le 2\} \ge 4$ ($L_4 \subset \Z^{128}$ at $D = 13$, rank $560/560$). Thus $(8, 8)$ has $\codim_{s=8} \ge 64 + 9 = 73$ (lifting the four $r_0 = 8$ tuples to $201, 203, 205, 205$), while on $(9, 9)$ ($a_0 = a_1 = 1$, $\codim_X \ge 49$) $c \le 2$ gives $4 + 49 = 53$ and $c = 2$ gives $64 - 2 = 62$ by Lemma~\ref{lem:idempotent-fiber}, lifting $(9)^8$ to $53 + 144 = 197$ and $(9)^7(10)$ to $53 + 146 = 199$ (and $(6)^8, (7)^8, (7)^7(8)$ to $220, 207, 209$).
+\end{enumerate}
+Hence $197 \le \GR(\CD^{\otimes 4}) \le 248$, with $197 > 196 = 14^2 = \GR(\CD^{\otimes 2})^2$.
+
+For the $181$-atom toric degeneration~\eqref{eq:qtoric-cd2-n4}, naive Kronecker squaring of the optimal $13$-atom $N=2$ witness gives $13^2 = 169$ and multiplying $N=3$ by $N=1$ gives $51\cdot 3 = 153$. Instead, fibering $\CD^{\otimes 4} \cong \CD^{\otimes 2} \otimes \CD^{\otimes 2}$ as a twisted semidirect union $\bigsqcup_{t=1}^{13} \{e_t\} \times \sigma_t(M_{13})$ with distinct support automorphisms $\sigma_t \in \operatorname{Aut}_{\mathrm{supp}}(\CD^{\otimes 2})$ misaligns the unused fiber coordinates across fibers so cross-fiber holes can be augmented via $2$-cycle-filtered linear programming. Check~10 verifies an explicit $181$-atom matching $M_{181} \subset \operatorname{supp}(\CD^{\otimes 4})$ and integer weight vectors $(u, v, w) \in [-25885, 77660]^{256}$ having $u_x + v_y + w_z = 0$ on $M_{181}$ and $u_x + v_y + w_z \ge 1$ on all $4{,}096 - 181 = 3{,}915$ remaining support atoms, certifying $\Qtoric(\CD^{\otimes 4}) \ge 181 > 169 = \Qtoric(\CD^{\otimes 2})^2$ over every field $\F$ (while $181^3 = 5{,}929{,}741 < 6{,}765{,}201 = 51^4$, so the cube bound $\asymQ_{\F}(\CD) \ge 51^{1/3}$ remains sharpest for the asymptotic rate).
+\end{proof}
+
+
+% ===========================================================================
+\section{Grassmannian Non-Monotonicity and Universal Collapse of \texorpdfstring{$\GR_{k,r}$}{GR\_\{k,r\}}}\label{sec:collapse}
+% ===========================================================================
+
+In this section we prove Theorem~\ref{thm:main-collapse}, showing that projective Grassmannian rank-drop codimensions fail restriction monotonicity under zero-padding, while their affine $\Hom(\C^k, V_1)$ repair collapses universally to an upper envelope of $\GR(T)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-collapse}]
+(i) Let $B := \langle 1, 2, 2\rangle \in \C^2 \otimes \C^{2\times 2} \otimes \C^2$, so for $Y = \begin{psmallmatrix} y_{00} & y_{01} \\ y_{10} & y_{11} \end{psmallmatrix} \in V_2 = \C^{2\times 2}$ and $x \in V_1 = \C^2$, $M_B^{(2)}(Y) x = Y x$. On $B$, $\mathrm{Gr}(2, \C^2) = \{\C^2\}$ is a single point, so $\mathcal{G}_{2,0}(B) := \{(E, Y) \in \mathrm{Gr}(2, \C^2)\times\C^4 : M_B^{(2)}(Y)|_E = 0\} = \{(\C^2, 0)\}$ has $\codim_{\mathrm{Gr}(2,\C^2)\times\C^4} \mathcal{G}_{2,0}(B) = 4$.
+
+Now let $A := B \oplus 0_{1\times 0\times 0} \in \C^3 \otimes \C^{2\times 2} \otimes \C^2$ be obtained by appending a zero-padded basis vector $e_3$ to $V_1$; clearly $B \le_{\C} A$ and $A \le_{\C} B$. On $\mathrm{Gr}(2, \C^3)$ ($\dim \mathrm{Gr}(2, \C^3) = 2$), work in the standard affine Pl\"ucker chart parametrizing $2$-planes $E_{u_0, u_1} = \operatorname{im} U(u_0, u_1)$ with $U(u_0, u_1) = \begin{psmallmatrix} 1 & 0 \\ u_0 & u_1 \\ 0 & 1 \end{psmallmatrix} : \C^2 \to \C^3$ ($u_0, u_1 \in \C$). Since $M_A^{(2)}(Y) e_3 = 0$, the condition $M_A^{(2)}(Y)|_{E_{u_0,u_1}} = 0$ is equivalent to the four polynomial equations
+\[
+  y_{00} + y_{01} u_0 \;=\; 0, \qquad
+  y_{10} + y_{11} u_0 \;=\; 0, \qquad
+  y_{01} u_1 \;=\; 0, \qquad
+  y_{11} u_1 \;=\; 0
+\]
+in $\C^6$ with coordinates $(y_{00}, y_{01}, y_{10}, y_{11}, u_0, u_1)$. On the hyperplane $\{u_1 = 0\}$, the last two equations vanish identically while the first two cut out the smooth $3$-dimensional family $\Phi(a, b, u_0) := (-a u_0, a, -b u_0, b, u_0, 0)$ ($(a, b, u_0) \in \C^3$), whose $3\times 6$ Jacobian has full rank~$3$ everywhere (Check~6). Geometrically, every rank-$1$ matrix $Y \in S_1^{(2)}(B)$ ($\dim S_1^{(2)}(B) = 3$) has a $1$-dimensional kernel $\ell_Y = \ker Y \subset \C^2$, and pairing $\ell_Y$ with the zero-padded line $\C e_3$ forms a genuine $2$-plane $\ell_Y \oplus \C e_3 \in \mathrm{Gr}(2, \C^3)$ annihilated by $M_A^{(2)}(Y)$. Since $\dim(\mathrm{Gr}(2, \C^3)\times\C^4) = 2 + 4 = 6$, we obtain $\codim_{\mathrm{Gr}(2,\C^3)\times\C^4} \mathcal{G}_{2,0}(A) \le 6 - 3 = 3 < 4 = \codim_{\mathrm{Gr}(2,\C^2)\times\C^4} \mathcal{G}_{2,0}(B)$, refuting restriction monotonicity on $\mathrm{Gr}(k, V_1)$.
+
+\smallskip
+(ii) On the affine space $\Hom(\C^k, V_1) \times V_2 \cong \C^{n_1\times k} \times \C^{n_2}$, zero-padding $V_1 \hookrightarrow V_1 \oplus \C^{d_1}$, $V_2 \hookrightarrow V_2 \oplus \C^{d_2}$, $V_3 \hookrightarrow V_3 \oplus \C^{d_3}$ replaces $Z_{k,r}(T)$ by $Z_{k,r}(T) \times \C^{d_1\times k} \times \C^{d_2}$, leaving codimension unchanged. For any polynomial degeneration $T(\varepsilon) \to T(0) = S$ in $V_1 \otimes V_2 \otimes V_3$, the relative determinantal incidence locus
+\[
+  \mathcal{Z}_{k,r} \;:=\; \bigl\{(\varepsilon, U, y) \in \mathbb{A}^1 \times \Hom(\C^k, V_1) \times V_2 \;:\; \rk\bigl(M_{T(\varepsilon)}^{(2)}(y) \circ U\bigr) \le r\bigr\} \;\xrightarrow{\;\pi\;}\; \mathbb{A}^1
+\]
+is Zariski-closed (cut out by $(r+1)\times(r+1)$ minors of $M_{T(\varepsilon)}^{(2)}(y) U$), and each fiber $\pi^{-1}(\varepsilon) = Z_{k,r}(T(\varepsilon))$ is biconical in $(U, y)$: if $(U, y) \in Z_{k,r}(T(\varepsilon))$, then $(\lambda U, \mu y) \in Z_{k,r}(T(\varepsilon))$ for all $\lambda, \mu \in \C$. Hence every irreducible component of $\pi^{-1}(\varepsilon)$ contains the zero section $\sigma(\varepsilon) = (\varepsilon, 0, 0)$, so Chevalley's upper semicontinuity theorem~\cite[Exercise~II.3.22]{Har77} applied along $\sigma$ gives $\dim Z_{k,r}(S) \ge \dim Z_{k,r}(T)$ and therefore $\GR_{k,r}(S) \le \GR_{k,r}(T)$.
+
+To establish~\eqref{eq:gr-kr-closed}, stratify $V_2 = \bigsqcup_{s=0}^{\min(n_1, n_3)} S_s^{(2)}(T)$ by $s = \rk M_T^{(2)}(y)$. Over any $y \in S_s^{(2)}(T)$, choose bases of $V_1$ and $V_3$ in which $M_T^{(2)}(y) = \begin{psmallmatrix} I_s & 0 \\ 0 & 0 \end{psmallmatrix}$, and write $U = \begin{psmallmatrix} U_{\mathrm{top}} \\ U_{\mathrm{bot}} \end{psmallmatrix}$ with $U_{\mathrm{top}} \in \C^{s\times k}$ and $U_{\mathrm{bot}} \in \C^{(n_1 - s)\times k}$. Then $\rk(M_T^{(2)}(y) U) = \rk(U_{\mathrm{top}}) \le r$ holds for all $U_{\mathrm{top}} \in \C^{s\times k}$ if $s \le r$ (codimension~$0$), and cuts out $\Sigma_{\le r}(\C^{s\times k}) \times \C^{(n_1 - s)\times k}$ of irreducible determinantal codimension $(s - r)(k - r)$ if $s > r$~\cite[Theorem~2.10]{BV88}. Because these fiber dimensions are constant over $S_s^{(2)}(T)$ (trivializing over open $s\times s$-minor charts of $S_s^{(2)}(T)$), we obtain
+\[
+  \GR_{k,r}(T) \;=\; \min_{0 \le s \le \min(n_1, n_3)} \Bigl(\codim_{V_2} S_s^{(2)}(T) \;+\; (k - r)\max(0, s - r)\Bigr),
+\]
+and replacing $S_s^{(2)}(T)$ by $S_{\le s}^{(2)}(T)$ leaves the minimum unchanged because $s' < s$ implies $(k - r)\max(0, s' - r) \le (k - r)\max(0, s - r)$, proving~\eqref{eq:gr-kr-closed}.
+
+On $\Delta_q$, $\codim S_{\le s}^{(2)}(\Delta_q) = q - s$ ($0 \le s \le q$); since $k - r \ge 1$, the function $g(s) = (q - s) + (k - r)\max(0, s - r)$ decreases with slope $-1$ on $0 \le s \le \min(q, r)$ and is non-decreasing with slope $(k - r) - 1 \ge 0$ for $s \ge r$, attaining its minimum $\max(0, q - r)$ at $s = \min(q, r)$. Thus $\GR_{k,r}(\Delta_q) + r = q$ for all $q \ge r$, and monotonicity gives $\uQ_{\C}(T) \le \GR_{k,r}(T) + r$. Finally, because $k - r \ge 1$, for \emph{every} integer $s \ge 0$ we have
+\[
+  (k - r)\max(0, s - r) + r \;\ge\; \max(0, s - r) + r \;=\; \max(r, s) \;\ge\; s,
+\]
+whence Proposition~\ref{prop:gr-foundations}(i)--(ii) yields $\GR_{k,r}(T) + r \ge \min_{s \ge 0}\bigl(\codim_{V_2} S_{\le s}^{(2)}(T) + s\bigr) = \GR(T)$, proving~\eqref{eq:universal-collapse}. Moreover, if $k \ge \min(n_1, n_3)$ and $s_* \in \{0, \dots, \min(n_1, n_3)\}$ minimizes $\codim S_{\le s}^{(2)}(T) + s = \GR(T)$, then choosing $r = s_*$ when $s_* < k$ gives $(k - s_*)\cdot 0 + s_* = s_*$, while choosing $r = k - 1$ when $s_* = k = \min(n_1, n_3)$ gives $(k - (k-1))(k - (k-1)) + (k - 1) = 1 + k - 1 = s_*$; in both cases $\min_{0 \le r < k}(\GR_{k,r}(T) + r) = \GR(T)$.
+\end{proof}
+
+% ===========================================================================
+\section{Schur--Weyl Sector Anatomy and Mandatory \texorpdfstring{$S_2$}{S2}-Symmetry Breaking}\label{sec:schur-weyl}
+% ===========================================================================
+
+In this section we prove Theorem~\ref{thm:main-sw} using $S_2$ Schur--Weyl duality~\cite[Lecture~6]{FH91}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-sw}]
+(i) Over $\operatorname{char}(\F) \neq 2$, let $\Pi_{\pm}^{(m)} := \frac{1}{2}(\mathrm{id} \pm \tau_m)$ be the orthogonal projections onto $\Sym^2(V_m)$ and $\Lambda^2(V_m)$, and set $\Pi_{\varepsilon_1,\varepsilon_2,\varepsilon_3} := \Pi_{\varepsilon_1}^{(1)} \otimes \Pi_{\varepsilon_2}^{(2)} \otimes \Pi_{\varepsilon_3}^{(3)}$ ($\varepsilon_m \in \{+,-\}$). Because $(\tau_1 \otimes \tau_2 \otimes \tau_3)(T^{\otimes 2}) = T^{\otimes 2}$ while $\tau_1 \otimes \tau_2 \otimes \tau_3$ acts on $\operatorname{im}(\Pi_{\varepsilon_1,\varepsilon_2,\varepsilon_3})$ as the scalar $\varepsilon_1\varepsilon_2\varepsilon_3$, whenever $\varepsilon_1\varepsilon_2\varepsilon_3 = -$ we have $\Pi_{\varepsilon_1,\varepsilon_2,\varepsilon_3}(T^{\otimes 2}) = -\Pi_{\varepsilon_1,\varepsilon_2,\varepsilon_3}(T^{\otimes 2})$, hence $\Pi_{\varepsilon_1,\varepsilon_2,\varepsilon_3}(T^{\otimes 2}) = 0$.
+
+Now specialize to $\CD^{\otimes 2}$ over $\C$, where $\dim \Sym^2(\C^4) = 10$ and $\dim \Lambda^2(\C^4) = 6$. Recall from Theorem~\ref{thm:cd2-allN}(ii) the two constant skew-symmetrizers $K_1 := K_{00, 11} = \Pi_{00} - \Pi_{11}$ and $K_2 := K_{01, 10} = \Pi_{01} - \Pi_{10}$ on $V_1^{\otimes 2} \to V_2^{\otimes 2}$. Note that $\tau$ fixes blocks $00$ and $11$ setwise and swaps $01 \leftrightarrow 10$:
+\begin{itemize}[leftmargin=1.8em]
+  \item $K_1$ commutes with $\tau$, mapping $\Sym^2(V_1) \to \Sym^2(V_2)$ with rank~$6$ ($3$ on $\Sym^2 V_R$ and $3$ on $\Sym^2 V_L$) and $\Lambda^2(V_1) \to \Lambda^2(V_2)$ with rank~$2$ ($1$ on $\Lambda^2 V_R$ and $1$ on $\Lambda^2 V_L$). For every $X_+ \in \Sym^2(V_1)$ outside $\ker(K_1|_{\Sym^2})$, $K_1 X_+ \neq 0$ lies in $\ker(M_{\Pi_{+,+,+}}^{(1)}(X_+)^{\mathsf{T}})$, forcing $\rk M_{\Pi_{+,+,+}}^{(1)}(X_+) \le 9$ generically and $\GR(\Pi_{+,+,+}) \le 9$. Likewise, for every $X_- \in \Lambda^2(V_1)$ outside $\ker(K_1|_{\Lambda^2})$, $K_1 X_- \neq 0$ lies in $\ker(M_{\Pi_{-,-,+}}^{(1)}(X_-)^{\mathsf{T}})$, forcing $\rk M_{\Pi_{-,-,+}}^{(1)}(X_-) \le 5$ generically and $\GR(\Pi_{-,-,+}) \le 5$.
+  \item $K_2$ anticommutes with $\tau$ ($\tau K_2 = -K_2 \tau$), mapping $\Sym^2(V_1) \to \Lambda^2(V_2)$ with rank~$4$ (isomorphically from $V_R \vee V_L$ onto $V_S \wedge V_M$). Thus for generic $X_+ \in \Sym^2(V_1)$, $0 \neq K_2 X_+ \in \Lambda^2(V_2)$ annihilates $M_{\Pi_{+,-,-}}^{(1)}(X_+)^{\mathsf{T}}$, giving $\GR(\Pi_{+,-,-}) \le 5$, and leg-$(1,2)$ symmetry of $\CD$ gives $\GR(\Pi_{-,+,-}) = \GR(\Pi_{+,-,-}) \le 5$. (Note that $\Pi_{-,-,+}$ is \emph{not} isomorphic to $\Pi_{+,-,-}$: its generic leg-$3$ slice has full rank~$6$, whereas its leg-$1$ slices have rank at most~$5$.)
+\end{itemize}
+For the matching lower bounds (\texttt{verify\_paper2.py}, Check~7), Lemma~\ref{lem:macaulay-cert} applied modulo $p = 65521$ on the $6$-dimensional legs of $\Pi_{+,-,-}$ (leg~$3$), $\Pi_{-,+,-}$ (leg~$3$), and $\Pi_{-,-,+}$ (leg~$1$) certifies $\codim_{\C^6} S_{\le r} \ge 5 - r$ for all $r \in \{0,1,2,3,4\}$, proving $\GR = 5$ on all three mixed sectors. On leg~$3$ of $\Pi_{+,+,+}$ ($10\times 10\times 10$), decomposing $\Sym^2(\C^2\otimes\C^2) = (\Sym^2\C^2 \otimes \Sym^2\C^2) \oplus (\Lambda^2\C^2 \otimes \Lambda^2\C^2) \cong \C^{3\times 3} \oplus \C$ writes each $W \in \Sym^2(V_3)$ as $W(A, d) = B_3^{\mathsf{T}} A B_3 + d\, b_1^{\mathsf{T}} b_1$ ($A \in \C^{3\times 3}$, $d \in \C$) with $\rk M_{\Pi_{+,+,+}}^{(3)}(A, d) = 2\rk(A) + \rk(W^{T_1})$. Explicit witnesses at $(\rk A, \rk W^{T_1}) \in \{(2, 4), (1, 4)\}$ together with Lemma~\ref{lem:macaulay-cert} on $\rk W^{T_1} \le 2$ ($L_3$, rank $10/10$ at $D=3$) and $\rk W^{T_1} \le 1$ ($L_6$, rank $56/56$ at $D=3$) certify $\codim_{\C^{10}} + 2\rk(A) + \rk(W^{T_1}) \ge 9$ across all $(s, t) \in \{0,1,2,3\}\times\{0,1,2,3,4\}$, proving $\GR(\Pi_{+,+,+}) = 9$ and~\eqref{eq:cd2-sw-profile}.
+
+\smallskip
+(ii) Identify $\langle n,n,n\rangle^{\otimes 2} \cong \langle n^2, n^2, n^2\rangle$ with matrix multiplication $(X, Y, Z) \mapsto \Tr(X Y Z)$ on $M_{n^2}(\Q) = \End_{\Q}(\Q^n \otimes \Q^n)$, where $\tau$ acts on each leg by conjugation $M \mapsto F M F$ with the swap involution $F(u \otimes v) = v \otimes u$ ($F^2 = I_{n^2}$). Under the $\Q$-linear basis change $\Q^n \otimes \Q^n = \Sym^2(\Q^n) \oplus \Lambda^2(\Q^n) \cong \Q^p \oplus \Q^q$ ($p = \binom{n+1}{2}$, $q = \binom{n}{2}$), $F$ becomes $\operatorname{diag}(I_p, -I_q)$. Hence $F \begin{psmallmatrix} M_{++} & M_{+-} \\ M_{-+} & M_{--} \end{psmallmatrix} F = \begin{psmallmatrix} M_{++} & -M_{+-} \\ -M_{-+} & M_{--} \end{psmallmatrix}$, identifying the $(+1)$-eigenspace $\Sym^2(M_n)$ with block-diagonal matrices $M_{p\times p} \oplus M_{q\times q}$ and the $(-1)$-eigenspace $\Lambda^2(M_n)$ with block-off-diagonal matrices $M_{p\times q} \oplus M_{q\times p}$. Expanding $\Tr(X Y Z)$ on $(+,+,+)$ gives $\Tr(X_{++} Y_{++} Z_{++}) + \Tr(X_{--} Y_{--} Z_{--}) \cong_{\Q} \langle p,p,p\rangle \oplus \langle q,q,q\rangle$, while expanding on $(+,-,-)$ gives $\Tr(X_{++} Y_{+-} Z_{-+}) + \Tr(X_{--} Y_{-+} Z_{+-}) \cong_{\Q} \langle q,p,p\rangle \oplus \langle q,q,p\rangle$, proving~\eqref{eq:mm-sw-iso}.
+
+Next, for any $m \ge 1$, set $S := \lfloor 3(m - 1)/2\rfloor$ and define integer weights on $\{0, \dots, m-1\}^2$ by
+\[
+  u_{i,j} := i^2 + 2ij - 2Si, \qquad v_{j,k} := j^2 + 2jk - 2Sj, \qquad w_{k,i} := k^2 + 2ki - 2Sk + S^2.
+\]
+Every support atom $((i,j), (j,k), (k,i))$ of $\langle m,m,m\rangle$ satisfies $u_{i,j} + v_{j,k} + w_{k,i} = (i + j + k - S)^2$, which vanishes on the middle slice $D_S := \{i + j + k = S\}$ (a $3$-matching since any two coordinates determine the third) and is $\ge 1$ off $D_S$. By inclusion--exclusion on $\{0,\dots,m-1\}^3$, $|D_S| = \binom{S+2}{2} - 3\binom{S - m + 2}{2} = \lceil 3m^2/4\rceil$, so $\lceil 3m^2/4\rceil \le \Qtoric(\langle m,m,m\rangle) \le \uQ_{\C}(\langle m,m,m\rangle) \le \GR(\langle m,m,m\rangle) = \lceil 3m^2/4\rceil$ (by Theorem~\ref{thm:rect-gr}).
+
+Finally, suppose $(A(\varepsilon)\otimes B(\varepsilon)\otimes C(\varepsilon))(\langle n,n,n\rangle^{\otimes 2}) \to \Delta_r$ is $S_2$-equivariant for an $S_2$-permutation action on $\{1, \dots, r\}$ having $c_1$ fixed points and $c_2$ transposed $2$-cycles ($r = c_1 + 2c_2$). Replacing each $2$-cycle $\{e_\ell, e_{\tau(\ell)}\}$ on all three legs by $e_\ell^{\pm} := e_\ell \pm e_{\tau(\ell)}$ ($e_\ell^{\otimes 3} + e_{\tau(\ell)}^{\otimes 3} = \frac{1}{4}\bigl((e_\ell^+)^{\otimes 3} + e_\ell^+\otimes e_\ell^-\otimes e_\ell^- + e_\ell^-\otimes e_\ell^+\otimes e_\ell^- + e_\ell^-\otimes e_\ell^-\otimes e_\ell^+\bigr)$) decomposes $\Delta_r$ across the active sectors as $\Pi_{+,+,+}(\Delta_r) \cong \Delta_{c_1 + c_2}$ and $\Pi_{+,-,-}(\Delta_r) \cong \Delta_{c_2}$. Because $A(\varepsilon), B(\varepsilon), C(\varepsilon)$ commute with $\Pi_{\pm}$, projecting onto $(+,+,+)$ and $(+,-,-)$ and applying Proposition~\ref{prop:gr-foundations}(ii)--(iii) plus Theorem~\ref{thm:rect-gr} yields
+\begin{align*}
+  r \;=\; (c_1 + c_2) + c_2 &\;\le\; \GR(\Pi_{+,+,+}) + \GR(\Pi_{+,-,-}) \\
+  &\;=\; \left\lceil\frac{3p^2}{4}\right\rceil + \left\lceil\frac{3q^2}{4}\right\rceil + \left(pq - \left\lfloor\frac{q^2}{4}\right\rfloor\right) + \left(q^2 - \left\lfloor\frac{(2q - p)_+^2}{4}\right\rfloor\right).
+\end{align*}
+At $n = 2$ ($p=3, q=1$), this gives $7 + 1 + 3 + 1 = 12 = \lceil 3\cdot 2^4/4\rceil$, whereas at $n = 3$ ($p=6, q=3$) it gives $27 + 7 + 16 + 9 = 59 < 61 = \lceil 3\cdot 3^4/4\rceil$. For all $n \ge 4$, $2q - p = \frac{1}{2}n(n - 3) > 0$; bounding each ceiling $\lceil x/4\rceil \le \frac{x + 3}{4}$ and each negated floor $-\lfloor x/4\rfloor \le -\frac{x - 3}{4}$ gives
+\begin{align*}
+  r &\;\le\; \frac{3p^2 + 3q^2}{4} + pq - \frac{q^2}{4} + q^2 - \frac{(2q - p)^2}{4} + 4\cdot\frac{3}{4} \\
+  &\;=\; \frac{3}{4}(p + q)^2 - \frac{1}{4}(p - q)^2 + 3
+  \;=\; \frac{3}{4}n^4 - \frac{1}{4}n^2 + 3 \;\le\; \frac{3}{4}n^4 - 1 \;<\; \left\lceil\frac{3n^4}{4}\right\rceil,
+\end{align*}
+proving~\eqref{eq:s2-sym-break} for every $n \ge 3$.
+\end{proof}
+
+
+% ===========================================================================
+\section{General-\texorpdfstring{$q$}{q} Constituents, Rectangular Multiplication, and the Complexity Atlas}\label{sec:atlas}
+% ===========================================================================
+
+In this final section we prove Theorem~\ref{thm:main-cdq-eq} on the general-$q$ cornerless and exceptional Coppersmith--Winograd constituent families $CD_q$ and $E_q$, establish the closed-form geometric rank of rectangular matrix multiplication $\langle a, b, c\rangle$, prove the mutual incomparability of $\GR$ and $\Fbal$ across $CW_q$ and $CW^+_q$, and assemble the $15$-tensor complexity atlas (Table~\ref{tab:atlas}).
+
+\subsection{General-\texorpdfstring{$q$}{q} Cornerless Constituents \texorpdfstring{$CD_q$}{CD\_q} and Square Bounds}
+
+For $q \ge 1$, define the $2q\times 2q\times q^2$ cornerless constituent
+\[
+  CD_q \;:=\; \sum_{i,j=0}^{q-1} \bigl(r_i \otimes m_j + \ell_j \otimes s_i\bigr) \otimes e_{ij} \;\in\; \F^{2q} \otimes \F^{2q} \otimes \F^{q^2},
+\]
+whose leg-$3$ slice matrix for $W \in \F^{q\times q}$ is $\begin{psmallmatrix} 0 & W \\ W^{\mathsf{T}} & 0 \end{psmallmatrix}$ ($CD_2 = \CD$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-cdq-eq}\textup{(i)}]
+Under uniform weighting over the $2q^2$ orthogonal support atoms of $CD_q$, the reduced density operators are $\rho_1 = \rho_2 = \frac{1}{2q}I_{2q}$ and $\rho_3 = \frac{1}{q^2}I_{q^2}$, yielding $F^\theta(CD_q) = (2q)^{\theta_1+\theta_2}(q^2)^{\theta_3} = 2^{1-\theta_3} q^{1+\theta_3}$~\cite{CVZ18}; for $q \ge 3$, $F^{\min}(CD_q) = \sr_{\F}(CD_q) = 2q < (4q^4)^{1/3} = \Fbal(CD_q)$ since $(2q)^3 = 8q^3 < 4q^4$. Decomposing $V_1 = V_R \oplus V_L \cong \F^q \oplus \F^q$ and $V_2 = V_S \oplus V_M \cong \F^q \oplus \F^q$ gives $M_{CD_q^{\otimes N}}^{(3)}(W) \cong \bigoplus_{\eta \in \{0,1\}^N} W^{T_\eta}$ ($W \in \F^{q^N\times q^N}$), and the $2^{N-1}$ involutions $\Pi_\alpha - \Pi_{\bar{\alpha}}$ ($\alpha_1 = 0$) of Theorem~\ref{thm:cd2-allN}(ii) annihilate $M_{CD_q^{\otimes N}}^{(1)}(x)^{\mathsf{T}}$, proving $\GR(CD_q^{\otimes N}) \le (2q)^N - 2^{N-1}$ for all $q \ge 2$ and $N \ge 1$. By contrast, the cyclic symmetrization $CD_q^* = CD_q \otimes \pi CD_q \otimes \pi^2 CD_q$ ($4q^4\times 4q^4\times 4q^4$) achieves full generic leg-$1$ contraction rank $4q^4$ ($64/64$ at $q = 2$ and $324/324$ at $q = 3$ modulo $1009$ in \texttt{verify\_paper2.py}, Check~11), proving $CD_2^* \not\cong \CD^{\otimes 3}$.
+
+\smallskip
+\emph{Coordinate subrank $\Qcoord(CD_q) = \lfloor 4q/3\rfloor$}: Any induced diagonal $S \subseteq \operatorname{supp}(CD_q)$ splits into partial permutation matrices $A, B \subseteq \{0,\dots,q-1\}^2$ of sizes $a = |A|$ and $b = |B|$ satisfying $B \cap (\operatorname{row}(A)\times\operatorname{col}(A)) = \varnothing$ and $A \cap (\operatorname{row}(B)\times\operatorname{col}(B)) = \varnothing$. Every $(i, j) \in B$ has either $i \notin \operatorname{row}(A)$ ($\le q - a$ entries) or $j \notin \operatorname{col}(A)$ ($\le q - a$ entries), so $b \le 2(q - a)$, i.e., $2a + b \le 2q$; symmetrically $a + 2b \le 2q$, whence $3(a + b) \le 4q$ and $a + b \le \lfloor 4q/3\rfloor$. Conversely, writing $q = 3t + r$ ($r \in \{0,1,2\}$) and placing $A_3 = \{(0,0),(1,1)\}$, $B_3 = \{(1,2),(2,0)\}$ ($4$ induced atoms) on $t$ disjoint $3\times 3$ diagonal blocks plus $r$ diagonal atoms on the remainder block realizes $\lfloor 4q/3\rfloor$ for all $q \ge 1$ (Check~11).
+
+\smallskip
+\emph{All-field linear subrank $Q_{\F}(CD_q) \le 2q - 2$ ($q \ge 2$)}: Suppose $(P \otimes Q \otimes R)(CD_q) = \Delta_s$ over $\F$ with $s = 2q - 1 \ge 3$, where $P = [P_R \mid P_L]$ and $Q = [Q_M \mid Q_S] : \F^q \oplus \F^q \to \F^s$ ($\dim\ker P = \dim\ker Q = 1$). For each $k \in \{1,\dots,s\}$, $W_k := R^*(e_k^*) \in \F^{q\times q}\setminus\{0\}$ satisfies $P(W_k \oplus W_k^{\mathsf{T}})Q^{\mathsf{T}} = e_k e_k^{\mathsf{T}}$, so Sylvester's inequality $1 \ge 2\rk(W_k) - 2$ forces $W_k = a_k b_k^{\mathsf{T}}$ of rank~$1$ and $(P_R a_k)(Q_M b_k)^{\mathsf{T}} + (P_L b_k)(Q_S a_k)^{\mathsf{T}} = e_k e_k^{\mathsf{T}}$. If one of the four vectors vanishes, $e_k$ lies in $Q_S(\ker P_R) \cup Q_M(\ker P_L) \cup P_L(\ker Q_M) \cup P_R(\ker Q_S)$; if all four are nonzero, rank-$1$ equality forces $e_k \in (\operatorname{im} P_R \cap \operatorname{im} P_L) \cup (\operatorname{im} Q_M \cap \operatorname{im} Q_S)$. Thus $\F^s = \Span\{e_1,\dots,e_s\}$ lies in the sum of those six subspaces, of total dimension at most
+\[
+\begin{aligned}
+  &\dim\ker P_R + \dim\ker P_L + (\rk P_R + \rk P_L - s) \\
+  &\qquad +\; \dim\ker Q_M + \dim\ker Q_S + (\rk Q_M + \rk Q_S - s) \;=\; 4q - 2s \;=\; 2,
+\end{aligned}
+\]
+contradicting $s = 2q - 1 \ge 3$. At $q = 3$, $\lfloor 4\cdot 3/3\rfloor = 4 \le Q_{\F}(CD_3) \le 2\cdot 3 - 2 = 4$ pins $Q_{\F}(CD_3) = 4$ over every field $\F$.
+
+\smallskip
+\emph{Toric subrank, geometric rank, border rank, and squares}: On leg~$3$, $\GR(CD_q) = \min_{0 \le r \le q}((q - r)^2 + 2r) = 2q - 1$ ($r = q - 1$). Choosing $\{r_i\otimes m_i\otimes e_{ii}\}_{i=0}^{q-1} \sqcup \{\ell_{i+1}\otimes s_i\otimes e_{i,i+1}\}_{i=0}^{q-2}$ with quadratic weights $u(r_i) = i^2$, $u(\ell_j) = j^2 - 2j$, $v(s_i) = (i+1)^2$, $v(m_j) = j^2$, $w(e_{ii}) = -2i^2$, $w(e_{i,i+1}) = -2i^2 - 2i$, and $w(e_{ij}) = 4q^2$ otherwise assigns $0$ to the $2q - 1$ chosen atoms and $\ge 1$ to all others, proving $\Qtoric(CD_q) = \uQ_{\C}(CD_q) = \GR(CD_q) = 2q - 1$. Expanding $\sum_{i,j=0}^{q-1}(r_i + \varepsilon\ell_j)\otimes(s_i + \varepsilon m_j)\otimes e_{ij} - \sum_{i=0}^{q-1} r_i\otimes s_i\otimes(\sum_{j=0}^{q-1} e_{ij}) = \varepsilon\, CD_q + O(\varepsilon^2)$ over $\Z[\varepsilon]$ gives $\uR_{\F}(CD_q) \le q^2 + q$. Finally, on $CD_q^{\otimes 2}$ ($q \ge 2$, $N := q^2 \ge 4$), $\GR(CD_q^{\otimes 2}) \le 4q^2 - 2$ while $\rk M_{CD_q^{\otimes 2}}^{(3)}(W) = 2(r_0 + r_1)$ ($0 \le r_0 \le r_1 \le N$, $\delta := N - r_0$): $\delta = 0$ gives $4N$, $\delta = 1$ gives $\ge 2 + 4N - 4 = 4N - 2$, $\delta \ge 4$ gives $\delta^2 + 4(N - \delta) \ge 4N$, and for $\delta \in \{2, 3\}$ with $r_0 = r_1 = N - \delta$, padding the $4\times 4$ Bell witnesses $B^{(1)} = E_{00,00}+E_{00,11}+E_{11,00}+E_{11,11}$ and $B^{(2)} = B^{(1)} + E_{01,01}$ on $\{0,1\}^2 \subseteq \{0,\dots,q-1\}^2$ by $I_{N-4}$ produces $W_\delta \in \Sigma_{\le N-\delta}(\C^{N\times N})$ with $\rk W_\delta^{T_1} = N > N - \delta$ (Check~11), lifting codimension to $\delta^2 + 1$ via Krull's theorem and giving $(4 + 1) + 4(N - 2) = 4q^2 - 3$ ($\delta = 2$) and $(9 + 1) + 4(N - 3) = 4q^2 - 2$ ($\delta = 3$). (At $q = 1$, $CD_1^{\otimes 2}$ is $4\times 4\times 1$ with $\GR = 1$.)
+\end{proof}
+
+\subsection{Exceptional Constituents \texorpdfstring{$E_q$}{E\_q}, \texorpdfstring{$\Q(i)$}{Q(i)} Bell Pencils, and Entangled Squares \texorpdfstring{$E_q^{\otimes 2}$}{E\_q\^2}}
+
+Write $E_q \in \F^{2q}\otimes\F^{2q}\otimes\F^{q^2+2}$ in bases $(L_0,\dots,L_{q-1},R_0,\dots,R_{q-1})$ on legs~$1, 2$ and $(c_0, c_1, \{f_{ij}\}_{0 \le i,j < q})$ on leg~$3$ as
+\begin{equation}\label{eq:eq-def}
+  E_q \;:=\; \sum_{i=0}^{q-1}\bigl(L_i\otimes L_i\otimes c_0 + R_i\otimes R_i\otimes c_1\bigr) \;+\; \sum_{i,j=0}^{q-1}\bigl(L_i\otimes R_j + R_j\otimes L_i\bigr)\otimes f_{ij},
+\end{equation}
+whose leg-$3$ slice matrix $M_{E_q}^{(3)}(z_0, z_1, F) = \begin{psmallmatrix} z_0 I_q & F \\ F^{\mathsf{T}} & z_1 I_q \end{psmallmatrix}$ is $(1 \leftrightarrow 2)$-symmetric. We first isolate the two symmetry obstructions governing coordinate and toric subranks on $(1\leftrightarrow 2)$-symmetric supports.
+
+\begin{lemma}[Transpose-K\"onig and transpose-involution caps]\label{lem:transpose-caps}
+Let $T \in \F^D \otimes \F^D \otimes \F^{D_z}$ have $(1 \leftrightarrow 2)$-symmetric support ($\operatorname{supp}(T) = \{(v, u, w) : (u, v, w) \in \operatorname{supp}(T)\}$) whose diagonal $\{u = v\}$ meets at most $d_{\mathrm{diag}}$ leg-$3$ coordinates.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Transpose-K\"onig coordinate cap}: $\Qcoord(T) \le \lfloor (2D + d_{\mathrm{diag}})/3 \rfloor$.
+  \item \emph{Transpose-involution toric cap}: If $d_{\mathrm{diag}} < D$, then $\Qtoric(T) \le D - 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Split any induced diagonal $S = S_{\mathrm{diag}} \sqcup S_{\mathrm{off}} \subseteq \operatorname{supp}(T)$ into $c = |S_{\mathrm{diag}}| \le d_{\mathrm{diag}}$ diagonal atoms $(u, u, w)$ on $X_0$ and $m = |S_{\mathrm{off}}|$ off-diagonal atoms $(u, \pi(u), w(u))$ ($u \neq \pi(u)$) matching $X_1 \xrightarrow{\sim} Y_1$, with $X_0 \cap (X_1 \cup Y_1) = \varnothing$. For $(u, \pi(u), w(u)) \in S_{\mathrm{off}}$, $(1\leftrightarrow 2)$-symmetry puts $(\pi(u), u, w(u)) \in \operatorname{supp}(T) \setminus S$, forbidding $(\pi(u), u) \in X_1 \times Y_1$. Thus $u \in X_1 \cap Y_1 \implies \pi(u) \in Y_1 \setminus X_1$, so $|X_1 \cap Y_1| \le |Y_1 \setminus X_1| = m - |X_1 \cap Y_1|$, i.e., $|X_1 \cap Y_1| \le m/2$. Packing $X_0 \sqcup (X_1 \cup Y_1) \subseteq \{0,\dots,D-1\}$ gives $c + 2m - |X_1 \cap Y_1| \le D \implies c + \frac{3}{2}m \le D \implies |S| = c + m \le \lfloor(2D + d_{\mathrm{diag}})/3\rfloor$.
+
+(ii) Suppose a matching $M = \{(u, \pi(u), w(u))\}_{u=0}^{D-1} \subseteq \operatorname{supp}(T)$ of full size $D$ is isolated by weights $(U, V, W)$ with $U_u + V_{\pi(u)} + W_{w(u)} = 0$ for all $u$. Since $d_{\mathrm{diag}} < D$, the permutation $\pi$ cannot be the identity and therefore contains a cycle $(u_1, \dots, u_k)$ of length $k \ge 2$ ($u_{k+1} = u_1$). For each $r$, $(u_{r+1}, u_r, w(u_r)) \in \operatorname{supp}(T) \setminus M$ has strict positive weight $U_{u_{r+1}} + V_{u_r} + W_{w(u_r)} > 0$; summing over $1 \le r \le k$ yields $0 < \sum_{r=1}^k (U_{u_{r+1}} + V_{u_r} + W_{w(u_r)}) = \sum_{r=1}^k (U_{u_r} + V_{u_{r+1}} + W_{w(u_r)}) = 0$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-cdq-eq}\textup{(ii)}]
+\emph{Step 1: Single-copy laws on $E_q$ (\texttt{verify\_paper2.py}, Check~12).}
+In an induced diagonal $S \subseteq \operatorname{supp}(E_q)$ with $c \in \{0, 1, 2\}$ corner atoms and $m_1, m_2$ off-corner atoms ($M_1 \subseteq L\times R$, $M_2 \subseteq R\times L$ with projections $(A_1, B_1)$ and $(B_2, A_2)$), no $(a, b) \in M_1$ can lie in $A_2 \times B_2$ (else $(R_b, L_a, f_{ab}) \in \operatorname{supp}(E_q)\setminus S$ is induced), so $|A_1 \cap A_2| + |B_1 \cap B_2| \le \min(m_1, m_2) \le \frac{1}{2}(m_1 + m_2)$. Since corner atoms exclude their indices from off-corner projections, $c = 0$ gives $\frac{3}{2}(m_1 + m_2) \le 2q \implies |S| \le \lfloor 4q/3\rfloor$, $c = 1$ gives $1 + \lfloor(4q-2)/3\rfloor \le \max(q+1, \lfloor 4q/3\rfloor)$, and $c = 2$ gives $2 + \lfloor(4q-4)/3\rfloor \le \max(q+1, \lfloor 4q/3\rfloor)$. Conversely, $\{(L_0,L_0,c_0), (R_0,R_0,c_1)\} \sqcup \{(L_i,R_i,f_{ii})\}_{i=1}^{q-1}$ realizes $q + 1$ while balanced-third matchings on $CD_q \le E_q$ realize $\lfloor 4q/3\rfloor$, proving $\Qcoord(E_q) = \max(q+1, \lfloor 4q/3\rfloor)$ (jumping from $6 = 5+1$ at $q = 5$ to $8 > 6+1$ at $q = 6$). For $q \ge 4$, if $(U_A\otimes U_B\otimes C)(E_q) = \Delta_{2q-1}$ over $\F$, Sylvester's bound $\rk M_t \le 3$ kills $z_0^{(t)} = z_1^{(t)} = 0$ for every $t$ (since $z_0^{(t)} \neq 0$ or $z_1^{(t)} \neq 0$ gives Schur rank $\ge q \ge 4 > 3$), reducing $E_q$ to $CD_q$ and contradicting $Q_{\F}(CD_q) \le 2q - 2$. For $q \ge 2$, Lemma~\ref{lem:transpose-caps}(ii) ($d_{\mathrm{diag}} = 2 < 2q$) gives $\Qtoric(E_q) \le 2q - 1$, matched by deleting $L_{q-1}$ on leg~$1$ and $R_0$ on leg~$2$ and setting $U_{R_a} = 2a$, $U_{L_a} = 2a+1$, $V \equiv 0$, $W_{f_{aa}} = -2a$, $W_{f_{a,a+1}} = -(2a+1)$. Finally, on leg~$1$, $x = (\ell, r) \in \C^q\oplus\C^q$ partitions into four rank strata: $(0,0)$ ($2q + 0$), $\dim\Span(\ell,r) = 1$ ($q + (q+1) = 2q+1$), $\dim\Span(\ell,r) = 2$ with $\ell^{\mathsf{T}}\ell = r^{\mathsf{T}} r = 0$ ($2 + (2q-1) = 2q+1$ for $q \ge 2$), and generic ($0 + 2q$), proving $\GR(E_q) = 2q$.
+
+\smallskip
+\emph{Step 2: Two-copy coordinate bracket and $\Q(i)$ Bell-pencil contractions.}
+Applying Lemma~\ref{lem:transpose-caps}(i) to $E_q^{\otimes N}$ ($D = (2q)^N$, $d_{\mathrm{diag}} = 2^N$) yields $\Qcoord(E_q^{\otimes N}) \le \lfloor(2(2q)^N + 2^N)/3\rfloor$. At $N = 2, q = 2$, branch-and-bound modulo the transitive order-$128$ coordinate group $\operatorname{Aut}_{\mathrm{supp}}(E_2)^{\wr S_2}$ ($3$ row-$0$ stabilizer orbits) proves $\Qcoord(E_2^{\otimes 2}) = 10 < 12$, while explicit induced matchings in Check~12 certify $\Qcoord(E_q^{\otimes 2}) \ge 4, 10, 22, 39, 59$ ($1 \le q \le 5$). Over $\Q(i)$, setting $P_{2q} := \frac{1}{2}\begin{psmallmatrix} I_q & -i I_q \\ I_q & i I_q \end{psmallmatrix} \in \mathrm{GL}_{2q}(\Q(i))$, $F = S + A$ ($S^{\mathsf{T}} = S$, $A^{\mathsf{T}} = -A$), $u = z_0 - z_1$, and $v = z_0 + z_1$ gives
+\[
+  4 P_{2q} M_{E_q}^{(3)}(z_0, z_1, F) P_{2q}^{\mathsf{T}} \;=\; \begin{pmatrix} u I_q - 2i S & v I_q + 2i A \\ v I_q - 2i A & u I_q + 2i S \end{pmatrix}.
+\]
+Restricting to $v = 0$, $A = 0$, and diagonal $S$ via an explicit $(q+1)\times(q^2+2)$ projection $R_{q+1}$ contracts $E_q$ onto the diagonal tensor $H_{2q,2q,q+1} = \sum_{b=0}^q e_b^{\otimes 3} + \sum_{r=1}^{q-1} e_{q+r}\otimes e_{q+r}\otimes(e_0 + e_q - e_r)$. (Cornerless $CD_q$ can never realize $H_{2q,2q,q+1}$: any generic-rank-$2q$ diagonal pencil $A\begin{psmallmatrix} 0 & F \\ F^{\mathsf{T}} & 0 \end{psmallmatrix} B^{\mathsf{T}} = D(F)$ conjugate-diagonalizes $M(F) M(F_0)^{-1} = FF_0^{-1} \oplus F^{\mathsf{T}}(F_0^{\mathsf{T}})^{-1}$, confining $\{F F_0^{-1}\}$ to a commuting diagonalizable subspace of $M_q(\C)$ of dimension $\le q$~\cite{Ger61}.) Pairing $H_{2q,2q,q+1}$ with an asymmetric $\Q(i)$ gadget realizing $\Delta_{q+1}$ with one zero-slack tube $f_{s_0,s_0}$ yields pure Kronecker contractions of ranks $(11, 18, 29, 41)$ and Core+Extension contractions of ranks $(11, 19, 32, 48)$ on $E_q^{\otimes 2}$ ($q = 2, 3, 4, 5$; Check~12). On the $11$-unit $E_2^{\otimes 2}$ core, the cross-spill maps $\Phi_A, \Phi_B : \Q(i)^{16} \to \Q(i)^{121}$ and $\Phi_C : \Q(i)^{36} \to \Q(i)^{121}$ have exact ranks $(16, 16, 35)$, proving that any block-isolated $11$-core saturates all $16$ leg-$1, 2$ coordinates ($\ker\Phi_A = \ker\Phi_B = 0$) while leaving a $12$th zero-spill leg-$3$ functional ($\langle 11\rangle \oplus \langle 0,0,1\rangle$), explaining why global bipartite coordinate matchings ($22, 39, 59$) overtake block-isolated $\Q(i)$ cores for $q \ge 3$.
+
+\smallskip
+\emph{Step 3: Entangled two-copy toric subrank $4q^2 - 1$ and geometric rank $[4q^2 - 1, 4q^2]$.}
+Kronecker-separable toric weights on $E_q^{\otimes 2}$ ($q \ge 2$) factor as $T_1 \otimes T_2$ and are capped at $(2q - 1)^2 + 2 = 11, 27, 51, 83$, whereas Lemma~\ref{lem:transpose-caps}(ii) ($d_{\mathrm{diag}} = 4 < 4q^2$) gives the global cap $\Qtoric(E_q^{\otimes 2}) \le 4q^2 - 1$. In Check~12, explicit entangled integer weight vectors stitch two coupled staircases across a single bridge atom (deleting one coordinate on leg~$1$ and one transpose-dual coordinate on leg~$2$), isolating $4q^2 - 1 = 15, 35, 63, 99$ atoms for $q = 2, 3, 4, 5$ ($\Qtoric(E_1^{\otimes 2}) = 4$) and proving~\eqref{eq:eq-sq-toric-gr}. Finally, for $D = 4q^2$ ($1 \le q \le 5$), evaluating two sparse $D\times D$ column minors $P_1(t), P_2(t)$ of $M_{E_q^{\otimes 2}}^{(1)}(a + tb)$ along an explicit projective line in $\PP^{D-1}$ modulo $p = 10007$ (Check~12) certifies $\deg P_1 = \deg P_2 = D$ (no drop at $t = \infty$) and $\gcd(P_1, P_2) = 1$ in $\F_{10007}[t]$. Hence the line $\{[a + tb]\} \subset \PP^{D-1}_{\C}$ is disjoint from $S_{\le D-1}^{(1)}(E_q^{\otimes 2})$, proving generic rank $D = 4q^2$ and $\codim_{\C^D} S_{\le D-1}^{(1)}(E_q^{\otimes 2}) \ge 2$~\cite[Theorem~I.7.2]{Har77}. Every rank drop to $\le D - 1$ therefore contributes $\ge \min(2 + (D - 1),\, 2 + (D - 2)) = D$ on $\{r \in \{D-2, D-1\}\}$, while Proposition~\ref{prop:gr-foundations}(iii) gives $\GR(E_q^{\otimes 2}) \ge \Qtoric(E_q^{\otimes 2})$, pinning $\GR(E_1^{\otimes 2}) = 4$ and $4q^2 - 1 \le \GR(E_q^{\otimes 2}) \le 4q^2$ for $2 \le q \le 5$ (summarized in Table~\ref{tab:eq-sq}).
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Subrank, $\Q(i)$ contraction, toric, and geometric-rank bounds on $E_q^{\otimes 2}$ ($1 \le q \le 5$).}\label{tab:eq-sq}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cccccccccc@{}}
+\toprule
+$q$ & Format & $\Qcoord(E_q)^2$ & $\Qcoord(E_q^{\otimes 2})$ & $\Q(i)$ (Kron / Core) & Sep.\ cap & $\Qtoric$ & $\GR$ & $F^{\min}(E_q)^2$ & $\Fbal(E_q)^2$ \\
+\midrule
+$1$ & $4\times 4\times 9$ & $4$ & $4$ & $4$ / $4$ & $4$ & $4$ & $4$ & $4$ & $5.241$ \\
+$2$ & $16\times 16\times 36$ & $9$ & $10$ & $11$ / $11$ & $11$ & $15$ & $[15,16]$ & $16$ & $20.966$ \\
+$3$ & $36\times 36\times 121$ & $16$ & $[22,25]$ & $18$ / $19$ & $27$ & $35$ & $[35,36]$ & $36$ & $53.926$ \\
+$4$ & $64\times 64\times 324$ & $25$ & $[39,44]$ & $29$ / $32$ & $51$ & $63$ & $[63,64]$ & $64$ & $109.893$ \\
+$5$ & $100\times 100\times 729$ & $36$ & $[59,68]$ & $41$ / $48$ & $83$ & $99$ & $[99,100]$ & $100$ & $193.899$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rectangular Matrix Multiplication and Coppersmith--Winograd Tensors}
+
+\begin{theorem}[Geometric rank of rectangular matrix multiplication]\label{thm:rect-gr}
+For all integers $1 \le a \le b \le c$, the matrix multiplication tensor $\langle a, b, c\rangle \in \C^{ab}\otimes\C^{bc}\otimes\C^{ca}$ satisfies
+\[
+  \GR\bigl(\langle a, b, c\rangle\bigr) \;=\;
+  \begin{cases}
+    ab, & \text{if } c \ge a + b, \\[3pt]
+    ab - \left\lfloor\dfrac{(a + b - c)^2}{4}\right\rfloor, & \text{if } c < a + b.
+  \end{cases}
+\]
+In particular, $\GR(\langle n,n,n\rangle) = n^2 - \lfloor n^2/4\rfloor = \lceil 3n^2/4\rceil$~\cite{KMZ20}. Moreover, on $\langle 2,2,2\rangle$, one has $Q_{\F}(\langle 2,2,2\rangle) = 2 < 3 = \Qtoric(\langle 2,2,2\rangle)$ over every field $\F$.
+\end{theorem}
+
+\begin{proof}
+Identify $V_1 = \C^{a\times b}$. For any $X \in \C^{a\times b}$ of rank $s \in \{0, 1, \dots, a\}$, the bilinear pairing $(Y, Z) \mapsto \Tr(X Y Z)$ has slice matrix $M^{(1)}(X) = X^{\mathsf{T}} \otimes I_c$ (up to basis ordering) of rank $c s$, while the determinantal stratum $\{X \in \C^{a\times b} : \rk X = s\}$ has codimension $(a - s)(b - s)$. By Proposition~\ref{prop:gr-foundations}(i),
+\[
+  \GR\bigl(\langle a,b,c\rangle\bigr) \;=\; \min_{0 \le s \le a} f(s), \qquad
+  f(s) \;:=\; (a - s)(b - s) + cs \;=\; s^2 - (a + b - c)s + ab.
+\]
+The monic quadratic $f(s)$ has unconstrained vertex $s_* = (a + b - c)/2 \le a$ (since $b \le c$). If $c \ge a + b$, then $s_* \le 0$ and $f$ is non-decreasing on $[0, a]$, attaining $f(0) = ab$. If $c < a + b$, then $m := a + b - c \in \{1, \dots, a\}$ has integer minimizer $s = \lfloor m/2\rfloor \in \{0, \dots, a\}$ with $s^2 - ms = -\lfloor m^2/4\rfloor$, proving the formula (exhaustively cross-checked across all three legs on the $35$ ordered triples $1 \le a \le b \le c \le 5$ in \texttt{verify\_paper2.py}, Check~8: $13$ triples with $c \ge a+b$, $9$ boundary triples with $c = a+b-1$ where $\lfloor 1/4\rfloor = 0$, and $13$ strict sub-$ab$ triples with $c \le a+b-2$).
+
+For $Q_{\F}(\langle 2,2,2\rangle) = 2$ over an arbitrary field $\F$: clearly $\{(E_{00},E_{00},E_{00}), (E_{11},E_{11},E_{11})\}$ gives $\Qcoord(\langle 2,2,2\rangle) = 2$, and Theorem~\ref{thm:main-sw}(ii) gives $\Qtoric(\langle 2,2,2\rangle) = 3$. If $(A \otimes B \otimes C)(\langle 2,2,2\rangle) = \Delta_3$ with $A, B, C : M_2(\F) \to \F^3$ ($\dim\ker A = \dim\ker B = 1$), then each row $c_t \in M_2(\F)$ of $C$ ($t = 1, 2, 3$) satisfies $A M^{(3)}(c_t) B^{\mathsf{T}} = E_{t,t}$; Sylvester's inequality $2\rk(c_t) = \rk M^{(3)}(c_t) \le 1 + 1 + 1 = 3$ forces $c_t = u_t \otimes v_t$ of rank~$1$, for which $\operatorname{im} M^{(3)}(c_t) = \F^2 \otimes v_t$ has dimension~$2$. Since $\rk(A M^{(3)}(c_t) B^{\mathsf{T}}) = 1$, either $\ker A \subseteq \F^2 \otimes v_t$ or $\ker B \subseteq u_t \otimes \F^2$. A nonzero generator $M_A \in \ker A$ can lie in $\F^2 \otimes v_t$ only if $M_A = p_A \otimes q_A$ has rank~$1$ and $v_t \parallel q_A$, in which case $A(\F^2 \otimes v_t)$ is a fixed $1$-dimensional line in $\F^3$ that can contain $e_t$ for at most one $t \in \{1, 2, 3\}$; symmetrically $\ker B$ accounts for at most one $t$, leaving $1 + 1 < 3$, a contradiction.
+\end{proof}
+
+\begin{proposition}[Coppersmith--Winograd family and incomparability of $\GR$ and $\Fbal$]\label{prop:cw-plus}
+For $q \ge 1$, let $CW_q \in \C^{q+1}\otimes\C^{q+1}\otimes\C^{q+1}$ be as in Section~\ref{subsec:cd2-def} and let $CW^+_q := CW_q + e_0\otimes e_0\otimes e_{q+1} + e_0\otimes e_{q+1}\otimes e_0 + e_{q+1}\otimes e_0\otimes e_0 \in \C^{q+2}\otimes\C^{q+2}\otimes\C^{q+2}$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item $\GR(CW_1) = \sr_{\C}(CW_1) = 2 > 3/2^{2/3} \approx 1.8899 = \Fbal(CW_1)$ (forcing $\Qcoord = \Qtoric = Q_{\C} = \uQ_{\C} = 1$, while $\uR_{\C}(CW_1) = 2 < 3 = R_{\C}(CW_1)$), and $\GR(CW_q) = \sr_{\C}(CW_q) = 3$ for all $q \ge 2$.
+  \item For every $q \ge 1$, $\GR(CW^+_q) = \sr_{\C}(CW^+_q) = 3$, $\uR_{\C}(CW^+_q) = q + 2$~\cite{CW90}, and $R_{\C}(CW^+_q) = 2q + 3$~\cite{Bla13,Lan17}. Moreover, $\GR$ and $\Fbal$ reverse order between $q = 1$ and $q = 2$:
+  \[
+    \uQ_{\C}(CW^+_1) = 2 \;<\; \Fbal(CW^+_1) = \frac{1 + g + g^2}{g^{4/3}} \approx 2.7551 \;<\; 3 = \GR(CW^+_1) \qquad \Bigl(g = \frac{1 + \sqrt{33}}{4}\Bigr),
+  \]
+  whereas at $q = 2$ one has $\Qcoord(CW^+_2) = \Qtoric(CW^+_2) = Q_{\C}(CW^+_2) = 2$ and
+  \[
+    \GR(CW^+_2) = 3 \;<\; \frac{9}{2^{4/3}} \approx 3.5717 \;=\; \Fbal(CW^+_2).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) On $CW_1 = e_{011} + e_{101} + e_{110}$, $M_{CW_1}^{(1)}(x_0, x_1) = \begin{psmallmatrix} 0 & x_1 \\ x_1 & x_0 \end{psmallmatrix}$ has $\det = -x_1^2 \not\equiv 0$ and stratum codimensions $(2, 1, 0)$, so $\GR(CW_1) = 2 = \sr_{\C}(CW_1)$. By~\cite{CVZ18}, $\Fbal(CW_1) = 3/2^{2/3} < 2$ ($3^3 = 27 < 32 = 2^5$), forcing $\uQ_{\C}(CW_1) = 1$, while $\frac{1}{3\varepsilon}((e_1 + \varepsilon e_0)^{\otimes 3} - e_1^{\otimes 3}) \to CW_1$ gives $\uR_{\C}(CW_1) = 2 < 3 = R_{\C}(CW_1)$. For $q \ge 2$, every atom of $CW_q$ uses $e_0$ on one leg, so $\sr_{\C}(CW_q) \le 3$; on leg~$1$, $S_0 = \{0\}$ ($\codim = q+1$), $S_{\le 2} = \{x_0 = 0\}$ ($\codim = 1$, since $M^{(1)}(0, x_1,\dots,x_q)$ has nonzero entries only in row~$0$ and column~$0$, of rank~$2$ when $(x_1,\dots,x_q) \neq 0$), and $S_{\le 1} = \{0\}$ ($\codim = q+1 \ge 3$), giving $\GR(CW_q) = \min(q+1, q+2, 1+2) = 3$.
+
+(ii) Every atom of $CW^+_q$ contains $e_0$ on at least one leg, so $\sr_{\C}(CW^+_q) \le 3$. On leg~$1$, $M_{CW^+_q}^{(1)}(x)$ has anti-triangular corner determinant $\pm x_0^{q+2} \not\equiv 0$: for $x_0 \neq 0$ its rank is $q + 2$, whereas on $\{x_0 = 0\}$ only row~$0$ and column~$0$ survive, giving rank~$2$ whenever $(x_1,\dots,x_q) \neq 0$, rank~$1$ on $\C e_{q+1} \setminus \{0\}$ ($\codim = q + 1$), and rank~$0$ at $0$ ($\codim = q + 2$). Thus $\GR(CW^+_q) = \min_{r} (\codim S_r + r) = 3$ for all $q \ge 1$. Because $CW^+_q$ is tight under $\deg(e_0) = 0$, $\deg(e_i) = 1$, $\deg(e_{q+1}) = 2$ ($i + j + k = 2$), Strassen's optimization~\cite{Str91,CVZ18} gives $\Fbal(CW^+_q) = \min_{g > 0}(1 + qg + g^2)/g^{4/3}$. At $q = 1$, the critical point $g = (1 + \sqrt{33})/4$ ($2g^2 - g - 4 = 0$) satisfies $27 g^4 - (1 + g + g^2)^3 = \frac{1539 + 267\sqrt{33}}{64} > 0$ in $\Q(\sqrt{33})$, proving $\Fbal(CW^+_1) < 3$ and hence $\uQ_{\C}(CW^+_1) = 2$ (attained on $\{(0,1,1), (2,0,0)\}$). At $q = 2$, the critical point $2g^2 - 2g - 4 = 0 \implies g = 2$ yields $\Fbal(CW^+_2) = 9/2^{4/3} > 3$ ($9^9 = 387{,}420{,}489 > 80{,}621{,}568 = 3^9 \cdot 2^{12}$). No $3$-matching exists in $\operatorname{supp}(CW^+_2)$ because corner atoms use two $0$'s while non-corner $3$-matchings require three distinct indices in $\{1, 2\}$, so $\Qcoord(CW^+_2) = \Qtoric(CW^+_2) = 2$. Finally, if $(A\otimes B\otimes C)(CW^+_2) = \Delta_3$, Sylvester's inequality forces every leg-$3$ row $c_t$ into $\{z_0 = 0\}$, where $A M^{(3)}(c_t) B^{\mathsf{T}} = u \otimes q_t + p_t \otimes w$ ($u = A e_0$, $w = B e_0$) maps $\ker(w^{\mathsf{T}}) \subset \C^3$ ($\dim \ge 2$) into $\Span(u)$ ($\dim \le 1$), contradicting $E_{1,1} + E_{2,2} + E_{3,3} = I_3$; thus $Q_{\C}(CW^+_2) = 2$.
+\end{proof}
+
+
+\subsection{Constituent, Affine-Line, and Steiner Families, and the \texorpdfstring{$15$}{15}-Tensor Atlas}
+
+Recall the remaining benchmark families entering Table~\ref{tab:atlas}:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Level-$(1,1,2)$ CW constituents}: In $(CW^+_q)^{\otimes 2}$, the level-$(1,1,2)$ constituent $E_q \in \C^{2q}\otimes\C^{2q}\otimes\C^{q^2+2}$ adds the two corner slices $\sum_{i=1}^q r_i\otimes s_i\otimes e_a + \sum_{j=1}^q \ell_j\otimes m_j\otimes e_b$ to the $2q\times 2q\times q^2$ transpose core (so $E_2$ extends $\CD$ by two slices); scaling $e_a, e_b$ by $\sqrt{2/q}$ achieves simultaneous maximally mixed marginals $\rho_1 = \rho_2 = \frac{1}{2q}I_{2q}$ and $\rho_3 = \frac{1}{q^2+2}I_{q^2+2}$, giving $\Fbal(E_q) = \bigl(4q^2(q^2 + 2)\bigr)^{1/3}$ ($12^{1/3}$ at $q=1$, $96^{1/3}$ at $q=2$, $396^{1/3}$ at $q=3$, while $F^{\min}(E_q) = 2q$). At $q = 1$, $T^*(1) := E_1 \otimes \pi E_1 \otimes \pi^2 E_1 \in \C^{12}\otimes\C^{12}\otimes\C^{12}$ ($64$ atoms) is the $S_3$-symmetrized triple with $\Fbal(T^*(1)) = 12$.
+  \item \emph{Affine-line incidence tensors}: For $q \in \{2, 3\}$, $\Tline^{(q)} = \sum_{\ell}\sum_{p_1 \neq p_2 \in \ell} e_{p_1}\otimes e_{p_2}\otimes e_\ell \in \C^{q^2}\otimes\C^{q^2}\otimes\C^{q(q+1)}$ records ordered distinct point pairs on the $q(q+1)$ affine lines of $\mathrm{AG}(2, q)$, whose $\mathrm{AGL}(2, q)$-commutant orbit achieves simultaneous maximally mixed marginals $\rho_1 = \rho_2 = \frac{1}{q^2}I_{q^2}$ and $\rho_3 = \frac{1}{q(q+1)}I_{q(q+1)}$, giving $\Fbal(\Tline^{(q)}) = \bigl(q^5(q+1)\bigr)^{1/3}$ ($96^{1/3}$ at $q=2$, $972^{1/3}$ at $q=3$, while $F^{\min}(\Tline^{(q)}) = q^2$).
+  \item \emph{Steiner triple systems and punctured Walsh--Hadamard}: Let $P = \F_2^3 \setminus \{0\}$ ($|P| = 7$). The Fano Steiner-quasigroup tensor $T_{\Fan} = \sum_{x \in P} e_x^{\otimes 3} + \sum_{x \neq y \in P} e_x \otimes e_y \otimes e_{x \oplus y} \in \C^7\otimes\C^7\otimes\C^7$ ($49$ atoms) splits into $\Delta_7 + W$, where $W$ ($42$ atoms) is the collinearity core; in the rational basis $\{\mathbf{1}_7, e_1 - e_7, \dots, e_6 - e_7\}$, $T_{\Fan} \cong_{\Q} \Delta_1 \oplus \bar{T}_{\Fan}$ with $6\times 6\times 6$ mean-zero core $\bar{T}_{\Fan}$. Finally, $T_{\STS(9)} = \sum_{x+y+z=0 \text{ in }\F_3^2} e_x\otimes e_y\otimes e_z \in \C^9\otimes\C^9\otimes\C^9$ ($81$ atoms) is the $\mathrm{AG}(2,3)$ Steiner triple tensor.
+\end{itemize}
+
+\begin{proposition}[Complexity determinations across constituent, affine-line, and Steiner tensors]\label{prop:atlas-families}
+The entries of Table~\ref{tab:atlas} hold over $\C$ (and as verified in \texttt{verify\_paper2.py}, Check~8):
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Constituents $E_2$, $E_3$, and $T^*(1)$}: For $q \in \{2, 3\}$, $\GR(E_q) = \sr_{\C}(E_q) = 2q < \Fbal(E_q)$. Every nonzero leg-$3$ slice $M_{E_q}^{(3)}(z) = \begin{psmallmatrix} z_a I_q & Z \\ Z^{\mathsf{T}} & z_b I_q \end{psmallmatrix}$ has rank $\ge 2$, forcing $Q_{\F}(E_q) \le 2q - 1$ over every field $\F$; thus $\Qcoord(E_2) = \Qtoric(E_2) = Q_{\C}(E_2) = 3$, while $\Qcoord(E_3) = 4 < 5 = \Qtoric(E_3)$ and $Q_{\C}(E_3) \in \{4, 5\}$. Exterior-$k$ Koszul flattenings ($k = 2$ on $E_2$, $k = 3$ on $E_3$) give $\uR_{\C}(E_2) \ge \lceil 20/3\rceil = 7$ and $\uR_{\C}(E_3) \ge \lceil 105/10\rceil = 11$, while the exact $\Z$-identity $\sum_{i,j=1}^q (r_i+\ell_j)\otimes(s_i+m_j)\otimes e_{ij} - \sum_{i=1}^q r_i\otimes s_i\otimes(\sum_j e_{ij} - e_a) - \sum_{j=1}^q \ell_j\otimes m_j\otimes(\sum_i e_{ij} - e_b) = E_q$ gives $R_{\F}(E_q) \le q^2 + 2q$ ($8$ and $15$). On $T^*(1)$, $\GR(T^*(1)) = \sr_{\C}(T^*(1)) = \Fbal(T^*(1)) = 12$, with $\Qcoord(T^*(1)) = 8$, $\Qtoric(T^*(1)) \ge 10$, and $14 = \lceil 144/11\rceil \le \uR_{\C}(T^*(1)) \le R_{\C}(T^*(1)) \le 3^3 = 27$.
+  \item \emph{Affine lines $\Tline^{(2)}$ and $\Tline^{(3)}$}: On $\Tline^{(2)}$ ($4\times 4\times 6$), the leg-$3$ slices span the $6$-dimensional space of hollow symmetric $4\times 4$ matrices (minimum nonzero rank~$2$), while $4\times 4$ Walsh--Hadamard conjugation diagonalizes the three parallel classes on $\mathbf{1}_4^\perp$, giving $\Qcoord(\Tline^{(2)}) = 2 < \Qtoric(\Tline^{(2)}) = Q_{\C}(\Tline^{(2)}) = 3 < \GR(\Tline^{(2)}) = \sr_{\C}(\Tline^{(2)}) = 4$; moreover, $k=2$ Koszul rank and an explicit $7$-term $\pm 1$ decomposition pin $\uR_{\C}(\Tline^{(2)}) = R_{\C}(\Tline^{(2)}) = 7$. On $\Tline^{(3)}$ ($9\times 9\times 12$), $\Qcoord = 4$, $\Qtoric \ge 7$, $\GR = \sr_{\C} = 9 < 972^{1/3}$, while leg-$3$ conciseness and the $21$-term $\Z$-identity $\Tline^{(3)} = \sum_{\ell}(\sum_{p\in\ell} e_p)^{\otimes 2}\otimes e_\ell - \sum_{p\in\F_3^2} e_p^{\otimes 2}\otimes(\sum_{\ell\ni p} e_\ell)$ yield $12 \le \uR_{\C} \le R_{\C} \le 12 + 9 = 21$.
+  \item \emph{Steiner and Fano tensors, and $\bar{T}_{\Fan}^{\otimes 2}$ strata}: On $\bar{T}_{\Fan}$ ($6\times 6\times 6$), the stratum codimensions $\codim_{\C^6} S_{\le r}(\bar{T}_{\Fan})$ for $r = 0,\dots,6$ are $(6,6,6,6,3,1,0)$ (certified by Macaulay rank $792/792$ at $D=7$ for $S_{\le 3} = \{0\}$, $L_3$ rank $21/21$ plus J\'ozefiak's symmetric bound $\binom{6-4+1}{2} = 3$~\cite{Joz78} and Harris--Tu degree~$35$~\cite{HT84} for $S_{\le 4}$, and irreducible degree-$6$ determinant for $S_{\le 5}$), giving $\GR(\bar{T}_{\Fan}) = 6$ and $\GR(T_{\Fan}) = 7$. Generic $5$-slice Koszul rank $\lceil 61/6\rceil = 11$ and an explicit $11$-term $C_3$-symmetric $\Q(\sqrt{5})$ Waring decomposition (Check~8) establish $\uR_{\C}(\bar{T}_{\Fan}) = R_{\C}(\bar{T}_{\Fan}) = 10$ and $\uR_{\C}(T_{\Fan}) = R_{\C}(T_{\Fan}) = 11$. Moreover, restricting $\bar{T}_{\Fan}$ over $\Z[\omega_3]$ to the $\omega_3^{\pm 1}$-eigenspaces $H_{\omega_3} \oplus H_{\omega_3^2}$ of the $3$-cycle $\sigma \in \mathrm{GL}(3,2)$ decouples into two binary cubics $3(x^3 + 6\omega_3^{\mp 1} x^2 y + 3y^3)$ of discriminant $-2835 \neq 0$ ($\cong_{\C} \Delta_2 \oplus \Delta_2 = \Delta_4$), while $S_{\le 3}(\bar{T}_{\Fan}) = \{0\}$ blocks $\Delta_5$ by Sylvester's inequality ($4 > 1+1+1$), pinning $\Qcoord(\bar{T}_{\Fan}) = \Qtoric(\bar{T}_{\Fan}) = 1 < 4 = Q_{\C}(\bar{T}_{\Fan})$ and $\Qcoord(T_{\Fan}) = \Qtoric(T_{\Fan}) = 4 < 5 = Q_{\C}(T_{\Fan})$. On $W = T_{\Fan} - \Delta_7$, Walsh--Hadamard characters give $8W = \sum_{u\in P} h_u^{\otimes 3} - \mathbf{1}_7^{\otimes 3}$ and $k=3$ Koszul rank pins $\uR_{\C}(W) = R_{\C}(W) = 8$, while $Q_{\Q}(W) = Q_{\C}(W) = 6$, $\Qcoord(W) = 2 < 4 = \Qtoric(W)$, and $\GR(W) = 7$. On $T_{\STS(9)}$, the $\Z[\omega_3]$ Fourier transform $(H_3^{\otimes 2})^{\otimes 3} T_{\STS(9)} = 81\,\Delta_9$ ($\omega_3^2 + \omega_3 + 1 = 0$) pins $Q_{\C} = \uQ_{\C} = \GR = \sr_{\C} = \Fbal = \uR_{\C} = R_{\C} = 9$, whereas Farkas hypercycles across all $34{,}872$ translation-reduced $6$-matchings ($164$ $\mathrm{GL}(2,3)\times S_3$-orbits) pin $\Qcoord(T_{\STS(9)}) = 4 < 5 = \Qtoric(T_{\STS(9)})$. Finally, on $\bar{T}_{\Fan}^{\otimes 2}$ ($36\times 36\times 36$), conciseness plus $\min_{w\neq 0}\rk \bar{T}_{\Fan}(w) = 4$ gives $S_{\le 3}^{(1)} = \{0\}$, squarefreeness of $\det M^{(1)}$ (degree~$36$) rules out $r \in \{34, 35\}$, and $34\times 34$ Jacobi-minor evaluation rank $630 = \binom{3+34-1}{34}$ on $L_3 \subset \C^{36}$ mod $65521$ certifies $\codim S_{\le 33}^{(1)} \ge 3$ (excluding all rank drops of codimension $\le 2$), which combined with the two-copy $K_{16} \subset \R$ Kronecker slack-transfer lower bound $Q_{\R}(\bar{T}_{\Fan}^{\otimes 2}) \ge 19$ of~\cite{Agu26a} yields $\GR(T_{\Fan}^{\otimes 2}) = 13 + \GR(\bar{T}_{\Fan}^{\otimes 2}) \in [32, 49]$ ($19 \le Q_{\R}(\bar{T}_{\Fan}^{\otimes 2}) \le \GR(\bar{T}_{\Fan}^{\otimes 2}) \le 36$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All finite-field Macaulay/Veronese slice certificates, Bareiss/modular Koszul lower bounds ($k=1$ on $\CD^{\otimes 2}$ also gives $\uR_{\C}(\CD^{\otimes 2}) \ge \lceil 254/15\rceil = 17$), exact $\Q(\sqrt{5})$ and $\Z[\omega_3]$ contractions, and global toric weight witnesses are executed self-containedly in \texttt{verify\_paper2.py} (Check~8). For $T^*(1) = (E_1\otimes\pi E_1)\otimes\pi^2 E_1$, $4\times 4$ minors of $E_1\otimes\pi E_1$ ($4\times 6\times 6$) achieve full Macaulay rank $35 = \binom{4+4-1}{4}$ at $D = 4$, forcing $S_{\le 3}^{(1)}(E_1\otimes\pi E_1) = \{0\}$ and hence $S_{\le 3}^{(1)}(T^*(1)) = \{0\}$ via diagonal $6\times 6$ subblocks of $M_{T^*(1)}^{(1)}(X)$, while Lemma~\ref{lem:macaulay-cert} on $4 \le r \le 9$ and squarefreeness of $\det M_{T^*(1)}^{(1)}$ certify $\GR(T^*(1)) = 12$. On $W$, applying $[I_6 \mid -\mathbf{1}_6]$ on leg~$1$ and $[I_6 \mid 0]$ on legs~$2, 3$ in the character basis $\{h_u : u \in P\}$ sends $\Delta_7 - \mathbf{1}_7^{\otimes 3}$ to $\Delta_6$ ($Q_{\Q}(W) \ge 6$), while $Q_{\C}(W) = 7$ would imply $W \cong_{\C} \Delta_7$ and $\uR_{\C}(W) = 7 < 8$, a contradiction.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Nine-invariant complexity atlas across $15$ benchmark $3$-tensors over $\C$. Bracketed intervals $[a, b]$ denote the tightest lower and upper bounds certified in this paper; decimal values of $\Fbal$ are rounded to three places ($3/2^{2/3} \approx 1.890$, $(1+g+g^2)/g^{4/3} \approx 2.755$, $9/2^{4/3} \approx 3.572$, $96^{1/3} \approx 4.579$, $396^{1/3} \approx 7.343$, $972^{1/3} \approx 9.906$).}\label{tab:atlas}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+Tensor $T$ & Format & $\Qcoord$ & $\Qtoric$ & $Q_{\C}$ & $\uQ_{\C}$ & $\GR$ & $\sr_{\C}$ & $\Fbal$ & $\uR_{\C}$ & $R_{\C}$ \\
+\midrule
+$CW_1$ ($W$-state) & $2\times 2\times 2$ & $1$ & $1$ & $1$ & $1$ & $2$ & $2$ & $1.890$ & $2$ & $3$ \\
+$CW^+_1 \cong t_3$ & $3\times 3\times 3$ & $2$ & $2$ & $2$ & $2$ & $3$ & $3$ & $2.755$ & $3$ & $5$ \\
+$CW^+_2$ & $4\times 4\times 4$ & $2$ & $2$ & $2$ & $[2,3]$ & $3$ & $3$ & $3.572$ & $4$ & $7$ \\
+$\langle 2,2,2\rangle$ & $4\times 4\times 4$ & $2$ & $3$ & $2$ & $3$ & $3$ & $4$ & $4$ & $7$ & $7$ \\
+$\CD$ & $4\times 4\times 4$ & $2$ & $3$ & $2$ & $3$ & $3$ & $4$ & $4$ & $6$ & $7$ \\
+$\CD^{\otimes 2}$ & $16\times 16\times 16$ & $9$ & $13$ & $[9,13]$ & $[13,14]$ & $14$ & $16$ & $16$ & $[17,36]$ & $[17,49]$ \\
+$E_2$ & $4\times 4\times 6$ & $3$ & $3$ & $3$ & $[3,4]$ & $4$ & $4$ & $4.579$ & $[7,8]$ & $[7,8]$ \\
+$E_3$ & $6\times 6\times 11$ & $4$ & $5$ & $[4,5]$ & $[5,6]$ & $6$ & $6$ & $7.343$ & $[11,15]$ & $[11,15]$ \\
+$T^*(1)$ & $12\times 12\times 12$ & $8$ & $[10,12]$ & $[8,12]$ & $[10,12]$ & $12$ & $12$ & $12$ & $[14,27]$ & $[14,27]$ \\
+$\Tline^{(2)}$ & $4\times 4\times 6$ & $2$ & $3$ & $3$ & $[3,4]$ & $4$ & $4$ & $4.579$ & $7$ & $7$ \\
+$\Tline^{(3)}$ & $9\times 9\times 12$ & $4$ & $[7,9]$ & $[4,9]$ & $[7,9]$ & $9$ & $9$ & $9.906$ & $[12,21]$ & $[12,21]$ \\
+$\bar{T}_{\Fan}$ & $6\times 6\times 6$ & $1$ & $1$ & $4$ & $[4,6]$ & $6$ & $6$ & $6$ & $10$ & $10$ \\
+$T_{\Fan}$ & $7\times 7\times 7$ & $4$ & $4$ & $5$ & $[5,7]$ & $7$ & $7$ & $7$ & $11$ & $11$ \\
+$W = T_{\Fan} - \Delta_7$ & $7\times 7\times 7$ & $2$ & $4$ & $6$ & $[6,7]$ & $7$ & $7$ & $7$ & $8$ & $8$ \\
+$T_{\STS(9)}$ & $9\times 9\times 9$ & $4$ & $5$ & $9$ & $9$ & $9$ & $9$ & $9$ & $9$ & $9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}
