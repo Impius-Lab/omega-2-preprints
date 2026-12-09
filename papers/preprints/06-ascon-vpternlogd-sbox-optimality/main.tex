@@ -1,0 +1,481 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Exact Ternary-Logic Gate Complexity of the Ascon and Lightweight 4-Bit Cryptographic S-Boxes},
+  pdfauthor={Houssem Aguentil},
+  pdfkeywords={Ascon, bitslicing, AVX-512, VPTERNLOGD, S-box optimization, SAT, LRAT}
+}
+
+\emergencystretch=1.5em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{gray!70!black}\itshape,
+  columns=fullflexible,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{gray!50},
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.8em,
+  belowskip=0.8em,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\VPT}{\mathrm{VPT}}
+\newcommand{\ess}{\mathrm{ess}}
+\newcommand{\du}{\mathrm{DU}}
+\newcommand{\imm}{\mathtt{imm8}}
+\newcommand{\vpt}{\texttt{VPTERNLOGD}}
+\newcommand{\chip}{\chi_5}
+
+\title{\textbf{Exact Ternary-Logic Gate Complexity of the Ascon and Lightweight 4-Bit Cryptographic S-Boxes}}
+
+\author{
+  Houssem Aguentil\\
+  \small Impius-Lab, Algiers, Algeria\\
+  \small \texttt{2aghous94@gmail.com}
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Bitsliced symmetric ciphers map directly onto the AVX-512 ternary logic instruction \vpt, which computes any 3-input Boolean function in a single cycle from an 8-bit immediate. Proving exact lower bounds over this 256-gate basis has remained challenging because arbitrary output-to-output chaining invalidates naive symmetry-breaking SAT encodings. We determine the exact ternary-logic gate complexity of the NIST SP 800-232 Ascon 5-bit S-box, six lightweight 4-bit cryptographic S-boxes, and Keccak's $\chip$ layer. For Ascon, we give a 9-gate, depth-3, strictly unchained circuit arranged in three parallel layers of three instructions (four internal gates and five parallel outputs, cutting the standard 17-operation bitsliced realization by 47.06\%) and prove unconditionally that no 8-gate circuit exists. Our lower bound uses a lossless four-way canonical DAG partition into pre-output internal gates, read outputs, post-output internal gates, and sink outputs, splitting all 8-gate topologies into 36 disjoint SAT shards. Solving all 36 shards with CaDiCaL~2.1.3 and checking the resulting 6.56~GB of plain-text LRAT proofs (22,488,128 RUP additions, zero RAT steps) establishes $\VPT(\mathrm{Ascon}) = 9$ in 75.02~s of independent verification. Across the 4-bit benchmark suite and Keccak $\chip$, we prove $\VPT(\text{SKINNY-4}) = 4$, $\VPT(\text{GIFT}) = 6$, $\VPT(\text{Midori } S_{b0}) = 6$, $\VPT(\text{PRESENT}) = 7$, $\VPT(\text{PRINCE}) = 7$, $\VPT(\text{Serpent } S_0) = 7$, and $\VPT(\chip) = 5$, with all five nontrivial lower bounds certified by RUP-only LRAT proofs. A portable C99/AVX-512 header compiles under GCC~14.2.0 to exactly nine \vpt{} instructions with zero stack spills, accompanied by a standalone verification script.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Ascon, bitslicing, AVX-512, \vpt, S-box optimization, SAT, LRAT proof certification.
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+Bitslicing, introduced by Biham~\cite{Biham97} for constant-time software implementations of DES, evaluates a cryptographic S-box across $W$ parallel cipher blocks by replacing table lookups with straight-line Boolean logic on $W$-bit registers. Modern lightweight primitives are built with bitslicing in mind from the outset. In particular, the NIST lightweight cryptography standard Ascon~\cite{DEMS21,NIST25} applies a 5-bit nonlinear layer to 64-bit state words using 17 standard bitwise operations (XOR, AND, and NOT). Four-bit block ciphers such as PRESENT~\cite{BKL+07}, PRINCE~\cite{BCG+12}, Midori~\cite{BBI+15}, SKINNY~\cite{BJK+16}, GIFT~\cite{BPP+17}, and the AES finalist Serpent~\cite{ABK98} similarly rely on small bijective S-boxes whose bitsliced instruction count governs software throughput.
+
+On x86-64 processors supporting AVX-512, the bitwise instruction set changes qualitatively. Instead of 2-input instructions such as \texttt{VPANDD} or \texttt{VPXORD}, the ternary logic instruction \vpt{} (and its 64-bit-lane alias \texttt{VPTERNLOGQ}) evaluates any Boolean function $f : \F_2^3 \to \F_2$ across 512 parallel bit lanes in a single instruction~\cite{IntelSDM}. The function is specified directly by an 8-bit immediate $\imm \in \{0, \dots, 255\}$. On Intel Skylake-X, Ice Lake, and AMD Zen~4/5 microarchitectures, \vpt{} executes with 1-cycle latency and high reciprocal throughput across multiple vector ports, turning arbitrary 3-input Boolean gates into native single-cycle primitives.
+
+Finding minimal S-box implementations over a fixed gate library via Boolean satisfiability (SAT) has been standard practice since Stoffelen's FSE~2016 study~\cite{Stoffelen16}. For 2-input bases such as $\{\text{AND}, \text{XOR}, \text{NOT}\}$, exact gate counts and multiplicative complexities are well understood for many 4-bit and 5-bit S-boxes. Extending exact optimality proofs to the full 256-gate ternary basis $\mathcal{B}_3$ introduces two distinct obstacles. First, each gate chooses an unordered triple of prior wires together with 8 truth-table bits, multiplying the branching factor of the SAT search space. Second, and more subtly, proving an unconditional lower bound requires covering circuits in which an output gate is itself read by later gates. If a symmetry-breaking encoding restricts output gates to fixed sink positions at the end of the DAG, an UNSAT proof rules out only unchained realizations and leaves chained circuits unchecked.
+
+\subsection{Contributions}
+
+This paper closes the exact ternary-logic gate complexity $\VPT(S)$ of the NIST SP 800-232 Ascon S-box and a benchmark suite of six 4-bit cryptographic S-boxes plus Keccak's $\chip$ layer~\cite{FIPS202}. Every lower bound is proved without unproven symmetry assumptions and backed by machine-checked LRAT refutation proofs~\cite{CHHKS17}.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Exact optimality for Ascon ($\VPT(\mathrm{Ascon}) = 9$).} We present a 9-gate, depth-3, strictly unchained \vpt{} circuit for the NIST SP 800-232 Ascon 5-bit S-box. The circuit contains four internal gates and five parallel sink outputs, structured as three layers of exactly three independent instructions. It reduces the standard 17-operation bitsliced formula by 47.06\% (eight fewer bitwise operations per S-box) and exposes full three-wide instruction-level parallelism.
+  \item \emph{Zero-gap canonical DAG partition and certified $r = 8$ refutation.} We prove that every valid $r$-gate \vpt{} circuit for Ascon can be normalized without loss into a four-way topological partition $I_{\mathrm{pre}} \prec (R \cup I_{\mathrm{post}}) \prec S$, separating pre-output internal gates, read outputs, post-output internal gates, and sink outputs. At $r = 8$, this partition splits all possible circuits (both unchained and arbitrarily chained) into exactly 36 disjoint SAT shards. Solving all 36 shards with CaDiCaL~2.1.3~\cite{BFF+24} produces 6,559,808,984~bytes of plain-text LRAT proofs (22,488,128 RUP additions, zero RAT steps), every one verified independently in 75.02~seconds total.
+  \item \emph{Exact ternary-logic atlas for six 4-bit S-boxes and Keccak $\chip$.} Using the full unsharded 4-bit encoding, we determine exact \vpt{} gate counts for SKINNY-4 (4), GIFT (6), Midori~$S_{b0}$ (6), PRESENT (7), PRINCE (7), Serpent~$S_0$ (7), and Keccak~$\chip$ (5). All five nontrivial $r - 1$ lower bounds (GIFT, Midori~$S_{b0}$, PRESENT, PRINCE, and Serpent~$S_0$) are certified by RUP-only LRAT proofs totaling 338,572 additions and 72.92~MB, checked in 1.06~seconds.
+  \item \emph{Compiler-checked AVX-512 header and standalone verifier.} We release a portable C99/AVX-512 header \texttt{ascon\_vpternlogd9.h} implementing the 9-gate Ascon S-box. Under GCC~14.2.0 (\texttt{-O3 -mavx512f}), the AVX-512 kernel compiles cleanly to exactly nine \vpt{} instructions, eight live \texttt{zmm} registers, four zero-latency register moves, and zero stack spills. A standalone Python~3.12 verification script regenerates all 41 DIMACS CNF files byte-for-byte, checks their SHA-256 digests, exercises the constructive DAG canonicalizer across all four partition modes, and replays two complete real UNSAT proofs in pure Python.
+\end{enumerate}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} defines the \vpt{} circuit model, bit-ordering conventions, and the eight target S-boxes. Section~\ref{sec:partition} proves the lossless normalization lemma and the 36-shard canonical DAG partition theorem, then describes the SAT encodings and RUP-only LRAT proof checking. Section~\ref{sec:ascon} presents the exact 9-gate Ascon circuit, single-output 2-gate counts, and the 36-shard $r = 8$ refutation table. Section~\ref{sec:atlas} establishes the exact 4-bit S-box atlas and Keccak~$\chip$ results together with all optimal gate schedules and LRAT receipts. Section~\ref{sec:impl} covers the C99/AVX-512 implementation, GCC assembly inspection, and verification artifacts. Section~\ref{sec:conclusion} concludes with open problems.
+
+% ===========================================================================
+\section{Preliminaries and Gate Model}\label{sec:prelim}
+% ===========================================================================
+
+Let $n \ge 4$ be the S-box bit width, and denote a vectorial Boolean function (S-box) by $S : \F_2^n \to \F_2^n$. Throughout this paper we adopt the standard cryptographic integer convention: an input integer $x \in \{0, \dots, 2^n - 1\}$ carries bit wires $w_b(x) := (x \gg b) \bmod 2$ for $b \in \{0, \dots, n - 1\}$, while the output components $y_0(x), \dots, y_{n-1}(x)$ are indexed from most significant bit to least significant bit:
+\[
+  y_o(x) \;:=\; \bigl(S[x] \gg (n - 1 - o)\bigr) \bmod 2, \qquad o \in \{0, \dots, n - 1\}.
+\]
+In particular, for NIST SP 800-232 Ascon ($n = 5$), the five state-word slices $(x_0, x_1, x_2, x_3, x_4)$ in MSB-to-LSB order correspond to primary input wires $(w_4, w_3, w_2, w_1, w_0)$:
+\[
+  x \;=\; 16 x_0 + 8 x_1 + 4 x_2 + 2 x_3 + x_4, \qquad (w_0, w_1, w_2, w_3, w_4) = (x_4, x_3, x_2, x_1, x_0),
+\]
+and the five output bits $(y_0, y_1, y_2, y_3, y_4)$ satisfy $S[x] = 16 y_0 + 8 y_1 + 4 y_2 + 2 y_3 + y_4$.
+
+\begin{definition}[Ternary-logic circuit and $\VPT(S)$]\label{def:vpt-circuit}
+For any 8-bit immediate $\imm \in \{0, \dots, 255\}$, the ternary gate operator $T : \F_2^3 \times \{0, \dots, 255\} \to \F_2$ matches Intel's \vpt{} specification~\cite{IntelSDM}:
+\begin{equation}\label{eq:vpt-sem}
+  T(a, b, c;\, \imm) \;:=\; \bigl(\imm \gg (4a + 2b + c)\bigr) \bmod 2.
+\end{equation}
+An $r$-gate \vpt{} circuit over $n$ primary inputs $w_0, \dots, w_{n-1}$ is a sequence of $r$ gates $g_0, \dots, g_{r-1}$ producing wires $w_n, \dots, w_{n+r-1}$, where gate $g_k$ selects three earlier wires $a_k, b_k, c_k \in \{0, \dots, n + k - 1\}$ and an 8-bit immediate $\imm_k$, setting
+\[
+  w_{n + k} \;=\; T(w_{a_k}, w_{b_k}, w_{c_k};\, \imm_k).
+\]
+The circuit computes $S : \F_2^n \to \F_2^n$ if there exists an output assignment $\pi : \{0, \dots, n - 1\} \to \{0, \dots, r - 1\}$ such that $w_{n + \pi(o)}(x) = y_o(x)$ for all $o \in \{0, \dots, n - 1\}$ and all $x \in \{0, \dots, 2^n - 1\}$. The \emph{ternary-logic complexity} $\VPT(S)$ is the minimum integer $r$ for which such a circuit exists.
+\end{definition}
+
+Because an S-box is bijective, its $n$ output bits are pairwise distinct non-constant Boolean functions, immediately yielding the trivial lower bound $\VPT(S) \ge n$.
+
+The \emph{wire-DAG depth} of gate $g_k$ is defined recursively by $d(w_i) = 0$ for primary inputs $i < n$ and $d(w_{n+k}) = 1 + \max(d(w_{a_k}), d(w_{b_k}), d(w_{c_k}))$; the circuit depth is $\max_{0 \le k < r} d(w_{n+k})$. When an immediate $\imm_k$ happens to be independent of one of its three input slots, omitting that vacuous wire defines the \emph{functional depth}, which never exceeds the wire-DAG depth.
+
+For a Boolean function $f : \F_2^n \to \F_2$, an input coordinate $b \in \{0, \dots, n-1\}$ is \emph{essential} if $f(x) \neq f(x \oplus 2^b)$ for at least one $x \in \F_2^n$. Write $\ess(f)$ for the number of essential variables of $f$. Any gate taking only primary inputs computes a function of at most three variables, so every output with $\ess(y_o) \ge 4$ must take at least one internal or earlier output wire as input.
+
+We also record each S-box's differential uniformity $\du(S) := \max_{\Delta x \neq 0,\, \Delta y} |\{x \in \F_2^n : S[x] \oplus S[x \oplus \Delta x] = \Delta y\}|$ and algebraic degree as checksums against the official cipher specifications:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Ascon}~\cite{DEMS21,NIST25}: 5-bit lookup table (hex) \texttt{04,0B,1F,14} \texttt{1A,15,09,02} \texttt{1B,05,08,12} \texttt{1D,03,06,1C} \texttt{1E,13,07,0E} \texttt{00,0D,11,18} \texttt{10,0C,01,19} \texttt{16,0A,0F,17}, $\du = 8$, all five outputs quadratic with $\ess = [5, 5, 4, 5, 4]$.
+  \item \emph{Keccak $\chip$}~\cite{FIPS202}: 5-bit nonlinear map $y_i = x_i \oplus (\bar{x}_{i+1} \land x_{i+2})$ (indices mod~5), $\du = 8$, $\ess = [3, 3, 3, 3, 3]$.
+  \item \emph{SKINNY-4}~\cite{BJK+16}: 4-bit S-box \texttt{C,6,9,0} \texttt{1,A,2,B} \texttt{3,8,5,D} \texttt{4,E,7,F}, generated by four rounds of a single NOR-XOR update with cyclic bit shift $(1, 2, 3, 0)$, $\du = 4$, $\ess = [3, 3, 4, 4]$.
+  \item \emph{GIFT}~\cite{BPP+17}: 4-bit S-box \texttt{1,A,4,C} \texttt{6,F,3,9} \texttt{2,D,B,7} \texttt{5,0,8,E}, $\du = 6$, $\ess = [4, 4, 4, 4]$.
+  \item \emph{Midori $S_{b0}$}~\cite{BBI+15}: 4-bit involutive S-box \texttt{C,A,D,3} \texttt{E,B,F,7} \texttt{8,9,1,5} \texttt{0,2,4,6} ($S_{b0}(S_{b0}(x)) = x$), $\du = 4$, $\ess = [4, 4, 3, 4]$.
+  \item \emph{PRESENT}~\cite{BKL+07}: 4-bit S-box \texttt{C,5,6,B} \texttt{9,0,A,D} \texttt{3,E,F,8} \texttt{4,7,1,2}, $\du = 4$, $\ess = [4, 4, 4, 4]$.
+  \item \emph{PRINCE}~\cite{BCG+12}: 4-bit S-box \texttt{B,F,3,2} \texttt{A,C,9,1} \texttt{6,7,8,0} \texttt{E,5,D,4}, $\du = 4$, $\ess = [4, 4, 4, 4]$.
+  \item \emph{Serpent $S_0$}~\cite{ABK98}: 4-bit S-box \texttt{3,8,F,1} \texttt{A,6,5,B} \texttt{E,D,4,2} \texttt{7,0,9,C}, $\du = 4$, $\ess = [4, 4, 4, 4]$.
+\end{itemize}
+
+% ===========================================================================
+\section{Canonical DAG Partition and Zero-Gap SAT Encoding}\label{sec:partition}
+% ===========================================================================
+
+A monolithic SAT encoding for 5-bit S-boxes at $r = 8$ allows $8! / 3! = 6{,}720$ permutations of the five output slots plus arbitrary permutations of internal gates, causing CDCL solvers to stall on symmetric branches. On the other hand, fixing the five outputs to the last five slots $g_{r-5}, \dots, g_{r-1}$ is valid only for \emph{unchained} circuits in which no output gate feeds another gate. To obtain an unconditional lower bound on $\VPT(\mathrm{Ascon})$ without sacrificing solver speed, we construct a lossless normal form that preserves every valid circuit, chained or unchained.
+
+\begin{lemma}[Lossless normalization and zero-unused-gate padding]\label{lem:norm}
+Let $S : \F_2^n \to \F_2^n$ ($n \ge 4$) be a bijective S-box such that every output bit satisfies $\ess(y_o) \ge 4$. Suppose $S$ admits an $r$-gate \vpt{} circuit ($r \ge n$). Then $S$ admits an $r$-gate \vpt{} circuit satisfying all four properties simultaneously:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item every gate $g_k$ has strictly ordered distinct inputs $0 \le a_k < b_k < c_k < n + k$;
+  \item every output gate $g_{\pi(o)}$ satisfies $c_{\pi(o)} \ge n$ (hence slot $g_0$ is never an output);
+  \item every internal gate $g_k$ ($k \notin \mathrm{im}(\pi)$) is non-constant, satisfies $\imm_k \equiv 0 \pmod{2}$ (equivalently $T(0, 0, 0; \imm_k) = 0$), and is read by at least one later gate $g_{k'}$ ($k' > k$);
+  \item the $n$ output gates $\pi(0), \dots, \pi(n-1)$ are pairwise distinct.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Property~(iv) holds because $S$ is bijective, so $y_0, \dots, y_{n-1}$ are pairwise distinct. Property~(ii) holds because $\ess(y_o) \ge 4$, whereas any gate with $c_k < n$ depends on at most three primary inputs; at $k = 0$ all available wires satisfy $< n$, so $0 \notin \mathrm{im}(\pi)$.
+
+To establish~(i) and~(iii), first eliminate any constant or unreachable internal gate. Evaluate the circuit on all $2^n$ inputs; if an internal gate $g_k$ computes the constant $0$ or $1$, fold that constant directly into the 8-bit immediate of every consumer gate reading $w_{n+k}$ and replace the wire reference with $w_0$. Next, discard all internal gates not reachable backward from the $n$ output gates. Let $d \ge 0$ be the number of dropped internal gates, leaving $r - d$ kept gates. Since every output depends on at least four primary inputs, at least one kept gate reads some primary input $w_u$ ($0 \le u < n$). Prepend a chain of $d$ wire-copy gates at slots $0, \dots, d - 1$: gate $g_0$ copies $w_u$ using $w_u$ together with two distinct other primary inputs (possible since $n \ge 4$), and for $1 \le j < d$ gate $g_j$ copies $w_{n + j - 1}$ using two distinct primary inputs plus $w_{n + j - 1}$. Rewire the first kept gate reading $w_u$ to read $w_{n + d - 1}$ instead. Now all $r$ gates are reachable from the outputs, and every internal gate is non-constant and read by at least one later gate.
+
+Next, enforce~(i) gate by gate in topological order: if a gate repeats an input wire, fold the duplicate into $\imm_k$ and fill the freed slot with any unused wire from $\{0, \dots, n + k - 1\}$ (which always exists since $n + k \ge n \ge 4 > 3$), then sort $(a_k, b_k, c_k)$ ascending while permuting the 8 bits of $\imm_k$ accordingly. Finally, enforce $\imm_k \equiv 0 \pmod{2}$ on every internal gate in forward order: if an internal gate has bit~$0$ of $\imm_k$ equal to~$1$, replace $\imm_k$ with $\imm_k \oplus \mathtt{0xFF}$ and flip the corresponding input-polarity bit in the immediate of every downstream gate reading $w_{n+k}$. This preserves all $n$ output functions identically while maintaining~(i)--(iv).
+\end{proof}
+
+We now partition the normalized DAG into four disjoint vertex sets and reorder it canonically.
+
+\begin{theorem}[Canonical $(I_{\mathrm{pre}}, R \cup I_{\mathrm{post}}, S)$ partition]\label{thm:partition}
+Let $C$ be any normalized $r$-gate \vpt{} circuit for Ascon ($n = 5$, $\ess(y_o) \ge 4$ for all $o \in \{0, \dots, 4\}$). Partition its gate index set $\{0, \dots, r - 1\}$ into four disjoint sets:
+\begin{itemize}[leftmargin=2em]
+  \item $I_{\mathrm{pre}}$: internal gates having no output gate as an ancestor in the circuit DAG;
+  \item $S$: output gates with out-degree $0$ (sink outputs not read by any later gate);
+  \item $R$: output gates with out-degree at least $1$ (read outputs);
+  \item $I_{\mathrm{post}}$: internal gates having at least one output gate (necessarily in $R$) as an ancestor.
+\end{itemize}
+Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item Placing all gates of $I_{\mathrm{pre}}$ first, followed by $R \cup I_{\mathrm{post}}$ in their original relative order, followed by $S$ sorted in ascending order of output index $o \in \{0, \dots, 4\}$, yields a valid topological ordering of the exact same circuit DAG (preserving Lemma~\ref{lem:norm}).
+  \item Set $k_1 := |I_{\mathrm{pre}}|$. If $R = \emptyset$ (unchained), then $I_{\mathrm{post}} = \emptyset$, $k_1 = r - 5$, and slots $r - 5, \dots, r - 1$ hold outputs $y_0, \dots, y_4$ in order.
+  \item If $R \neq \emptyset$, then $1 \le k_1 \le r - 5$, slot $k_1$ belongs to $R$, every gate in $I_{\mathrm{post}}$ has largest input $c_k \ge 5 + k_1$, and slot $r - 1$ belongs to $S$.
+  \item Specializing to $r = 8$ partitions every valid 8-gate Ascon circuit into exactly $36$ disjoint cases:
+  \begin{itemize}[leftmargin=1.6em]
+    \item $1$ unchained case ($R = \emptyset$, $k_1 = 3$);
+    \item $5$ cases with $k_1 = 1$, pinned by the first read output $o_1 \in \{0, \dots, 4\}$ at slot $1$;
+    \item $5$ cases with $k_1 = 2$, pinned by the first read output $o_1 \in \{0, \dots, 4\}$ at slot $2$;
+    \item $5$ cases with $k_1 = 3$ and $|R| = 1$, pinned by the unique read output $o_1 \in \{0, \dots, 4\}$ at slot $3$ (with the remaining four outputs placed as unread sinks in ascending order at slots $4, 5, 6, 7$);
+    \item $20$ cases with $k_1 = 3$ and $|R| \ge 2$, pinned by the ordered pair $(o_1, o_2)$ ($o_1 \neq o_2$) of the first two read outputs at slots $3$ and $4$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), inspect all directed edges between the three blocks $I_{\mathrm{pre}}$, $R \cup I_{\mathrm{post}}$, and $S$. By definition of $I_{\mathrm{pre}}$, no gate in $I_{\mathrm{pre}}$ has an ancestor in $R \cup S$, hence no edge enters $I_{\mathrm{pre}}$ from $R \cup I_{\mathrm{post}} \cup S$. By definition of $S$, no edge leaves $S$. Therefore every edge goes forward inside one block or moves strictly left-to-right across $I_{\mathrm{pre}} \to (R \cup I_{\mathrm{post}}) \to S$. Moreover, $S$ is an independent set in the DAG, so sorting $S$ by ascending output index violates no dependency. Re-applying input sorting and internal-gate bit-0 normalization after relabeling preserves Lemma~\ref{lem:norm}.
+
+For~(b), if $R = \emptyset$, no output gate has out-degree $\ge 1$, so no internal gate can have an output ancestor; thus $I_{\mathrm{post}} = \emptyset$, $S$ holds all five outputs, and $k_1 = |I_{\mathrm{pre}}| = r - 5$.
+
+For~(c), suppose $R \neq \emptyset$. By Lemma~\ref{lem:norm}(ii), gate $0$ cannot be an output and cannot have an output ancestor, so $0 \in I_{\mathrm{pre}}$ and $k_1 \ge 1$. Since $|R \cup S| = 5$, at most $r - 5$ gates are internal, so $k_1 \le r - 5$. Slot $k_1$ is the first gate of $R \cup I_{\mathrm{post}}$; if it lay in $I_{\mathrm{post}}$, it would require an output ancestor in $\{0, \dots, k_1 - 1\} = I_{\mathrm{pre}}$, a contradiction. Hence slot $k_1 \in R$. Every gate $g_k \in I_{\mathrm{post}}$ has an ancestor in $R$, so at least one of its three inputs lies in $R \cup I_{\mathrm{post}}$, meaning its largest input satisfies $c_k \ge 5 + k_1$. Finally, the last gate $g_{r-1}$ has out-degree $0$; by Lemma~\ref{lem:norm}(iii) no internal gate has out-degree $0$, so $g_{r-1} \in S$.
+
+For~(d), set $r = 8$. Either $R = \emptyset$ (1~case), or $R \neq \emptyset$ with $k_1 \in \{1, 2, 3\}$. For $k_1 = 1$ and $k_1 = 2$, pinning the output index $o_1 \in \{0, \dots, 4\}$ sitting at slot $k_1 \in R$ gives $5 + 5 = 10$ disjoint cases. When $k_1 = 3$, all three internal gates lie in $I_{\mathrm{pre}}$, so $I_{\mathrm{post}} = \emptyset$ and all five slots $3, 4, 5, 6, 7$ are outputs: slots $3, \dots, 3 + |R| - 1$ hold $R$ and the remaining slots hold $S$ in ascending order. Splitting on $|R| = 1$ (5 choices for $o_1$) versus $|R| \ge 2$ ($5 \times 4 = 20$ choices for the first two read outputs $(o_1, o_2)$ at slots $3$ and $4$) accounts for every case with $k_1 = 3$. Total: $1 + 5 + 5 + 5 + 20 = 36$ disjoint cases.
+\end{proof}
+
+\subsection{SAT Encodings and Positive Controls}\label{sec:encoding}
+
+Each of the 36 shards at $r = 8$ is encoded deterministically into DIMACS CNF using Boolean variables for wire selectors $\mathrm{sel}_{k, s, w}$ ($k \in \{0, \dots, r-1\}$, $s \in \{0, 1, 2\}$, $w \in \{0, \dots, 5 + k - 1\}$), gate truth-table bits $\mathrm{tt}_{k, m}$ ($m \in \{0, \dots, 7\}$), gate evaluations $\mathrm{val}_{k, x}$ ($x \in \{0, \dots, 31\}$) on non-pinned slots, and auxiliary input-wire copies $\mathrm{inp}_{k, s, x}$. Clauses enforce:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item exactly-one wire selection per input slot $s \in \{0, 1, 2\}$ and strict monotonicity $a_k < b_k < c_k$;
+  \item internal-gate normalization ($\neg \mathrm{tt}_{k, 0}$ and $\bigvee_{m=1}^7 \mathrm{tt}_{k, m}$) and out-degree $\ge 1$ on $I_{\mathrm{pre}}$ and $I_{\mathrm{post}}$;
+  \item $\ess(y_o) \ge 4$ forcing $c_k \ge 5$ on every output gate, plus $c_k \ge 5 + k_1$ on every gate in $I_{\mathrm{post}}$;
+  \item output-slot pinning and sink ordering on unpinned slots $k > \max(\text{pinned slots})$ (for \texttt{k1\_general} and \texttt{k3\_ge2}, Boolean flags $\mathrm{is\_out}_k$, $\mathrm{osel}_{o, k}$, and $\mathrm{is\_read}_k$ enforce that read gates precede sinks and sinks appear in ascending output order);
+  \item exact truth-table semantics~\eqref{eq:vpt-sem} across all 32 inputs $x \in \F_2^5$.
+\end{enumerate}
+
+To ensure that our CNF generator contains no over-constraining bug that could yield a spurious UNSAT, we validated all four partition modes by two independent methods:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Four-mode positive SAT controls.} Running CaDiCaL~2.1.3 on satisfiable gate counts across all four encoder modes returns SAT (\texttt{rc = 10}) on every mode: \texttt{pos9\_unch} ($r = 9$, unchained, $1.41$~s), \texttt{pos9\_k3e1} ($r = 9$, $k_1 = 4$, $|R| = 1$, $1.47$~s), \texttt{pos10\_k3g2} ($r = 10$, $k_1 = 5$, $|R| \ge 2$, $1.86$~s), and \texttt{pos10\_k1g} ($r = 10$, $k_1 = 3$, $10.71$~s).
+  \item \emph{Constructive canonicalizer clause check.} Our companion script implements Lemma~\ref{lem:norm} and Theorem~\ref{thm:partition} constructively, taking adversarial valid DAGs (with constant unused internal gates, negated internal gates, reversed sink outputs, and chained post-output internal gates) across all four modes, mapping each into canonical form, and verifying that the resulting variable assignment satisfies 100\% of the generated DIMACS clauses.
+\end{itemize}
+
+For the 4-bit S-boxes ($n = 4$, 16 input rows), the full unsharded encoding (using only Lemma~\ref{lem:norm} without output pinning, plus $c_k \ge 4$ on outputs with $\ess(y_o) = 4$ and $\mathrm{is\_out}_{r-1} = 1$) has only 475--579 variables and 4,190--5,456 clauses. Every 4-bit instance solves to UNSAT in under 5.1~seconds, making sharding unnecessary.
+
+\subsection{RUP-Only LRAT Proof Certification}
+
+Every UNSAT run was executed with CaDiCaL~2.1.3~\cite{BFF+24} emitting plain-text LRAT proofs (\texttt{--lrat=true --binary=false}). In LRAT~\cite{CHHKS17}, each derived clause carries explicit antecedent clause identifiers, allowing linear-time verification without maintaining watch lists or searching for conflicts. All 41 proofs produced in this study consist exclusively of Reverse Unit Propagation (RUP) additions and clause deletions, with zero RAT steps. As recently established formally by Chi~\cite{Chi26}, deletion-based DRAT without fresh variables is polynomially equivalent to Deletion Substitution Redundancy ($\mathrm{DRAT}^- \equiv_p \mathrm{DSR}^-$), so restricting our trusted checking kernel to RUP/LRAT loses no polynomial proof power while keeping the verifier small and auditable. Every proof was checked end-to-end by an independent compiled Rust RUP-only LRAT checker (zero solver calls during verification), and two complete real UNSAT proofs (\texttt{ascon\_r8\_k1\_o0} and \texttt{GIFT\_r5}) are also replayed line-by-line by a 90-line pure-Python RUP checker in our companion verification script, including fail-closed tamper tests that reject corrupted hint lists and truncated proofs.
+
+% ===========================================================================
+\section{Exact Ternary-Logic Complexity of the Ascon S-Box}\label{sec:ascon}
+% ===========================================================================
+
+Before presenting the full 5-output circuit and lower bound, it is instructive to examine how hard each individual Ascon output bit $y_0, \dots, y_4$ is over $\mathcal{B}_3$.
+
+\begin{proposition}[Single-output 2-gate counts for Ascon]\label{prop:ascon-2vpt}
+There are exactly $1{,}145$ distinct non-constant normalized Boolean functions $g_0 : \F_2^5 \to \F_2$ computable by a single 3-input gate ($g_0(0) = 0$). Exhaustive enumeration over all $1{,}145$ choices of $g_0$ and all $\binom{5}{2} = 10$ pairs of primary inputs shows that the numbers of distinct first-gate functions $g_0$ admitting a 2-gate \vpt{} realization $y_o = T(x_a, x_b, g_0; \imm)$ of Ascon output $y_o$ are
+\[
+  \bigl(N_2(y_0),\, N_2(y_1),\, N_2(y_2),\, N_2(y_3),\, N_2(y_4)\bigr) \;=\; (0,\, 1,\, 10,\, 1,\, 8).
+\]
+In particular, output $y_0$ requires at least three \vpt{} gates even in isolation, forcing the circuit depth of any Ascon \vpt{} realization to be at least~$3$.
+\end{proposition}
+
+\begin{proof}
+Each gate $g_0$ depends on a 3-subset of $\{w_0, \dots, w_4\}$ with $2^7 - 1 = 127$ non-constant normalized truth tables; deduplicating functions that depend on fewer than three variables yields exactly $1{,}145$ distinct 32-bit truth tables. For a fixed pair $(a, b)$ and function $g_0$, an output $y_o$ can be written as $T(w_a, w_b, g_0; \imm)$ if and only if $y_o$ is constant on each of the at most eight fibers of $(w_a, w_b, g_0)$. Testing all $1{,}145 \times 10 \times 5 = 57{,}250$ combinations yields the exact vector $(0, 1, 10, 1, 8)$. Since $N_2(y_0) = 0$ and $\ess(y_0) = 5 > 3$, $y_0$ cannot be computed at depth~1 or depth~2.
+\end{proof}
+
+Proposition~\ref{prop:ascon-2vpt} shows that depth~3 is already an absolute lower bound for Ascon, and our optimal 9-gate circuit achieves both minimum gate count and minimum depth simultaneously.
+
+\begin{theorem}[Exact ternary-logic complexity of Ascon]\label{thm:ascon-exact}
+For the NIST SP 800-232 Ascon 5-bit S-box,
+\[
+  \VPT(\mathrm{Ascon}) \;=\; 9.
+\]
+Moreover, $\VPT(\mathrm{Ascon}) = 9$ is achieved at the minimum possible circuit depth~$3$ by the strictly unchained circuit in Table~\ref{tab:ascon-circuit}, while $r = 8$ is unconditionally unsatisfiable across all $36$ canonical shards of Theorem~\ref{thm:partition}.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Optimal 9-gate, depth-3, unchained \vpt{} circuit for the NIST SP 800-232 Ascon S-box. Primary inputs are $(w_0, w_1, w_2, w_3, w_4) = (x_4, x_3, x_2, x_1, x_0)$; gates $g_0, \dots, g_3$ produce internal wires $t_0, \dots, t_3$ ($w_5, \dots, w_8$); gates $g_4, \dots, g_8$ produce the five outputs $y_0, \dots, y_4$ in parallel with zero output-to-output dependencies.}\label{tab:ascon-circuit}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Gate & Role & Wire Indices $(a, b, c)$ & Operands & $\imm$ & Depth & Algebraic Normal Form \\
+\midrule
+$g_0$ & $t_0$ ($w_5$) & $(0, 3, 4)$ & $(x_4, x_1, x_0)$ & \texttt{0x96} & $1$ & $x_0 \oplus x_1 \oplus x_4$ \\
+$g_1$ & $t_1$ ($w_6$) & $(0, 1, 4)$ & $(x_4, x_3, x_0)$ & \texttt{0x3C} & $1$ & $x_3 \oplus x_4$ \\
+$g_2$ & $t_2$ ($w_7$) & $(2, 3, 5)$ & $(x_2, x_1, t_0)$ & \texttt{0x9A} & $2$ & $t_0 \oplus x_2 \oplus x_1 x_2$ \\
+$g_3$ & $t_3$ ($w_8$) & $(1, 2, 3)$ & $(x_3, x_2, x_1)$ & \texttt{0x66} & $1$ & $x_1 \oplus x_2$ \\
+\midrule
+$g_4$ & $y_0$ ($w_9$) & $(3, 6, 7)$ & $(x_1, t_1, t_2)$ & \texttt{0x36} & $3$ & $t_1 \oplus t_2 \oplus x_1 \oplus x_1 t_2$ \\
+$g_5$ & $y_1$ ($w_{10}$) & $(1, 7, 8)$ & $(x_3, t_2, t_3)$ & \texttt{0x9C} & $3$ & $t_2 \oplus x_3 \oplus x_3 t_3$ \\
+$g_6$ & $y_2$ ($w_{11}$) & $(0, 1, 8)$ & $(x_4, x_3, t_3)$ & \texttt{0x65} & $2$ & $1 \oplus t_3 \oplus x_4 \oplus x_3 x_4$ \\
+$g_7$ & $y_3$ ($w_{12}$) & $(4, 6, 8)$ & $(x_0, t_1, t_3)$ & \texttt{0x56} & $2$ & $t_1 \oplus t_3 \oplus x_0 \oplus x_0 t_1$ \\
+$g_8$ & $y_4$ ($w_{13}$) & $(3, 6, 7)$ & $(x_1, t_1, t_2)$ & \texttt{0x6C} & $3$ & $t_1 \oplus x_1 t_2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+For the upper bound $\VPT(\mathrm{Ascon}) \le 9$, direct evaluation of Table~\ref{tab:ascon-circuit} across all 32 inputs $x \in \F_2^5$ reproduces the NIST SP 800-232 lookup table bit-for-bit. Observe its balanced three-layer schedule:
+\begin{itemize}[leftmargin=2em]
+  \item Layer~1 (depth~1): $g_0, g_1, g_3$ compute three linear mixing terms $t_0 = x_0 \oplus x_1 \oplus x_4$, $t_1 = x_3 \oplus x_4$, and $t_3 = x_1 \oplus x_2$.
+  \item Layer~2 (depth~2): $g_2$ computes the sole nonlinear temporary $t_2 = t_0 \oplus \bar{x}_1 x_2$, while $g_6$ and $g_7$ already finalize outputs $y_2 = 1 \oplus t_3 \oplus \bar{x}_3 x_4$ and $y_3 = t_3 \oplus x_0 \oplus \bar{x}_0 t_1$.
+  \item Layer~3 (depth~3): $g_4, g_5, g_8$ finalize $y_0, y_1, y_4$ in parallel; note that $y_0$ and $y_4$ share the exact same operand triple $(x_1, t_1, t_2)$ with distinct immediates \texttt{0x36} and \texttt{0x6C}.
+\end{itemize}
+No output gate reads another output gate, and each depth level has width exactly~$3$.
+
+For the lower bound $\VPT(\mathrm{Ascon}) \ge 9$, suppose an 8-gate circuit exists. By Lemma~\ref{lem:norm} and Theorem~\ref{thm:partition}(d), its canonical form satisfies at least one of the 36 disjoint CNF shards at $r = 8$. Table~\ref{tab:ascon-lrat} summarizes the CaDiCaL~2.1.3 UNSAT runs and independent RUP-only LRAT verifications across all five partition families. All 36 shards are UNSAT and pass LRAT verification with zero RAT steps, completing the proof.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Certified $r = 8$ UNSAT LRAT summary for Ascon across all 36 canonical shards of Theorem~\ref{thm:partition}(d). All 36 CNF files regenerate byte-for-byte in \texttt{verify\_paper6.py} (manifest SHA-256 prefix \texttt{fb6c9dd8a2deb921}). Total CaDiCaL~2.1.3 solve time is 1,126.40~s; independent RUP-only LRAT checking takes 75.02~s.}\label{tab:ascon-lrat}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrc@{}}
+\toprule
+Partition Group & Shards & Vars & Clauses & RUP Adds & Dels & LRAT Bytes & Check (s) & CNF SHA-256 \\
+\midrule
+\texttt{unchained} ($R = \emptyset$) & $1$ & $1{,}132$ & $12{,}724$ & $196{,}627$ & $190{,}531$ & $45{,}957{,}003$ & $0.47$ & \texttt{9732010aaded74ed} \\
+\texttt{k1\_general} ($k_1 = 1$) & $5$ & $6{,}480$ & $75{,}725$ & $922{,}169$ & $881{,}838$ & $219{,}228{,}118$ & $2.17$ & \texttt{4dd471637be032e9} \\
+\texttt{k1\_general} ($k_1 = 2$) & $5$ & $6{,}450$ & $75{,}265$ & $4{,}140{,}598$ & $4{,}056{,}957$ & $1{,}300{,}639{,}629$ & $13.29$ & \texttt{c73a38bc9806e661} \\
+\texttt{k3\_exact1} ($|R| = 1$) & $5$ & $5{,}660$ & $63{,}565$ & $1{,}327{,}623$ & $1{,}305{,}297$ & $341{,}536{,}792$ & $3.51$ & \texttt{8d4fc14338bab221} \\
+\texttt{k3\_ge2} ($|R| \ge 2$) & $20$ & $24{,}860$ & $281{,}980$ & $15{,}901{,}111$ & $15{,}554{,}071$ & $4{,}652{,}447{,}442$ & $55.58$ & \texttt{2fbf714473189a0d} \\
+\midrule
+\textbf{Total (36/36)} & \textbf{36} & \textbf{44,582} & \textbf{509,259} & \textbf{22,488,128} & \textbf{21,988,694} & \textbf{6,559,808,984} & \textbf{75.02} & \texttt{fb6c9dd8a2deb921} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Asymmetry across pinned outputs]
+Notice the wide difficulty spread among the 36 shards. The easiest shard, \texttt{ascon\_r8\_k1\_o0} (which places $y_0$ at slot $k_1 = 1$, leaving only one pre-output gate $g_0$), is refuted in just 1,597 RUP additions (45~ms solve time, 196,223~bytes LRAT), directly echoing Proposition~\ref{prop:ascon-2vpt}: $y_0$ cannot be computed in two gates at all. Conversely, the 20 shards of \texttt{k3\_ge2} account for 70.7\% of the total proof volume because three internal gates already suffice to compute several individual outputs.
+\end{remark}
+
+% ===========================================================================
+\section{Exact Ternary-Logic Atlas for Six 4-Bit Ciphers and Keccak \texorpdfstring{$\chip$}{chi5}}\label{sec:atlas}
+% ===========================================================================
+
+Applying the same SAT synthesis and RUP-only LRAT certification pipeline to six prominent 4-bit block-cipher S-boxes and Keccak's 5-bit $\chip$ mapping yields a complete exact atlas.
+
+\begin{theorem}[Exact ternary-logic atlas]\label{thm:atlas}
+The exact ternary-logic gate complexities of the six 4-bit cryptographic S-boxes SKINNY-4, GIFT, Midori~$S_{b0}$, PRESENT, PRINCE, Serpent~$S_0$, and the 5-bit Keccak $\chip$ layer are:
+\begin{align*}
+  \VPT(\textnormal{SKINNY-4}) &= 4, &
+  \VPT(\textnormal{GIFT}) &= 6, &
+  \VPT(\textnormal{Midori } S_{b0}) &= 6, &
+  \VPT(\chip) &= 5, \\
+  \VPT(\textnormal{PRESENT}) &= 7, &
+  \VPT(\textnormal{PRINCE}) &= 7, &
+  \VPT(\textnormal{Serpent } S_0) &= 7.
+\end{align*}
+Explicit optimal circuits appear in Table~\ref{tab:atlas-gates}, and certified lower bounds appear in Tables~\ref{tab:atlas-summary} and~\ref{tab:cipher5-lrat}.
+\end{theorem}
+
+\begin{proof}
+Upper bounds follow by exhaustive evaluation of the gate schedules in Table~\ref{tab:atlas-gates} on all $16$ inputs (for the six 4-bit S-boxes) and all $32$ inputs (for $\chip$). For SKINNY-4 and Keccak~$\chip$, the lower bounds $\VPT(\text{SKINNY-4}) \ge 4$ and $\VPT(\chip) \ge 5$ are immediate because each map is bijective and therefore has $4$ (respectively $5$) pairwise distinct output functions. For the remaining five 4-bit S-boxes, Lemma~\ref{lem:norm} applies directly (with $c_k \ge 4$ imposed only on output bits $o$ satisfying $\ess(y_o) = 4$, which skips $y_2$ in Midori~$S_{b0}$ where $\ess(y_2) = 3$). Solving the resulting five unsharded $r - 1$ CNF instances with CaDiCaL~2.1.3 produces five RUP-only LRAT proofs summarized in Table~\ref{tab:cipher5-lrat}, all verified independently in 1.06~seconds.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Summary of exact ternary-logic gate counts, wire-DAG depths, essential variable profiles, differential uniformities, and lower-bound proof status across all eight S-boxes. For Serpent~$S_0$, gate $g_4$ ignores its third wire slot, reducing the effective functional depth from $6$ to $4$.}\label{tab:atlas-summary}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+S-Box & Bits & $\du$ & $\ess(y_0, \dots, y_{n-1})$ & $\VPT(S)$ & Depth & Lower-Bound Certificate \\
+\midrule
+SKINNY-4~\cite{BJK+16} & $4$ & $4$ & $[3, 3, 4, 4]$ & $4$ & $2$ & Trivial ($4$ distinct outputs) \\
+GIFT~\cite{BPP+17} & $4$ & $6$ & $[4, 4, 4, 4]$ & $6$ & $3$ & $r = 5$ LRAT ($2{,}813$ RUP adds) \\
+Midori $S_{b0}$~\cite{BBI+15} & $4$ & $4$ & $[4, 4, 3, 4]$ & $6$ & $2$ & $r = 5$ LRAT ($4{,}925$ RUP adds) \\
+PRESENT~\cite{BKL+07} & $4$ & $4$ & $[4, 4, 4, 4]$ & $7$ & $3$ & $r = 6$ LRAT ($97{,}891$ RUP adds) \\
+PRINCE~\cite{BCG+12} & $4$ & $4$ & $[4, 4, 4, 4]$ & $7$ & $5$ & $r = 6$ LRAT ($165{,}169$ RUP adds) \\
+Serpent $S_0$~\cite{ABK98} & $4$ & $4$ & $[4, 4, 4, 4]$ & $7$ & $6$ ($4^*$) & $r = 6$ LRAT ($67{,}774$ RUP adds) \\
+\midrule
+Keccak $\chip$~\cite{FIPS202} & $5$ & $8$ & $[3, 3, 3, 3, 3]$ & $5$ & $1$ & Trivial ($5$ distinct outputs) \\
+Ascon~\cite{NIST25} & $5$ & $8$ & $[5, 5, 4, 5, 4]$ & $9$ & $3$ & $36/36$ $r = 8$ LRAT ($22{,}488{,}128$ adds) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Complete optimal \vpt{} gate lists for the six 4-bit cryptographic S-boxes and Keccak~$\chip$. Each tuple $(a, b, c, \imm)$ specifies gate $g_k$ producing wire $n + k$; the column ``Output slots'' lists $[\pi(0), \dots, \pi(n-1)]$ mapping $(y_0, \dots, y_{n-1})$ to gate indices $g_{\pi(o)}$.}\label{tab:atlas-gates}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+S-Box & Output slots & Optimal gate sequence $g_0, \dots, g_{r-1}$ as $(a, b, c, \imm)$ \\
+\midrule
+SKINNY-4 & $[0, 2, 1, 3]$ & $(0,2,3,\mathtt{0xE1}),\; (1,2,4,\mathtt{0xC9}),\; (1,2,3,\mathtt{0xA9}),\; (1,4,6,\mathtt{0xE1})$ \\[3pt]
+GIFT & $[4, 5, 2, 3]$ & $(0,1,2,\mathtt{0x56}),\; (0,1,2,\mathtt{0x6C}),\; (3,4,5,\mathtt{0x96}),\; (4,5,6,\mathtt{0x99}),$ \\
+ & & $(0,3,5,\mathtt{0x78}),\; (4,6,8,\mathtt{0x78})$ \\[3pt]
+Midori $S_{b0}$ & $[2, 3, 5, 4]$ & $(0,2,3,\mathtt{0x72}),\; (0,2,3,\mathtt{0x9A}),\; (1,4,5,\mathtt{0x1D}),\; (1,4,5,\mathtt{0x71}),$ \\
+ & & $(1,4,5,\mathtt{0xD4}),\; (0,2,5,\mathtt{0xE4})$ \\[3pt]
+PRESENT & $[4, 6, 3, 5]$ & $(1,2,3,\mathtt{0xA6}),\; (1,2,3,\mathtt{0xE8}),\; (1,2,3,\mathtt{0x72}),\; (0,5,6,\mathtt{0x6A}),$ \\
+ & & $(0,5,6,\mathtt{0xA9}),\; (0,3,4,\mathtt{0x5A}),\; (4,7,8,\mathtt{0x87})$ \\[3pt]
+PRINCE & $[1, 4, 6, 5]$ & $(0,1,3,\mathtt{0x16}),\; (0,2,4,\mathtt{0xAD}),\; (1,3,4,\mathtt{0xC2}),\; (1,2,5,\mathtt{0x42}),$ \\
+ & & $(2,3,6,\mathtt{0xE6}),\; (4,7,8,\mathtt{0x96}),\; (2,6,9,\mathtt{0x1B})$ \\[3pt]
+Serpent $S_0$ & $[4, 6, 3, 5]$ & $(0,1,3,\mathtt{0xD4}),\; (0,1,3,\mathtt{0x36}),\; (2,4,5,\mathtt{0xE2}),\; (0,3,6,\mathtt{0x69}),$ \\
+ & & $(2,5,7,\mathtt{0x3C}),\; (4,7,8,\mathtt{0x96}),\; (5,7,9,\mathtt{0xE1})$ \\[3pt]
+Keccak $\chip$ & $[0, 1, 2, 3, 4]$ & $(4,3,2,\mathtt{0xD2}),\; (3,2,1,\mathtt{0xD2}),\; (2,1,0,\mathtt{0xD2}),\; (1,0,4,\mathtt{0xD2}),\; (0,4,3,\mathtt{0xD2})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Certified $r - 1$ UNSAT LRAT proofs for all five nontrivial 4-bit S-box lower bounds. All five CNF files regenerate byte-for-byte in \texttt{verify\_paper6.py} (manifest SHA-256 prefix \texttt{b3f0d01e420186eb}). Total solve time is 9.38~s; independent RUP-only LRAT checking takes 1.06~s. Combined with Table~\ref{tab:ascon-lrat}, all 41 proofs total 22,826,700 RUP additions, 6,632,733,484 LRAT bytes, and 76.08~s of verification.}\label{tab:cipher5-lrat}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrrc@{}}
+\toprule
+Proof Instance & $r - 1$ & Vars & Clauses & RUP Adds & Dels & LRAT Bytes & Check (s) & CNF SHA-256 \\
+\midrule
+\texttt{GIFT\_r5} & $5$ & $475$ & $4{,}207$ & $2{,}813$ & $2{,}870$ & $436{,}474$ & $0.01$ & \texttt{9f48c2c90589a2b4} \\
+\texttt{Midori0\_r5} & $5$ & $475$ & $4{,}190$ & $4{,}925$ & $6{,}673$ & $751{,}844$ & $0.01$ & \texttt{65d3f0167a92c77a} \\
+\texttt{PRESENT\_r6} & $6$ & $579$ & $5{,}456$ & $97{,}891$ & $92{,}104$ & $20{,}879{,}523$ & $0.30$ & \texttt{949ee31301388f8a} \\
+\texttt{PRINCE\_r6} & $6$ & $579$ & $5{,}456$ & $165{,}169$ & $156{,}143$ & $37{,}252{,}355$ & $0.54$ & \texttt{77cf161a59a54aae} \\
+\texttt{SERPENT0\_r6} & $6$ & $579$ & $5{,}456$ & $67{,}774$ & $68{,}109$ & $13{,}604{,}304$ & $0.20$ & \texttt{729dcc59e6de6e1e} \\
+\midrule
+\textbf{Subtotal (5/5)} & \textendash & \textbf{2,687} & \textbf{24,765} & \textbf{338,572} & \textbf{325,899} & \textbf{72,924,500} & \textbf{1.06} & \texttt{b3f0d01e420186eb} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Structural Observations Across the Atlas}
+
+Several cryptographic design choices translate directly into ternary-logic efficiency:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{SKINNY-4 matches the absolute bijection floor.} SKINNY-4 is defined by four sequential NOR-XOR steps $b_3 \leftarrow b_3 \oplus \neg(b_0 \lor b_1)$ interleaved with the cyclic wire shift $(1, 2, 3, 0)$. Because each NOR-XOR step is a 3-input Boolean operation (\texttt{0xE1} or a wire permutation thereof), each round collapses into a single \vpt{} gate, requiring zero internal temporaries and depth~$2$: $g_0$ and $g_2$ execute in parallel at depth~$1$, followed by $g_1$ and $g_3$ in parallel at depth~$2$.
+  \item \emph{Midori $S_{b0}$ achieves unchained depth~$2$.} Midori~$S_{b0}$ requires two internal gates $g_0, g_1$ at depth~$1$ (both reading $(w_0, w_2, w_3)$), after which all four outputs $g_2, \dots, g_5$ execute in parallel at depth~$2$ with zero output chaining. In fact, $g_2, g_3, g_4$ all share the identical operand triple $(w_1, g_0, g_1)$ with immediates \texttt{0x1D}, \texttt{0x71}, and \texttt{0xD4}.
+  \item \emph{GIFT vs.\ PRESENT, PRINCE, and Serpent~$S_0$.} GIFT was specifically designed to simplify PRESENT's S-box~\cite{BPP+17}, and that design choice saves one full ternary gate ($6$ vs.\ $7$). By contrast, PRESENT, PRINCE, and Serpent~$S_0$ all land at exactly $7$ ternary gates. In Serpent~$S_0$, gate $g_4 = (2, 5, 7, \mathtt{0x3C})$ evaluates $w_2 \oplus g_1$ independently of wire~$7$ ($g_3$); dropping that vacuous wire lowers the true functional depth from $6$ to $4$ without adding any gate.
+  \item \emph{Keccak $\chip$ is depth~$1$ optimal.} Each output bit of $\chip$ satisfies $y_i = x_i \oplus (\bar{x}_{i+1} \land x_{i+2}) = T(x_i, x_{i+1}, x_{i+2}; \mathtt{0xD2})$, allowing all five outputs to run in one parallel layer of five identical \texttt{0xD2} gates.
+\end{enumerate}
+
+% ===========================================================================
+\section{Bitsliced AVX-512 Implementation and Verification Artifacts}\label{sec:impl}
+% ===========================================================================
+
+To bridge the SAT witness of Theorem~\ref{thm:ascon-exact} to practical cryptographic software, we provide a standalone header \texttt{ascon\_vpternlogd9.h} implementing both a portable C99 64-lane bitsliced function (\texttt{ascon\_sbox\_vpt9\_u64}) and an AVX-512 512-lane kernel (\texttt{ascon\_sbox\_vpt9\_avx512}). Because each AVX-512 \texttt{zmm} register holds 512~bits, a single invocation evaluates eight parallel 320-bit Ascon permutations simultaneously across five \texttt{zmm} registers. Listing~\ref{lst:avx512} shows the core AVX-512 inline kernel.
+
+\begin{lstlisting}[language=C,float=htbp,caption={Core AVX-512 512-lane Ascon S-box kernel from \texttt{ascon\_vpternlogd9.h}. State words \texttt{*x0}..\texttt{*x4} follow NIST SP 800-232 MSB-to-LSB ordering.},label={lst:avx512}]
+static inline void ascon_sbox_vpt9_avx512(
+    __m512i *x0, __m512i *x1, __m512i *x2, __m512i *x3, __m512i *x4
+) {
+    const __m512i w0 = *x4, w1 = *x3, w2 = *x2, w3 = *x1, w4 = *x0;
+
+    /* Layer 1 (depth 1): 3 parallel internal gates */
+    const __m512i t0 = _mm512_ternarylogic_epi32(w0, w3, w4, 0x96);
+    const __m512i t1 = _mm512_ternarylogic_epi32(w0, w1, w4, 0x3C);
+    const __m512i t3 = _mm512_ternarylogic_epi32(w1, w2, w3, 0x66);
+
+    /* Layer 2 (depth 2): 1 internal gate + 2 finalized outputs */
+    const __m512i t2 = _mm512_ternarylogic_epi32(w2, w3, t0, 0x9A);
+    const __m512i y2 = _mm512_ternarylogic_epi32(w0, w1, t3, 0x65);
+    const __m512i y3 = _mm512_ternarylogic_epi32(w4, t1, t3, 0x56);
+
+    /* Layer 3 (depth 3): 3 remaining finalized outputs */
+    const __m512i y0 = _mm512_ternarylogic_epi32(w3, t1, t2, 0x36);
+    const __m512i y1 = _mm512_ternarylogic_epi32(w1, t2, t3, 0x9C);
+    const __m512i y4 = _mm512_ternarylogic_epi32(w3, t1, t2, 0x6C);
+
+    *x0 = y0; *x1 = y1; *x2 = y2; *x3 = y3; *x4 = y4;
+}
+\end{lstlisting}
+
+\subsection{Compiler Verification Under GCC~14.2.0}
+
+Compiling the portable test harness against \texttt{ascon\_vpternlogd9.h} with \texttt{gcc -std=c99 -O3 -Wall -Wextra -Werror} (MinGW-W64 GCC~14.2.0) passes bit-exact verification across all 64 packed lanes (every 5-bit input $x \in \{0, \dots, 31\}$ checked twice against NIST SP 800-232). Inspecting the emitted assembly of \texttt{ascon\_sbox\_vpt9\_avx512} under \texttt{gcc -std=c99 -O3 -mavx512f -S} confirms exact instruction selection:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Bitwise instruction count:} exactly nine \vpt{} instructions with immediates 150 (\texttt{0x96}), 60 (\texttt{0x3C}), 102 (\texttt{0x66}), 154 (\texttt{0x9A}), 101 (\texttt{0x65}), 86 (\texttt{0x56}), 54 (\texttt{0x36}), 156 (\texttt{0x9C}), and 108 (\texttt{0x6C}), and zero auxiliary XOR, AND, or NOT instructions.
+  \item \emph{Register allocation:} eight live \texttt{zmm} registers (\texttt{zmm0}--\texttt{zmm5}, \texttt{zmm16}, \texttt{zmm17}) and zero stack spills, leaving 24 architectural \texttt{zmm} registers free for round constants, message blocks, and permutation rotations.
+  \item \emph{Destructive-operand moves:} four register copies (\texttt{vmovdqa32}) arise because \vpt{} overwrites its destination operand; on Skylake-X, Ice Lake, and Zen~4/5 cores, register-to-register vector moves are eliminated by frontend register renaming at zero execution latency. Replacing \texttt{t1} and \texttt{t3} with the non-destructive intrinsic \texttt{\_mm512\_xor\_si512} (\texttt{vpxord}) keeps the same nine logic instructions (7~\vpt{} plus 2~\texttt{vpxord}), eight live \texttt{zmm} registers, and zero stack spills.
+\end{itemize}
+
+In contrast, naive instruction selection that translates standard 17-operation bitsliced Ascon or binary-gate S-box descriptions via local peephole fusion typically leaves 11--14 vector logic instructions per S-box. Across the seven nontrivial S-boxes in Table~\ref{tab:atlas-summary} (all except $\chip$), direct optimal ternary schedules save up to 50\% of vector logic instructions relative to generic peephole lowerings.
+
+\subsection{Standalone Verification Script}
+
+A self-contained, zero-dependency Python~3.12 verification script \texttt{verify\_paper6.py} and the C99/AVX-512 header \texttt{ascon\_vpternlogd9.h} are archived at \url{https://github.com/Impius-Lab/omega-2-preprints}. Running \texttt{python3 verify\_paper6.py} (and its built-in mutation test mode) executes in under one second and checks:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item bit-exact agreement of all eight optimal circuits against official S-box lookup tables, differential uniformities, SKINNY-4's 4-round NOR-XOR construction, Midori~$S_{b0}$'s involution property, and Ascon's exact 2-gate count vector $(0, 1, 10, 1, 8)$;
+  \item constructive DAG canonicalization (Lemma~\ref{lem:norm} and Theorem~\ref{thm:partition}) and 100\% literal DIMACS clause satisfaction on adversarial circuits across all four partition modes;
+  \item deterministic byte-for-byte regeneration and SHA-256 verification of all 41 UNSAT CNF formulas (36 Ascon $r = 8$ shards plus five 4-bit $r - 1$ instances) and manifest digests;
+  \item full pure-Python RUP-only LRAT proof replay on two embedded real UNSAT proofs (\texttt{ascon\_r8\_k1\_o0} with 1,597 RUP additions and \texttt{GIFT\_r5} with 2,813 RUP additions), plus fail-closed rejection of tampered hints, truncated proofs, and corrupted CNF formulas.
+\end{enumerate}
+
+% ===========================================================================
+\section{Concluding Remarks}\label{sec:conclusion}
+% ===========================================================================
+
+We have established the exact ternary-logic gate complexity $\VPT(\mathrm{Ascon}) = 9$ for the NIST SP 800-232 Ascon S-box and built a certified atlas of exact ternary complexities across six flagship 4-bit ciphers and Keccak~$\chip$. Beyond the individual gate counts, the canonical $(I_{\mathrm{pre}}, R \cup I_{\mathrm{post}}, S)$ DAG partition provides a reusable blueprint for proving unconditional circuit lower bounds over arbitrary gate libraries whenever every output bit exceeds the gate fan-in in essential variables.
+
+Three natural extensions remain open. First, while our optimal circuits for Ascon, SKINNY-4, Midori~$S_{b0}$, and Keccak~$\chip$ simultaneously minimize gate count and circuit depth, determining the exact Pareto frontier of $(\text{gates}, \text{depth})$ pairs for PRINCE and Serpent~$S_0$ (for example, whether PRINCE admits a 7-gate circuit of depth~4) is left for future work. Second, extending exact \vpt{} synthesis to masked and threshold implementations of Ascon (where nonlinear gates must be refreshed or separated across shares) could yield faster side-channel-resistant AVX-512 implementations. Third, certifying exact ternary-logic bounds for 6-bit S-boxes (such as Fides or APN permutations) and improving upper bounds for the 8-bit AES S-box over $\mathcal{B}_3$ remain attractive challenges for SAT-assisted cryptographic synthesis.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

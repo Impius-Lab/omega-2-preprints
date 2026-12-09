@@ -1,0 +1,472 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Polynomial-Space Exact Max-Cut in O*(1.9716\textasciicircum n) Time via Multi-Tip k-Clique},
+  pdfauthor={Houssem Aguentil},
+  pdfkeywords={Max-Cut, polynomial space, exact exponential algorithms, k-Clique, inclusion-exclusion, Fenchel duality}
+}
+
+\emergencystretch=1.5em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ostar}{O^{*}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\binH}{H_{2}}
+\newcommand{\prob}[1]{\textnormal{\textsc{#1}}}
+
+\title[Polynomial-Space Max-Cut in $\Ostar(1.9716^n)$ Time]{Polynomial-Space Exact Max-Cut in $\Ostar(1.9716^n)$ Time\\ via Multi-Tip $k$-Clique}
+
+\author{Houssem Aguentil}
+\address{Impius-Lab, Algiers, Algeria}
+\email{2aghous94@gmail.com}
+
+\subjclass[2020]{Primary 68Q25; Secondary 68W40, 05C85}
+\keywords{Max-Cut, polynomial space, exact exponential algorithms, $k$-Clique, inclusion-exclusion, Fenchel duality}
+
+\begin{document}
+
+\begin{abstract}
+Woeginger's Open Problem~4.7(b) asks for a polynomial-space algorithm solving \textsc{Max-Cut} in $O(1.99^n)$ time. Using a base-$q$ antisymmetric matrix decomposition of the identity, Jabal Ameli, Mohrin, and Nederlof recently gave an $O(N^{5.96875})$-time, $O(\log N)$-space algorithm for counting $6$-cliques, yielding an $O(1.993^n)$-time, polynomial-space algorithm for unweighted \textsc{Max-Cut} via Williams's split-and-list reduction, though remaining above $1.99^n$. We sharpen the blockwise analysis of their factored evaluation and generalize the decomposition from two tip vertices to arbitrary multi-tip tuples $k = 2m + p + r$ consisting of $m \ge 2$ matched pairs, $p \ge 1$ left tips, and $r \ge 1$ right tips. Already at $k = 8$ ($m = 3$, $p = r = 1$, $q = 676$), counting $8$-cliques takes $O(N^{7.913655})$ time and $O(\log N)$ space, solving unweighted and polynomially weighted \textsc{Max-Cut}, \textsc{Max-DiCut}, \textsc{\#Max-Cut}, and \textsc{\#Max-2-SAT} in $\Ostar(1.985094^n)$ time and $O(n)$ space. Scaling $p = \alpha m$ and $r = \beta m$ jointly as $k \to \infty$ converges to a closed-form optimum at $q^* = 422$, giving $\Ostar(1.971524^n)$ time and $O(n)$ space for sufficiently large constant $k$. Every continuous exponent bound is certified globally over $[0,1]^m$ by exact concavity reduction and Fenchel duality. We also prove an algebraic cancellation obstruction showing that $k \ge 6$ is necessary for both paired and $S_3$-symmetric variants, and establish that the $\Z_2$ decomposition strictly outperforms prime cyclic-shift generalizations over $\Z_3$ and $\Z_5$.
+\end{abstract}
+
+\maketitle
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+For an undirected $n$-vertex graph $G = (V, E)$, the \textsc{Max-Cut} problem asks for a bipartition of $V$ maximizing the number (or total weight) of crossing edges. Brute-force enumeration solves the problem in $\Ostar(2^n)$ time and $O(n)$ space. Two decades ago, Williams~\cite{Williams05} reduced \textsc{Max-Cut}, \textsc{Max-2-SAT}, and their counting versions to $k$-clique detection and counting on graphs of $N = O(2^{n/k})$ vertices. Combining that reduction with fast matrix multiplication~\cite{NP85} gives $\Ostar(2^{\omega n/3}) = O(1.73^n)$ time, at the cost of $\Omega(2^{n/3})$ space.
+
+Whether one can beat $2^n$ time while keeping polynomial space remained open for twenty years. In his survey on exact algorithms, Woeginger~\cite[Open Problem~4.7(b)]{Woeginger08} asked specifically for a polynomial-space algorithm for \textsc{Max-Cut} running in $O(1.99^n)$ time. The same question is highlighted in~\cite{Williams16}. Earlier combinatorial algorithms for $k$-clique~\cite{EG04,Vassilevska09} use polynomial space only for small speedups that still leave the exponent at $k - o(1)$ or rely on tables of size $N^{\Omega(1)}$.
+
+Jabal Ameli, Mohrin, and Nederlof~\cite{AMN26} achieved the first base strictly below $2$ in polynomial space. Writing vertex indices in base $q$ and splitting the $q^2 \times q^2$ identity matrix into an antisymmetric rank-$\binom{q}{2}$ part plus a swap-diagonal correction, they counted $6$-cliques in $O(N^{5.96875})$ time and $O(\log N)$ space. Through Williams's reduction at $k = 6$, this yields an $O(1.993^n)$-time, $O(n)$-space algorithm for unweighted \textsc{Max-Cut}. As they point out in~\cite[Footnote~1]{AMN26}, however, their bound falls short of Woeginger's $1.99^n$ target.
+
+In this work we resolve Woeginger's Open Problem~4.7(b) for unweighted and polynomially weighted instances, and push the polynomial-space base down to $1.971524$. Two structural changes drive the improvement. First, inside the factored evaluation step of~\cite{AMN26}, each of the $m$ matched vertex pairs sums only over the coordinates missing from its own digit block $B_j \setminus S$, rather than incurring a uniform $2^t$ factor. Second, instead of two single tips $(e, f)$ around two matched pairs ($k = 6$), we allow $m \ge 2$ matched pairs coupled to $p \ge 1$ left tips and $r \ge 1$ right tips ($k = 2m + p + r$). Balancing the four competing branch costs requires growing both $p$ and $r$ linearly with $m$; holding $r = 1$ fixed causes the left factored branch to collapse back toward $2^n$ as $k$ grows.
+
+\subsection{Main Results}
+
+Throughout the paper, $\Ostar(\cdot)$ suppresses factors polynomial in $n$, and $N$ denotes the vertex count of the auxiliary $k$-partite graph.
+
+\begin{theorem}[Multi-tip $O(\log N)$-space $k$-clique and polynomial-space \prob{Max-Cut}]\label{thm:main}
+Let $m \ge 2$, $p \ge 1$, $r \ge 1$, and $q \ge 3$ be integers, and set $k = 2m + p + r$. There is a deterministic algorithm that counts weighted $k$-cliques in an $N$-vertex graph with edge weights in $\Z$ (of bit-length $O(\log N)$) using $O(k \log N)$ bits of space and $O(N^{E_k(m,p,r,q) + o(1)})$ arithmetic operations, where $E_k(m,p,r,q)$ is the minimax exponent~\eqref{eq:minimax-exp}. In particular:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item At $k = 6$ ($m = 2$, $p = r = 1$, $q = 1405$), $E_6 \in (5.960020,\, 5.960021)$, giving $\Ostar(1.990784^n)$ time and $O(n)$ space for \prob{Max-Cut}.
+  \item At $k = 8$ ($m = 3$, $p = r = 1$, $q = 676$), $E_8 \in (7.913654,\, 7.913655)$, solving unweighted and $\poly(n)$-weighted \prob{Max-Cut}, \prob{Max-DiCut}, \prob{\#Max-Cut}, and \prob{\#Max-2-SAT} in $\Ostar(1.985094^n)$ time and $O(n)$ space. This answers Woeginger's Open Problem~4.7(b) affirmatively.
+  \item Scaling $p = \lfloor \alpha^* m \rfloor$ and $r = \lfloor \beta^* m \rfloor$ with the unique global optimal integer alphabet $q^* = 422$, where $\alpha^* \in (0.229736, 0.229737)$ and $\beta^* \in (0.102832, 0.102833)$, yields
+  \begin{equation}\label{eq:asymp-limit}
+    \lim_{k \to \infty} \frac{E_k}{k} \;\in\; (0.97931066,\, 0.97931067),
+  \end{equation}
+  so for sufficiently large constant $k$ (for instance $k = 1000$ already gives $1.971609^n$), the above problems are solved in $\Ostar(1.971524^n)$ time and $O(n)$ space.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Weight-scope boundary]\label{rem:weight-scope}
+Williams's $k$-part reduction~\cite[Section~3]{Williams05} enumerates cross-part weight tuples across $\binom{k}{2}$ part pairs in $(W + 1)^{\binom{k}{2}}$ calls, where $W$ is the maximum cut weight. When edge weights are unweighted or bounded by $\poly(n)$, this multiplier is polynomial for every fixed constant $k$, and total space remains $O(n)$. Arbitrary exponential weights $W = 2^{\Omega(n)}$ are not covered by this reduction.
+\end{remark}
+
+Two natural questions arise immediately: can the same mechanism beat $O(N^5)$ for $5$-cliques, and can replacing pairwise swaps ($\Z_2$) with cyclic shifts of prime order $d \ge 3$ ($\Z_d$) improve the $1.971524^n$ base? Our next two results answer both questions negatively.
+
+\begin{theorem}[Cancellation obstruction at $k = 5$]\label{thm:k5-obstruction}
+In any base-$q$ decomposition of the identity where the factored inner sum acts on $m = 1$ paired block ($k = 4 + 1$ or $k = 2 + p + r$ with $m = 1$), the outer alphabet saving cancels identically against the inner summation factor for every $q \ge 2$, $t \ge 1$, and subset $S \subseteq [t]$:
+\[
+  q^{2|S|}\binom{q}{2}^{t - |S|} \cdot 2^{t - |S|} \;=\; q^{2|S|}\bigl(q(q-1)\bigr)^{t - |S|}.
+\]
+The same exact cancellation occurs for a single $3$-way $S_3$-antisymmetric block ($\binom{q}{3}^{t-|S|} \cdot 6^{t-|S|} = (q(q-1)(q-2))^{t-|S|}$) and for a single $\Z_3$ cyclic-shift block ($((q^3 - q)/3)^{t-|S|} \cdot 3^{t-|S|} = (q^3 - q)^{t-|S|}$). Hence $m \ge 2$ disjoint blocks of size at least $2$, together with $p \ge 1$ and $r \ge 1$, are necessary, forcing $k \ge 6$.
+\end{theorem}
+
+\begin{theorem}[Domination of $\Z_2$ over prime $\Z_d$ cyclic-shift decompositions]\label{thm:zd-domination}
+For every prime $d \ge 3$, partitioning $[q]^d$ into cyclic $\Z_d$-orbits yields a valid $O(\log N)$-space multi-tip $k$-clique identity for $k = dm + p + r$ ($m \ge 2$). Evaluating its exact closed-form asymptotic limit over all integer alphabets $q \ge 3$ gives optimal bases
+\begin{align*}
+  1.971523\ldots \;\; (d = 2,\; q^* = 422)
+  &\;<\; 1.973695\ldots \;\; (d = 3,\; q^* = 1319) \\
+  &\;<\; 1.979512\ldots \;\; (d = 5,\; q^* = 4083).
+\end{align*}
+In particular, the $\Z_2$ swap decomposition strictly outperforms both $\Z_3$ and $\Z_5$.
+\end{theorem}
+
+\subsection{Overview of Proof Techniques and Organization}
+Section~\ref{sec:prelim} reviews the weighted $k$-clique formulation and Williams's $k$-part reduction with explicit space accounting. Section~\ref{sec:multitip} proves the multi-tip identity for $k = 2m + p + r$ and derives the exact blockwise time and $O(k \log N)$ space bounds for both factored and direct evaluation. Section~\ref{sec:fenchel} proves that the $m$-dimensional worst-case subset exponent reduces without loss to the two-dimensional triangle $0 \le v \le u \le 1$, applies lattice distributivity to split the minimax into four strictly concave problems, and certifies all finite-$k$ bounds and the global optimum $q^* = 422$ by Fenchel duality and outward interval branch-and-bound. Section~\ref{sec:barriers} proves Theorems~\ref{thm:k5-obstruction} and~\ref{thm:zd-domination}. Section~\ref{sec:remarks} closes with open problems and a brief note on the companion verification script.
+
+% ===========================================================================
+\section{Preliminaries and Williams's Reduction}\label{sec:prelim}
+% ===========================================================================
+
+For an integer $N \ge 1$, we write $[N] := \{0, 1, \dots, N-1\}$. Let $\binH(x) := -x \log_2 x - (1-x)\log_2(1-x)$ denote the binary entropy function on $[0, 1]$, with $0 \log_2 0 := 0$. For integers $t \ge 1$ and $0 \le s \le t$, standard Stirling bounds give
+\begin{equation}\label{eq:binom-entropy}
+  \frac{1}{t + 1} 2^{t \binH(s/t)} \;\le\; \binom{t}{s} \;\le\; 2^{t \binH(s/t)}.
+\end{equation}
+
+Let $A \in \Z^{N \times N}$ be a matrix of edge weights (not necessarily symmetric, and possibly with nonzero diagonal entries). Given an integer $k \ge 3$, the weighted ordered $k$-clique sum of $A$ is
+\begin{equation}\label{eq:z-def}
+  Z(A; k) \;:=\; \sum_{(v_1, \dots, v_k) \in [N]^k} \prod_{1 \le i < j \le k} A[v_i, v_j].
+\end{equation}
+For a $k$-partite graph with parts $V_1, \dots, V_k$ of size $N$, setting $A$ to encode the cross-part edge weights and evaluating the analogous sum with $v_i \in V_i$ counts weighted $k$-cliques across the $k$ parts. Throughout Section~\ref{sec:multitip} we work with~\eqref{eq:z-def}; restricting each coordinate to its part $V_i$ changes nothing in the identity or runtime.
+
+We recall how Williams's split-and-list reduction~\cite[Section~3]{Williams05} connects~\eqref{eq:z-def} to \textsc{Max-Cut} and \textsc{\#Max-2-SAT} in linear space.
+
+\begin{lemma}[Linear-space $k$-part reduction~\cite{Williams05}]\label{lem:williams}
+Fix an integer $k \ge 3$. Suppose weighted $k$-clique counting on $k$-partite graphs with part size $N$ and integer weights in $\{0, 1\}$ can be solved in $O(N^{E + o(1)})$ time and $O(\log N)$ space, where queries to the adjacency matrix take $\poly(\log N)$ time and $O(\log N)$ space. Then unweighted and $\poly(n)$-weighted \prob{Max-Cut}, \prob{Max-DiCut}, \prob{\#Max-Cut}, and \prob{\#Max-2-SAT} on $n$-vertex (or $n$-variable) instances can be solved deterministically in $\Ostar(2^{(E/k) n})$ time and $O(n)$ space.
+\end{lemma}
+
+\begin{proof}
+Partition the $n$ vertices (or variables) into $k$ blocks $U_1, \dots, U_k$, each of size at most $\lceil n/k \rceil$. A vertex in part $V_i$ of the auxiliary $k$-partite graph corresponds to a partial assignment $\sigma_i \in \{0, 1\}^{|U_i|}$, so $N \le 2^{\lceil n/k \rceil}$. Given any $k$-tuple of partial assignments, the total objective value decomposes into $k$ intra-block weights $w_{\mathrm{in}}(\sigma_i)$ and $\binom{k}{2}$ cross-block weights $w_{ij}(\sigma_i, \sigma_j)$. Fold each intra-block weight $w_{\mathrm{in}}(\sigma_i)$ into the adjacent pair $(i, (i \bmod k) + 1)$ along a cycle on $[k]$, so every assignment contributes a unique tuple of $\binom{k}{2}$ pair weights $T = (t_{ij})_{1 \le i < j \le k}$.
+
+Let $W = \poly(n)$ bound the maximum total weight of any pair. There are at most $(W + 1)^{\binom{k}{2}} = \poly(n)$ target weight tuples $T$. For each fixed $T$, define the implicit $k$-partite adjacency predicate $A_T[\sigma_i, \sigma_j] := \ind[w'_{ij}(\sigma_i, \sigma_j) = t_{ij}]$, where $w'_{ij}$ includes the folded intra-block contribution. Evaluating $A_T[\sigma_i, \sigma_j]$ requires reading only the $O(n/k)$ bits of $\sigma_i$ and $\sigma_j$ plus the input instance, using $O(n)$ space and $\poly(n)$ time. Running the $k$-clique counter on $A_T$ uses $O(k \log N) = O(n)$ additional space and $O(N^{E + o(1)}) = \Ostar(2^{(E/k)n})$ time per tuple $T$. Tracking the maximum feasible sum $\sum t_{ij}$ (and summing counts over all $T$ achieving that maximum) solves optimization and counting in $O(n)$ total space.
+\end{proof}
+
+% ===========================================================================
+\section{Multi-Tip Decomposition and Blockwise Evaluation}\label{sec:multitip}
+% ===========================================================================
+
+Fix integers $m \ge 2$, $p \ge 1$, $r \ge 1$, and $q \ge 3$, and set $k = 2m + p + r$. By padding the vertex set with isolated zero-weight vertices, we may assume $N = q^t$ for $t = \lceil \log_q N \rceil$. This increases $N$ by a factor of at most $q$, multiplying the runtime by at most $q^k = O(1)$ for fixed $k$ and $q$. Set $\ell := m t$.
+
+\subsection{Factoring the \texorpdfstring{$k$}{k}-Clique Sum Across Matched Blocks}
+Partition a $k$-tuple of vertices into $(a, c, e, f)$ with $a = (a_1, \dots, a_m) \in [N]^m$, $c = (c_1, \dots, c_m) \in [N]^m$, $e = (e_1, \dots, e_p) \in [N]^p$, and $f = (f_1, \dots, f_r) \in [N]^r$. We factor the $\binom{k}{2}$ edge weights of~\eqref{eq:z-def} into three groups:
+\begin{align}
+  U(a, c, e) &\;:=\; \Bigl(\prod_{1 \le i < j \le 2m} A[z_i, z_j]\Bigr) \Bigl(\prod_{j=1}^m \prod_{i=1}^p A[a_j, e_i]\Bigr), \label{eq:U-def} \\
+  W(e, f) &\;:=\; \Bigl(\prod_{1 \le i < j \le p} A[e_i, e_j]\Bigr) \Bigl(\prod_{1 \le i < j \le r} A[f_i, f_j]\Bigr) \Bigl(\prod_{i=1}^p \prod_{j=1}^r A[e_i, f_j]\Bigr), \label{eq:W-def} \\
+  P_j(a'_j, c'_j, e, f) &\;:=\; \Bigl(\prod_{i=1}^r A[a'_j, f_i]\, A[c'_j, f_i]\Bigr) \Bigl(\prod_{i=1}^p A[c'_j, e_i]\Bigr), \label{eq:Pj-def}
+\end{align}
+where $z = (a_1, \dots, a_m, c_1, \dots, c_m)$. Notice that every edge among the $k$ vertices appears exactly once in $U(a, c, e)\, W(e, f) \prod_{j=1}^m P_j(a_j, c_j, e, f)$. Here $U$ is independent of $f$, while $P_j$ depends only on the single pair $(a'_j, c'_j)$ and the tips $(e, f)$. Introducing dummy copies $a', c' \in [N]^m$, we rewrite
+\begin{equation}\label{eq:z-dummy}
+  Z(A; k) \;=\; \sum_{e \in [N]^p} \sum_{f \in [N]^r} W(e, f) \sum_{a, c, a', c' \in [N]^m} \ind[a = a',\, c = c']\, U(a, c, e) \prod_{j=1}^m P_j(a'_j, c'_j, e, f).
+\end{equation}
+
+\subsection{The Base-\texorpdfstring{$q$}{q} Swap-Antisymmetric Identity}
+Encode $a, c, a', c' \in [N]^m$ as base-$q$ strings $s, w, s', w' \in [q]^\ell$, partitioned into $m$ consecutive digit blocks $B_j := \{(j-1)t + 1, \dots, jt\}$ of length $t$. For a single coordinate $\iota \in [\ell]$, define two matrices $M_0, M_1$ indexed by $[q]^2 \times [q]^2$:
+\begin{align}
+  M_0\bigl((s_\iota, w_\iota), (s'_\iota, w'_\iota)\bigr) &\;:=\; \sum_{0 \le g < h < q} \bigl(\ind[s_\iota = g, w_\iota = h] - \ind[s_\iota = h, w_\iota = g]\bigr) \notag \\
+  &\qquad\qquad\qquad \cdot \bigl(\ind[s'_\iota = g, w'_\iota = h] - \ind[s'_\iota = h, w'_\iota = g]\bigr), \label{eq:M0-def} \\
+  M_1\bigl((s_\iota, w_\iota), (s'_\iota, w'_\iota)\bigr) &\;:=\; \sum_{g, h \in [q]} \ind[s_\iota = g, w_\iota = h]\, \ind[s'_\iota = h, w'_\iota = g]. \label{eq:M1-def}
+\end{align}
+
+\begin{lemma}[Coordinate identity~\cite{AMN26}]\label{lem:coord-id}
+For all $s_\iota, w_\iota, s'_\iota, w'_\iota \in [q]$,
+\[
+  M_0\bigl((s_\iota, w_\iota), (s'_\iota, w'_\iota)\bigr) + M_1\bigl((s_\iota, w_\iota), (s'_\iota, w'_\iota)\bigr) \;=\; \ind[s_\iota = s'_\iota \text{ and } w_\iota = w'_\iota].
+\]
+\end{lemma}
+
+\begin{proof}
+If $s_\iota = w_\iota$, then every pair $(g, h)$ with $g < h$ gives zero in~\eqref{eq:M0-def}, so $M_0 = 0$ and $M_1 = \ind[s'_\iota = s_\iota, w'_\iota = s_\iota]$. If $s_\iota \neq w_\iota$, then the unique ordered pair $\{\min(s_\iota, w_\iota), \max(s_\iota, w_\iota)\}$ contributes $\ind[s'_\iota = s_\iota, w'_\iota = w_\iota] - \ind[s'_\iota = w_\iota, w'_\iota = s_\iota]$ to $M_0$, while $M_1$ equals $\ind[s'_\iota = w_\iota, w'_\iota = s_\iota]$. Adding the two expressions cancels the swapped term.
+\end{proof}
+
+Expanding $\ind[a = a', c = c'] = \prod_{\iota = 1}^\ell (M_0 + M_1)_\iota$ over all subsets $S \subseteq [\ell]$ decomposes~\eqref{eq:z-dummy} into
+\begin{equation}\label{eq:z-subset-sum}
+  Z(A; k) \;=\; \sum_{S \subseteq [\ell]} Z_S,
+\end{equation}
+where $Z_S$ places $M_1$ on every coordinate $\iota \in S$ and $M_0$ on every coordinate $\iota \in [\ell] \setminus S$. For each subset $S$, let $s_j := |S \cap B_j|$ be the number of $M_1$-coordinates inside block $j$, so $|S| = \sum_{j=1}^m s_j$.
+
+We now establish two exact ways to compute $Z_S$ in $O(k \log N)$ space.
+
+\begin{lemma}[Blockwise factored evaluation]\label{lem:factored}
+For every $S \subseteq [\ell]$, the term $Z_S$ can be evaluated deterministically in $O(k \log N)$ space and
+\begin{equation}\label{eq:factored-cost}
+  O\!\left(N^{k - r}\Bigl(1 - \frac{1}{q}\Bigr)^{mt - |S|} \;+\; N^k \Bigl(1 - \frac{1}{q}\Bigr)^{mt - |S|} \sum_{j=1}^m 2^{(|S| - s_j) - (m - 1)t}\right)
+\end{equation}
+arithmetic operations (up to a $\poly(k, t)$ factor).
+\end{lemma}
+
+\begin{proof}
+Define the outer index set $\Gamma_S := \prod_{\iota=1}^\ell \Gamma_\iota$, where $\Gamma_\iota = [q]^2$ for $\iota \in S$ and $\Gamma_\iota = \{(g, h) \in [q]^2 : g < h\}$ for $\iota \notin S$. Its cardinality is
+\[
+  |\Gamma_S| \;=\; (q^2)^{|S|} \binom{q}{2}^{\ell - |S|} \;=\; N^{2m} \Bigl(1 - \frac{1}{q}\Bigr)^{mt - |S|} 2^{|S| - mt}.
+\]
+Substituting~\eqref{eq:M0-def}--\eqref{eq:M1-def} into $Z_S$ and grouping the terms by $(e, g, h) \in [N]^p \times \Gamma_S$ factors the inner sum into $Z_S = \sum_{e \in [N]^p} \sum_{(g, h) \in \Gamma_S} L_S(e, g, h)\, R_S(e, g, h)$, where
+\[
+  L_S(e, g, h) \;:=\; \sum_{\sigma \in \{0, 1\}^{\ell - |S|}} (-1)^{|\sigma|}\, U\bigl(a(g, h, \sigma),\, c(g, h, \sigma),\, e\bigr)
+\]
+flips $(g_\iota, h_\iota) \mapsto (h_\iota, g_\iota)$ on coordinates $\iota \notin S$ with $\sigma_\iota = 1$ (keeping $(s_\iota, w_\iota) = (g_\iota, h_\iota)$ on $\iota \in S$), and
+\[
+  R_S(e, g, h) \;:=\; \sum_{f \in [N]^r} W(e, f) \prod_{j=1}^m R_{S, j}(e, f, g_{B_j}, h_{B_j}).
+\]
+Here each block factor $R_{S, j}$ fixes $(s'_\iota, w'_\iota) = (h_\iota, g_\iota)$ on $\iota \in S \cap B_j$ and sums over the $2^{t - s_j}$ sign assignments $\tau^{(j)} \in \{0, 1\}^{t - s_j}$ on $B_j \setminus S$:
+\[
+  R_{S, j}(e, f, g_{B_j}, h_{B_j}) \;:=\; \sum_{\tau^{(j)} \in \{0, 1\}^{t - s_j}} (-1)^{|\tau^{(j)}|}\, P_j\bigl(a'_j(g_{B_j}, h_{B_j}, \tau^{(j)}),\, c'_j(g_{B_j}, h_{B_j}, \tau^{(j)}),\, e,\, f\bigr).
+\]
+
+To evaluate $Z_S$ in $O(k \log N)$ space, iterate over $(e, g, h) \in [N]^p \times \Gamma_S$. For each fixed $(e, g, h)$, compute $L_S(e, g, h)$ directly in $2^{mt - |S|}$ steps, keeping only a running scalar accumulator. Next, iterate over $f \in [N]^r$; for each $f$, compute $R_{S,1}, \dots, R_{S,m}$ one block at a time and multiply them into a single running product, using $\sum_{j=1}^m 2^{t - s_j}$ inner steps per $f$. Multiplying $|\Gamma_S| \cdot N^p$ by $2^{mt - |S|}$ gives $N^{2m+p}(1 - 1/q)^{mt - |S|} = N^{k-r}(1 - 1/q)^{mt - |S|}$. Multiplying $|\Gamma_S| \cdot N^p$ by $N^r \sum_{j=1}^m 2^{t - s_j}$ gives the second term in~\eqref{eq:factored-cost}, since $(|S| - mt) + (t - s_j) = (|S| - s_j) - (m - 1)t$. Only $O(k)$ vertex indices and scalar accumulators are held at any moment, so total space is $O(k \log N)$.
+\end{proof}
+
+Notice where Lemma~\ref{lem:factored} sharpens~\cite{AMN26}. In~\cite{AMN26} ($m = 2$), the block cost was bounded uniformly by $2^t$ instead of $2^{t - s_1} + 2^{t - s_2}$. Keeping the exact per-block complement $t - s_j$ trims the exponent even at $k = 6$, and becomes essential for $m \ge 3$.
+
+\begin{lemma}[Direct evaluation]\label{lem:direct}
+For every $S \subseteq [\ell]$, the term $Z_S$ can also be evaluated deterministically in $O(k \log N)$ space and
+\begin{equation}\label{eq:direct-cost}
+  O\!\left(N^{k - p}\Bigl(2\Bigl(1 - \frac{1}{q}\Bigr)\Bigr)^{mt - |S|} \;+\; N^k q^{-|S|}\right)
+\end{equation}
+arithmetic operations (up to a $\poly(k, t)$ factor).
+\end{lemma}
+
+\begin{proof}
+Rewrite $Z_S$ by summing on the outside over $(a, c', f) \in [N]^m \times [N]^m \times [N]^r$ subject to the constraint $s_\iota = w'_\iota$ for all $\iota \in S$. By~\eqref{eq:M1-def}, any tuple violating $s_\iota = w'_\iota$ at some $\iota \in S$ contributes zero, while each $\iota \in S$ with $s_\iota = w'_\iota$ leaves $q$ valid pairs $(w_\iota, s'_\iota) = (x, x)$ of weight $+1$. By~\eqref{eq:M0-def}, for each $\iota \notin S$:
+\begin{itemize}[leftmargin=2em]
+  \item if $s_\iota = w'_\iota$, then $M_0$ vanishes unless $w_\iota = s'_\iota = x$ for one of the $q - 1$ values $x \in [q] \setminus \{s_\iota\}$, each carrying sign $-1$;
+  \item if $s_\iota \neq w'_\iota$, then $M_0$ is nonzero only at the unique pair $(w_\iota, s'_\iota) = (w'_\iota, s_\iota)$, carrying sign $+1$.
+\end{itemize}
+Let $\mathcal{K}_S(a, c')$ denote the set of valid $(c, a')$ with signs $\kappa_S(a, c', c, a') \in \{-1, +1\}$ arising from this coordinate-wise rule. Grouping the factors of~\eqref{eq:U-def}--\eqref{eq:Pj-def} by whether they depend on $e$ or on $(c, a')$ gives $Z_S = \sum_{(a, c', f) : s_S = w'_S} A_S(a, c', f)\, B_S(a, c', f)$, where
+\begin{align*}
+  A_S(a, c', f) &\;:=\; \sum_{(c, a') \in \mathcal{K}_S(a, c')} \kappa_S(a, c', c, a') \Bigl(\prod_{1 \le i < j \le 2m} A[z_i, z_j]\Bigr) \Bigl(\prod_{j=1}^m \prod_{i=1}^r A[a'_j, f_i]\Bigr), \\
+  B_S(a, c', f) &\;:=\; \Bigl(\prod_{j=1}^m \prod_{i=1}^r A[c'_j, f_i]\Bigr) \sum_{e \in [N]^p} W(e, f) \prod_{j=1}^m \prod_{i=1}^p \bigl(A[a_j, e_i]\, A[c'_j, e_i]\bigr).
+\end{align*}
+
+We count the total work of both inner sums across all $(a, c', f)$ with $s_S = w'_S$. For $A_S$, each coordinate $\iota \in S$ contributes $q$ equal pairs $(s_\iota, w'_\iota)$ times $q$ choices of $x$, or $q^2$ quadruples. Each coordinate $\iota \notin S$ contributes $q(q-1)$ quadruples from $s_\iota = w'_\iota$ plus $q(q-1)$ quadruples from $s_\iota \neq w'_\iota$, totaling $2q(q-1) = 2q^2(1 - 1/q)$ quadruples. Multiplying across $\ell = mt$ coordinates and $N^r$ choices of $f$ yields
+\[
+  N^r \cdot (q^2)^{|S|} \bigl(2q^2(1 - 1/q)\bigr)^{mt - |S|} \;=\; N^{2m + r}\Bigl(2\Bigl(1 - \frac{1}{q}\Bigr)\Bigr)^{mt - |S|} \;=\; N^{k - p}\Bigl(2\Bigl(1 - \frac{1}{q}\Bigr)\Bigr)^{mt - |S|}.
+\]
+For $B_S$, the number of valid $(a, c')$ with $s_S = w'_S$ is $q^{|S|} (q^2)^{mt - |S|} = N^{2m} q^{-|S|}$. Multiplying by $N^r$ choices of $f$ and $N^p$ inner steps over $e$ gives $N^{2m+p+r} q^{-|S|} = N^k q^{-|S|}$. Both sums reuse $O(k \log N)$ space.
+\end{proof}
+
+\subsection{The Minimax Exponent Formula}
+For each subset $S \subseteq [\ell]$, the algorithm checks in $O(m)$ time which of~\eqref{eq:factored-cost} and~\eqref{eq:direct-cost} is smaller and invokes the cheaper procedure. Group all $2^{mt}$ subsets $S$ by their block-density vector $\mathbf{a} = (a_1, \dots, a_m) \in [0, 1]^m$, where $a_j := s_j / t$ and $A := \sum_{j=1}^m a_j = |S|/t$. By~\eqref{eq:binom-entropy}, the number of subsets with block sizes $(s_1, \dots, s_m)$ is at most $2^{t \sum_{j=1}^m \binH(a_j)}$, and there are only $(t + 1)^m = N^{o(1)}$ possible density vectors.
+
+Writing $L_q := \log_2 q$ and $\delta_q := -\log_2(1 - 1/q) > 0$, the base-$2$ logarithms (divided by $t$) of the four competing branch costs in Lemmas~\ref{lem:factored} and~\ref{lem:direct} are:
+\begin{align}
+  F_L(\mathbf{a}) &\;:=\; (k - r) L_q - (m - A) \delta_q, \label{eq:FL} \\
+  F_R(\mathbf{a}) &\;:=\; k L_q - (m - A) \delta_q + \bigl(A - \min_{1 \le j \le m} a_j\bigr) - (m - 1), \label{eq:FR} \\
+  D_1(\mathbf{a}) &\;:=\; (k - p) L_q + (m - A)(1 - \delta_q), \label{eq:D1} \\
+  D_2(\mathbf{a}) &\;:=\; k L_q - A L_q. \label{eq:D2}
+\end{align}
+Because $N = 2^{t L_q}$, dividing the worst-case base-$2$ exponent by $L_q$ yields an $O(N^{E_k(m,p,r,q) + o(1)})$ runtime bound with
+\begin{equation}\label{eq:minimax-exp}
+  E_k(m, p, r, q) \;:=\; \frac{1}{L_q} \max_{\mathbf{a} \in [0, 1]^m} \Biggl(\sum_{j=1}^m \binH(a_j) + \min\Bigl(\max(F_L, F_R),\, \max(D_1, D_2)\Bigr)\Biggr).
+\end{equation}
+
+% ===========================================================================
+\section{Concavity Reduction, Fenchel Duality, and Asymptotic Limit}\label{sec:fenchel}
+% ===========================================================================
+
+Direct numerical grid evaluation of~\eqref{eq:minimax-exp} can miss the sharp ridge where $F_R = D_2$ and underestimate the true supremum. We eliminate discretization error altogether by reducing~\eqref{eq:minimax-exp} to four strictly concave two-variable problems and certifying every bound with Fenchel primal-dual pairs.
+
+\begin{lemma}[Exact reduction to two variables]\label{lem:2d-red}
+For every $m \ge 2$, $p \ge 1$, $r \ge 1$, and $q \ge 3$, the maximum in~\eqref{eq:minimax-exp} over $[0, 1]^m$ equals the maximum over the two-dimensional triangle $\Delta := \{(u, v) \in [0, 1]^2 : 0 \le v \le u \le 1\}$ obtained by setting $a_1 = \dots = a_{m-1} = u$ and $a_m = v$:
+\begin{equation}\label{eq:2d-exp}
+  E_k(m, p, r, q) \;=\; \frac{1}{L_q} \max_{(u, v) \in \Delta} \Bigl((m-1)\binH(u) + \binH(v) + \min\bigl(\max(F_L, F_R),\, \max(D_1, D_2)\bigr)\Bigr),
+\end{equation}
+where $A = (m-1)u + v$ and $A - \min_j a_j = (m-1)u$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathbf{a} \in [0, 1]^m$ be arbitrary. Pick an index $j^*$ attaining $v := \min_{1 \le j \le m} a_j$, and define $u := \frac{1}{m-1}\sum_{j \neq j^*} a_j$. Then $0 \le v \le u \le 1$, so $(u, v) \in \Delta$. The symmetrized vector $\bar{\mathbf{a}}$ placing $v$ at coordinate $j^*$ and $u$ at the remaining $m - 1$ coordinates preserves both $A = \sum_{j=1}^m a_j$ and $\min_j a_j = v$. Hence all four functions $F_L, F_R, D_1, D_2$ take identical values at $\mathbf{a}$ and $\bar{\mathbf{a}}$. Meanwhile, concavity of $\binH$ gives
+\[
+  \sum_{j \neq j^*} \binH(a_j) \;\le\; (m - 1)\,\binH(u),
+\]
+so the objective at $\bar{\mathbf{a}}$ is at least the objective at $\mathbf{a}$. Since $\Delta$ embeds into $[0, 1]^m$, the two maxima coincide.
+\end{proof}
+
+\subsection{Lattice Distributivity and Fenchel Dual Certificates}
+For any four real numbers $F_L, F_R, D_1, D_2$, the distributive law on $(\R, \min, \max)$ gives
+\begin{equation}\label{eq:distributive}
+  \min\bigl(\max(F_L, F_R),\, \max(D_1, D_2)\bigr) \;=\; \max_{i \in \{L, R\},\, j \in \{1, 2\}} \min\bigl(F_i, D_j\bigr).
+\end{equation}
+Substituting~\eqref{eq:distributive} into~\eqref{eq:2d-exp} and exchanging the finite maximum over $(i, j)$ with the maximum over $(u, v) \in \Delta$ splits $E_k(m, p, r, q) = \max_{(i,j) \in \{L,R\}\times\{1,2\}} E_{ij}$, where
+\[
+  E_{ij} \;:=\; \frac{1}{L_q} \max_{0 \le v \le u \le 1} \Bigl((m-1)\binH(u) + \binH(v) + \min\bigl(F_i(u, v),\, D_j(u, v)\bigr)\Bigr).
+\]
+Each $F_i(u, v)$ and $D_j(u, v)$ is affine in $(u, v)$, so every $E_{ij}$ is the maximum of a strictly concave function over the compact convex triangle $\Delta$.
+
+\begin{proposition}[Fenchel upper bound]\label{prop:fenchel}
+Fix $(i, j) \in \{L, R\} \times \{1, 2\}$, and write $F_i(u, v) = f_u u + f_v v + f_0$ and $D_j(u, v) = d_u u + d_v v + d_0$. For any dual multipliers $\theta \in [0, 1]$ and $\mu \ge 0$, set
+\begin{align*}
+  c_0 &\;:=\; (1 - \theta) f_0 + \theta d_0, \\
+  c_u &\;:=\; (1 - \theta) f_u + \theta d_u + \mu, \\
+  c_v &\;:=\; (1 - \theta) f_v + \theta d_v - \mu.
+\end{align*}
+Then
+\begin{equation}\label{eq:fenchel-ub}
+  E_{ij} \;\le\; \frac{1}{L_q}\Bigl(c_0 + (m - 1)\log_2\bigl(1 + 2^{c_u / (m - 1)}\bigr) + \log_2\bigl(1 + 2^{c_v}\bigr)\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For every $(u, v) \in \Delta$, we have $\min(F_i, D_j) \le (1-\theta)F_i + \theta D_j$ and $0 \le \mu(u - v)$. Adding these inequalities gives
+\[
+  (m-1)\binH(u) + \binH(v) + \min(F_i, D_j) \;\le\; c_0 + \bigl((m-1)\binH(u) + c_u u\bigr) + \bigl(\binH(v) + c_v v\bigr).
+\]
+Relaxing the coupling constraint $v \le u$ to $(u, v) \in [0, 1]^2$ and applying the elementary conjugate identity $\max_{x \in [0, 1]} (\binH(x) + \gamma x) = \log_2(1 + 2^\gamma)$ (attained at $x = 2^\gamma / (1 + 2^\gamma)$) to $u$ with $\gamma = c_u / (m-1)$ and to $v$ with $\gamma = c_v$ yields~\eqref{eq:fenchel-ub}.
+\end{proof}
+
+Evaluating~\eqref{eq:fenchel-ub} at any single valid dual pair $(\theta, \mu)$ yields an unconditional global upper bound over all $(u, v) \in \Delta$, while evaluating the primal objective at any feasible $(u, v) \in \Delta$ gives a matching lower bound. Table~\ref{tab:ladder} reports exact outward-rounded intervals certified by Proposition~\ref{prop:fenchel} across $k \in \{6, 7, 8, 9, 10, 12, 20, 50, 100, 1000\}$; in every row the primal-dual gap is below $10^{-18}$.
+
+\begin{table}[t]
+\centering
+\caption{Certified $O(\log N)$-space $k$-clique exponents $E_k$ and resulting $O(n)$-space \textsc{Max-Cut} bases $2^{E_k/k}$ from Proposition~\ref{prop:fenchel} and Theorem~\ref{thm:zd-domination}. Intervals are outward-rounded to six decimal places (eight for asymptotic limits); all finite-$k$ primal-dual gaps are below $10^{-18}$.}\label{tab:ladder}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Regime & $(m, p, r, q)$ & $E_k$ & $E_k / k$ & Base $2^{E_k / k}$ \\
+\midrule
+$k = 6$ (optimal) & $(2, 1, 1, 1405)$ & $(5.960020, 5.960021)$ & $(0.993336, 0.993337)$ & $(1.990783, 1.990784)$ \\
+$k = 7$ & $(2, 2, 1, 1405)$ & $(6.960020, 6.960021)$ & $(0.994288, 0.994289)$ & $(1.992097, 1.992098)$ \\
+$k = 8$ (beats $1.99$) & $(3, 1, 1, 676)$ & $(7.913654, 7.913655)$ & $(0.989206, 0.989207)$ & $(1.985093, 1.985094)$ \\
+$k = 9$ & $(3, 2, 1, 676)$ & $(8.913654, 8.913655)$ & $(0.990406, 0.990407)$ & $(1.986744, 1.986745)$ \\
+$k = 10$ & $(4, 1, 1, 500)$ & $(9.866145, 9.866146)$ & $(0.986614, 0.986615)$ & $(1.981529, 1.981530)$ \\
+$k = 12$ & $(5, 1, 1, 812)$ & $(11.819429, 11.819430)$ & $(0.984952, 0.984953)$ & $(1.979248, 1.979249)$ \\
+$k = 20$ & $(8, 3, 1, 335)$ & $(19.673439, 19.673440)$ & $(0.983671, 0.983672)$ & $(1.977492, 1.977493)$ \\
+$k = 50$ & $(21, 5, 3, 298)$ & $(49.043311, 49.043312)$ & $(0.980866, 0.980867)$ & $(1.973650, 1.973651)$ \\
+$k = 100$ & $(43, 10, 4, 733)$ & $(98.011929, 98.011930)$ & $(0.980119, 0.980120)$ & $(1.972628, 1.972629)$ \\
+$k = 1000$ & $(429, 98, 44, 439)$ & $(979.373377, 979.373378)$ & $(0.979373, 0.979374)$ & $(1.971608, 1.971609)$ \\
+$k = 1000$ ($r = 1$) & $(442, 115, 1, 3005)$ & $(999.880970, 999.880971)$ & $(0.999880, 0.999881)$ & $(1.999834, 1.999835)$ \\
+\midrule
+$k \to \infty$ ($\Z_2$, exact) & $q^* = 422$ & limit & $(0.97931066, 0.97931067)$ & $(1.971523, 1.971524)$ \\
+$k \to \infty$ ($\Z_3$, prime) & $q^* = 1319$ & limit & $(0.98089907, 0.98089908)$ & $(1.973695, 1.973696)$ \\
+$k \to \infty$ ($\Z_5$, prime) & $q^* = 4083$ & limit & $(0.98514502, 0.98514503)$ & $(1.979512, 1.979513)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Sensitivity of naive grids and fixed $r = 1$]\label{rem:subtleties}
+Two pitfalls explain why the exact Fenchel and multi-tip analyses are needed. First, at $k = 8$ and $q = 676$, the binding optimum of $E_{R2}$ sits on a sharp asymmetric ridge $(u^*, v^*) \approx (0.07330, 0.05119)$ with $\mu = 0$; a coarse $500$-point grid straddles that ridge and underestimates the exponent. Second, holding $r = 1$ fixed as $m \to \infty$ forces $F_L$ to converge to $k L_q - (m - A)\delta_q$, eliminating the $r$-tip savings and driving $E_{L2}/k$ back to $0.999881$ ($1.999835^n$) at $k = 1000$.
+\end{remark}
+
+\subsection{Closed-Form \texorpdfstring{$k \to \infty$}{k -> infinity} Limit and Global Uniqueness of \texorpdfstring{$q^* = 422$}{q* = 422}}
+Fix $q \ge 3$ and scale $p = \alpha m$, $r = \beta m$ with $\alpha, \beta > 0$, so $k = (2 + \alpha + \beta)m$. Dividing~\eqref{eq:2d-exp} by $m$, the single-$v$ terms contribute $O(1/m)$ and vanish in the limit, leaving a one-dimensional optimization in $u \in [0, 1]$:
+\begin{equation}\label{eq:lim-1d}
+  \lim_{m \to \infty} \frac{E_k - k}{m} \;=\; \frac{1}{L_q} \max_{u \in [0, 1]} \Bigl(\binH(u) + \min\bigl(\max(\Delta_{F_L}, \Delta_{F_R}),\, \max(\Delta_{D_1}, \Delta_{D_2})\bigr)\Bigr),
+\end{equation}
+where the per-block offsets (relative to $k L_q$) are
+\begin{align*}
+  \Delta_{F_L}(u) &\;=\; -\beta L_q - (1 - u)\delta_q, &
+  \Delta_{F_R}(u) &\;=\; -(1 - u)(1 + \delta_q), \\
+  \Delta_{D_1}(u) &\;=\; -\alpha L_q + (1 - u)(1 - \delta_q), &
+  \Delta_{D_2}(u) &\;=\; -u L_q.
+\end{align*}
+
+\begin{proposition}[Closed-form asymptotic optimum]\label{prop:asymp-closed}
+For each integer $q \ge 9$, define
+\begin{equation}\label{eq:closed-vars}
+  u^*(q) \;:=\; \frac{1 + \delta_q}{1 + \delta_q + L_q}, \qquad
+  g^*(q) \;:=\; \binH\bigl(u^*(q)\bigr) - u^*(q) L_q.
+\end{equation}
+Then $g^*(q) < 0$, and choosing
+\begin{equation}\label{eq:alpha-beta}
+  \alpha^*(q) \;:=\; \frac{\log_2(3 - 2/q) - g^*(q)}{L_q}, \qquad
+  \beta^*(q) \;:=\; \frac{1 - u^*(q)}{L_q}
+\end{equation}
+equilibrates all four branches in~\eqref{eq:lim-1d} to value $g^*(q)$ and achieves the exact limiting ratio
+\begin{equation}\label{eq:lim-formula}
+  \Lambda(q) \;:=\; \inf_{\alpha, \beta > 0} \lim_{m \to \infty} \frac{E_k}{k} \;=\; 1 + \frac{g^*(q)}{\bigl(2 + \alpha^*(q) + \beta^*(q)\bigr) L_q}.
+\end{equation}
+Over all integers $q \ge 3$, $\Lambda(q)$ attains its unique global minimum at $q^* = 422$, giving $\Lambda(422) \in (0.97931066, 0.97931067)$ and $2^{\Lambda(422)} \in (1.971523, 1.971524)$.
+\end{proposition}
+
+\begin{proof}
+Consider first the pair $(\Delta_{F_R}, \Delta_{D_2})$. Their equality $\Delta_{F_R}(u) = \Delta_{D_2}(u)$ occurs at the unique point $u = u^*(q)$ in~\eqref{eq:closed-vars}. Since $\binH'(u) = \log_2((1-u)/u)$, the left derivative of $\binH(u) + \Delta_{F_R}(u)$ at $u^*(q)$ is $\log_2((1 - u^*)/u^*) + 1 + \delta_q = \log_2(L_q / (1 + \delta_q)) + 1 + \delta_q > 0$, while the right derivative of $\binH(u) + \Delta_{D_2}(u)$ is $\log_2(L_q / (1 + \delta_q)) - L_q < 0$ for all $q \ge 9$. By concavity, $\max_{u \in [0, 1]} (\binH(u) + \min(\Delta_{F_R}, \Delta_{D_2})) = g^*(q)$, attained strictly at $u^*(q)$, and $g^*(q) < 0$ for $q \ge 9$ (for $q \le 8$, $g^*(q) > 0$, giving $\Lambda(q) \ge 1$).
+
+Next, any choice of $\beta$ must satisfy $\Delta_{F_L}(u^*) \le \Delta_{F_R}(u^*)$ at $u^*$, else $\max(\Delta_{F_L}, \Delta_{F_R})$ strictly exceeds $\Delta_{F_R}(u^*)$ and raises the objective above $g^*(q)$. Rearranging $-\beta L_q - (1 - u^*)\delta_q \le -(1 - u^*)(1 + \delta_q)$ yields $\beta \ge (1 - u^*)/L_q = \beta^*(q)$. With $\beta = \beta^*(q)$, we have $\Delta_{F_L}(u) \le \Delta_{F_R}(u)$ for all $u \ge u^*$ and $\Delta_{F_L}(u) < \Delta_{D_2}(u)$ at $u^*$ with left slope $\binH'(u^*) + \delta_q > 0$, so $\max_u(\binH(u) + \min(\Delta_{F_L}, \Delta_{D_2})) = g^*(q)$ as well.
+
+For the remaining pair involving $\Delta_{D_1}$, maximize $\binH(u) + \Delta_{D_1}(u) = \binH(u) - \alpha L_q + (1 - u)(1 - \delta_q)$ freely over $u \in [0, 1]$. By the conjugate identity, the unconstrained maximum occurs at $u_{D_1}^* = 1 / (1 + 2^{1 - \delta_q}) = q / (3q - 2)$ with value $-\alpha L_q + \log_2(3 - 2/q)$. Setting this equal to $g^*(q)$ fixes $\alpha = \alpha^*(q)$ in~\eqref{eq:alpha-beta}. At $u = u_{D_1}^*$, direct substitution verifies $\Delta_{D_1}(u_{D_1}^*) < \Delta_{F_L}(u_{D_1}^*) < \Delta_{F_R}(u_{D_1}^*)$, so $\Delta_{D_1}$ is strictly the binding term in $\min(\max(\Delta_{F_L}, \Delta_{F_R}), \Delta_{D_1})$ near $u_{D_1}^*$, forcing $\alpha \ge \alpha^*(q)$ for any scheme achieving per-block offset $g^*(q)$. Conversely, at $(\alpha^*(q), \beta^*(q))$, all four branches in~\eqref{eq:lim-1d} have maximum $g^*(q)$, establishing~\eqref{eq:lim-formula}.
+
+Finally, to prove $q^* = 422$ is globally optimal over all integers $q \ge 3$, observe that for $q \ge 2^{24}$ we have $L_q \ge 24$, $\delta_q \le \delta_{2^{24}}$, and
+\begin{align*}
+  1 - \Lambda(q)
+  &\;=\; \frac{-g^*(q)}{(2 + \alpha^* + \beta^*)L_q}
+  \;<\; \frac{u^*(q) L_q}{2 L_q}
+  \;=\; \frac{1 + \delta_q}{2(1 + \delta_q + L_q)} \\
+  &\;<\; \frac{1 + \delta_{2^{24}}}{2(1 + \delta_{2^{24}} + 24)}
+  \;<\; 0.020001
+  \;<\; 1 - \Lambda(422),
+\end{align*}
+since $1 - \Lambda(422) > 0.020689$. On the remaining finite range $[3, 421] \cup [423, 2^{24}]$, a certified outward-rounded interval branch-and-bound in $q$ separates $\Lambda(q)$ strictly above $\Lambda(422)$ on every subinterval.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combine Lemma~\ref{lem:williams} with Lemmas~\ref{lem:factored}--\ref{lem:2d-red}. The finite-$k$ exponents in parts~(i) and~(ii) follow from Proposition~\ref{prop:fenchel} using the explicit dual certificates summarized in Table~\ref{tab:ladder}. Part~(iii) follows from Proposition~\ref{prop:asymp-closed}: since the finite-$m$ objective converges uniformly on $\Delta$ to~\eqref{eq:lim-1d} with $O(1/m)$ error, choosing $p = \lfloor \alpha^*(422) m \rfloor$ and $r = \lfloor \beta^*(422) m \rfloor$ yields $E_k / k \to \Lambda(422) < 0.97931067$, hence $2^{E_k/k} < 1.971524$ for sufficiently large constant $k$.
+\end{proof}
+
+% ===========================================================================
+\section{Barriers: The \texorpdfstring{$k = 5$}{k = 5} Obstruction and Prime \texorpdfstring{$\Z_d$}{Zd} Shifts}\label{sec:barriers}
+% ===========================================================================
+
+\subsection{Why \texorpdfstring{$k = 5$}{k = 5} Fails}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k5-obstruction}]
+In Lemma~\ref{lem:factored}, the saving inside the factored evaluation comes strictly from the fact that $R_S$ factors as a product $\prod_{j=1}^m R_{S, j}$ across $m$ disjoint vertex blocks, reducing an inner sum of size $2^{mt - |S|}$ to a sum of $m$ smaller loops of size $\sum_{j=1}^m 2^{t - s_j}$. When $m = 1$, there is only one block $B_1 = [t]$ with $s_1 = |S|$, so the inner loop has size $2^{t - |S|}$. Multiplying the outer count $|\Gamma_S| = q^{2|S|}\binom{q}{2}^{t - |S|}$ by $2^{t - |S|}$ yields
+\[
+  q^{2|S|} \left(\frac{q(q-1)}{2}\right)^{t - |S|} \cdot 2^{t - |S|} \;=\; q^{2|S|}\bigl(q(q-1)\bigr)^{t - |S|}.
+\]
+Because the $2^{t-|S|}$ factor cancels the $2^{-(t-|S|)}$ symmetry factor identically for every $q$, $t$, and $|S|$, factored evaluation yields $N^k (1 - 1/q)^{t - |S|}$ with no exponential gain at $S = \emptyset$ beyond the trivial $(1-1/q)^t$ diagonal avoidance, while summing over all $2^t$ subsets raises the exponent strictly above $k$ unless $q \to \infty$ (where $(1-1/q)^t \to 1$).
+
+One might hope to bypass $m \ge 2$ at $k = 5$ by matching three vertices $(a, b, c)$ in one block (plus two tips $e, f$, giving $3 + 1 + 1 = 5$) via the $3$-way antisymmetric operator $M_0^{(S_3)}$ supported on strictly ordered triples $g_1 < g_2 < g_3$ in $[q]^3$, or via the $\Z_3$ cyclic-shift operator below. In the $S_3$ decomposition, each coordinate $\iota \notin S$ has $\binom{q}{3}$ outer triples and $3! = 6$ inner permutations, which couple all $t - |S|$ digits inside a single vertex factor $P_1(a', b', c', e, f)$ and cancel identically:
+\[
+  \binom{q}{3}^{t - |S|} \cdot 6^{t - |S|} \;=\; \bigl(q(q-1)(q-2)\bigr)^{t - |S|}.
+\]
+Likewise, a single $\Z_3$ cyclic-shift block has $(q^3 - q)/3$ non-constant outer orbits per coordinate and $3$ shifts per coordinate, giving $((q^3 - q)/3)^{t - |S|} \cdot 3^{t - |S|} = (q^3 - q)^{t - |S|}$. Thus a nontrivial saving requires at least $m \ge 2$ disjoint matched blocks of size at least $2$, together with $p \ge 1$ left tips and $r \ge 1$ right tips (else $F_L$ or $D_1$ equals $N^k$ up to $1 - 1/q$ factors), forcing $k = 2m + p + r \ge 6$.
+\end{proof}
+
+\subsection{Prime \texorpdfstring{$\Z_d$}{Zd} Cyclic-Shift Generalization}
+Let $d \ge 3$ be a prime, and consider $k = dm + p + r$ ($m \ge 2$) where each of the $m$ blocks groups $d$ vertices $(v_{j,0}, \dots, v_{j,d-1}) \in [N]^d$. On a single base-$q$ coordinate, let $\mathrm{sh}(x_0, \dots, x_{d-1}) := (x_1, \dots, x_{d-1}, x_0)$ be the cyclic left shift on $[q]^d$, and define
+\[
+  M_0^{(d)}(x, y) \;:=\; \sum_{\mathcal{O}} w_{\mathcal{O}}\, \ind[x \in \mathcal{O}]\,\ind[y \in \mathcal{O}] \;=\; \sum_{j=0}^{d-1} \ind\bigl[y = \mathrm{sh}^j(x)\bigr],
+\]
+where the sum runs over all $\Z_d$-orbits $\mathcal{O} \subseteq [q]^d$, with multiplicity $w_{\mathcal{O}} = d$ on the $q$ constant orbits and $w_{\mathcal{O}} = 1$ on the $(q^d - q)/d$ free orbits. Then the identity decomposes as
+\begin{equation}\label{eq:zd-id}
+  \ind[x = y] \;=\; M_0^{(d)}(x, y) - \sum_{j=1}^{d-1} \ind\bigl[y = \mathrm{sh}^j(x)\bigr],
+\end{equation}
+yielding $d$ choices per coordinate: $0$ (orbit operator $M_0^{(d)}$, rank $q + (q^d - q)/d$) or a nonzero shift $j \in \{1, \dots, d-1\}$ (permutation matrix).
+
+\begin{proof}[Proof of Theorem~\ref{thm:zd-domination}]
+Expand $\prod_{\iota=1}^{mt} \ind[x_\iota = y_\iota]$ via~\eqref{eq:zd-id} over all choice vectors $\mathbf{c} \in \{0, 1, \dots, d-1\}^{mt}$. Let $u \in [0, 1]$ be the per-block fraction of nonzero coordinates $c_\iota \neq 0$. There are $\binom{t}{ut}(d - 1)^{ut} \le 2^{t(\binH(u) + u\log_2(d - 1))}$ choice vectors per block.
+
+In factored evaluation, placing $(v_{j,0}, \dots, v_{j,d-2})$ into $U$ and $v_{j,d-1}$ into $P_j$ (coupled to $e$, while all $d$ vertices couple to $f$ inside $P_j$) yields outer orbit count $(q^d/d)\bigl(1 + (d-1)/q^{d-1}\bigr)$ per zero coordinate and $q^d$ per nonzero coordinate. Letting $\eta_{d,q} := \log_2(1 + (d-1)/q^{d-1})$, the per-block offsets (as $m \to \infty$ with $p = \alpha m$, $r = \beta m$) are:
+\begin{align*}
+  \Delta_{F_L}^{(d)}(u) &\;=\; -\beta L_q + (1 - u)\eta_{d, q}, &
+  \Delta_{F_R}^{(d)}(u) &\;=\; -(1 - u)\bigl(\log_2 d - \eta_{d, q}\bigr), \\
+  \Delta_{D_1}^{(d)}(u) &\;=\; -\alpha L_q + (1 - u)\log_2 d, &
+  \Delta_{D_2}^{(d)}(u) &\;=\; -u L_q.
+\end{align*}
+Here $\Delta_{D_2}^{(d)}$ reflects the fact that every nonzero shift $j \in \{1, \dots, d-1\}$ is a derangement on $[d]$, imposing one independent digit equality between the $(d-1)$ fixed coordinates of $x$ and the single fixed coordinate $y_{d-1}$ of $y$, saving a factor $1/q$ per nonzero coordinate.
+
+Equilibrating $\Delta_{F_R}^{(d)} = \Delta_{D_2}^{(d)}$ fixes
+\[
+  u_d^*(q) \;=\; \frac{\log_2 d - \eta_{d,q}}{\log_2 d - \eta_{d,q} + L_q}, \qquad
+  g_d^*(q) \;=\; \binH(u_d^*) + u_d^* \log_2(d - 1) - u_d^* L_q,
+\]
+while equilibrating $\Delta_{F_L}^{(d)}$ at $u_d^*$ and $\Delta_{D_1}^{(d)}$ at its unconstrained maximum $u_{D_1,d}^* = (d - 1)/(2d - 1)$ (where $\max_u (\binH(u) + u\log_2(d-1) + (1-u)\log_2 d) = \log_2(2d - 1)$) gives
+\[
+  \alpha_d^*(q) \;=\; \frac{\log_2(2d - 1) - g_d^*(q)}{L_q}, \qquad
+  \beta_d^*(q) \;=\; \frac{(1 - u_d^*(q)) \log_2 d}{L_q},
+\]
+and exact limiting ratio $\Lambda_d(q) = 1 + g_d^*(q) / \bigl((d + \alpha_d^*(q) + \beta_d^*(q)) L_q\bigr)$.
+
+For $d = 3$, minimizing $\Lambda_3(q)$ over integers $q \ge 3$ gives $q^* = 1319$ with $\alpha_3^* \approx 0.2893$, $\beta_3^* \approx 0.1326$, $\Lambda_3(1319) \in (0.98089907, 0.98089908)$, and base $2^{\Lambda_3(1319)} \in (1.973695, 1.973696)$. For $d = 5$, the optimum occurs at $q^* = 4083$ with $\alpha_5^* \approx 0.3460$, $\beta_5^* \approx 0.1621$, $\Lambda_5(4083) \in (0.98514502, 0.98514503)$, and base $2^{\Lambda_5(4083)} \in (1.979512, 1.979513)$. Intuitively, although larger $d$ multiplies the per-coordinate symmetry factor from $2$ to $d$, the extra choice entropy $u \log_2(d - 1)$ and the larger denominator $d + \alpha_d^* + \beta_d^*$ outweigh that gain, leaving $d = 2$ strictly superior.
+\end{proof}
+
+% ===========================================================================
+\section{Concluding Remarks}\label{sec:remarks}
+% ===========================================================================
+
+Two natural questions remain open. First, extending our $O(n)$-space bound to arbitrarily weighted \textsc{Max-Cut} instances (where weights can be exponential in $n$) requires bypassing the $(W+1)^{\binom{k}{2}}$ weight-tuple enumeration of Lemma~\ref{lem:williams}. Second, Theorem~\ref{thm:zd-domination} shows that cyclic-shift generalizations do not improve on $1.971524^n$; pushing the polynomial-space base further down (for instance, below $1.95^n$) appears to require decomposing higher-arity tensors rather than coordinate-wise permutation operators.
+
+A self-contained, zero-dependency Python~3.12 verification script accompanies this manuscript in the public preprint archive \url{https://github.com/Impius-Lab/omega-2-preprints}. It certifies every Fenchel primal-dual interval in Table~\ref{tab:ladder} to $135$-digit outward decimal arithmetic, proves global optimality of $q^* = 422$ over all $q \ge 3$ by interval branch-and-bound, and checks the exact integer identity $Z = \sum_S Z_S$ (both factored and direct evaluations) across all $56$ subsets on dense signed graphs for $k \in \{6, 7, 8, 9\}$ and all $9$ choice vectors for $\Z_3$ at $k = 8$.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}
