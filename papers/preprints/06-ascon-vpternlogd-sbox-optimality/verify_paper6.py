@@ -1,23 +1,30 @@
 #!/usr/bin/env python3
-"""Standalone pure-stdlib verification script for:
-  Exact Ternary-Logic Gate Complexity of the Ascon and Lightweight 4-Bit Cryptographic S-Boxes
+"""Standalone pure-stdlib verification script for Paper 6 v2:
+  Exact Ternary-Logic Gate Complexity of Ascon, All 28 Symmetric 4-Bit S-Boxes,
+  and a Flat 66-Gate Depth-20 AVX-512 AES S-Box
   (Houssem Aguentil, Impius-Lab, Algiers, Algeria, 2026)
 
-Zero external dependencies (Python 3.12+ stdlib only). Verifies:
-  1. Official NIST SP 800-232 Ascon 5-bit S-box properties, exact 2-VPT counts [0, 1, 10, 1, 8],
-     and the optimal 9-gate depth-3 unchained witness (32/32 inputs against NIST SP 800-232).
-  2. Constructive (I_pre, R U I_post, S) DAG canonicalization and literal 100% CNF clause
-     satisfaction across all four canonical partition modes (unchained, k1_general, k3_exact1, k3_ge2).
-  3. Byte-for-byte deterministic regeneration and SHA-256 verification of all 36/36 Ascon r = 8
-     UNSAT CNFs (44,582 vars, 509,259 clauses, 8,184,546 bytes) and manifest integrity.
-  4. Full pure-Python RUP-only LRAT proof replay + fail-closed tamper test on embedded real UNSAT
-     proof shard ascon_r8_k1_o0 (1,597 RUP adds, 3,712 deletions, 196,223 bytes).
-  5. Official specifications, bijectivity, differential uniformities, and optimal VPTERNLOGD
-     circuits for SKINNY-4 (4), GIFT (6), Midori S_b0 (6, involution), PRESENT (7), PRINCE (7),
-     SERPENT S0 (7), and Keccak chi_5 (5), plus SKINNY-4 4-round NOR-XOR verification.
-  6. Byte-for-byte regeneration and SHA-256 verification of all 5/5 non-trivial 4-bit S-box r-1
-     UNSAT CNFs (2,687 vars, 24,765 clauses, 391,681 bytes) and pure-Python RUP replay + tamper
-     test on tight proof GIFT_r5 (2,813 RUP adds, 2,870 deletions, 436,474 bytes).
+Zero external dependencies (Python 3.12+ stdlib only; zero AST floats). Verifies:
+  1. Official NIST SP 800-232 Ascon 5-bit S-box, exact 2-VPT counts [0,1,10,1,8],
+     optimal 9-gate depth-3 unchained schedule, and Keccak chi_5 (5 gates, depth 1).
+  2. Constructive (I_pre, R U I_post, S) DAG canonicalization and 100% literal CNF
+     clause satisfaction for both n = 5 (4 modes) and n = 4 (25-shard encoder).
+  3. Byte-for-byte deterministic regeneration & SHA-256 of all 36/36 Ascon r = 8
+     UNSAT CNFs (44,582 vars, 509,259 clauses, 8,184,546 bytes, manifest fb6c9dd8a2deb921).
+  4. Complete exact 28/28 distinct (30/30 named) 4-bit symmetric-cipher S-box atlas
+     with exact histogram {4:3, 5:1, 6:5, 7:16, 8:3}, all 22/22 unsharded r*-1 CNFs,
+     and the 93-shard r = 7 closure (QARMA_s2=7, KLEIN=SERPENT_S3=SERPENT_S7=8).
+  5. Flat 66-gate depth-20 FIPS 197 AES S-box (256/256, 11/66 <= 2-in, -41.59%),
+     exact inv16_kout staircase (4,5,6,7,9 outputs), and live ZZ26a/ZZ26b rigidity.
+  6. Explicit 5-bit APN brackets (FIDES-5 [8,12] with |G_1| = 1,140, SC2000-5 [8,23],
+     GF32_inv [8,24]) and all 3 unsharded r = 7 UNSAT CNFs (1,155 vars, 13,389 clauses).
+  7. Pure-Python line-by-line RUP replay of four embedded real UNSAT LRAT proofs
+     (ascon_r8_k1_o0, GIFT_r5, KLEIN k1_o1, SERPENT_S7 k1_o3) and 158-proof accounting.
+  8. Direct C-source parsing and bit-exact evaluation of every _u64 and _avx512 kernel
+     in ascon_vpternlogd9.h, aes66_vpternlogd.h, and sbox4_atlas28_vpternlogd.h.
+  9. Programmatic main.tex parity check verifying Table 1, Table 3, Tables 7-10 gate
+     schedules, headline figures, and zero raw hash telemetry before \\appendix.
+ 10. Zero-AST-float and pure-LF hygiene audit, plus --selftest (>= 36 fail-first mutants).
 
 Usage:
   python3 verify_paper6.py
@@ -26,14 +33,249 @@ Usage:
 
 from __future__ import annotations
 
+import ast
 import base64
 from collections import Counter
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
+from fractions import Fraction
 import hashlib
 from itertools import combinations
+from pathlib import Path
+import re
 import sys
 import time
 import zlib
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+
+
+# =============================================================================
+# 0. Exact Rational / Decimal Outward Rounding & Core Boolean / GF(2^m) Primitives
+# =============================================================================
+
+def _frac_bounds(frac: Fraction, prec: int = 135) -> tuple[Decimal, Decimal]:
+    num_d = Decimal(frac.numerator)
+    den_d = Decimal(frac.denominator)
+    with localcontext() as ctx:
+        ctx.prec = prec
+        ctx.rounding = ROUND_FLOOR
+        lo = num_d / den_d
+    with localcontext() as ctx:
+        ctx.prec = prec
+        ctx.rounding = ROUND_CEILING
+        hi = num_d / den_d
+    return lo, hi
+
+
+def _fmt_dn(val: Decimal, places: int) -> str:
+    q = Decimal(10) ** (-places)
+    with localcontext() as ctx:
+        ctx.prec = 140
+        ctx.rounding = ROUND_FLOOR
+        return f"{val.quantize(q):f}"
+
+
+def _fmt_up(val: Decimal, places: int) -> str:
+    q = Decimal(10) ** (-places)
+    with localcontext() as ctx:
+        ctx.prec = 140
+        ctx.rounding = ROUND_CEILING
+        return f"{val.quantize(q):f}"
+
+
+def _pct_delta_bounds(new_val: int, ref_val: int) -> tuple[str, str]:
+    lo, hi = _frac_bounds(Fraction(100 * (new_val - ref_val), ref_val), 135)
+    return _fmt_dn(lo, 2), _fmt_up(hi, 2)
+
+
+def _pct_ratio_bounds(num: int, den: int) -> tuple[str, str]:
+    lo, hi = _frac_bounds(Fraction(100 * num, den), 135)
+    return _fmt_dn(lo, 2), _fmt_up(hi, 2)
+
+
+def _gf_mul(a: int, b: int, poly: int, bits: int) -> int:
+    res = 0
+    hi_bit = 1 << (bits - 1)
+    mask = (1 << bits) - 1
+    red = poly & mask
+    for _ in range(bits):
+        if b & 1:
+            res ^= a
+        carry = a & hi_bit
+        a = (a << 1) & mask
+        if carry:
+            a ^= red
+        b >>= 1
+    return res
+
+
+def _gf_pow(a: int, exp: int, poly: int, bits: int) -> int:
+    res = 1
+    base = a
+    e = exp
+    while e > 0:
+        if e & 1:
+            res = _gf_mul(res, base, poly, bits)
+        base = _gf_mul(base, base, poly, bits)
+        e >>= 1
+    return res
+
+
+def _gf_inv(a: int, poly: int, bits: int) -> int:
+    return 0 if a == 0 else _gf_pow(a, (1 << bits) - 2, poly, bits)
+
+
+def _fips197_sbox_table() -> tuple[int, ...]:
+    """Compute exact 256-entry FIPS 197 AES S-box from first principles."""
+    out: list[int] = []
+    for x in range(256):
+        inv = _gf_inv(x, 0x11B, 8)
+        s = inv
+        for sh in (1, 2, 3, 4):
+            s ^= ((inv << sh) | (inv >> (8 - sh))) & 0xFF
+        out.append(s ^ 0x63)
+    return tuple(out)
+
+
+def _gf16_nb_inv_table() -> tuple[int, ...]:
+    """Compute Canright GF(16) normal-basis inversion lookup table from first principles."""
+    def gf4_mul_nb(x: int, y: int) -> int:
+        a0, a1 = x & 1, (x >> 1) & 1
+        b0, b1 = y & 1, (y >> 1) & 1
+        m = (a0 ^ a1) & (b0 ^ b1)
+        return (m ^ (a0 & b0)) | ((m ^ (a1 & b1)) << 1)
+
+    def gf16_mul_nb(x: int, y: int) -> int:
+        g0, g1 = x & 3, (x >> 2) & 3
+        h0, h1 = y & 3, (y >> 2) & 3
+        p = gf4_mul_nb(gf4_mul_nb(g0 ^ g1, h0 ^ h1), 1)
+        return (gf4_mul_nb(g0, h0) ^ p) | ((gf4_mul_nb(g1, h1) ^ p) << 2)
+
+    return tuple(
+        0 if x == 0 else next(y for y in range(1, 16) if gf16_mul_nb(x, y) == 15)
+        for x in range(16)
+    )
+
+
+def _gate_active_slots(imm: int) -> tuple[bool, bool, bool]:
+    """Return active flags for input slots (a, b, c) of a VPTERNLOGD 8-bit immediate."""
+    act = []
+    for s_idx in range(3):
+        bit = 1 << (2 - s_idx)
+        act.append(any(((imm >> m) & 1) != ((imm >> (m ^ bit)) & 1) for m in range(8)))
+    return (act[0], act[1], act[2])
+
+
+def _gate_active_arity(imm: int) -> int:
+    a, b, c = _gate_active_slots(imm)
+    return int(a) + int(b) + int(c)
+
+
+def _sbox_du_and_props(tbl: tuple[int, ...], n_in: int) -> tuple[bool, int, list[int], list[int]]:
+    n_rows = 1 << n_in
+    is_bij = len(tbl) == n_rows and set(tbl) == set(range(n_rows))
+    du = 0
+    for dx in range(1, n_rows):
+        cnt = Counter(tbl[x] ^ tbl[x ^ dx] for x in range(n_rows))
+        m = max(cnt.values())
+        if m > du:
+            du = m
+    ess: list[int] = []
+    degs: list[int] = []
+    for o in range(n_in):
+        sh = n_in - 1 - o
+        f = [(tbl[x] >> sh) & 1 for x in range(n_rows)]
+        ess.append(sum(1 for b in range(n_in) if any(f[x] != f[x ^ (1 << b)] for x in range(n_rows))))
+        anf = f[:]
+        for b in range(n_in):
+            step = 1 << b
+            for x in range(n_rows):
+                if x & step:
+                    anf[x] ^= anf[x ^ step]
+        degs.append(max((x.bit_count() for x in range(n_rows) if anf[x]), default=0))
+    return is_bij, du, ess, degs
+
+
+def _eval_vpt_dag(
+    n_in: int,
+    gates: tuple[tuple[int, int, int, int], ...],
+    outs: tuple[int, ...],
+    tbl: tuple[int, ...],
+    msb_first: bool = True,
+    outs_are_gate_idx: bool = True,
+) -> tuple[int, int, int]:
+    """Evaluate a VPTERNLOGD DAG on all 2^n_in inputs.
+    Returns (wire_dag_depth, functional_depth, count_arity_le2).
+    Raises AssertionError on any index/semantics mismatch.
+    """
+    n_rows = 1 << n_in
+    w_depths = [0] * n_in
+    f_depths = [0] * n_in
+    ar_le2 = 0
+    for k, (a, b, c, imm) in enumerate(gates):
+        lim = n_in + k
+        if not (0 <= a < lim and 0 <= b < lim and 0 <= c < lim and 0 <= imm <= 255):
+            raise AssertionError(f"DAG_GATE_BOUNDS_FAIL: k={k} gate={(a, b, c, imm)}")
+        w_depths.append(1 + max(w_depths[a], w_depths[b], w_depths[c]))
+        act = _gate_active_slots(imm)
+        act_d = [f_depths[w] for w, flag in zip((a, b, c), act) if flag]
+        f_depths.append(1 + (max(act_d) if act_d else 0))
+        if sum(1 for flag in act if flag) <= 2:
+            ar_le2 += 1
+    for x in range(n_rows):
+        ws = [(x >> b_i) & 1 for b_i in range(n_in)]
+        for a, b, c, imm in gates:
+            ws.append((imm >> ((ws[a] << 2) | (ws[b] << 1) | ws[c])) & 1)
+        got = 0
+        if msb_first:
+            for o_slot in outs:
+                w_idx = (n_in + o_slot) if outs_are_gate_idx else o_slot
+                got = (got << 1) | ws[w_idx]
+        else:
+            for b_pos, o_slot in enumerate(outs):
+                w_idx = (n_in + o_slot) if outs_are_gate_idx else o_slot
+                got |= ws[w_idx] << b_pos
+        if got != tbl[x]:
+            raise AssertionError(f"DAG_EVAL_MISMATCH: x={x} got={got} exp={tbl[x]}")
+    return max(w_depths[n_in:], default=0), max(f_depths[n_in:], default=0), ar_le2
+
+
+def _dag_sha16(gates: tuple[tuple[int, int, int, int], ...], outs: tuple[int, ...]) -> str:
+    canon = "\n".join(f"{a},{b},{c},{imm}" for a, b, c, imm in gates) + "|" + ",".join(map(str, outs))
+    return hashlib.sha256(canon.encode("ascii")).hexdigest()[:16]
+
+
+def _dag_sha16_semi(gates: tuple[tuple[int, int, int, int], ...], outs: tuple[int, ...]) -> str:
+    canon = ";".join(f"{a},{b},{c},{imm}" for a, b, c, imm in gates) + "|outs=" + ",".join(map(str, outs))
+    return hashlib.sha256(canon.encode("ascii")).hexdigest()[:16]
+
+
+def _flip_slot_imm(imm_v: int, s_idx: int) -> int:
+    sh = 2 - s_idx
+    res = 0
+    for m in range(8):
+        if (imm_v >> (m ^ (1 << sh))) & 1:
+            res |= 1 << m
+    return res
+
+
+def _eval_ascon_dag(gs: list[tuple[int, int, int, int]], omap: dict[int, int]) -> list[int]:
+    slot_by_o = {o: g_k for g_k, o in omap.items()}
+    out_tbl: list[int] = []
+    for x in range(32):
+        ws = [(x >> b) & 1 for b in range(5)]
+        for a, b, c, imm in gs:
+            ws.append((imm >> ((ws[a] << 2) | (ws[b] << 1) | ws[c])) & 1)
+        val = 0
+        for o in range(5):
+            val = (val << 1) | ws[5 + slot_by_o[o]]
+        out_tbl.append(val)
+    return out_tbl
+
+
+# =============================================================================
+# 1. Pure-Python DIMACS Parser & Fail-Closed RUP-Only LRAT Verifier
+# =============================================================================
 
 def _parse_dimacs_bytes(raw: bytes) -> tuple[int, list[list[int]]]:
     n_vars = 0
@@ -132,6 +374,87 @@ def _verify_lrat_pure_py(n_vars: int, clauses: list[list[int]], lrat_text: str) 
     if not derived_empty:
         return False, n_add, n_del, "Empty clause never derived"
     return True, n_add, n_del, "VERIFIED_RUP"
+
+
+# =============================================================================
+# 2. Ground-Truth Data Tables & Embedded Compact Real UNSAT LRAT Proofs
+# =============================================================================
+
+def _data_ascon_sbox() -> tuple[int, ...]:
+    return (
+        0x04, 0x0B, 0x1F, 0x14, 0x1A, 0x15, 0x09, 0x02,
+        0x1B, 0x05, 0x08, 0x12, 0x1D, 0x03, 0x06, 0x1C,
+        0x1E, 0x13, 0x07, 0x0E, 0x00, 0x0D, 0x11, 0x18,
+        0x10, 0x0C, 0x01, 0x19, 0x16, 0x0A, 0x0F, 0x17,
+    )
+
+
+def _data_ascon_9gate_witness() -> list[tuple[int, int, int, int]]:
+    return [
+        (0, 3, 4, 0x96), (0, 1, 4, 0x3C), (2, 3, 5, 0x9A), (1, 2, 3, 0x66),
+        (3, 6, 7, 0x36), (1, 7, 8, 0x9C), (0, 1, 8, 0x65), (4, 6, 8, 0x56),
+        (3, 6, 7, 0x6C),
+    ]
+
+
+def _data_keccak_chi5() -> tuple[tuple[int, ...], tuple[int, ...], tuple[tuple[int, int, int, int], ...]]:
+    tbl = tuple(
+        sum(
+            ((((x >> (4 - i)) & 1) ^ (((((x >> (4 - ((i + 1) % 5))) & 1) ^ 1) & ((x >> (4 - ((i + 2) % 5))) & 1)))) << (4 - i))
+            for i in range(5)
+        )
+        for x in range(32)
+    )
+    gates = (
+        (4, 3, 2, 0xD2),
+        (3, 2, 1, 0xD2),
+        (2, 1, 0, 0xD2),
+        (1, 0, 4, 0xD2),
+        (0, 4, 3, 0xD2),
+    )
+    return tbl, (0, 1, 2, 3, 4), gates
+
+
+def _compute_ascon_2vpt_counts(tbl: tuple[int, ...]) -> tuple[int, int, list[int]]:
+    """Enumerate all normalized 3-input depth-1 5-bit functions (1,145 total; 1,140 non-input G_1)
+    and count 2-gate realizations N_2(y_0..y_4) for Ascon.
+    """
+    in_tts = {sum(((x >> b) & 1) << x for x in range(32)) for b in range(5)}
+    g0_set: set[int] = set()
+    for a, b, c in combinations(range(5), 3):
+        for imm in range(2, 256, 2):
+            tt_bits = 0
+            for x in range(32):
+                idx = (((x >> a) & 1) << 2) | (((x >> b) & 1) << 1) | ((x >> c) & 1)
+                if (imm >> idx) & 1:
+                    tt_bits |= 1 << x
+            if tt_bits != 0:
+                g0_set.add(tt_bits)
+    g1_non_input = len(g0_set - in_tts)
+    pairs = list(combinations(range(5), 2))
+    out_tts = [sum(((tbl[x] >> (4 - o)) & 1) << x for x in range(32)) for o in range(5)]
+    counts = [0] * 5
+    for g0 in g0_set:
+        for o in range(5):
+            yt = out_tts[o]
+            ok = False
+            for a, b in pairs:
+                seen = [-1] * 8
+                good = True
+                for x in range(32):
+                    idx = (((x >> a) & 1) << 2) | (((x >> b) & 1) << 1) | ((g0 >> x) & 1)
+                    yb = (yt >> x) & 1
+                    if seen[idx] == -1:
+                        seen[idx] = yb
+                    elif seen[idx] != yb:
+                        good = False
+                        break
+                if good:
+                    ok = True
+                    break
+            if ok:
+                counts[o] += 1
+    return len(g0_set), g1_non_input, counts
 
 
 def _data_ascon_r8_36() -> tuple[tuple[str, str, int | None, tuple[int, ...], int, int, int, str, int, int, int, str, str, int, int], ...]:
@@ -2740,99 +3063,276 @@ def _data_compact_gift_r5() -> tuple[str, int, int, int, str, int, int, int, str
     )
 
 
-def _data_ascon_sbox() -> tuple[int, ...]:
-    """Official NIST SP 800-232 Ascon 5-bit S-box lookup table."""
+def _data_compact_sbox4_r7_blobs() -> tuple[dict[str, object], ...]:
+    """Two real compact r=7 UNSAT LRAT shards (base64+zlib) for live pure-Python RUP replay."""
+    b64_klein = (
+        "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"
+        "UdlP"
+    )
+    b64_serp7 = (
+        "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"
+        "ashVQ65aVkQKBXLVkKsOnzt87vC5w+cOnzt87vC5w+cOnzt87vC5w+cOnzt87vC5w+cOnzt87vC5w+cOnzt87vC5w+cOnzt87vC5"
+        "w+cOnzt87vC5w2fi40J8XIiPC/FxIT4uxMeF+LgQHxfi40J8XIiPC/FxIT4uxMeF+LgQHxfi40J8XIiPC/FxIT4uxMeF+LgQHxfi"
+        "40J8XIiPC/FxIT4uxMeF+LgQHxv4YeCHgR8Gfhj4YeCHgR8Gfhj4YeCHgR8Gfhj4YeCHgR8Gfhj4YeCHgR8Gfhj4YeCHgR8Gfhj4"
+        "YeCHgR8Gfhj4YeCHgR8Gfhj4YeCHgR8Gfhj4YeCHgR8Gfhj4YeCHgR8Gfhj4YeCHgR8Gfhh5TCOPaeQxjTymkcc08phGHtPIYxp5"
+        "TCOPaeQxjTymkcc08phGHtPIYxp5TCOPaeQxjTymkcc08phGHtPIYxp5TCOPaeQxjTymkcc08phGHtPIYxp6ZOiRoUeGHhl6ZOiR"
+        "oUeGHhl6ZOiRoUeGHhl6ZOiRoUeGHhl6ZOiRoUeGHhl6ZOiRoUeGHhmpMyMfNhsoWEdjHY11NNbRWEdjHY11NNbRWEdjHY11NNbR"
+        "tA6DwqAwKAwKh8KhcCgcCofCoXAoHAqHwqGoUFQoKhQVigpFhQLZbchuQ3bblF3Hb3L8Jsdvcvwmx29y/CbHb3L8ptlUmkYDRYdi"
+        "QDGgGFAMKAYUA4oBxYBiQDFlcm7lRZNoMk2hMRqnqTSNptNAkaBIUCQoEhQJigRFgiJBkaBIUGQoMhQZigxFhiJDkaHIUGQoMhQF"
+        "igJFgaJAUaAoUBQoChQUm6hXOPUKp17h1CuceoVTr3DqFU69wqlXOPUKp17h1CuceoVTr3DqFU69wqlXOPUKp17h4KWDlw5eOnjp"
+        "4KWDlw5eeo1xnWbODF46eOngpYOXDl46eOngpYOXDl46eOngpYOXDl46eOngpYOXDl46eOngpYOXDl46eOngpYOXDl46eOngpYOX"
+        "Dl46eOngpYOXDl46eOngpYOXDl46eOngpYOXDl46eOngpYOXDl46eOnouaPnjp47eu7ouaPnjp47eu7ouaPnjp47eu7ouaPnjp47"
+        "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"
+    )
     return (
-        0x04, 0x0B, 0x1F, 0x14, 0x1A, 0x15, 0x09, 0x02,
-        0x1B, 0x05, 0x08, 0x12, 0x1D, 0x03, 0x06, 0x1C,
-        0x1E, 0x13, 0x07, 0x0E, 0x00, 0x0D, 0x11, 0x18,
-        0x10, 0x0C, 0x01, 0x19, 0x16, 0x0A, 0x0F, 0x17,
+        {
+            "sbox": "KLEIN",
+            "shard": "k1_o1",
+            "mode": "k1_general",
+            "k1": 1,
+            "pr": (1,),
+            "vars": 660,
+            "clauses": 6177,
+            "cnf_sha16": '07753c5f3bed259d',
+            "cnf_b3": "8c8a3f9939b15f1d",
+            "lrat_bytes": 23467,
+            "lrat_sha16": '21430359eed74b55',
+            "lrat_b3": "854732f6cc2c3a7d",
+            "commit_b3": "fdfc89eec20452d7",
+            "rup": 266,
+            "dels": 1088,
+            "b64_zlib": b64_klein,
+        },
+        {
+            "sbox": "SERPENT_S7",
+            "shard": "k1_o3",
+            "mode": "k1_general",
+            "k1": 1,
+            "pr": (3,),
+            "vars": 660,
+            "clauses": 6177,
+            "cnf_sha16": '1645eee46c02f63e',
+            "cnf_b3": "9bdf83ca123ee6fc",
+            "lrat_bytes": 21882,
+            "lrat_sha16": 'b0dc4453ccbabe70',
+            "lrat_b3": "918c09e616bfa3ad",
+            "commit_b3": "1e54abcd0e4d3e39",
+            "rup": 246,
+            "dels": 1078,
+            "b64_zlib": b64_serp7,
+        },
     )
 
 
-def _data_ascon_9gate_witness() -> list[tuple[int, int, int, int]]:
-    """New 9-gate depth-3 unchained VPTERNLOGD witness for NIST SP 800-232 Ascon S-box."""
-    return [
-        (0, 3, 4, 0x96), (0, 1, 4, 0x3C), (2, 3, 5, 0x9A), (1, 2, 3, 0x66),
-        (3, 6, 7, 0x36), (1, 7, 8, 0x9C), (0, 1, 8, 0x65), (4, 6, 8, 0x56), (3, 6, 7, 0x6C),
-    ]
-
-
-def _sbox_du_and_props(tbl: tuple[int, ...], n_in: int) -> tuple[bool, int, list[int], list[int]]:
-    """Compute exact bijectivity, differential uniformity DU, essential variable counts, and algebraic degrees."""
-    n_rows = 1 << n_in
-    is_bij = len(set(tbl)) == n_rows and min(tbl) == 0 and max(tbl) == n_rows - 1
-    du = 0
-    for dx in range(1, n_rows):
-        cnts = Counter(tbl[x] ^ tbl[x ^ dx] for x in range(n_rows))
-        m_val = max(cnts.values())
-        if m_val > du:
-            du = m_val
-    ess: list[int] = []
-    degs: list[int] = []
-    for o in range(n_in):
-        sh = n_in - 1 - o
-        tt = [(tbl[x] >> sh) & 1 for x in range(n_rows)]
-        ess.append(sum(1 for b in range(n_in) if any(tt[x] != tt[x ^ (1 << b)] for x in range(n_rows))))
-        anf = list(tt)
-        for bit in range(n_in):
-            step = 1 << bit
-            for m in range(n_rows):
-                if m & step:
-                    anf[m] ^= anf[m ^ step]
-        degs.append(max((m.bit_count() for m in range(n_rows) if anf[m]), default=0))
-    return is_bij, du, ess, degs
-
-
-def _compute_ascon_2vpt_counts(tbl: tuple[int, ...]) -> tuple[int, list[int]]:
-    """Exact live enumeration over all distinct normalized (tt(0)=0) non-constant 3-input Boolean gates g_0
-    to count how many distinct g_0 functions complete to each Ascon output y_o in 2 VPTERNLOGD gates."""
-    in_tt = [sum(((x >> b) & 1) << x for x in range(32)) for b in range(5)]
-    out_tt = [sum((((tbl[x] >> (4 - i)) & 1) << x) for x in range(32)) for i in range(5)]
-    mask32 = (1 << 32) - 1
-    g0_set: set[int] = set()
-    for a, b, c in combinations(range(5), 3):
-        va, vb, vc = in_tt[a], in_tt[b], in_tt[c]
-        na, nb, nc = (~va) & mask32, (~vb) & mask32, (~vc) & mask32
-        minterms = (
-            na & nb & nc, na & nb & vc, na & vb & nc, na & vb & vc,
-            va & nb & nc, va & nb & vc, va & vb & nc, va & vb & vc,
-        )
-        for imm in range(2, 256, 2):
-            tt = 0
-            for idx in range(1, 8):
-                if (imm >> idx) & 1:
-                    tt ^= minterms[idx]
-            if tt != 0 and tt != mask32:
-                g0_set.add(tt)
-    counts = [0, 0, 0, 0, 0]
-    in_pairs = list(combinations(range(5), 2))
-    for o in range(5):
-        yo = out_tt[o]
-        for g0 in g0_set:
-            ng0 = (~g0) & mask32
-            for a2, b2 in in_pairs:
-                va, vb = in_tt[a2], in_tt[b2]
-                na, nb = (~va) & mask32, (~vb) & mask32
-                ok = True
-                for ma in (na, va):
-                    for mb in (nb, vb):
-                        mab = ma & mb
-                        for mg in (ng0, g0):
-                            fib = mab & mg
-                            if fib:
-                                inter = yo & fib
-                                if inter != 0 and inter != fib:
-                                    ok = False
-                                    break
-                        if not ok:
-                            break
-                    if not ok:
-                        break
-                if ok:
-                    counts[o] += 1
-                    break
-    return len(g0_set), counts
+def _data_cipher5_lrat() -> tuple[tuple[str, str, int, int, int, int, str, int, int, int, str, str, int, int], ...]:
+    """All 5 non-trivial 4-bit S-box r-1 certified LRAT lower-bound receipts."""
+    return (
+        ('GIFT_r5', 'GIFT', 5, 475, 4207, 66414, '9f48c2c90589a2b4a956b4c81869526a483f2838b50c8d10a5b1cb86e8c53144', 2813, 2870, 436474, '67e53d9174d011db3d5b19b18dc50cdf32dc3362dd8cae0ac24fef10c0085b00', '42c8f60c9877ad84469b9254bab60aac2957bd37927b0c152697964cc49ead12', 7614, 66),
+        ('Midori0_r5', 'Midori0', 5, 475, 4190, 66223, '65d3f0167a92c77a75a3337bbd6b823d05c98d3191b8639a9017dfc80bea960c', 4925, 6673, 751844, 'f3f116fbc92a261c65900517796a6570a92b596172840944379e83bc3c1fffcc', '34397253e8dfabdcf2370ef6c5c91e3af7c4b9269f63ee5b1d7b9552b03ef9a1', 12848, 97),
+        ('PRESENT_r6', 'PRESENT', 6, 579, 5456, 86348, '949ee31301388f8a739e58db8e740fc98b4ea4f987ab992bb831648038b501eb', 97891, 92104, 20879523, '6cc814acb1a23f736d78edfc9de8b2d8fb9113234435911b041ad358bb937b0a', '9e72c4db77c2a6fafda0ad6b9b7b9aa52c6dc899db7b3e6fe64610a44626f663', 301376, 2559),
+        ('PRINCE_r6', 'PRINCE', 6, 579, 5456, 86348, '77cf161a59a54aae7789085e5359bcbd8cd46629f188a65f430a4a4c2beacfba', 165169, 156143, 37252355, '5e42c49fbdf7cf6fa2843fdcb3dd104fcb9baf445f1539d6159a77a9d2dad01d', '70ab73d29904c1af53b19892150db0f9cf8a3b95af2d21149072e2ff30887a6c', 540404, 5078),
+        ('SERPENT0_r6', 'SERPENT0', 6, 579, 5456, 86348, '729dcc59e6de6e1e5bdac6d5d3d9a3662f977710792dc309ce8520d750d70382', 67774, 68109, 13604304, '3e83b886e331af69fcb2a39519709026e24b1527c8b7b8aab7f064327f4f355b', 'be51f5967ff3f4abf35b6b156483430b143c9232cbf6d7ffb81075002b05d1ef', 198138, 1575),
+    )
 
 
 def _build_ascon_shard_cnf(
@@ -3374,74 +3874,358 @@ def _verify_canon_satisfies_cnf(
     return True
 
 
-def _data_cipher5_lrat() -> tuple[tuple[str, str, int, int, int, int, str, int, int, int, str, str, int, int], ...]:
-    """All 5 non-trivial 4-bit S-box r-1 certified LRAT lower-bound receipts."""
+
+def _data_sbox28_atlas() -> tuple[dict[str, object], ...]:
+    """All 28 pairwise-distinct (30 named) symmetric 4-bit cryptographic S-boxes with exact optimal circuits."""
     return (
-        ('GIFT_r5', 'GIFT', 5, 475, 4207, 66414, '9f48c2c90589a2b4a956b4c81869526a483f2838b50c8d10a5b1cb86e8c53144', 2813, 2870, 436474, '67e53d9174d011db3d5b19b18dc50cdf32dc3362dd8cae0ac24fef10c0085b00', '42c8f60c9877ad84469b9254bab60aac2957bd37927b0c152697964cc49ead12', 7614, 66),
-        ('Midori0_r5', 'Midori0', 5, 475, 4190, 66223, '65d3f0167a92c77a75a3337bbd6b823d05c98d3191b8639a9017dfc80bea960c', 4925, 6673, 751844, 'f3f116fbc92a261c65900517796a6570a92b596172840944379e83bc3c1fffcc', '34397253e8dfabdcf2370ef6c5c91e3af7c4b9269f63ee5b1d7b9552b03ef9a1', 12848, 97),
-        ('PRESENT_r6', 'PRESENT', 6, 579, 5456, 86348, '949ee31301388f8a739e58db8e740fc98b4ea4f987ab992bb831648038b501eb', 97891, 92104, 20879523, '6cc814acb1a23f736d78edfc9de8b2d8fb9113234435911b041ad358bb937b0a', '9e72c4db77c2a6fafda0ad6b9b7b9aa52c6dc899db7b3e6fe64610a44626f663', 301376, 2559),
-        ('PRINCE_r6', 'PRINCE', 6, 579, 5456, 86348, '77cf161a59a54aae7789085e5359bcbd8cd46629f188a65f430a4a4c2beacfba', 165169, 156143, 37252355, '5e42c49fbdf7cf6fa2843fdcb3dd104fcb9baf445f1539d6159a77a9d2dad01d', '70ab73d29904c1af53b19892150db0f9cf8a3b95af2d21149072e2ff30887a6c', 540404, 5078),
-        ('SERPENT0_r6', 'SERPENT0', 6, 579, 5456, 86348, '729dcc59e6de6e1e5bdac6d5d3d9a3662f977710792dc309ce8520d750d70382', 67774, 68109, 13604304, '3e83b886e331af69fcb2a39519709026e24b1527c8b7b8aab7f064327f4f355b', 'be51f5967ff3f4abf35b6b156483430b143c9232cbf6d7ffb81075002b05d1ef', 198138, 1575),
+        {
+            "name": "PROST", "c_fn": "sbox4_prost_vpt4", "tex_name": r"Pr{\o}st",
+            "tbl": (0, 4, 8, 15, 1, 5, 14, 9, 2, 7, 10, 12, 11, 13, 6, 3),
+            "r": 4, "depth": 3, "fdepth": 3, "du": 4, "inv": True, "ess": (3, 3, 4, 4), "degs": (2, 2, 3, 3),
+            "outs": (0, 1, 2, 3),
+            "gates": ((1, 2, 3, 0x78), (0, 1, 2, 0x78), (3, 4, 5, 0x78), (2, 5, 6, 0x78)),
+            "lb_kind": "TRIVIAL",
+        },
+        {
+            "name": "Piccolo", "c_fn": "sbox4_piccolo_vpt4", "tex_name": "Piccolo",
+            "tbl": (14, 4, 11, 2, 3, 8, 0, 9, 1, 10, 7, 15, 6, 12, 5, 13),
+            "r": 4, "depth": 2, "fdepth": 2, "du": 4, "inv": False, "ess": (3, 3, 4, 4), "degs": (2, 2, 3, 3),
+            "outs": (1, 0, 2, 3),
+            "gates": ((1, 2, 3, 0xA9), (0, 2, 3, 0xE1), (1, 2, 5, 0x36), (1, 4, 5, 0xE1)),
+            "lb_kind": "TRIVIAL",
+        },
+        {
+            "name": "SKINNY4", "c_fn": "sbox4_skinny4_vpt4", "tex_name": "SKINNY-4",
+            "tbl": (12, 6, 9, 0, 1, 10, 2, 11, 3, 8, 5, 13, 4, 14, 7, 15),
+            "r": 4, "depth": 2, "fdepth": 2, "du": 4, "inv": False, "ess": (3, 3, 4, 4), "degs": (2, 2, 3, 3),
+            "outs": (0, 2, 1, 3),
+            "gates": ((0, 2, 3, 0xE1), (1, 2, 4, 0xC9), (1, 2, 3, 0xA9), (1, 4, 6, 0xE1)),
+            "lb_kind": "TRIVIAL",
+        },
+        {
+            "name": "LBlock_S0", "c_fn": "sbox4_lblock_s0_vpt5", "tex_name": r"LBlock $S_0$",
+            "tbl": (14, 9, 15, 0, 13, 4, 10, 11, 1, 2, 8, 3, 7, 6, 12, 5),
+            "r": 5, "depth": 4, "fdepth": 4, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 2, 2),
+            "outs": (2, 4, 3, 1),
+            "gates": ((1, 2, 3, 0xB4), (0, 3, 4, 0x96), (0, 3, 4, 0x1B), (2, 4, 5, 0x39), (2, 6, 7, 0x78)),
+            "lb_kind": "UNSHARDED", "r_lb": 4, "vars": 374, "clauses": 3100, "cnf_sha16": "9015972bbe7f5057",
+            "rup": 115, "dels": 660, "lrat_bytes": 8134, "lrat_b3": "ba24623a2bc9eec5",
+        },
+        {
+            "name": "GIFT", "c_fn": "sbox4_gift_vpt6", "tex_name": "GIFT",
+            "tbl": (1, 10, 4, 12, 6, 15, 3, 9, 2, 13, 11, 7, 5, 0, 8, 14),
+            "r": 6, "depth": 3, "fdepth": 3, "du": 6, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 2, 2),
+            "outs": (4, 5, 2, 3),
+            "gates": ((0, 1, 2, 0x56), (0, 1, 2, 0x6C), (3, 4, 5, 0x96), (4, 5, 6, 0x99), (0, 3, 5, 0x78), (4, 6, 8, 0x78)),
+            "lb_kind": "UNSHARDED", "r_lb": 5, "vars": 475, "clauses": 4207, "cnf_sha16": "9f48c2c90589a2b4",
+            "rup": 2813, "dels": 2870, "lrat_bytes": 436474, "lrat_b3": "42c8f60c9877ad84",
+        },
+        {
+            "name": "Luffa_v2", "c_fn": "sbox4_luffa_v2_vpt6", "tex_name": "Luffa v2",
+            "tbl": (13, 14, 0, 1, 5, 10, 7, 6, 11, 3, 9, 12, 15, 8, 2, 4),
+            "r": 6, "depth": 4, "fdepth": 4, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (2, 4, 5, 3),
+            "gates": ((0, 1, 3, 0x56), (0, 2, 3, 0x36), (1, 4, 5, 0x2D), (0, 5, 6, 0x4E), (0, 5, 6, 0x96), (4, 6, 8, 0xE1)),
+            "lb_kind": "UNSHARDED", "r_lb": 5, "vars": 475, "clauses": 4207, "cnf_sha16": "fa4f67370400c58b",
+            "rup": 1346, "dels": 1410, "lrat_bytes": 168603, "lrat_b3": "c41f98e719afd33d",
+        },
+        {
+            "name": "Midori0", "c_fn": "sbox4_midori_sb0_vpt6", "tex_name": r"Midori $S_{b0}$",
+            "tbl": (12, 10, 13, 3, 14, 11, 15, 7, 8, 9, 1, 5, 0, 2, 4, 6),
+            "r": 6, "depth": 2, "fdepth": 2, "du": 4, "inv": True, "ess": (4, 4, 3, 4), "degs": (3, 3, 2, 3),
+            "outs": (2, 3, 5, 4),
+            "gates": ((0, 2, 3, 0x72), (0, 2, 3, 0x9A), (1, 4, 5, 0x1D), (1, 4, 5, 0x71), (1, 4, 5, 0xD4), (0, 2, 5, 0xE4)),
+            "lb_kind": "UNSHARDED", "r_lb": 5, "vars": 475, "clauses": 4190, "cnf_sha16": "65d3f0167a92c77a",
+            "rup": 4925, "dels": 6673, "lrat_bytes": 751844, "lrat_b3": "34397253e8dfabdc",
+        },
+        {
+            "name": "NOEKEON", "c_fn": "sbox4_noekeon_vpt6", "tex_name": "NOEKEON",
+            "tbl": (7, 10, 2, 12, 4, 8, 15, 0, 5, 9, 1, 14, 3, 13, 11, 6),
+            "r": 6, "depth": 5, "fdepth": 5, "du": 4, "inv": True, "ess": (3, 4, 4, 4), "degs": (2, 2, 3, 3),
+            "outs": (3, 2, 4, 5),
+            "gates": ((1, 2, 3, 0xDE), (0, 1, 4, 0x5A), (2, 3, 5, 0x69), (0, 1, 2, 0x78), (5, 6, 7, 0xB4), (3, 6, 8, 0x78)),
+            "lb_kind": "UNSHARDED", "r_lb": 5, "vars": 475, "clauses": 4190, "cnf_sha16": "f11d4eee414db27e",
+            "rup": 3897, "dels": 3139, "lrat_bytes": 625709, "lrat_b3": "d6c7d64614878c83",
+        },
+        {
+            "name": "RECTANGLE", "c_fn": "sbox4_rectangle_vpt6", "tex_name": "RECTANGLE",
+            "tbl": (6, 5, 12, 10, 1, 14, 7, 9, 11, 0, 3, 13, 8, 15, 4, 2),
+            "r": 6, "depth": 3, "fdepth": 3, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 2, 2),
+            "outs": (5, 2, 3, 4),
+            "gates": ((0, 1, 2, 0x96), (0, 1, 3, 0x56), (2, 4, 5, 0x39), (1, 3, 4, 0x95), (1, 2, 5, 0x96), (5, 6, 8, 0x78)),
+            "lb_kind": "UNSHARDED", "r_lb": 5, "vars": 475, "clauses": 4207, "cnf_sha16": "b452d604b7878b60",
+            "rup": 3216, "dels": 3781, "lrat_bytes": 455453, "lrat_b3": "ef37e22ed2305358",
+        },
+        {
+            "name": "GF16_NB_inv", "c_fn": "sbox4_gf16_nb_inv_vpt7", "tex_name": r"$\F_{16}^{\mathrm{NB}}$ inv.",
+            "tbl": (0, 4, 12, 8, 1, 10, 14, 13, 3, 11, 5, 9, 2, 7, 6, 15),
+            "r": 7, "depth": 5, "fdepth": 5, "du": 4, "inv": True, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (4, 1, 6, 5),
+            "gates": ((0, 1, 3, 0x1C), (0, 2, 4, 0x6A), (0, 3, 5, 0xD2), (1, 3, 5, 0xD8), (1, 6, 7, 0xD6), (2, 3, 6, 0x9C), (2, 7, 9, 0xD2)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "aeca6d9b5466fa04",
+            "rup": 194827, "dels": 184853, "lrat_bytes": 40855612, "lrat_b3": "1a97915f906e0755",
+        },
+        {
+            "name": "GF16_poly_inv", "c_fn": "sbox4_gf16_poly_inv_vpt7", "tex_name": r"$\F_{16}^{\mathrm{poly}}$ inv.",
+            "tbl": (0, 1, 9, 14, 13, 11, 7, 6, 15, 2, 12, 5, 10, 4, 3, 8),
+            "r": 7, "depth": 7, "fdepth": 7, "du": 4, "inv": True, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (3, 4, 5, 6),
+            "gates": ((1, 2, 3, 0xD2), (0, 2, 4, 0x1E), (2, 3, 5, 0x78), (3, 4, 6, 0x96), (5, 6, 7, 0xC6), (4, 7, 8, 0xB4), (4, 5, 9, 0xC6)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "9bd9f8b9cfc003c0",
+            "rup": 61167, "dels": 59055, "lrat_bytes": 10985785, "lrat_b3": "c0f125e441390d74",
+        },
+        {
+            "name": "Midori_Sb1", "c_fn": "sbox4_midori_sb1_vpt7", "tex_name": r"Midori $S_{b1}$",
+            "tbl": (1, 0, 5, 3, 14, 2, 15, 7, 13, 10, 9, 11, 12, 8, 4, 6),
+            "r": 7, "depth": 6, "fdepth": 6, "du": 4, "inv": True, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (1, 3, 6, 4),
+            "gates": ((0, 2, 3, 0x8C), (1, 3, 4, 0x6E), (0, 1, 5, 0xC6), (0, 2, 6, 0x8E), (0, 4, 6, 0x27), (2, 5, 8, 0x3E), (0, 3, 9, 0xA1)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "002ac230fb96cf33",
+            "rup": 178938, "dels": 161508, "lrat_bytes": 39164222, "lrat_b3": "ed12b28e4cc6b1a8",
+        },
+        {
+            "name": "PRESENT", "c_fn": "sbox4_present_vpt7", "tex_name": "PRESENT",
+            "tbl": (12, 5, 6, 11, 9, 0, 10, 13, 3, 14, 15, 8, 4, 7, 1, 2),
+            "r": 7, "depth": 3, "fdepth": 3, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 2),
+            "outs": (4, 6, 3, 5),
+            "gates": ((1, 2, 3, 0xA6), (1, 2, 3, 0xE8), (1, 2, 3, 0x72), (0, 5, 6, 0x6A), (0, 5, 6, 0xA9), (0, 3, 4, 0x5A), (4, 7, 8, 0x87)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "949ee31301388f8a",
+            "rup": 97891, "dels": 92104, "lrat_bytes": 20879523, "lrat_b3": "9e72c4db77c2a6fa",
+        },
+        {
+            "name": "PRINCE", "c_fn": "sbox4_prince_vpt7", "tex_name": "PRINCE",
+            "tbl": (11, 15, 3, 2, 10, 12, 9, 1, 6, 7, 8, 0, 14, 5, 13, 4),
+            "r": 7, "depth": 5, "fdepth": 5, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (1, 4, 6, 5),
+            "gates": ((0, 1, 3, 0x16), (0, 2, 4, 0xAD), (1, 3, 4, 0xC2), (1, 2, 5, 0x42), (2, 3, 6, 0xE6), (4, 7, 8, 0x96), (2, 6, 9, 0x1B)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "77cf161a59a54aae",
+            "rup": 165169, "dels": 156143, "lrat_bytes": 37252355, "lrat_b3": "70ab73d29904c1af",
+        },
+        {
+            "name": "QARMA_s0", "c_fn": "sbox4_qarma_s0_vpt7", "tex_name": "QARMA $s_0$",
+            "tbl": (0, 14, 2, 10, 9, 15, 8, 11, 6, 4, 3, 7, 13, 12, 1, 5),
+            "r": 7, "depth": 4, "fdepth": 4, "du": 4, "inv": True, "ess": (4, 3, 4, 4), "degs": (3, 2, 3, 3),
+            "outs": (3, 4, 6, 2),
+            "gates": ((0, 1, 3, 0xAC), (0, 1, 3, 0x74), (2, 4, 5, 0x74), (2, 4, 5, 0xB2), (0, 1, 3, 0xB2), (3, 5, 6, 0x1C), (2, 6, 9, 0x8E)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5435, "cnf_sha16": "1528c6d1f5fe29bf",
+            "rup": 249446, "dels": 243847, "lrat_bytes": 60570104, "lrat_b3": "6f353c9e489b65f6",
+        },
+        {
+            "name": "QARMA_s1", "c_fn": "sbox4_qarma_s1_vpt7", "tex_name": "QARMA $s_1$",
+            "tbl": (10, 13, 14, 6, 15, 7, 3, 5, 9, 8, 0, 12, 11, 1, 2, 4),
+            "r": 7, "depth": 4, "fdepth": 4, "du": 4, "inv": True, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (5, 6, 3, 1),
+            "gates": ((0, 1, 3, 0x9A), (1, 2, 4, 0x4E), (2, 3, 4, 0xDE), (0, 2, 6, 0x5D), (0, 1, 6, 0x86), (1, 2, 8, 0x2B), (0, 3, 8, 0xB2)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "72d617f346e5ad6b",
+            "rup": 193851, "dels": 178416, "lrat_bytes": 43829304, "lrat_b3": "c6a44ec63c9dd41f",
+        },
+        {
+            "name": "QARMA_s2", "c_fn": "sbox4_qarma_s2_vpt7", "tex_name": "QARMA $s_2$",
+            "tbl": (11, 6, 8, 15, 12, 0, 9, 14, 3, 7, 4, 5, 13, 2, 1, 10),
+            "r": 7, "depth": 6, "fdepth": 6, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (5, 2, 4, 6),
+            "gates": ((0, 1, 3, 0x98), (1, 2, 4, 0x26), (0, 4, 5, 0x9A), (1, 3, 6, 0xF8), (0, 5, 7, 0x61), (3, 4, 8, 0x93), (0, 2, 7, 0x29)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "f869a9da8d464b34",
+            "rup": 81853, "dels": 79777, "lrat_bytes": 14431519, "lrat_b3": "1f4bd353188a6c96",
+        },
+        {
+            "name": "SERPENT0", "c_fn": "sbox4_serpent_s0_vpt7", "tex_name": "Serpent $S_0$",
+            "tbl": (3, 8, 15, 1, 10, 6, 5, 11, 14, 13, 4, 2, 7, 0, 9, 12),
+            "r": 7, "depth": 6, "fdepth": 5, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (2, 3, 3, 3),
+            "outs": (4, 6, 3, 5),
+            "gates": ((0, 1, 3, 0xD4), (0, 1, 3, 0x36), (2, 4, 5, 0xE2), (0, 3, 6, 0x69), (2, 5, 7, 0x3C), (4, 7, 8, 0x96), (5, 7, 9, 0xE1)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "729dcc59e6de6e1e",
+            "rup": 67774, "dels": 68109, "lrat_bytes": 13604304, "lrat_b3": "be51f5967ff3f4ab",
+        },
+        {
+            "name": "SERPENT_S1", "c_fn": "sbox4_serpent_s1_vpt7", "tex_name": "Serpent $S_1$",
+            "tbl": (15, 12, 2, 7, 9, 0, 5, 10, 1, 11, 14, 8, 6, 13, 3, 4),
+            "r": 7, "depth": 6, "fdepth": 6, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 2, 3, 3),
+            "outs": (4, 1, 5, 6),
+            "gates": ((0, 1, 2, 0xA6), (0, 3, 4, 0x99), (0, 1, 3, 0xD4), (0, 1, 5, 0x9E), (2, 6, 7, 0x56), (2, 6, 8, 0x96), (4, 8, 9, 0x4B)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "b44fb49ed35d8e79",
+            "rup": 63921, "dels": 62367, "lrat_bytes": 13089609, "lrat_b3": "59f862dc0aad9fbb",
+        },
+        {
+            "name": "SERPENT_S2", "c_fn": "sbox4_serpent_s2_vpt7", "tex_name": "Serpent $S_2$",
+            "tbl": (8, 6, 7, 9, 3, 12, 10, 15, 13, 1, 14, 4, 0, 11, 5, 2),
+            "r": 7, "depth": 5, "fdepth": 5, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 2),
+            "outs": (5, 6, 4, 1),
+            "gates": ((0, 2, 3, 0x6A), (1, 2, 4, 0x96), (0, 1, 4, 0x36), (0, 2, 3, 0xAC), (4, 6, 7, 0x1E), (6, 7, 8, 0x93), (4, 6, 9, 0xB4)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "0e09b2a330b92ed4",
+            "rup": 119970, "dels": 116725, "lrat_bytes": 26489185, "lrat_b3": "bf503ba3f6d45995",
+        },
+        {
+            "name": "SERPENT_S4", "c_fn": "sbox4_serpent_s4_vpt7", "tex_name": "Serpent $S_4$",
+            "tbl": (1, 15, 8, 3, 12, 0, 11, 6, 2, 5, 4, 10, 9, 14, 7, 13),
+            "r": 7, "depth": 4, "fdepth": 4, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 2),
+            "outs": (5, 6, 2, 4),
+            "gates": ((0, 1, 3, 0x96), (2, 3, 4, 0x86), (1, 3, 5, 0x56), (1, 2, 4, 0x6C), (0, 3, 7, 0x59), (1, 4, 8, 0xC9), (4, 5, 7, 0x46)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "8dcf6ffa225ec905",
+            "rup": 81042, "dels": 74770, "lrat_bytes": 16075639, "lrat_b3": "e107cddcc200338d",
+        },
+        {
+            "name": "SERPENT_S5", "c_fn": "sbox4_serpent_s5_vpt7", "tex_name": "Serpent $S_5$",
+            "tbl": (15, 5, 2, 11, 4, 10, 9, 12, 0, 3, 14, 8, 13, 6, 7, 1),
+            "r": 7, "depth": 4, "fdepth": 4, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 2),
+            "outs": (2, 5, 6, 4),
+            "gates": ((0, 1, 3, 0x96), (0, 2, 4, 0xD6), (0, 3, 5, 0x65), (2, 3, 4, 0x78), (0, 1, 7, 0x59), (4, 5, 7, 0x1B), (3, 4, 8, 0x36)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "9022860dbe058745",
+            "rup": 57459, "dels": 54384, "lrat_bytes": 11771643, "lrat_b3": "2d109a4d70e96c87",
+        },
+        {
+            "name": "SERPENT_S6", "c_fn": "sbox4_serpent_s6_vpt7", "tex_name": "Serpent $S_6$",
+            "tbl": (7, 2, 12, 5, 8, 4, 6, 11, 14, 9, 1, 15, 13, 3, 10, 0),
+            "r": 7, "depth": 4, "fdepth": 4, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 2, 3),
+            "outs": (5, 4, 6, 3),
+            "gates": ((0, 1, 2, 0x96), (2, 3, 4, 0xD2), (0, 3, 4, 0x4E), (1, 5, 6, 0x39), (4, 5, 6, 0x87), (6, 7, 8, 0xB4), (0, 3, 4, 0x65)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "212fd802e8949ca5",
+            "rup": 54241, "dels": 49107, "lrat_bytes": 10666840, "lrat_b3": "511c7ff8807d4db0",
+        },
+        {
+            "name": "SPONGENT", "c_fn": "sbox4_spongent_vpt7", "tex_name": "SPONGENT",
+            "tbl": (14, 13, 11, 0, 2, 1, 4, 15, 7, 10, 8, 5, 9, 12, 3, 6),
+            "r": 7, "depth": 4, "fdepth": 4, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 2),
+            "outs": (6, 1, 4, 5),
+            "gates": ((1, 2, 3, 0xBC), (0, 3, 4, 0x95), (1, 3, 5, 0x36), (0, 1, 2, 0x78), (3, 5, 7, 0x65), (1, 3, 7, 0x96), (6, 8, 9, 0xE1)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "82d47043086aad3f",
+            "rup": 172656, "dels": 163495, "lrat_bytes": 37406812, "lrat_b3": "10b4efed80f685f3",
+        },
+        {
+            "name": "TWINE", "c_fn": "sbox4_twine_vpt7", "tex_name": "TWINE",
+            "tbl": (12, 0, 15, 10, 2, 11, 9, 5, 8, 3, 13, 7, 1, 14, 6, 4),
+            "r": 7, "depth": 3, "fdepth": 3, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (5, 6, 2, 3),
+            "gates": ((0, 2, 3, 0x68), (1, 2, 3, 0xB6), (3, 4, 5, 0x9A), (0, 1, 4, 0xA6), (0, 3, 5, 0x9E), (0, 2, 8, 0x57), (1, 4, 8, 0xE1)),
+            "lb_kind": "UNSHARDED", "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "b65f860faefc5674",
+            "rup": 78092, "dels": 75072, "lrat_bytes": 16089269, "lrat_b3": "d868860cbd95ae78",
+        },
+        {
+            "name": "KLEIN", "c_fn": "sbox4_klein_vpt8", "tex_name": "KLEIN",
+            "tbl": (7, 4, 10, 9, 1, 15, 11, 0, 12, 3, 2, 6, 8, 14, 13, 5),
+            "r": 8, "depth": 5, "fdepth": 5, "du": 4, "inv": True, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (5, 7, 6, 4),
+            "gates": ((0, 1, 2, 0x6C), (0, 1, 2, 0x24), (0, 3, 5, 0x94), (2, 3, 6, 0x78), (1, 6, 7, 0x63), (3, 4, 6, 0xAC), (4, 7, 8, 0x92), (0, 7, 8, 0x96)),
+            "lb_kind": "SHARD25", "sha16": "47c4fea7e44e86af",
+            "unsat_shards": 25, "unsat_vars": 15719, "unsat_clauses": 144857,
+            "rup": 5594797, "dels": 5315610, "lrat_bytes": 1205361320, "man_sha16": "143fbd4a78015f05",
+        },
+        {
+            "name": "SERPENT_S3", "c_fn": "sbox4_serpent_s3_vpt8", "tex_name": "Serpent $S_3$",
+            "tbl": (0, 15, 11, 8, 12, 9, 6, 3, 13, 1, 2, 4, 10, 7, 5, 14),
+            "r": 8, "depth": 4, "fdepth": 4, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (7, 5, 2, 6),
+            "gates": ((0, 2, 3, 0x38), (0, 1, 3, 0xA8), (1, 4, 5, 0x36), (0, 1, 3, 0x3A), (2, 5, 7, 0x36), (0, 4, 8, 0x96), (6, 7, 9, 0x9C), (1, 7, 8, 0x9A)),
+            "lb_kind": "SHARD25", "sha16": "6c3fa7965975df97",
+            "unsat_shards": 25, "unsat_vars": 15719, "unsat_clauses": 144857,
+            "rup": 6077955, "dels": 5913542, "lrat_bytes": 1319618351, "man_sha16": "6d7c9521b0f9e5ee",
+        },
+        {
+            "name": "SERPENT_S7", "c_fn": "sbox4_serpent_s7_vpt8", "tex_name": "Serpent $S_7$",
+            "tbl": (1, 13, 15, 0, 14, 8, 2, 11, 7, 4, 12, 10, 9, 3, 5, 6),
+            "r": 8, "depth": 4, "fdepth": 4, "du": 4, "inv": False, "ess": (4, 4, 4, 4), "degs": (3, 3, 3, 3),
+            "outs": (1, 6, 4, 7),
+            "gates": ((0, 1, 2, 0x46), (0, 3, 4, 0x9A), (0, 1, 2, 0x9C), (0, 3, 6, 0x1C), (1, 2, 7, 0x56), (4, 6, 7, 0xCE), (2, 3, 9, 0x9A), (5, 7, 9, 0x69)),
+            "lb_kind": "SHARD25", "sha16": "e5bdda4beeb0a3f5",
+            "unsat_shards": 25, "unsat_vars": 15719, "unsat_clauses": 144857,
+            "rup": 5402010, "dels": 5191481, "lrat_bytes": 1171075163, "man_sha16": "3ed977ac077897ff",
+        },
     )
 
 
-def _data_sboxes_atlas() -> dict[str, tuple[int, tuple[int, ...], int, int, list[int], list[int], list[tuple[int, int, int, int]]]]:
-    """Official lookup tables, exact VPTERNLOGD gate counts, depths, essential counts, output slots, and witnesses
-    for all 6 flagship 4-bit cryptographic S-boxes + Keccak chi_5."""
-    chi5_tbl = tuple(
-        sum(
-            ((((x >> (4 - i)) & 1) ^ ((1 ^ ((x >> (4 - ((i + 1) % 5))) & 1)) & ((x >> (4 - ((i + 2) % 5))) & 1))) << (4 - i))
-            for i in range(5)
-        )
-        for x in range(32)
-    )
-    chi5_gates = [(4 - i, 4 - ((i + 1) % 5), 4 - ((i + 2) % 5), 0xD2) for i in range(5)]
+def _data_qarma_s2_r7_closure() -> dict[str, object]:
     return {
-        "SKINNY4": (
-            4, (0xC, 0x6, 0x9, 0x0, 0x1, 0xA, 0x2, 0xB, 0x3, 0x8, 0x5, 0xD, 0x4, 0xE, 0x7, 0xF),
-            4, 2, [3, 3, 4, 4], [0, 2, 1, 3],
-            [(0, 2, 3, 0xE1), (1, 2, 4, 0xC9), (1, 2, 3, 0xA9), (1, 4, 6, 0xE1)],
-        ),
-        "GIFT": (
-            4, (0x1, 0xA, 0x4, 0xC, 0x6, 0xF, 0x3, 0x9, 0x2, 0xD, 0xB, 0x7, 0x5, 0x0, 0x8, 0xE),
-            6, 3, [4, 4, 4, 4], [4, 5, 2, 3],
-            [(0, 1, 2, 0x56), (0, 1, 2, 0x6C), (3, 4, 5, 0x96), (4, 5, 6, 0x99), (0, 3, 5, 0x78), (4, 6, 8, 0x78)],
-        ),
-        "Midori0": (
-            4, (0xC, 0xA, 0xD, 0x3, 0xE, 0xB, 0xF, 0x7, 0x8, 0x9, 0x1, 0x5, 0x0, 0x2, 0x4, 0x6),
-            6, 2, [4, 4, 3, 4], [2, 3, 5, 4],
-            [(0, 2, 3, 0x72), (0, 2, 3, 0x9A), (1, 4, 5, 0x1D), (1, 4, 5, 0x71), (1, 4, 5, 0xD4), (0, 2, 5, 0xE4)],
-        ),
-        "PRESENT": (
-            4, (0xC, 0x5, 0x6, 0xB, 0x9, 0x0, 0xA, 0xD, 0x3, 0xE, 0xF, 0x8, 0x4, 0x7, 0x1, 0x2),
-            7, 3, [4, 4, 4, 4], [4, 6, 3, 5],
-            [(1, 2, 3, 0xA6), (1, 2, 3, 0xE8), (1, 2, 3, 0x72), (0, 5, 6, 0x6A), (0, 5, 6, 0xA9), (0, 3, 4, 0x5A), (4, 7, 8, 0x87)],
-        ),
-        "PRINCE": (
-            4, (0xB, 0xF, 0x3, 0x2, 0xA, 0xC, 0x9, 0x1, 0x6, 0x7, 0x8, 0x0, 0xE, 0x5, 0xD, 0x4),
-            7, 5, [4, 4, 4, 4], [1, 4, 6, 5],
-            [(0, 1, 3, 0x16), (0, 2, 4, 0xAD), (1, 3, 4, 0xC2), (1, 2, 5, 0x42), (2, 3, 6, 0xE6), (4, 7, 8, 0x96), (2, 6, 9, 0x1B)],
-        ),
-        "SERPENT0": (
-            4, (0x3, 0x8, 0xF, 0x1, 0xA, 0x6, 0x5, 0xB, 0xE, 0xD, 0x4, 0x2, 0x7, 0x0, 0x9, 0xC),
-            7, 6, [4, 4, 4, 4], [4, 6, 3, 5],
-            [(0, 1, 3, 0xD4), (0, 1, 3, 0x36), (2, 4, 5, 0xE2), (0, 3, 6, 0x69), (2, 5, 7, 0x3C), (4, 7, 8, 0x96), (5, 7, 9, 0xE1)],
-        ),
-        "KECCAK_CHI5": (
-            5, chi5_tbl, 5, 1, [3, 3, 3, 3, 3], [0, 1, 2, 3, 4], chi5_gates,
-        ),
+        "sat_shard": "k2_o1", "sat_vars": 655, "sat_clauses": 6136, "sat_cnf_sha16": "f061efa710f6db6f",
+        "dag_sha16": "f3190bdc13c244ad",
+        "unsat_shards": 18, "unsat_vars": 11114, "unsat_clauses": 101741,
+        "rup": 5896383, "dels": 5602693, "lrat_bytes": 1350580984, "man_sha16": "5f51feb976693404",
     }
 
 
-def _build_sbox4_vpt_cnf(sbox_tbl: tuple[int, ...], r: int, corrupt: bool = False) -> tuple[int, int, bytes]:
-    """Deterministic pure-stdlib CNF encoder for r-gate 4-bit S-box VPTERNLOGD lower-bound proofs."""
+def _data_aes66() -> dict[str, object]:
+    return {
+        "mode": "PB_top", "nu": 0x0C, "top": 16, "mul": 13, "inv": 12, "bot": 25,
+        "r": 66, "depth": 20, "ar_le2": 11, "sha16": "fd3591c3b831fd2a",
+        "bv_vars": 7867, "bv_clauses": 25458, "bv_rup": 9376, "bv_receipt": "994456485b51e144",
+        "gates": (
+            (0, 5, 6, 0x96), (1, 2, 5, 0x96), (0, 1, 4, 0x96), (0, 3, 9, 0x66),
+            (0, 6, 9, 0x66), (0, 3, 9, 0x96), (3, 8, 9, 0x96), (2, 4, 8, 0x96),
+            (3, 7, 10, 0x96), (0, 1, 16, 0x5A), (0, 14, 16, 0x66), (2, 7, 14, 0x96),
+            (4, 12, 16, 0x96), (0, 8, 16, 0x96), (2, 8, 16, 0x96), (4, 7, 11, 0x96),
+            (9, 14, 19, 0x6A), (16, 18, 20, 0x78), (0, 2, 23, 0x6C), (16, 19, 26, 0x6A),
+            (15, 17, 26, 0x6A), (8, 12, 14, 0x6A), (1, 6, 11, 0x78), (10, 15, 21, 0x6C),
+            (3, 13, 22, 0x78), (24, 27, 29, 0x96), (24, 28, 30, 0x96), (25, 27, 31, 0x96),
+            (25, 28, 32, 0x96), (33, 34, 36, 0x1C), (33, 35, 37, 0x6A), (33, 36, 38, 0xD2),
+            (34, 36, 38, 0xD8), (34, 39, 40, 0xD6), (35, 36, 39, 0x9C), (35, 40, 42, 0xD2),
+            (38, 42, 43, 0x66), (38, 41, 42, 0x3C), (38, 42, 43, 0x3C), (41, 42, 43, 0x5A),
+            (42, 44, 45, 0x66), (0, 9, 44, 0x88), (15, 46, 49, 0x6A), (0, 10, 38, 0x88),
+            (20, 45, 51, 0x6A), (19, 48, 52, 0x6A), (22, 41, 51, 0x6A), (23, 47, 53, 0x6A),
+            (6, 43, 54, 0x6A), (8, 42, 55, 0x6A), (16, 48, 56, 0x6A), (0, 47, 58, 0x6A),
+            (18, 45, 59, 0x6A), (14, 44, 56, 0x6A), (57, 59, 61, 0x69), (21, 38, 60, 0x6A),
+            (12, 42, 63, 0x95), (49, 52, 63, 0x69), (55, 56, 63, 0x96), (13, 41, 60, 0x6A),
+            (17, 46, 64, 0x95), (58, 67, 68, 0x69), (11, 43, 57, 0x6A), (63, 67, 70, 0x96),
+            (50, 53, 63, 0x96), (54, 62, 72, 0x69),
+        ),
+        "outs": (69, 64, 73, 55, 71, 65, 62, 66),
+    }
+
+
+def _data_inv16_staircase() -> tuple[dict[str, object], ...]:
+    return (
+        {"name": "inv16_4out", "k": 4, "r_lb": 6, "vars": 579, "clauses": 5456, "cnf_sha16": "aeca6d9b5466fa04", "rup": 194827, "dels": 184853, "lrat_bytes": 40855612, "b3": "1a97915f906e0755", "mode": "msb"},
+        {"name": "inv16_5out", "k": 5, "r_lb": 7, "vars": 693, "clauses": 7046, "cnf_sha16": "9e9fbbdf8bfcf756", "rup": 508960, "dels": 503726, "lrat_bytes": 113439751, "b3": "0776bf9e19e3264a", "mode": "lsb"},
+        {"name": "inv16_6out", "k": 6, "r_lb": 8, "vars": 812, "clauses": 8860, "cnf_sha16": "aa7136428438dd5d", "rup": 975950, "dels": 964651, "lrat_bytes": 231381543, "b3": "ee53e385f6588b33", "mode": "lsb"},
+        {"name": "inv16_7out", "k": 7, "r_lb": 9, "vars": 936, "clauses": 10909, "cnf_sha16": "5f4a64e56d75f2a2", "rup": 0, "dels": 0, "lrat_bytes": 0, "b3": "-", "mode": "lsb"},
+        {"name": "inv16_9out_r10", "k": 9, "r_lb": 10, "vars": 1065, "clauses": 12654, "cnf_sha16": "a06a81a14651c91f", "rup": 86686, "dels": 90345, "lrat_bytes": 17985005, "b3": "68fde6bdecc0c3fb", "mode": "func9"},
+        {"name": "inv16_9out_r11", "k": 9, "r_lb": 11, "vars": 1199, "clauses": 15756, "cnf_sha16": "3e2c7dd24d93b9d1", "rup": 0, "dels": 0, "lrat_bytes": 0, "b3": "-", "mode": "lsb"},
+    )
+
+
+def _data_apn5_dags() -> tuple[dict[str, object], ...]:
+    return (
+        {
+            "name": "FIDES-5", "tex_name": "FIDES-5",
+            "tbl": (1, 0, 25, 26, 17, 29, 21, 27, 20, 5, 4, 23, 14, 18, 2, 28, 15, 8, 6, 3, 13, 7, 24, 16, 30, 9, 31, 10, 22, 12, 11, 19),
+            "r": 12, "depth": 2, "deg": 2, "du": 2, "outs": (1, 4, 6, 9, 11),
+            "gates": ((1, 2, 4, 0xD4), (0, 3, 5, 0xA6), (0, 1, 2, 0x28), (1, 2, 3, 0xD8), (4, 7, 8, 0x96), (0, 3, 4, 0xBE), (0, 7, 10, 0x96), (0, 1, 4, 0x60), (2, 3, 4, 0xCA), (0, 12, 13, 0x66), (0, 2, 3, 0x9A), (1, 4, 15, 0x95)),
+            "sha16": "cd8953e337a3e73d", "r_lb": 7, "vars": 1155, "clauses": 13389,
+            "cnf_sha16": "5dd76601054237d2", "rup": 240866, "dels": 232627, "lrat_bytes": 53626815, "b3": "e97a55eb2f2e4776",
+        },
+        {
+            "name": "SC2000-5", "tex_name": "SC2000-5",
+            "tbl": (20, 26, 7, 31, 19, 12, 10, 15, 22, 30, 13, 14, 4, 24, 9, 18, 27, 11, 1, 21, 6, 16, 2, 28, 23, 5, 8, 3, 0, 17, 29, 25),
+            "r": 23, "depth": 4, "deg": 3, "du": 2, "outs": (18, 19, 20, 21, 22),
+            "gates": ((0, 1, 2, 0x9E), (0, 2, 3, 0x96), (0, 3, 4, 0xE8), (1, 2, 4, 0x74), (1, 3, 4, 0x72), (2, 3, 4, 0x56), (2, 3, 4, 0xD2), (1, 2, 7, 0xA6), (1, 6, 11, 0x56), (2, 5, 9, 0xA6), (0, 6, 8, 0x56), (0, 5, 10, 0x6A), (14, 15, 16, 0xB2), (13, 15, 16, 0x1E), (13, 14, 16, 0xE4), (12, 13, 16, 0x5C), (12, 14, 15, 0x8E), (12, 13, 14, 0x96), (16, 18, 21, 0x69), (12, 13, 17, 0x9A), (14, 18, 22, 0x63), (15, 20, 22, 0xC6), (12, 15, 19, 0x56)),
+            "sha16": "a70ce6964ebcc5f4", "r_lb": 7, "vars": 1155, "clauses": 13389,
+            "cnf_sha16": "19804a1c1609e779", "rup": 138012, "dels": 125259, "lrat_bytes": 28362520, "b3": "0b6b45dc336faf17",
+        },
+        {
+            "name": "GF32_inv", "tex_name": r"$\F_{32}$ inv.",
+            "tbl": (0, 1, 18, 28, 9, 23, 14, 12, 22, 4, 25, 16, 7, 15, 6, 13, 11, 24, 2, 29, 30, 26, 8, 5, 17, 10, 21, 31, 3, 19, 20, 27),
+            "r": 24, "depth": 4, "deg": 4, "du": 2, "outs": (19, 20, 21, 22, 23),
+            "gates": ((0, 1, 2, 0x3C), (0, 2, 4, 0x96), (0, 2, 4, 0xCA), (0, 3, 4, 0x36), (1, 2, 3, 0x42), (1, 3, 4, 0x4E), (1, 3, 4, 0xB2), (3, 5, 7, 0xA6), (2, 6, 10, 0xA6), (2, 5, 11, 0x9A), (1, 6, 8, 0x6A), (4, 8, 9, 0x96), (14, 15, 16, 0x6C), (13, 15, 16, 0x90), (12, 15, 16, 0xB8), (12, 13, 16, 0x6A), (12, 14, 15, 0x60), (12, 13, 14, 0x6C), (12, 13, 14, 0x96), (12, 17, 20, 0x9C), (14, 18, 21, 0x96), (15, 20, 23, 0x6C), (16, 17, 22, 0x6A), (13, 14, 19, 0xA6)),
+            "sha16": "f4846364267192fa", "r_lb": 7, "vars": 1155, "clauses": 13389,
+            "cnf_sha16": "7d74741674c1b145", "rup": 44856, "dels": 44632, "lrat_bytes": 7393558, "b3": "ca095d42704c56bc",
+        },
+    )
+
+
+# =============================================================================
+# 3. Deterministic 4-Bit & General CNF Encoders + 25-Shard 4-Bit Canonicalizer
+# =============================================================================
+
+def _build_sym4_vpt_cnf(out_tts: list[list[int]], r: int, corrupt: bool = False) -> tuple[int, int, bytes]:
+    """Deterministic zero-gap symmetry-broken 4-input VPTERNLOGD CNF encoder (4-bit S-boxes & inv16_kout)."""
     n_in = 4
-    n_out = 4
+    n_out = len(out_tts)
     n_rows = 16
-    outs = [[(sbox_tbl[x] >> (3 - i)) & 1 for x in range(16)] for i in range(4)]
+    tts = [list(row) for row in out_tts]
     if corrupt:
-        outs[0][0] ^= 1
-    ess_cnts = [sum(1 for b in range(4) if any(outs[o][x] != outs[o][x ^ (1 << b)] for x in range(16))) for o in range(4)]
+        tts[0][0] ^= 1
+    ess_cnts = [
+        sum(1 for b in range(4) if any(tts[o][x] != tts[o][x ^ (1 << b)] for x in range(16)))
+        for o in range(n_out)
+    ]
     var_id = [0]
     lines: list[str] = []
     append = lines.append
@@ -3499,7 +4283,7 @@ def _build_sbox4_vpt_cnf(sbox_tbl: tuple[int, ...], r: int, corrupt: bool = Fals
                 append(f"{-osel[o][i]} {-osel[o][j]} 0")
         for k in range(r):
             okv = osel[o][k]
-            ott = outs[o]
+            ott = tts[o]
             vk = val[k]
             for x in range(n_rows):
                 append(f"{-okv} {vk[x]} 0" if ott[x] else f"{-okv} {-vk[x]} 0")
@@ -3543,33 +4327,595 @@ def _build_sbox4_vpt_cnf(sbox_tbl: tuple[int, ...], r: int, corrupt: bool = Fals
     hdr = f"p cnf {var_id[0]} {len(lines)}\n"
     return var_id[0], len(lines), (hdr + "\n".join(lines) + "\n").encode("ascii")
 
-def _flip_slot_imm(imm_v: int, s_idx: int) -> int:
-    sh = 2 - s_idx
-    res = 0
-    for m in range(8):
-        if (imm_v >> (m ^ (1 << sh))) & 1:
-            res |= 1 << m
-    return res
+
+def _build_sbox4_vpt_cnf(sbox_tbl: tuple[int, ...], r: int, corrupt: bool = False) -> tuple[int, int, bytes]:
+    outs = [[(sbox_tbl[x] >> (3 - i)) & 1 for x in range(16)] for i in range(4)]
+    return _build_sym4_vpt_cnf(outs, r, corrupt=corrupt)
 
 
-def _eval_ascon_dag(gs: list[tuple[int, int, int, int]], omap: dict[int, int]) -> list[int]:
-    slot_by_o = {o: g_k for g_k, o in omap.items()}
-    out_tbl: list[int] = []
-    for x in range(32):
-        ws = [(x >> b) & 1 for b in range(5)]
-        for a, b, c, imm in gs:
-            ws.append((imm >> ((ws[a] << 2) | (ws[b] << 1) | ws[c])) & 1)
-        val = 0
-        for o in range(5):
-            val = (val << 1) | ws[5 + slot_by_o[o]]
-        out_tbl.append(val)
-    return out_tbl
+def _build_func_vpt_cnf(n_in: int, out_tts: list[list[int]], r: int, corrupt: bool = False) -> tuple[int, int, bytes]:
+    """Deterministic general n_in -> n_out VPTERNLOGD CNF encoder (5-bit APN r=7 & inv16_9out r=10)."""
+    n_out = len(out_tts)
+    n_rows = 1 << n_in
+    tts = [list(row) for row in out_tts]
+    if corrupt:
+        tts[0][0] ^= 1
+    vid = [0]
+    cl: list[list[int]] = []
+
+    def nv() -> int:
+        vid[0] += 1
+        return vid[0]
+
+    sel = [[[nv() for _ in range(n_in + k)] for _ in range(3)] for k in range(r)]
+    tt = [[nv() for _ in range(8)] for _ in range(r)]
+    val = [[nv() for _ in range(n_rows)] for _ in range(r)]
+    osel = [[nv() for _ in range(r)] for _ in range(n_out)]
+    for k in range(r):
+        na = n_in + k
+        for si in range(3):
+            cl.append(sel[k][si])
+            for a in range(na):
+                for b in range(a + 1, na):
+                    cl.append([-sel[k][si][a], -sel[k][si][b]])
+        for a in range(na):
+            for b in range(a + 1):
+                cl.append([-sel[k][0][a], -sel[k][1][b]])
+                cl.append([-sel[k][1][a], -sel[k][2][b]])
+    for o in range(n_out):
+        cl.append(osel[o])
+        for a in range(r):
+            for b in range(a + 1, r):
+                cl.append([-osel[o][a], -osel[o][b]])
+    for k in range(r):
+        na = n_in + k
+        for x in range(n_rows):
+            inp = [nv(), nv(), nv()]
+            for si in range(3):
+                for w in range(na):
+                    if w < n_in:
+                        bit = (x >> w) & 1
+                        cl.append([-sel[k][si][w], inp[si] if bit else -inp[si]])
+                    else:
+                        gv = val[w - n_in][x]
+                        cl.append([-sel[k][si][w], -gv, inp[si]])
+                        cl.append([-sel[k][si][w], gv, -inp[si]])
+            for idx in range(8):
+                b0, b1, b2 = (idx >> 2) & 1, (idx >> 1) & 1, idx & 1
+                lits = [(-inp[0] if b0 else inp[0]), (-inp[1] if b1 else inp[1]), (-inp[2] if b2 else inp[2])]
+                cl.append(lits + [-tt[k][idx], val[k][x]])
+                cl.append(lits + [tt[k][idx], -val[k][x]])
+    for x in range(n_rows):
+        for o in range(n_out):
+            obit = tts[o][x]
+            for k in range(r):
+                cl.append([-osel[o][k], val[k][x] if obit else -val[k][x]])
+    cb = ("\n".join([f"p cnf {vid[0]} {len(cl)}"] + [" ".join(map(str, c)) + " 0" for c in cl]) + "\n").encode("ascii")
+    return vid[0], len(cl), cb
 
 
-def run_all() -> None:
-    t0 = time.perf_counter()
+def _sbox4_shards() -> tuple[tuple[str, str, int | None, tuple[int, ...]], ...]:
+    shards: list[tuple[str, str, int | None, tuple[int, ...]]] = [("unch", "unchained", None, ())]
+    for o in range(4):
+        shards.append((f"k3e1_o{o}", "k3_exact1", None, (o,)))
+    for o1 in range(4):
+        for o2 in range(4):
+            if o1 != o2:
+                shards.append((f"k3g2_o{o1}o{o2}", "k3_ge2", None, (o1, o2)))
+    for o in range(4):
+        shards.append((f"k2_o{o}", "k1_general", 2, (o,)))
+    for o in range(4):
+        shards.append((f"k1_o{o}", "k1_general", 1, (o,)))
+    return tuple(shards)
 
-    # 1. NIST SP 800-232 Ascon S-box properties, 2-VPT counts, and 9-gate depth-3 unchained witness
+
+def _canonicalize_sbox4_dag(
+    gates_raw: tuple[tuple[int, int, int, int], ...],
+    out_slots_raw: tuple[int, ...],
+) -> tuple[str, int | None, tuple[int, ...], tuple[tuple[int, int, int, int], ...], tuple[int, ...]]:
+    """Constructive zero-gap canonicalizer for 4-bit S-box VPTERNLOGD DAGs into the 25 canonical shards."""
+    n_in = 4
+    r_tot = len(gates_raw)
+    out_set = set(out_slots_raw)
+    wires_tt = [sum(((x >> b) & 1) << x for x in range(16)) for b in range(n_in)]
+    for a, b, c, imm in gates_raw:
+        tt_g = 0
+        for x in range(16):
+            idx = (((wires_tt[a] >> x) & 1) << 2) | (((wires_tt[b] >> x) & 1) << 1) | ((wires_tt[c] >> x) & 1)
+            if (imm >> idx) & 1:
+                tt_g |= 1 << x
+        wires_tt.append(tt_g)
+    mask16 = 0xFFFF
+    needed = set(out_set)
+    for k in range(r_tot - 1, -1, -1):
+        if k in needed:
+            a, b, c, _ = gates_raw[k]
+            for w in (a, b, c):
+                if w >= n_in and wires_tt[w] not in (0, mask16):
+                    needed.add(w - n_in)
+    kept_old = sorted(needed)
+    pad_cnt = r_tot - len(kept_old)
+    old_to_new = {w: w for w in range(n_in)}
+    for idx_k, ok in enumerate(kept_old):
+        old_to_new[n_in + ok] = n_in + pad_cnt + idx_k
+    in_refs = [w for ok in kept_old for w in gates_raw[ok][:3] if w < n_in]
+    pad_in_w = min(in_refs) if in_refs else 0
+    new_gates: list[tuple[int, int, int, int]] = []
+    if pad_cnt > 0:
+        p3 = sorted([pad_in_w] + [w for w in range(n_in) if w != pad_in_w][:2])
+        p_imm0 = (0xF0, 0xCC, 0xAA)[p3.index(pad_in_w)]
+        new_gates.append((p3[0], p3[1], p3[2], p_imm0))
+        for j in range(1, pad_cnt):
+            new_gates.append((0, 1, n_in + j - 1, 0xAA))
+        pad_wire = n_in + pad_cnt - 1
+    else:
+        pad_wire = -1
+    pad_attached = pad_cnt == 0
+    for ok in kept_old:
+        a, b, c, imm = gates_raw[ok]
+        ws = [a, b, c]
+        for s_idx in range(3):
+            w = ws[s_idx]
+            if w >= n_in and (w - n_in) not in needed:
+                cbit = 1 if wires_tt[w] == mask16 else 0
+                new_imm = 0
+                sh = 2 - s_idx
+                for m in range(8):
+                    m_eff = (m | (1 << sh)) if cbit else (m & ~(1 << sh))
+                    if (imm >> m_eff) & 1:
+                        new_imm |= 1 << m
+                imm = new_imm
+                ws[s_idx] = 0
+            else:
+                ws[s_idx] = old_to_new[w]
+                if (not pad_attached) and ws[s_idx] == pad_in_w:
+                    ws[s_idx] = pad_wire
+                    pad_attached = True
+        avail_n = n_in + len(new_gates)
+        uniq: list[int] = []
+        for w in ws:
+            if w not in uniq:
+                uniq.append(w)
+        for cand in range(avail_n):
+            if len(uniq) == 3:
+                break
+            if cand not in uniq:
+                uniq.append(cand)
+        sws = sorted(uniq)
+        pos_of = {w: i for i, w in enumerate(sws)}
+        p_imm = 0
+        for m in range(8):
+            b3 = [(m >> 2) & 1, (m >> 1) & 1, m & 1]
+            oi = (b3[pos_of[ws[0]]] << 2) | (b3[pos_of[ws[1]]] << 1) | b3[pos_of[ws[2]]]
+            if (imm >> oi) & 1:
+                p_imm |= 1 << m
+        new_gates.append((sws[0], sws[1], sws[2], p_imm))
+    r_now = len(new_gates)
+    new_out_slot = {o: pad_cnt + kept_old.index(ok) for o, ok in enumerate(out_slots_raw)}
+    new_slot_to_o = {gk: o for o, gk in new_out_slot.items()}
+    new_out_set = set(new_out_slot.values())
+    has_out_anc = [False] * r_now
+    is_read_g = [False] * r_now
+    for k, (a, b, c, _) in enumerate(new_gates):
+        for w in (a, b, c):
+            if w >= n_in:
+                gk = w - n_in
+                is_read_g[gk] = True
+                if (gk in new_out_set) or has_out_anc[gk]:
+                    has_out_anc[k] = True
+    i_pre = [k for k in range(r_now) if (k not in new_out_set) and (not has_out_anc[k])]
+    s_sinks = sorted(
+        [k for k in range(r_now) if (k in new_out_set) and (not is_read_g[k])],
+        key=lambda gk: new_slot_to_o[gk],
+    )
+    mid = [k for k in range(r_now) if (k not in i_pre) and (k not in s_sinks)]
+    order = i_pre + mid + s_sinks
+    re_map = {w: w for w in range(n_in)}
+    for nk, ok in enumerate(order):
+        re_map[n_in + ok] = n_in + nk
+    flipped: set[int] = set()
+    canon_gates: list[tuple[int, int, int, int]] = []
+    canon_out: dict[int, int] = {}
+    for nk, ok in enumerate(order):
+        if ok in new_slot_to_o:
+            canon_out[nk] = new_slot_to_o[ok]
+        a, b, c, imm = new_gates[ok]
+        ws = [re_map[a], re_map[b], re_map[c]]
+        for s_idx in range(3):
+            if ws[s_idx] in flipped:
+                imm = _flip_slot_imm(imm, s_idx)
+        sws = sorted(ws)
+        pos_of = {w: i for i, w in enumerate(sws)}
+        p_imm = 0
+        for m in range(8):
+            b3 = [(m >> 2) & 1, (m >> 1) & 1, m & 1]
+            oi = (b3[pos_of[ws[0]]] << 2) | (b3[pos_of[ws[1]]] << 1) | b3[pos_of[ws[2]]]
+            if (imm >> oi) & 1:
+                p_imm |= 1 << m
+        if (nk not in canon_out) and (p_imm & 1):
+            p_imm ^= 0xFF
+            flipped.add(n_in + nk)
+        canon_gates.append((sws[0], sws[1], sws[2], p_imm))
+    k1_val = len(i_pre)
+    r_read_outs = [canon_out[k] for k in range(k1_val, r_now - len(s_sinks)) if k in canon_out]
+    inv_outs = tuple(next(k for k, oo in canon_out.items() if oo == target) for target in range(4))
+    if not r_read_outs:
+        return "unchained", None, (), tuple(canon_gates), inv_outs
+    if k1_val == r_now - 4:
+        if len(r_read_outs) == 1:
+            return "k3_exact1", None, (r_read_outs[0],), tuple(canon_gates), inv_outs
+        return "k3_ge2", None, (r_read_outs[0], r_read_outs[1]), tuple(canon_gates), inv_outs
+    return "k1_general", k1_val, (r_read_outs[0],), tuple(canon_gates), inv_outs
+
+
+def _build_sbox4_shard_cnf(
+    tbl: tuple[int, ...],
+    r: int,
+    mode: str,
+    k1: int | None,
+    pinned_reads: tuple[int, ...],
+    corrupt: bool = False,
+) -> tuple[int, int, bytes, dict[str, object]]:
+    """Deterministic DIMACS CNF builder for the zero-gap 25-shard 4-bit S-box VPTERNLOGD encoding."""
+    outs = [[(tbl[x] >> (3 - i)) & 1 for x in range(16)] for i in range(4)]
+    if corrupt:
+        outs[0][0] ^= 1
+    n_in = 4
+    n_rows = 16
+    var_id = [0]
+    lines: list[str] = []
+    append = lines.append
+
+    def new_var() -> int:
+        var_id[0] += 1
+        return var_id[0]
+
+    fixed_out: dict[int, int] = {}
+    if mode == "unchained":
+        k1_eff = r - 4
+        for idx, o in enumerate(range(4)):
+            fixed_out[k1_eff + idx] = o
+    elif mode == "k3_exact1":
+        k1_eff = r - 4
+        o1 = pinned_reads[0]
+        fixed_out[k1_eff] = o1
+        for idx, o in enumerate([x for x in range(4) if x != o1]):
+            fixed_out[k1_eff + 1 + idx] = o
+    elif mode == "k3_ge2":
+        k1_eff = r - 4
+        fixed_out[k1_eff] = pinned_reads[0]
+        fixed_out[k1_eff + 1] = pinned_reads[1]
+    elif mode == "k1_general":
+        if k1 is None:
+            raise ValueError("K1_REQUIRED")
+        k1_eff = k1
+        fixed_out[k1_eff] = pinned_reads[0]
+    else:
+        raise ValueError(f"UNKNOWN_SHARD_MODE: {mode}")
+
+    sel: list[list[list[int]]] = []
+    tt: list[list[int]] = []
+    val: list[list[int] | None] = []
+    for k in range(r):
+        na = n_in + k
+        sk = [[new_var() for _ in range(na)] for _ in range(3)]
+        sel.append(sk)
+        for s in range(3):
+            sks = sk[s]
+            append(" ".join(str(v) for v in sks) + " 0")
+            for i in range(na):
+                vi = -sks[i]
+                for j in range(i + 1, na):
+                    append(f"{vi} {-sks[j]} 0")
+        sk0, sk1, sk2 = sk[0], sk[1], sk[2]
+        for w in range(na):
+            v0, v1 = -sk0[w], -sk1[w]
+            for wp in range(w + 1):
+                append(f"{v0} {-sk1[wp]} 0")
+                append(f"{v1} {-sk2[wp]} 0")
+        append(f"{-sk0[na - 2]} 0")
+        append(f"{-sk0[na - 1]} 0")
+        append(f"{-sk1[0]} 0")
+        append(f"{-sk1[na - 1]} 0")
+        append(f"{-sk2[0]} 0")
+        append(f"{-sk2[1]} 0")
+        tt.append([new_var() for _ in range(8)])
+        val.append(None if k in fixed_out else [new_var() for _ in range(n_rows)])
+
+    for k in range(k1_eff):
+        append(f"{-tt[k][0]} 0")
+        append(" ".join(str(v) for v in tt[k][1:]) + " 0")
+        uses = [sel[k2][s][n_in + k] for k2 in range(k + 1, r) for s in range(3)]
+        append(" ".join(str(v) for v in uses) + " 0")
+
+    for fk in sorted(fixed_out.keys()):
+        for w in range(n_in):
+            append(f"{-sel[fk][2][w]} 0")
+
+    osel: list[list[int]] | None = None
+    is_out: list[int] | None = None
+    is_read: list[int] | None = None
+    hi_slots: list[int] = []
+    rem_outs: list[int] = []
+    if mode == "unchained":
+        for k in range(k1_eff + 1, r):
+            for ow in range(k1_eff, k):
+                for s in range(3):
+                    append(f"{-sel[k][s][n_in + ow]} 0")
+    elif mode == "k3_exact1":
+        uses_k1 = [sel[k2][s][n_in + k1_eff] for k2 in range(k1_eff + 1, r) for s in range(3)]
+        append(" ".join(str(v) for v in uses_k1) + " 0")
+        for k in range(k1_eff + 2, r):
+            for sw in range(k1_eff + 1, k):
+                for s in range(3):
+                    append(f"{-sel[k][s][n_in + sw]} 0")
+    else:
+        for pk in sorted(fixed_out.keys()):
+            uses_pk = [sel[k2][s][n_in + pk] for k2 in range(pk + 1, r) for s in range(3)]
+            append(" ".join(str(v) for v in uses_pk) + " 0")
+        start_hi = max(fixed_out.keys()) + 1
+        hi_slots = list(range(start_hi, r))
+        rem_outs = [o for o in range(4) if o not in fixed_out.values()]
+        n_rem = len(rem_outs)
+        osel = [[new_var() for _ in hi_slots] for _ in range(n_rem)]
+        is_out = [new_var() for _ in hi_slots]
+        for idx_s, k in enumerate(hi_slots):
+            for oi in range(n_rem):
+                append(f"{-osel[oi][idx_s]} {is_out[idx_s]} 0")
+            append(f"{-is_out[idx_s]} " + " ".join(str(osel[oi][idx_s]) for oi in range(n_rem)) + " 0")
+            if mode == "k3_ge2":
+                append(f"{is_out[idx_s]} 0")
+            else:
+                append(f"{is_out[idx_s]} {-tt[k][0]} 0")
+                append(f"{is_out[idx_s]} " + " ".join(str(v) for v in tt[k][1:]) + " 0")
+                for w in range(n_in + k1_eff):
+                    append(f"{is_out[idx_s]} {-sel[k][2][w]} 0")
+            for w in range(n_in):
+                append(f"{-is_out[idx_s]} {-sel[k][2][w]} 0")
+            for o1i in range(n_rem):
+                for o2i in range(o1i + 1, n_rem):
+                    append(f"{-osel[o1i][idx_s]} {-osel[o2i][idx_s]} 0")
+            if k < r - 1:
+                uses = [is_out[idx_s]] + [sel[k2][s][n_in + k] for k2 in range(k + 1, r) for s in range(3)]
+                append(" ".join(str(v) for v in uses) + " 0")
+        append(f"{is_out[-1]} 0")
+
+        is_read = [new_var() for _ in hi_slots]
+        for idx_s, k in enumerate(hi_slots):
+            readers = [sel[k2][s][n_in + k] for k2 in range(k + 1, r) for s in range(3)]
+            if not readers:
+                append(f"{-is_read[idx_s]} 0")
+            else:
+                for rd in readers:
+                    append(f"{-rd} {is_read[idx_s]} 0")
+                append(f"{-is_read[idx_s]} " + " ".join(str(v) for v in readers) + " 0")
+        for idx_s in range(len(hi_slots) - 1):
+            append(f"{is_read[idx_s]} {-is_read[idx_s + 1]} 0")
+        for idx_s in range(len(hi_slots) - 1):
+            for oi1 in range(n_rem):
+                for oi2 in range(oi1):
+                    append(f"{is_read[idx_s]} {is_read[idx_s + 1]} {-osel[oi1][idx_s]} {-osel[oi2][idx_s + 1]} 0")
+
+        for oi, o_orig in enumerate(rem_outs):
+            append(" ".join(str(osel[oi][idx_s]) for idx_s in range(len(hi_slots))) + " 0")
+            for i in range(len(hi_slots)):
+                for j in range(i + 1, len(hi_slots)):
+                    append(f"{-osel[oi][i]} {-osel[oi][j]} 0")
+            ott = outs[o_orig]
+            for idx_s, k in enumerate(hi_slots):
+                okv = osel[oi][idx_s]
+                vk = val[k]
+                assert vk is not None
+                for x in range(n_rows):
+                    append(f"{-okv} {vk[x]} 0" if ott[x] else f"{-okv} {-vk[x]} 0")
+
+    inp_all: list[list[list[int]]] = []
+    for k in range(r):
+        na = n_in + k
+        inp = [[new_var() for _ in range(n_rows)] for _ in range(3)]
+        inp_all.append(inp)
+        for s in range(3):
+            inps = inp[s]
+            sks = sel[k][s]
+            for w in range(na):
+                nsv = f"{-sks[w]} "
+                if w < n_in:
+                    for x in range(n_rows):
+                        append(f"{nsv}{inps[x]} 0" if ((x >> w) & 1) else f"{nsv}{-inps[x]} 0")
+                else:
+                    gk = w - n_in
+                    if gk in fixed_out:
+                        ott = outs[fixed_out[gk]]
+                        for x in range(n_rows):
+                            append(f"{nsv}{inps[x]} 0" if ott[x] else f"{nsv}{-inps[x]} 0")
+                    else:
+                        gv = val[gk]
+                        assert gv is not None
+                        for x in range(n_rows):
+                            append(f"{nsv}{-gv[x]} {inps[x]} 0")
+                            append(f"{nsv}{gv[x]} {-inps[x]} 0")
+        i0s, i1s, i2s = inp[0], inp[1], inp[2]
+        tv = tt[k]
+        if k in fixed_out:
+            ott = outs[fixed_out[k]]
+            for x in range(n_rows):
+                i0, i1, i2 = i0s[x], i1s[x], i2s[x]
+                ni0, ni1, ni2 = -i0, -i1, -i2
+                s_tv = tv if ott[x] else [-v for v in tv]
+                append(f"{i0} {i1} {i2} {s_tv[0]} 0")
+                append(f"{i0} {i1} {ni2} {s_tv[1]} 0")
+                append(f"{i0} {ni1} {i2} {s_tv[2]} 0")
+                append(f"{i0} {ni1} {ni2} {s_tv[3]} 0")
+                append(f"{ni0} {i1} {i2} {s_tv[4]} 0")
+                append(f"{ni0} {i1} {ni2} {s_tv[5]} 0")
+                append(f"{ni0} {ni1} {i2} {s_tv[6]} 0")
+                append(f"{ni0} {ni1} {ni2} {s_tv[7]} 0")
+        else:
+            ovs = val[k]
+            assert ovs is not None
+            for x in range(n_rows):
+                i0, i1, i2, ov = i0s[x], i1s[x], i2s[x], ovs[x]
+                ni0, ni1, ni2, nov = -i0, -i1, -i2, -ov
+                for idx, (p0, p1, p2) in enumerate((
+                    (i0, i1, i2), (i0, i1, ni2), (i0, ni1, i2), (i0, ni1, ni2),
+                    (ni0, i1, i2), (ni0, i1, ni2), (ni0, ni1, i2), (ni0, ni1, ni2),
+                )):
+                    tvi = tv[idx]
+                    append(f"{p0} {p1} {p2} {-tvi} {ov} 0")
+                    append(f"{p0} {p1} {p2} {tvi} {nov} 0")
+
+    hdr = f"p cnf {var_id[0]} {len(lines)}\n"
+    cnf_bytes = (hdr + "\n".join(lines) + "\n").encode("ascii")
+    meta: dict[str, object] = {
+        "sel": sel, "tt": tt, "val": val, "inp": inp_all,
+        "fixed_out": fixed_out, "osel": osel, "is_out": is_out,
+        "is_read": is_read, "hi_slots": hi_slots, "rem_outs": rem_outs,
+    }
+    return var_id[0], len(lines), cnf_bytes, meta
+
+
+def _verify_sbox4_dag_satisfies_shard_cnf(
+    cnf_bytes: bytes,
+    meta: dict[str, object],
+    gates: tuple[tuple[int, int, int, int], ...],
+    outs: tuple[int, ...],
+) -> int:
+    n_in = 4
+    asgn: dict[int, bool] = {}
+    sel = meta["sel"]
+    tt = meta["tt"]
+    val = meta["val"]
+    inp = meta["inp"]
+    osel = meta["osel"]
+    is_out = meta["is_out"]
+    is_read = meta["is_read"]
+    hi_slots = meta["hi_slots"]
+    rem_outs = meta["rem_outs"]
+    assert isinstance(sel, list) and isinstance(tt, list) and isinstance(val, list) and isinstance(inp, list)
+    assert isinstance(hi_slots, list) and isinstance(rem_outs, list)
+
+    wires: list[list[int]] = [[(x >> b) & 1 for x in range(16)] for b in range(n_in)]
+    for k, (a, b, c, imm) in enumerate(gates):
+        na = n_in + k
+        for s, w_sel in enumerate((a, b, c)):
+            for w in range(na):
+                asgn[sel[k][s][w]] = (w == w_sel)
+        for m in range(8):
+            asgn[tt[k][m]] = bool((imm >> m) & 1)
+        g_vals = [((imm >> ((wires[a][x] << 2) | (wires[b][x] << 1) | wires[c][x])) & 1) for x in range(16)]
+        wires.append(g_vals)
+        if val[k] is not None:
+            for x in range(16):
+                asgn[val[k][x]] = bool(g_vals[x])
+        for s, w_sel in enumerate((a, b, c)):
+            for x in range(16):
+                asgn[inp[k][s][x]] = bool(wires[w_sel][x])
+
+    if osel is not None and is_out is not None and is_read is not None:
+        assert isinstance(osel, list) and isinstance(is_out, list) and isinstance(is_read, list)
+        slot_to_o = {slot: o for o, slot in enumerate(outs)}
+        read_set: set[int] = set()
+        for a, b, c, _ in gates:
+            for w in (a, b, c):
+                if w >= n_in:
+                    read_set.add(w - n_in)
+        for idx_s, k in enumerate(hi_slots):
+            asgn[is_out[idx_s]] = k in slot_to_o
+            asgn[is_read[idx_s]] = k in read_set
+            for oi, o_orig in enumerate(rem_outs):
+                asgn[osel[oi][idx_s]] = (slot_to_o.get(k, -1) == o_orig)
+
+    n_sat = 0
+    for row_ln in cnf_bytes.decode("ascii").splitlines()[1:]:
+        if not row_ln.strip():
+            continue
+        lits = [int(t) for t in row_ln.split()[:-1]]
+        if not any(asgn[-lit if lit < 0 else lit] == (lit > 0) for lit in lits):
+            raise AssertionError(f"CNF_CLAUSE_FALSIFIED: {row_ln}")
+        n_sat += 1
+    return n_sat
+
+
+# =============================================================================
+# 4. Pure-Python C99/AVX-512 Header Parser & Evaluator
+# =============================================================================
+
+_RE_C_FN = re.compile(
+    r"static\s+inline\s+void\s+([a-zA-Z0-9_]+)\s*\(([^)]*)\)\s*\{(.*?)\n\}",
+    re.S,
+)
+_RE_C_LOAD = re.compile(r"const\s+(?:uint64_t|__m512i)\s+([a-zA-Z0-9_]+)\s*=\s*\*([a-zA-Z0-9_]+)\s*;")
+_RE_C_GATE = re.compile(
+    r"const\s+(?:uint64_t|__m512i)\s+([a-zA-Z0-9_]+)\s*=\s*"
+    r"(?:ascon_tern64|aes66_tern64|sbox4_tern64|_mm512_ternarylogic_epi32)\s*"
+    r"\(\s*([a-zA-Z0-9_]+)\s*,\s*([a-zA-Z0-9_]+)\s*,\s*([a-zA-Z0-9_]+)\s*,\s*0x([0-9a-fA-F]+)u?\s*\)\s*;"
+)
+_RE_C_STORE = re.compile(r"\*([a-zA-Z0-9_]+)\s*=\s*([a-zA-Z0-9_]+)\s*;")
+_RE_C_ALIAS = re.compile(r"([a-zA-Z0-9_]+)\s*\(\s*x0\s*,\s*x1\s*,\s*x2\s*,\s*x3\s*\)\s*;")
+
+
+def _parse_c_kernels(header_text: str) -> dict[str, dict[str, object]]:
+    kernels: dict[str, dict[str, object]] = {}
+    for m in _RE_C_FN.finditer(header_text):
+        fname = m.group(1)
+        params = [p.strip().split("*")[-1].strip() for p in m.group(2).split(",") if p.strip()]
+        body = m.group(3)
+        loads = _RE_C_LOAD.findall(body)
+        gates = [(dst, a, b, c, int(hx, 16)) for dst, a, b, c, hx in _RE_C_GATE.findall(body)]
+        stores = _RE_C_STORE.findall(body)
+        alias_m = _RE_C_ALIAS.search(body)
+        kernels[fname] = {
+            "params": params,
+            "loads": loads,
+            "gates": gates,
+            "stores": stores,
+            "alias_of": alias_m.group(1) if (alias_m and not gates) else None,
+        }
+    return kernels
+
+
+def _eval_parsed_c_kernel(
+    kernel: dict[str, object],
+    n_in: int,
+    exp_gates: int,
+    tbl: tuple[int, ...],
+    msb_first: bool,
+) -> None:
+    params = kernel["params"]
+    loads = kernel["loads"]
+    gates = kernel["gates"]
+    stores = kernel["stores"]
+    assert isinstance(params, list) and isinstance(loads, list) and isinstance(gates, list) and isinstance(stores, list)
+    if len(params) != n_in or len(gates) != exp_gates or len(stores) != n_in:
+        raise AssertionError(
+            f"C_KERNEL_SHAPE_FAIL: params={len(params)} gates={len(gates)}!={exp_gates} stores={len(stores)}"
+        )
+    for x in range(1 << n_in):
+        p_in: dict[str, int] = {}
+        for i, pname in enumerate(params):
+            p_in[pname] = ((x >> (n_in - 1 - i)) & 1) if msb_first else ((x >> i) & 1)
+        env: dict[str, int] = {}
+        for var, pname in loads:
+            env[var] = p_in[pname]
+        for dst, a, b, c, imm in gates:
+            env[dst] = (imm >> ((env[a] << 2) | (env[b] << 1) | env[c])) & 1
+        out_map = {pname: env[var] for pname, var in stores}
+        got = 0
+        if msb_first:
+            for pname in params:
+                got = (got << 1) | out_map[pname]
+        else:
+            for i, pname in enumerate(params):
+                got |= out_map[pname] << i
+        if got != tbl[x]:
+            raise AssertionError(f"C_KERNEL_EVAL_MISMATCH: x={x} got={got} exp={tbl[x]}")
+
+
+# =============================================================================
+# 5. Modular Verification Suites (1..10)
+# =============================================================================
+
+def verify_ascon_and_keccak(corrupt: str = "") -> None:
     ascon_tbl = _data_ascon_sbox()
     for x in range(32):
         x0, x1, x2, x3, x4 = (x >> 4) & 1, (x >> 3) & 1, (x >> 2) & 1, (x >> 1) & 1, x & 1
@@ -3590,33 +4936,58 @@ def run_all() -> None:
         x0 ^= x4
         x3 ^= x2
         x2 ^= 1
-        assert ((x0 << 4) | (x1 << 3) | (x2 << 2) | (x3 << 1) | x4) == ascon_tbl[x]
+        if ((x0 << 4) | (x1 << 3) | (x2 << 2) | (x3 << 1) | x4) != ascon_tbl[x]:
+            raise AssertionError("ASCON_RAW_FORMULA_FAIL")
 
     is_bij, du, ess, degs = _sbox_du_and_props(ascon_tbl, 5)
-    assert is_bij and du == 8 and ess == [5, 5, 4, 5, 4] and degs == [2, 2, 2, 2, 2]
-    n_g0, vpt2 = _compute_ascon_2vpt_counts(ascon_tbl)
-    assert n_g0 == 1145 and vpt2 == [0, 1, 10, 1, 8]
+    if not (is_bij and du == 8 and ess == [5, 5, 4, 5, 4] and degs == [2, 2, 2, 2, 2]):
+        raise AssertionError("ASCON_PROPS_FAIL")
+    n_g0, n_g1, vpt2 = _compute_ascon_2vpt_counts(ascon_tbl)
+    if corrupt == "vpt2":
+        vpt2[0] = 1
+    if n_g0 != 1145 or n_g1 != 1140 or vpt2 != [0, 1, 10, 1, 8]:
+        raise AssertionError(f"ASCON_2VPT_FAIL: {n_g0} {n_g1} {vpt2}")
 
-    gates9 = _data_ascon_9gate_witness()
-    assert len(gates9) == 9
+    gates9 = list(_data_ascon_9gate_witness())
+    if corrupt == "ascon_gate":
+        a0, b0, c0, i0 = gates9[4]
+        gates9[4] = (a0, b0, c0, i0 ^ 1)
+    if len(gates9) != 9:
+        raise AssertionError("ASCON_9GATE_LEN_FAIL")
     depths = [0] * 5
     for k, (a, b, c, imm) in enumerate(gates9):
-        assert 0 <= a < b < c < 5 + k
-        if k < 4:
-            assert (imm & 1) == 0
-        else:
-            assert c < 9
+        if not (0 <= a < b < c < 5 + k):
+            raise AssertionError("ASCON_9GATE_ORDER_FAIL")
+        if k < 4 and (imm & 1) != 0:
+            raise AssertionError("ASCON_9GATE_PARITY_FAIL")
+        if k >= 4 and c >= 9:
+            raise AssertionError("ASCON_9GATE_UNCHAINED_FAIL")
         depths.append(1 + max(depths[a], depths[b], depths[c]))
-    assert depths[5:] == [1, 1, 2, 1, 3, 3, 2, 2, 3] and max(depths[5:]) == 3
-    for x in range(32):
-        ws = [(x >> b) & 1 for b in range(5)]
-        for a, b, c, imm in gates9:
-            ws.append((imm >> ((ws[a] << 2) | (ws[b] << 1) | ws[c])) & 1)
-        got = (ws[9] << 4) | (ws[10] << 3) | (ws[11] << 2) | (ws[12] << 1) | ws[13]
-        assert got == ascon_tbl[x]
-    print("[PASS] Ascon SP 800-232 9-gate depth-3 unchained witness (32/32, DU=8, 2-VPT=[0,1,10,1,8]).")
+    if depths[5:] != [1, 1, 2, 1, 3, 3, 2, 2, 3]:
+        raise AssertionError("ASCON_9GATE_DEPTHS_FAIL")
+    wd, fd, _ = _eval_vpt_dag(5, tuple(gates9), (4, 5, 6, 7, 8), ascon_tbl)
+    if wd != 3 or fd != 3:
+        raise AssertionError("ASCON_9GATE_DEPTH_FAIL")
+    ascon_red_lo, ascon_red_hi = _pct_delta_bounds(9, 17)
+    if (ascon_red_lo, ascon_red_hi) != ("-47.06", "-47.05"):
+        raise AssertionError(f"ASCON_PCT_FAIL: {(ascon_red_lo, ascon_red_hi)}")
 
-    # 2. Constructive DAG canonicalization + literal CNF satisfaction across all 4 partition modes
+    chi_tbl, chi_outs, chi_gates = _data_keccak_chi5()
+    if corrupt == "keccak_gate":
+        chi_gates = ((4, 3, 2, 0xD3),) + chi_gates[1:]
+    c_bij, c_du, c_ess, c_degs = _sbox_du_and_props(chi_tbl, 5)
+    if not (c_bij and c_du == 8 and c_ess == [3, 3, 3, 3, 3] and c_degs == [2, 2, 2, 2, 2]):
+        raise AssertionError("KECCAK_PROPS_FAIL")
+    cwd, cfd, _ = _eval_vpt_dag(5, chi_gates, chi_outs, chi_tbl)
+    if cwd != 1 or cfd != 1:
+        raise AssertionError("KECCAK_DEPTH_FAIL")
+
+
+def verify_canonicalizers(corrupt: str = "") -> None:
+    ascon_tbl = _data_ascon_sbox()
+    gates9 = _data_ascon_9gate_witness()
+
+    # n = 5 Ascon: all 4 canonical partition modes
     g9_reord = list(gates9[:4]) + list(reversed(gates9[4:]))
     g9_adv = [(0, 0, 0, 0x00)]
     for idx_g, (a, b, c, imm) in enumerate(g9_reord):
@@ -3630,35 +5001,83 @@ def run_all() -> None:
                     nimm = _flip_slot_imm(nimm, si)
         g9_adv.append((na, nb, nc, nimm))
     m_a, k1_a, p_a, cg_a, co_a = _canonicalize_ascon_dag(g9_adv, [9, 8, 7, 6, 5])
-    assert m_a == "unchained" and len(cg_a) == 10 and _eval_ascon_dag(cg_a, co_a) == list(ascon_tbl)
-    assert _verify_canon_satisfies_cnf(10, m_a, k1_a, p_a, cg_a, co_a)
+    if not (m_a == "unchained" and len(cg_a) == 10 and _eval_ascon_dag(cg_a, co_a) == list(ascon_tbl)):
+        raise AssertionError("CANON_N5_UNCH_FAIL")
+    if not _verify_canon_satisfies_cnf(10, m_a, k1_a, p_a, cg_a, co_a, corrupt_cnf=(corrupt == "n5_cnf")):
+        raise AssertionError("CANON_N5_UNCH_SAT_FAIL")
 
     g_k1 = list(gates9) + [(0, 9, 13, 0x66), (0, 9, 14, 0x66)]
     m_b, k1_b, p_b, cg_b, co_b = _canonicalize_ascon_dag(g_k1, [4, 5, 6, 7, 10])
-    assert m_b == "k1_general" and k1_b == 5 and p_b == (0,) and _eval_ascon_dag(cg_b, co_b) == list(ascon_tbl)
-    assert _verify_canon_satisfies_cnf(11, m_b, k1_b, p_b, cg_b, co_b)
+    if not (m_b == "k1_general" and k1_b == 5 and p_b == (0,) and _eval_ascon_dag(cg_b, co_b) == list(ascon_tbl)):
+        raise AssertionError("CANON_N5_K1_FAIL")
+    if not _verify_canon_satisfies_cnf(11, m_b, k1_b, p_b, cg_b, co_b):
+        raise AssertionError("CANON_N5_K1_SAT_FAIL")
 
     g_k3e1 = list(gates9[:4]) + [gates9[8], gates9[4], gates9[5], gates9[6], gates9[7], (0, 9, 10, 0xCC)]
     m_c, k1_c, p_c, cg_c, co_c = _canonicalize_ascon_dag(g_k3e1, [5, 6, 7, 8, 9])
-    assert m_c == "k3_exact1" and p_c == (0,) and _eval_ascon_dag(cg_c, co_c) == list(ascon_tbl)
-    assert _verify_canon_satisfies_cnf(10, m_c, k1_c, p_c, cg_c, co_c)
+    if not (m_c == "k3_exact1" and p_c == (0,) and _eval_ascon_dag(cg_c, co_c) == list(ascon_tbl)):
+        raise AssertionError("CANON_N5_K3E1_FAIL")
+    if not _verify_canon_satisfies_cnf(10, m_c, k1_c, p_c, cg_c, co_c):
+        raise AssertionError("CANON_N5_K3E1_SAT_FAIL")
 
     g_k3g2 = list(gates9[:4]) + [gates9[8], gates9[4], gates9[5], gates9[6], gates9[7], (9, 10, 11, 0xF0)]
     m_d, k1_d, p_d, cg_d, co_d = _canonicalize_ascon_dag(g_k3g2, [5, 6, 7, 8, 9])
-    assert m_d == "k3_ge2" and p_d == (0, 1) and _eval_ascon_dag(cg_d, co_d) == list(ascon_tbl)
-    assert _verify_canon_satisfies_cnf(10, m_d, k1_d, p_d, cg_d, co_d)
-    print("[PASS] Constructive (I_pre, R U I_post, S) DAG canonicalizer & literal CNF satisfaction (4/4 modes).")
+    if not (m_d == "k3_ge2" and p_d == (0, 1) and _eval_ascon_dag(cg_d, co_d) == list(ascon_tbl)):
+        raise AssertionError("CANON_N5_K3G2_FAIL")
+    if not _verify_canon_satisfies_cnf(10, m_d, k1_d, p_d, cg_d, co_d):
+        raise AssertionError("CANON_N5_K3G2_SAT_FAIL")
 
-    # 3. Deterministic regeneration & SHA-256 check of all 36/36 Ascon r=8 CNFs + exact spec coverage
+    # n = 4 25-shard constructive canonicalizer
+    by_name = {str(r["name"]): r for r in _data_sbox28_atlas()}
+    shards_25 = _sbox4_shards()
+    shard_set = {(sm, sk, sp) for _, sm, sk, sp in shards_25}
+    gift_g = by_name["GIFT"]["gates"]
+    gift_o = by_name["GIFT"]["outs"]
+    assert isinstance(gift_g, tuple) and isinstance(gift_o, tuple)
+    adv_g = ((0, 0, 1, 60),) + tuple(
+        (
+            c + (1 if c >= 4 else 0),
+            b + (1 if b >= 4 else 0),
+            a + (1 if a >= 4 else 0),
+            sum((((imm >> (((m & 1) << 2) | (m & 2) | ((m >> 2) & 1))) & 1) << m) for m in range(8)),
+        )
+        for a, b, c, imm in gift_g
+    )
+    adv_o = tuple(x + 1 for x in gift_o)
+    for c_nm, c_tbl, c_g, c_o in (
+        ("QARMA_s2", by_name["QARMA_s2"]["tbl"], by_name["QARMA_s2"]["gates"], by_name["QARMA_s2"]["outs"]),
+        ("SERPENT_S4", by_name["SERPENT_S4"]["tbl"], by_name["SERPENT_S4"]["gates"], by_name["SERPENT_S4"]["outs"]),
+        ("GF16_poly_inv", by_name["GF16_poly_inv"]["tbl"], by_name["GF16_poly_inv"]["gates"], by_name["GF16_poly_inv"]["outs"]),
+        ("ADV_PADDED_GIFT7", by_name["GIFT"]["tbl"], adv_g, adv_o),
+    ):
+        assert isinstance(c_tbl, tuple) and isinstance(c_g, tuple) and isinstance(c_o, tuple)
+        cmode, ck1, cpr, cg, co = _canonicalize_sbox4_dag(c_g, c_o)
+        if corrupt == "n4_drop_shard" and c_nm == "QARMA_s2":
+            cmode = "bad_mode"
+        if corrupt == "n4_flip_gate" and c_nm == "ADV_PADDED_GIFT7":
+            cg = ((cg[0][0], cg[0][1], cg[0][2], cg[0][3] ^ 1),) + cg[1:]
+        _eval_vpt_dag(4, cg, co, c_tbl)
+        if len(cg) != 7 or (cmode, ck1, cpr) not in shard_set:
+            raise AssertionError(f"CANON_N4_GAP: {c_nm}")
+        _, c_nc, c_cnf, c_meta = _build_sbox4_shard_cnf(c_tbl, 7, cmode, ck1, cpr, corrupt=(corrupt == "n4_cnf" and c_nm == "QARMA_s2"))
+        c_sat = _verify_sbox4_dag_satisfies_shard_cnf(c_cnf, c_meta, cg, co)
+        if c_sat != c_nc:
+            raise AssertionError(f"CANON_N4_SAT_FAIL: {c_nm}")
+
+
+def verify_ascon_r8_36_cnfs(corrupt: str = "") -> bytes:
     man36 = _data_ascon_r8_36()
-    assert len(man36) == 36
+    if len(man36) != 36:
+        raise AssertionError("ASCON36_LEN_FAIL")
     seen_specs: set[tuple[str, int | None, tuple[int, ...]]] = set()
     k1_o0_raw = b""
-    for name, mode, k1_v, pins, nv_e, nc_e, cb_e, csha_e, *_rest in man36:
+    for idx, (name, mode, k1_v, pins, nv_e, nc_e, cb_e, csha_e, *_rest) in enumerate(man36):
         seen_specs.add((mode, k1_v, pins))
-        nv_g, nc_g, raw_g = _build_ascon_shard_cnf(8, mode, k1_v, pins)
-        assert nv_g == nv_e and nc_g == nc_e and len(raw_g) == cb_e
-        assert hashlib.sha256(raw_g).hexdigest() == csha_e, name
+        nv_g, nc_g, raw_g = _build_ascon_shard_cnf(8, mode, k1_v, pins, corrupt=(corrupt == "shard0" and idx == 0))
+        if nv_g != nv_e or nc_g != nc_e or len(raw_g) != cb_e:
+            raise AssertionError(f"ASCON36_DIM_FAIL: {name}")
+        if hashlib.sha256(raw_g).hexdigest() != csha_e:
+            raise AssertionError(f"ASCON36_SHA_FAIL: {name}")
         if name == "ascon_r8_k1_o0":
             k1_o0_raw = raw_g
     exp_specs36: set[tuple[str, int | None, tuple[int, ...]]] = {("unchained", None, ())}
@@ -3671,100 +5090,814 @@ def run_all() -> None:
         for o2_s in range(5):
             if o1_s != o2_s:
                 exp_specs36.add(("k3_ge2", None, (o1_s, o2_s)))
-    assert seen_specs == exp_specs36
-    assert sum(r[4] for r in man36) == 44582 and sum(r[5] for r in man36) == 509259
-    assert sum(r[6] for r in man36) == 8184546 and sum(r[8] for r in man36) == 22488128
-    assert sum(r[9] for r in man36) == 21988694 and sum(r[10] for r in man36) == 6559808984
+    if seen_specs != exp_specs36:
+        raise AssertionError("ASCON36_COVERAGE_FAIL")
+    tot_rup = sum(r[8] for r in man36) + (1 if corrupt == "rup_sum" else 0)
+    if (
+        sum(r[4] for r in man36) != 44582
+        or sum(r[5] for r in man36) != 509259
+        or sum(r[6] for r in man36) != 8184546
+        or tot_rup != 22488128
+        or sum(r[9] for r in man36) != 21988694
+        or sum(r[10] for r in man36) != 6559808984
+    ):
+        raise AssertionError("ASCON36_TOTALS_FAIL")
     man36_sha = hashlib.sha256("\n".join(f"{r[0]}:{r[7]}:{r[12]}" for r in man36).encode("ascii")).hexdigest()
-    assert man36_sha == "fb6c9dd8a2deb921b339594353de66a5a64408a4afc033183dc97db160d91e3b"
-    print("[PASS] 36/36 Ascon r=8 CNFs regenerated byte-for-byte & SHA-256 verified (44,582 vars, 509,259 clauses).")
+    if man36_sha != "fb6c9dd8a2deb921b339594353de66a5a64408a4afc033183dc97db160d91e3b":
+        raise AssertionError("ASCON36_MANIFEST_FAIL")
+    return k1_o0_raw
 
-    # 4. Full pure-Python RUP replay + tamper rejection on real r=8 shard ascon_r8_k1_o0
-    c_row = _data_compact_ascon_r8_k1_o0()
-    c_lrat_b = zlib.decompress(base64.b64decode(c_row[11]))
-    assert len(c_lrat_b) == 196223 and hashlib.sha256(c_lrat_b).hexdigest() == c_row[8]
-    c_nv, c_cls = _parse_dimacs_bytes(k1_o0_raw)
-    c_ok, c_adds, c_dels, c_msg = _verify_lrat_pure_py(c_nv, c_cls, c_lrat_b.decode("ascii"))
-    assert c_ok and c_adds == 1597 and c_dels == 3712 and c_msg == "VERIFIED_RUP"
-    ct_ok, _, _, _ = _verify_lrat_pure_py(c_nv, c_cls, c_lrat_b.decode("ascii").replace(" 0 ", " 0 999999 ", 1))
-    assert not ct_ok
-    print("[PASS] Real Ascon r=8 LRAT shard ascon_r8_k1_o0 replayed in pure Python (1,597 RUP adds, tamper rejected).")
 
-    # 5. Six 4-bit cryptographic S-boxes + Keccak chi_5 witnesses & properties
-    atlas = _data_sboxes_atlas()
-    exp_du = {"SKINNY4": 4, "GIFT": 6, "Midori0": 4, "PRESENT": 4, "PRINCE": 4, "SERPENT0": 4, "KECCAK_CHI5": 8}
-    for cname, (n_in, tbl, r_exp, d_exp, ess_exp, outs, gates) in atlas.items():
-        bij, du_v, ess_v, _ = _sbox_du_and_props(tbl, n_in)
-        assert bij and du_v == exp_du[cname] and ess_v == ess_exp
-        assert len(gates) == r_exp
-        ds = [0] * n_in
-        for a, b, c, _ in gates:
-            ds.append(1 + max(ds[a], ds[b], ds[c]))
-        assert max(ds[n_in:]) == d_exp
-        for x in range(1 << n_in):
-            ws = [(x >> b_i) & 1 for b_i in range(n_in)]
-            for a, b, c, imm in gates:
-                ws.append((imm >> ((ws[a] << 2) | (ws[b] << 1) | ws[c])) & 1)
-            got = 0
-            for o_slot in outs:
-                got = (got << 1) | ws[n_in + o_slot]
-            assert got == tbl[x], (cname, x, got, tbl[x])
-    skinny_tbl = atlas["SKINNY4"][1]
+def verify_sbox4_atlas28(corrupt: str = "") -> dict[str, bytes]:
+    atlas = list(_data_sbox28_atlas())
+    if corrupt == "drop_box":
+        atlas = atlas[:-1]
+    elif corrupt == "dup_tbl":
+        row0 = dict(atlas[0])
+        row0["tbl"] = atlas[1]["tbl"]
+        atlas[0] = row0
+    elif corrupt == "wrong_hist":
+        row0 = dict(atlas[0])
+        row0["r"] = 5
+        atlas[0] = row0
+
+    if len(atlas) != 28:
+        raise AssertionError(f"ATLAS28_COUNT_FAIL: {len(atlas)}")
+    if len({r["tbl"] for r in atlas}) != 28:
+        raise AssertionError("ATLAS28_DISTINCT_FAIL")
+
+    by_name: dict[str, dict[str, object]] = {}
+    hist: dict[int, int] = {}
+    unsh_vars = unsh_cls = unsh_rup = unsh_dels = unsh_bytes = unsh_cnt = 0
+    gift_r5_raw = b""
+
+    for row in atlas:
+        nm = str(row["name"])
+        tbl = row["tbl"]
+        r_v = int(row["r"])
+        gates = row["gates"]
+        outs = row["outs"]
+        assert isinstance(tbl, tuple) and isinstance(gates, tuple) and isinstance(outs, tuple)
+        if corrupt == "serpent0_fdepth" and nm == "SERPENT0":
+            row = dict(row)
+            row["fdepth"] = 4
+        if corrupt == "klein_gate" and nm == "KLEIN":
+            gates = ((gates[0][0], gates[0][1], gates[0][2], gates[0][3] ^ 1),) + gates[1:]
+        bij, du_v, ess_v, degs_v = _sbox_du_and_props(tbl, 4)
+        inv_v = all(tbl[tbl[x]] == x for x in range(16))
+        if not (bij and du_v == row["du"] and inv_v == row["inv"] and tuple(ess_v) == row["ess"] and tuple(degs_v) == row["degs"]):
+            raise AssertionError(f"ATLAS28_PROPS_FAIL: {nm}")
+        if len(gates) != r_v:
+            raise AssertionError(f"ATLAS28_LEN_FAIL: {nm}")
+        wd, fd, _ = _eval_vpt_dag(4, gates, outs, tbl)
+        if wd != row["depth"] or fd != row["fdepth"]:
+            raise AssertionError(f"ATLAS28_DEPTH_FAIL: {nm} wd={wd} fd={fd}")
+        hist[r_v] = hist.get(r_v, 0) + 1
+        by_name[nm] = row
+
+        if row["lb_kind"] == "UNSHARDED":
+            unsh_cnt += 1
+            nv_g, nc_g, raw_g = _build_sbox4_vpt_cnf(
+                tbl, int(row["r_lb"]), corrupt=(corrupt == "gift_cnf" and nm == "GIFT")
+            )
+            if nv_g != row["vars"] or nc_g != row["clauses"] or hashlib.sha256(raw_g).hexdigest()[:16] != row["cnf_sha16"]:
+                raise AssertionError(f"ATLAS28_UNSH_CNF_FAIL: {nm}")
+            unsh_vars += nv_g
+            unsh_cls += nc_g
+            unsh_rup += int(row["rup"])
+            unsh_dels += int(row["dels"])
+            unsh_bytes += int(row["lrat_bytes"])
+            if nm == "GIFT":
+                gift_r5_raw = raw_g
+
+    if hist != {4: 3, 5: 1, 6: 5, 7: 16, 8: 3}:
+        raise AssertionError(f"ATLAS28_HIST_FAIL: {hist}")
+    if (
+        unsh_cnt != 22 or unsh_vars != 12013 or unsh_cls != 111376
+        or unsh_rup != 1934609 or unsh_dels != 1838265 or unsh_bytes != 415607942
+    ):
+        raise AssertionError(f"ATLAS28_UNSH22_TOTALS_FAIL: {unsh_cnt} {unsh_vars} {unsh_cls} {unsh_rup}")
+
+    # First-principles derivations: SKINNY-4, GF16_NB_inv, GF16_poly_inv, and MANTIS/LED aliases
+    skinny_tbl = by_name["SKINNY4"]["tbl"]
+    assert isinstance(skinny_tbl, tuple)
     for x in range(16):
         b = [(x >> 3) & 1, (x >> 2) & 1, (x >> 1) & 1, x & 1]
         for rnd in range(4):
             b[3] ^= 1 ^ (b[0] | b[1])
             if rnd < 3:
                 b = [b[1], b[2], b[3], b[0]]
-        assert ((b[0] << 3) | (b[1] << 2) | (b[2] << 1) | b[3]) == skinny_tbl[x]
-    midori_tbl = atlas["Midori0"][1]
-    assert all(midori_tbl[midori_tbl[x]] == x for x in range(16))
-    print("[PASS] 6-cipher 4-bit S-box atlas + Keccak chi_5 verified (SKINNY-4=4, GIFT=6, Midori=6, PRESENT=7, PRINCE=7, SERPENT0=7, chi_5=5).")
+        if ((b[0] << 3) | (b[1] << 2) | (b[2] << 1) | b[3]) != skinny_tbl[x]:
+            raise AssertionError("SKINNY4_RAW_FAIL")
+    if by_name["GF16_NB_inv"]["tbl"] != _gf16_nb_inv_table():
+        raise AssertionError("GF16_NB_RAW_FAIL")
+    if by_name["GF16_poly_inv"]["tbl"] != tuple(_gf_inv(x, 0x13, 4) for x in range(16)):
+        raise AssertionError("GF16_POLY_RAW_FAIL")
+    mantis_tbl = (0xC, 0xA, 0xD, 0x3, 0xE, 0xB, 0xF, 0x7, 0x8, 0x9, 0x1, 0x5, 0x0, 0x2, 0x4, 0x6)
+    led_tbl = (0xC, 0x5, 0x6, 0xB, 0x9, 0x0, 0xA, 0xD, 0x3, 0xE, 0xF, 0x8, 0x4, 0x7, 0x1, 0x2)
+    if corrupt == "alias_led":
+        led_tbl = (0xD,) + led_tbl[1:]
+    if by_name["Midori0"]["tbl"] != mantis_tbl or by_name["PRESENT"]["tbl"] != led_tbl:
+        raise AssertionError("ATLAS28_ALIAS_FAIL")
 
-    # 6. All 5/5 non-trivial 4-bit S-box r-1 CNFs regenerated & SHA-256 verified + GIFT_r5 RUP replay
+    # Verify v1 5-core manifest exact 64-hex SHA-256
     man5 = _data_cipher5_lrat()
-    assert len(man5) == 5
-    gift_r5_raw = b""
     for name, cname, r_lb, nv_e, nc_e, cb_e, csha_e, *_rest in man5:
-        nv_g, nc_g, raw_g = _build_sbox4_vpt_cnf(atlas[cname][1], r_lb)
-        assert nv_g == nv_e and nc_g == nc_e and len(raw_g) == cb_e
-        assert hashlib.sha256(raw_g).hexdigest() == csha_e, name
-        if name == "GIFT_r5":
-            gift_r5_raw = raw_g
-    assert sum(r[3] for r in man5) == 2687 and sum(r[4] for r in man5) == 24765
-    assert sum(r[5] for r in man5) == 391681 and sum(r[7] for r in man5) == 338572
-    assert sum(r[8] for r in man5) == 325899 and sum(r[9] for r in man5) == 72924500
+        tbl5 = by_name[cname]["tbl"]
+        assert isinstance(tbl5, tuple)
+        nv_g, nc_g, raw_g = _build_sbox4_vpt_cnf(tbl5, r_lb)
+        if nv_g != nv_e or nc_g != nc_e or len(raw_g) != cb_e or hashlib.sha256(raw_g).hexdigest() != csha_e:
+            raise AssertionError(f"CORE5_CNF_FAIL: {name}")
     man5_sha = hashlib.sha256("\n".join(f"{r[0]}:{r[6]}:{r[11]}" for r in man5).encode("ascii")).hexdigest()
-    assert man5_sha == "b3f0d01e420186eba1aba10c1b2bc7831d41428e10f5991a0cb527d92f1aa763"
+    if man5_sha != "b3f0d01e420186eba1aba10c1b2bc7831d41428e10f5991a0cb527d92f1aa763":
+        raise AssertionError("CORE5_MANIFEST_FAIL")
 
+    # Verify 25-shard r = 7 closure (QARMA_s2 18 UNSAT + 1 SAT k2_o1, KLEIN/SERPENT_S3/SERPENT_S7 3x25 UNSAT)
+    q_clos = _data_qarma_s2_r7_closure()
+    q_tbl = by_name["QARMA_s2"]["tbl"]
+    q_gates = by_name["QARMA_s2"]["gates"]
+    q_outs = by_name["QARMA_s2"]["outs"]
+    assert isinstance(q_tbl, tuple) and isinstance(q_gates, tuple) and isinstance(q_outs, tuple)
+    if _dag_sha16_semi(q_gates, q_outs) != q_clos["dag_sha16"]:
+        raise AssertionError("QARMA_S2_DAG_SHA_FAIL")
+    qv, qc, qcnf, qmeta = _build_sbox4_shard_cnf(q_tbl, 7, "k1_general", 2, (1,), corrupt=(corrupt == "qarma_sat_cnf"))
+    if qv != q_clos["sat_vars"] or qc != q_clos["sat_clauses"] or hashlib.sha256(qcnf).hexdigest()[:16] != q_clos["sat_cnf_sha16"]:
+        raise AssertionError("QARMA_S2_SAT_CNF_FAIL")
+    if _verify_sbox4_dag_satisfies_shard_cnf(qcnf, qmeta, q_gates, q_outs) != 6136:
+        raise AssertionError("QARMA_S2_SAT_CLAUSES_FAIL")
+
+    shards_25 = _sbox4_shards()
+    if len(shards_25) != 25:
+        raise AssertionError("SHARD25_LEN_FAIL")
+    # Check QARMA_s2 first 18 UNSAT shards exact var/clause totals
+    q18_v = q18_c = 0
+    for _, sm, sk, sp in shards_25[:18]:
+        sv, sc, _, _ = _build_sbox4_shard_cnf(q_tbl, 7, sm, sk, sp)
+        q18_v += sv
+        q18_c += sc
+    if q18_v != q_clos["unsat_vars"] or q18_c != q_clos["unsat_clauses"]:
+        raise AssertionError(f"QARMA18_DIMS_FAIL: {q18_v} {q18_c}")
+
+    # Check KLEIN/SERPENT_S3/SERPENT_S7 25-shard dims + collect embedded CNF bytes for KLEIN k1_o1 and SERPENT_S7 k1_o3
+    saved_cnfs: dict[str, bytes] = {"GIFT_r5": gift_r5_raw}
+    vpt8_rup = 0
+    sh93_rup = int(q_clos["rup"])
+    sh93_dels = int(q_clos["dels"])
+    sh93_bytes = int(q_clos["lrat_bytes"])
+    sh93_vars = q18_v
+    sh93_cls = q18_c
+    for nm in ("KLEIN", "SERPENT_S3", "SERPENT_S7"):
+        r8 = by_name[nm]
+        t8 = r8["tbl"]
+        g8 = r8["gates"]
+        o8 = r8["outs"]
+        assert isinstance(t8, tuple) and isinstance(g8, tuple) and isinstance(o8, tuple)
+        if _dag_sha16_semi(g8, o8) != r8["sha16"]:
+            raise AssertionError(f"VPT8_DAG_SHA_FAIL: {nm}")
+        sv_sum = sc_sum = 0
+        for s_tag, sm, sk, sp in shards_25:
+            sv, sc, scnf, _ = _build_sbox4_shard_cnf(t8, 7, sm, sk, sp)
+            sv_sum += sv
+            sc_sum += sc
+            if nm == "KLEIN" and s_tag == "k1_o1":
+                saved_cnfs["KLEIN_k1_o1"] = scnf
+            if nm == "SERPENT_S7" and s_tag == "k1_o3":
+                saved_cnfs["SERPENT_S7_k1_o3"] = scnf
+        if sv_sum != 15719 or sc_sum != 144857:
+            raise AssertionError(f"SHARD25_DIMS_FAIL: {nm} {sv_sum} {sc_sum}")
+        vpt8_rup += int(r8["rup"])
+        sh93_rup += int(r8["rup"])
+        sh93_dels += int(r8["dels"])
+        sh93_bytes += int(r8["lrat_bytes"])
+        sh93_vars += sv_sum
+        sh93_cls += sc_sum
+
+    if (
+        vpt8_rup != 17074762 or sh93_vars != 58271 or sh93_cls != 536312
+        or sh93_rup != 22971145 or sh93_dels != 22023326 or sh93_bytes != 5046635818
+    ):
+        raise AssertionError("SHARD93_TOTALS_FAIL")
+    return saved_cnfs
+
+
+def verify_aes66_inv16_rigidity(corrupt: str = "") -> None:
+    aes = _data_aes66()
+    fips_tbl = _fips197_sbox_table()
+    gates = list(aes["gates"])  # type: ignore[arg-type]
+    outs = list(aes["outs"])  # type: ignore[arg-type]
+    if corrupt == "aes_gate":
+        a0, b0, c0, i0 = gates[61]
+        gates[61] = (a0, b0, c0, i0 ^ 1)
+    elif corrupt == "aes_out":
+        outs[0] = 68
+    elif corrupt == "aes_sha":
+        aes = dict(aes)
+        aes["sha16"] = "fd3591c3b831fd2b"
+
+    wd, fd, ar_le2 = _eval_vpt_dag(8, tuple(gates), tuple(outs), fips_tbl, msb_first=False, outs_are_gate_idx=False)
+    sha16 = _dag_sha16(tuple(gates), tuple(outs))
+    if not (len(gates) == 66 and wd == 20 and fd == 20 and ar_le2 == 11 and sha16 == aes["sha16"]):
+        raise AssertionError(f"AES66_FAIL: n={len(gates)} wd={wd} fd={fd} ar2={ar_le2} sha={sha16}")
+    if int(aes["top"]) + int(aes["mul"]) + int(aes["inv"]) + int(aes["bot"]) != 66:  # type: ignore[arg-type]
+        raise AssertionError("AES66_STAGE_SUM_FAIL")
+
+    if _pct_delta_bounds(66, 113) != ("-41.60", "-41.59"):
+        raise AssertionError("AES66_PCT_113_FAIL")
+    if _pct_delta_bounds(66, 77) != ("-14.29", "-14.28"):
+        raise AssertionError("AES66_PCT_77_FAIL")
+    if _pct_ratio_bounds(11, 66) != ("16.66", "16.67"):
+        raise AssertionError("AES66_AR2_PCT_FAIL")
+    if Fraction(66, 512) / Fraction(1, 64) != Fraction(33, 4):
+        raise AssertionError("AES66_GFNI_RATIO_FAIL")
+    ipb_lo, ipb_hi = _frac_bounds(Fraction(66, 512), 135)
+    gfn_lo, gfn_hi = _frac_bounds(Fraction(1, 64), 135)
+    if (_fmt_dn(ipb_lo, 4), _fmt_up(ipb_hi, 4)) != ("0.1289", "0.1290"):
+        raise AssertionError("AES66_IPB_FAIL")
+    if (_fmt_dn(gfn_lo, 4), _fmt_up(gfn_hi, 4)) != ("0.0156", "0.0157"):
+        raise AssertionError("GFNI_IPB_FAIL")
+
+    # Central inv16_kout sub-DAG extraction & CNF regeneration
+    nb_inv = _gf16_nb_inv_table()
+    b_nb = [[(nb_inv[x] >> i) & 1 for x in range(16)] for i in range(4)]
+    out9_tts = [
+        b_nb[0], b_nb[1], b_nb[2], b_nb[3],
+        [b_nb[0][x] ^ b_nb[1][x] for x in range(16)],
+        [b_nb[2][x] ^ b_nb[3][x] for x in range(16)],
+        [b_nb[0][x] ^ b_nb[2][x] for x in range(16)],
+        [b_nb[1][x] ^ b_nb[3][x] for x in range(16)],
+        [b_nb[0][x] ^ b_nb[1][x] ^ b_nb[2][x] ^ b_nb[3][x] for x in range(16)],
+    ]
+    out9_func_order = [
+        b_nb[0], b_nb[1], b_nb[2], b_nb[3],
+        [b_nb[0][x] ^ b_nb[2][x] for x in range(16)],
+        [b_nb[1][x] ^ b_nb[3][x] for x in range(16)],
+        [b_nb[0][x] ^ b_nb[1][x] for x in range(16)],
+        [b_nb[2][x] ^ b_nb[3][x] for x in range(16)],
+        [b_nb[0][x] ^ b_nb[1][x] ^ b_nb[2][x] ^ b_nb[3][x] for x in range(16)],
+    ]
+    inv_sub = tuple((a - 33, b - 33, c - 33, imm) for a, b, c, imm in gates[29:41])
+    if corrupt == "inv_subdag":
+        inv_sub = ((inv_sub[0][0], inv_sub[0][1], inv_sub[0][2], inv_sub[0][3] ^ 1),) + inv_sub[1:]
+    inv_ws: list[list[int]] = [[(x >> bit) & 1 for x in range(16)] for bit in range(4)]
+    for a, b, c, imm in inv_sub:
+        inv_ws.append([(imm >> ((inv_ws[a][x] << 2) | (inv_ws[b][x] << 1) | inv_ws[c][x])) & 1 for x in range(16)])
+    found_9 = [next((wi for wi in range(4, 16) if inv_ws[wi] == row), -1) for row in out9_tts]
+    if -1 in found_9 or len(set(found_9)) != 9:
+        raise AssertionError(f"INV16_SUBDAG_FAIL: {found_9}")
+    for k_pref, max_w in ((4, 10), (5, 11), (6, 12), (7, 13), (9, 15)):
+        if max(found_9[:k_pref]) > max_w:
+            raise AssertionError(f"INV16_PREFIX_BOUND_FAIL: {k_pref}")
+
+    b_nb_msb = [[(nb_inv[x] >> (3 - i)) & 1 for x in range(16)] for i in range(4)]
+    inv56_rup = 0
+    for st in _data_inv16_staircase():
+        st_nm = str(st["name"])
+        st_mode = str(st["mode"])
+        k_out = int(st["k"])
+        r_lb = int(st["r_lb"])
+        bad = (corrupt == "inv16_cnf" and st_nm == "inv16_5out")
+        if st_mode == "msb":
+            vn, cn, cb = _build_sym4_vpt_cnf(b_nb_msb, r_lb, corrupt=bad)
+        elif st_mode == "func9":
+            vn, cn, cb = _build_func_vpt_cnf(4, out9_func_order, r_lb, corrupt=bad)
+        else:
+            vn, cn, cb = _build_sym4_vpt_cnf(out9_tts[:k_out], r_lb, corrupt=bad)
+        if vn != st["vars"] or cn != st["clauses"] or hashlib.sha256(cb).hexdigest()[:16] != st["cnf_sha16"]:
+            raise AssertionError(f"INV16_CNF_FAIL: {st_nm}")
+        if st_nm in ("inv16_5out", "inv16_6out"):
+            inv56_rup += int(st["rup"])
+    if inv56_rup != 1484910:
+        raise AssertionError("INV16_56_RUP_FAIL")
+
+    # Live ZZ26a/ZZ26b algebraic rigidity verification
+    def _aes_lin(x: int) -> int:
+        out = 0
+        for r in range(8):
+            bit = 0
+            for s in (0, 4, 5, 6, 7):
+                bit ^= (x >> ((r + s) & 7)) & 1
+            out |= bit << r
+        return out
+
+    mat = [[_gf_pow(1 << i, 1 << k, 0x11B, 8) for k in range(8)] + [_aes_lin(1 << i)] for i in range(8)]
+    for col in range(8):
+        piv = next(r for r in range(col, 8) if mat[r][col] != 0)
+        mat[col], mat[piv] = mat[piv], mat[col]
+        invp = _gf_inv(mat[col][col], 0x11B, 8)
+        mat[col] = [_gf_mul(v, invp, 0x11B, 8) for v in mat[col]]
+        for r in range(8):
+            if r != col and mat[r][col] != 0:
+                fac = mat[r][col]
+                mat[r] = [mat[r][j] ^ _gf_mul(fac, mat[col][j], 0x11B, 8) for j in range(9)]
+    lam = tuple(mat[i][8] for i in range(8))
+    if corrupt == "zz_lambda":
+        lam = (0x06,) + lam[1:]
+    if lam != (0x05, 0x09, 0xF9, 0x25, 0xF4, 0x01, 0xB5, 0x8F):
+        raise AssertionError("ZZ26_LAMBDA_FAIL")
+
+    l1_sq = _gf_mul(lam[1], lam[1], 0x11B, 8)
+    l0_cb = _gf_mul(_gf_mul(lam[0], lam[0], 0x11B, 8), lam[0], 0x11B, 8)
+    g01 = _gf_mul(l1_sq, _gf_inv(l0_cb, 0x11B, 8), 0x11B, 8)
+    if corrupt == "zz_gamma01":
+        g01 ^= 1
+    p15, p51, p85 = _gf_pow(g01, 15, 0x11B, 8), _gf_pow(g01, 51, 0x11B, 8), _gf_pow(g01, 85, 0x11B, 8)
+    if g01 != 0xE7 or (p15, p51, p85) != (0x35, 0x50, 0xBC) or 1 in (p15, p51, p85):
+        raise AssertionError("ZZ26_GAMMA01_FAIL")
+
+    inv8 = [_gf_inv(x, 0x11B, 8) for x in range(256)]
+    aj8 = [_aes_lin(inv8[x]) for x in range(256)]
+    frob8 = [[_gf_pow(x, 1 << r, 0x11B, 8) for x in range(256)] for r in range(8)]
+    stab_j8 = stab_aj8 = stab_saes = 0
+    for r in range(8):
+        fr = frob8[r]
+        for a in range(1, 256):
+            if all(_gf_mul(a, fr[inv8[x]], 0x11B, 8) == inv8[_gf_mul(a, fr[x], 0x11B, 8)] for x in (1, 2, 3)):
+                if all(_gf_mul(a, fr[inv8[x]], 0x11B, 8) == inv8[_gf_mul(a, fr[x], 0x11B, 8)] for x in range(256)):
+                    stab_j8 += 1
+            if all(_gf_mul(a, fr[aj8[x]], 0x11B, 8) == aj8[_gf_mul(a, fr[x], 0x11B, 8)] for x in (1, 2, 3)):
+                if all(_gf_mul(a, fr[aj8[x]], 0x11B, 8) == aj8[_gf_mul(a, fr[x], 0x11B, 8)] for x in range(256)):
+                    stab_aj8 += 1
+            if all(_gf_mul(a, fr[fips_tbl[x]], 0x11B, 8) == fips_tbl[_gf_mul(a, fr[x], 0x11B, 8)] for x in (0, 1, 2)):
+                if all(_gf_mul(a, fr[fips_tbl[x]], 0x11B, 8) == fips_tbl[_gf_mul(a, fr[x], 0x11B, 8)] for x in range(256)):
+                    stab_saes += 1
+    if corrupt == "zz_stab_j8":
+        stab_j8 = 7
+    elif corrupt == "zz_stab_saes":
+        stab_saes = 2
+    if (stab_j8, stab_aj8, stab_saes) != (8, 1, 1):
+        raise AssertionError("ZZ26_STAB_FAIL")
+
+    def _count_nonrigid(n: int, poly: int) -> tuple[int, int]:
+        q = 1 << n
+        inv_n = [_gf_inv(x, poly, n) for x in range(q)]
+        mul_n = [[_gf_mul(u, v, poly, n) for v in range(q)] for u in range(q)]
+        frob_n = [[_gf_pow(x, 1 << rr, poly, n) for x in range(q)] for rr in range(n)]
+
+        def _is_inv(cs: list[int]) -> bool:
+            pivs: list[int] = []
+            for b in range(n):
+                x = 1 << b
+                y = 0
+                for i in range(n):
+                    if cs[i]:
+                        y ^= mul_n[cs[i]][frob_n[i][x]]
+                for p in pivs:
+                    if (y ^ p) < y:
+                        y ^= p
+                if y == 0:
+                    return False
+                pivs.append(y)
+            return True
+
+        nr_set: set[tuple[int, ...]] = set()
+        for rr in range(n):
+            for aa in range(1, q):
+                if rr == 0 and aa == 1:
+                    continue
+                ia = inv_n[aa]
+                opts: list[list[int]] = []
+                for i in range(n):
+                    rf = frob_n[i][ia]
+                    vc = [0] + [cc for cc in range(1, q) if mul_n[aa][frob_n[rr][cc]] == mul_n[cc][rf]]
+                    opts.append(vc)
+
+                def _rec(idx_i: int, cur: list[int]) -> None:
+                    if idx_i == n:
+                        tcs = tuple(cur)
+                        if tcs not in nr_set and _is_inv(cur):
+                            nr_set.add(tcs)
+                        return
+                    for vv in opts[idx_i]:
+                        _rec(idx_i + 1, cur + [vv])
+
+                _rec(0, [])
+        gl_ord = 1
+        for i in range(n):
+            gl_ord *= (q - (1 << i))
+        return len(nr_set), gl_ord
+
+    nr3, gl3 = _count_nonrigid(3, 0x0B)
+    nr4, gl4 = _count_nonrigid(4, 0x13)
+    nr5, gl5 = _count_nonrigid(5, 0x25)
+    if corrupt == "zz_p4":
+        nr4 = 601
+    if (
+        (nr3, gl3) != (21, 168) or Fraction(nr3, gl3) != Fraction(1, 8)
+        or (nr4, gl4) != (600, 20160) or Fraction(nr4, gl4) != Fraction(5, 168)
+        or (nr5, gl5) != (465, 9999360) or Fraction(nr5, gl5) != Fraction(1, 21504)
+    ):
+        raise AssertionError("ZZ26_PN_FAIL")
+
+
+def verify_apn5_brackets(corrupt: str = "") -> None:
+    if not (
+        all(e.bit_count() == 2 for e in (9, 20, 24, 3, 10))
+        and (9 * 20) % 31 == 25
+        and (9 * 24) % 31 == 30
+        and (3 * 10) % 31 == 30
+    ):
+        raise AssertionError("APN5_CONGRUENCE_FAIL")
+    gf32_raw = tuple(_gf_inv(x, 0x25, 5) for x in range(32))
+    tot_rup = tot_dels = tot_bytes = 0
+    for row in _data_apn5_dags():
+        nm = str(row["name"])
+        tbl = row["tbl"]
+        gates = row["gates"]
+        outs = row["outs"]
+        assert isinstance(tbl, tuple) and isinstance(gates, tuple) and isinstance(outs, tuple)
+        if nm == "GF32_inv" and tbl != gf32_raw:
+            raise AssertionError("GF32_INV_RAW_FAIL")
+        if corrupt == nm:
+            gates = ((gates[0][0], gates[0][1], gates[0][2], gates[0][3] ^ 1),) + gates[1:]
+        bij, du_v, _, degs_v = _sbox_du_and_props(tbl, 5)
+        if not (bij and du_v == 2 and max(degs_v) == row["deg"]):
+            raise AssertionError(f"APN5_PROPS_FAIL: {nm}")
+        wd, _, _ = _eval_vpt_dag(5, gates, outs, tbl)
+        if len(gates) != row["r"] or wd != row["depth"] or _dag_sha16_semi(gates, outs) != row["sha16"]:
+            raise AssertionError(f"APN5_DAG_FAIL: {nm}")
+        out_tts = [[(tbl[x] >> (4 - o)) & 1 for x in range(32)] for o in range(5)]
+        vn, cn, cb = _build_func_vpt_cnf(5, out_tts, int(row["r_lb"]), corrupt=(corrupt == "apn_cnf" and nm == "FIDES-5"))
+        if vn != row["vars"] or cn != row["clauses"] or hashlib.sha256(cb).hexdigest()[:16] != row["cnf_sha16"]:
+            raise AssertionError(f"APN5_CNF_FAIL: {nm}")
+        tot_rup += int(row["rup"])
+        tot_dels += int(row["dels"])
+        tot_bytes += int(row["lrat_bytes"])
+    if tot_rup != 423734 or tot_dels != 402518 or tot_bytes != 89382893:
+        raise AssertionError("APN5_LRAT_TOTALS_FAIL")
+
+
+def verify_embedded_lrat_replays(ascon_k1_o0_cnf: bytes, s4_cnfs: dict[str, bytes], corrupt: str = "") -> None:
+    def _maybe_tamper(lrat_txt: str, tag: str) -> str:
+        if corrupt == f"bad_hint_{tag}":
+            return lrat_txt.replace(" 0 ", " 0 999999 ", 1)
+        if corrupt == f"trunc_{tag}":
+            return "\n".join(lrat_txt.splitlines()[:-1]) + "\n"
+        if corrupt == f"rat_{tag}":
+            lns = lrat_txt.splitlines()
+            for i, ln in enumerate(lns):
+                tks = ln.split()
+                if len(tks) >= 4 and tks[1] != "d":
+                    z1 = tks.index("0", 1)
+                    if z1 + 1 < len(tks) - 1:
+                        tks[z1 + 1] = "-" + tks[z1 + 1]
+                        lns[i] = " ".join(tks)
+                        break
+            return "\n".join(lns) + "\n"
+        if corrupt == f"bad_del_{tag}":
+            return "1 d 999999 0\n" + lrat_txt
+        return lrat_txt
+
+    # 1. ascon_r8_k1_o0
+    a_row = _data_compact_ascon_r8_k1_o0()
+    a_lrat = zlib.decompress(base64.b64decode(a_row[11]))
+    if len(a_lrat) != 196223 or hashlib.sha256(a_lrat).hexdigest() != a_row[8]:
+        raise AssertionError("EMBED_ASCON_HASH_FAIL")
+    a_nv, a_cls = _parse_dimacs_bytes(ascon_k1_o0_cnf)
+    ok, adds, dels, msg = _verify_lrat_pure_py(a_nv, a_cls, _maybe_tamper(a_lrat.decode("ascii"), "ascon"))
+    if not (ok and adds == 1597 and dels == 3712 and msg == "VERIFIED_RUP"):
+        raise AssertionError(f"EMBED_ASCON_RUP_FAIL: {msg}")
+
+    # 2. GIFT_r5
     g_row = _data_compact_gift_r5()
-    g_lrat_b = zlib.decompress(base64.b64decode(g_row[11]))
-    assert len(g_lrat_b) == 436474 and hashlib.sha256(g_lrat_b).hexdigest() == g_row[8]
-    g_nv, g_cls = _parse_dimacs_bytes(gift_r5_raw)
-    g_ok, g_adds, g_dels, g_msg = _verify_lrat_pure_py(g_nv, g_cls, g_lrat_b.decode("ascii"))
-    assert g_ok and g_adds == 2813 and g_dels == 2870 and g_msg == "VERIFIED_RUP"
-    gt_ok, _, _, _ = _verify_lrat_pure_py(g_nv, g_cls, g_lrat_b.decode("ascii").replace(" 0 ", " 0 999999 ", 1))
-    assert not gt_ok
-    print(f"[PASS] 5/5 4-bit S-box r-1 CNFs verified & GIFT_r5 RUP proof replayed (2,813 RUP adds; elapsed {time.perf_counter() - t0:.2f}s).")
+    g_lrat = zlib.decompress(base64.b64decode(g_row[11]))
+    if len(g_lrat) != 436474 or hashlib.sha256(g_lrat).hexdigest() != g_row[8]:
+        raise AssertionError("EMBED_GIFT_HASH_FAIL")
+    g_nv, g_cls = _parse_dimacs_bytes(s4_cnfs["GIFT_r5"])
+    ok, adds, dels, msg = _verify_lrat_pure_py(g_nv, g_cls, _maybe_tamper(g_lrat.decode("ascii"), "gift"))
+    if not (ok and adds == 2813 and dels == 2870 and msg == "VERIFIED_RUP"):
+        raise AssertionError(f"EMBED_GIFT_RUP_FAIL: {msg}")
+
+    # 3 & 4. KLEIN k1_o1 and SERPENT_S7 k1_o3
+    for blob in _data_compact_sbox4_r7_blobs():
+        sbox = str(blob["sbox"])
+        key = f"{sbox}_{blob['shard']}"
+        tag = "klein" if sbox == "KLEIN" else "serp7"
+        raw_cnf = s4_cnfs[key]
+        if hashlib.sha256(raw_cnf).hexdigest()[:16] != blob["cnf_sha16"]:
+            raise AssertionError(f"EMBED_CNF_SHA_FAIL: {key}")
+        lrat_raw = zlib.decompress(base64.b64decode(str(blob["b64_zlib"])))
+        if len(lrat_raw) != blob["lrat_bytes"] or hashlib.sha256(lrat_raw).hexdigest()[:16] != blob["lrat_sha16"]:
+            raise AssertionError(f"EMBED_LRAT_SHA_FAIL: {key}")
+        nv, cls = _parse_dimacs_bytes(raw_cnf)
+        ok, adds, dels, msg = _verify_lrat_pure_py(nv, cls, _maybe_tamper(lrat_raw.decode("ascii"), tag))
+        if not (ok and adds == blob["rup"] and dels == blob["dels"] and msg == "VERIFIED_RUP"):
+            raise AssertionError(f"EMBED_RUP_FAIL ({key}): {msg}")
+
+    # Grand 158-proof accounting (zero double-counting; inv16_4out == GF16_NB_inv)
+    n_proofs = 36 + 22 + 93 + 3 + 3 + 1
+    tot_unsat_rup = 22488128 + 1934609 + 22971145 + (508960 + 975950 + 86686) + 423734
+    tot_all_rup = tot_unsat_rup + 9376
+    tot_unsat_dels = 21988694 + 1838265 + 22023326 + (503726 + 964651 + 90345) + 402518
+    tot_unsat_bytes = 6559808984 + 415607942 + 5046635818 + (113439751 + 231381543 + 17985005) + 89382893
+    if not (
+        n_proofs == 158 and tot_unsat_rup == 49389212 and tot_all_rup == 49398588
+        and tot_unsat_dels == 47811525 and tot_unsat_bytes == 12474241936
+    ):
+        raise AssertionError("GRAND_LRAT_TOTALS_FAIL")
+
+
+def verify_c_headers(corrupt: str = "") -> None:
+    # 1. ascon_vpternlogd9.h
+    ascon_h = (SCRIPT_DIR / "ascon_vpternlogd9.h").read_text(encoding="utf-8")
+    if corrupt == "ascon_h":
+        ascon_h = ascon_h.replace("0x36u", "0x37u", 1)
+    ak = _parse_c_kernels(ascon_h)
+    ascon_tbl = _data_ascon_sbox()
+    for suf in ("u64", "avx512"):
+        _eval_parsed_c_kernel(ak[f"ascon_sbox_vpt9_{suf}"], 5, 9, ascon_tbl, msb_first=True)
+
+    # 2. aes66_vpternlogd.h
+    aes_h = (SCRIPT_DIR / "aes66_vpternlogd.h").read_text(encoding="utf-8")
+    if corrupt == "aes_h":
+        aes_h = aes_h.replace("0x69);", "0x68);", 1)
+    ek = _parse_c_kernels(aes_h)
+    fips_tbl = _fips197_sbox_table()
+    for suf in ("u64", "avx512"):
+        _eval_parsed_c_kernel(ek[f"aes66_sbox_vpt66_{suf}"], 8, 66, fips_tbl, msb_first=False)
+
+    # 3. sbox4_atlas28_vpternlogd.h (all 28 distinct + 2 aliases = 30 named x 2 backends = 60 kernels)
+    s4_h = (SCRIPT_DIR / "sbox4_atlas28_vpternlogd.h").read_text(encoding="utf-8")
+    if corrupt == "sbox4_h":
+        s4_h = s4_h.replace("0x96u);", "0x97u);", 1)
+    sk = _parse_c_kernels(s4_h)
+    if len(sk) != 60:
+        raise AssertionError(f"SBOX4_H_KERNEL_COUNT_FAIL: {len(sk)}")
+    for row in _data_sbox28_atlas():
+        c_fn = str(row["c_fn"])
+        tbl = row["tbl"]
+        r_v = int(row["r"])
+        assert isinstance(tbl, tuple)
+        for suf in ("u64", "avx512"):
+            _eval_parsed_c_kernel(sk[f"{c_fn}_{suf}"], 4, r_v, tbl, msb_first=True)
+    for alias_fn, target_fn in (
+        ("sbox4_mantis_vpt6_u64", "sbox4_midori_sb0_vpt6_u64"),
+        ("sbox4_mantis_vpt6_avx512", "sbox4_midori_sb0_vpt6_avx512"),
+        ("sbox4_led_vpt7_u64", "sbox4_present_vpt7_u64"),
+        ("sbox4_led_vpt7_avx512", "sbox4_present_vpt7_avx512"),
+    ):
+        if sk[alias_fn]["alias_of"] != target_fn:
+            raise AssertionError(f"SBOX4_H_ALIAS_FAIL: {alias_fn}")
+
+
+def verify_main_tex_parity(corrupt: str = "") -> None:
+    tex = (SCRIPT_DIR / "main.tex").read_text(encoding="utf-8")
+    if corrupt == "tex_headline":
+        tex = tex.replace("49{,}398{,}588", "49{,}398{,}589", 1)
+    elif corrupt == "tex_aes66_gate":
+        tex = tex.replace("(54,62,72,\\mathtt{0x69})", "(54,62,72,\\mathtt{0x68})", 1)
+    elif corrupt == "tex_sbox4_gate":
+        tex = tex.replace("(5,7,9,\\mathtt{0x69})", "(5,7,9,\\mathtt{0x68})", 1)
+    elif corrupt == "tex_apn5_gate":
+        tex = tex.replace("(13,14,19,\\mathtt{0xA6})", "(13,14,19,\\mathtt{0xA7})", 1)
+    elif corrupt == "tex_body_hash":
+        tex = tex.replace("\\section{Introduction}", "\\section{Introduction}\nDead digest 0123456789abcdef.\n", 1)
+    elif corrupt == "tex_tab3_lut":
+        tex = tex.replace("\\texttt{048F 15E9 27AC BD63}", "\\texttt{048E 15E9 27AC BD63}", 1)
+
+    # 1. Verify ZERO raw 16+ hex digest strings appear in main body before \\appendix
+    app_idx = tex.index("\\appendix")
+    body = tex[:app_idx]
+    raw_hashes = re.findall(r"(?<![0-9a-fA-F])[0-9a-f]{16,}(?![0-9a-fA-F])", body)
+    if raw_hashes:
+        raise AssertionError(f"MAIN_TEX_BODY_HASH_LEAK: {raw_hashes}")
+
+    # 2. Verify all key headline tokens & Zenodo concept DOI appear in main.tex
+    tex_norm = tex.replace("{,}", ",")
+    required_tokens = (
+        "10.5281/zenodo.25010994",
+        "22,488,128", "22,971,145", "1,934,609", "17,074,762",
+        "1,484,910", "423,734", "9,376", "49,398,588",
+        "8,160", "169", "1,145", "1,140", "2,040",
+        "47.06\\%", "41.59\\%", "14.29\\%", "16.67\\%", "12.47",
+        "44,582", "509,259", "6,559,808,984", "158",
+    )
+    for tok in required_tokens:
+        if tok not in tex_norm:
+            raise AssertionError(f"MAIN_TEX_TOKEN_MISSING: {tok}")
+
+    # 3. Parse Table 1 (Ascon 9 gates) directly from main.tex & evaluate 32/32
+    t1_m = re.search(r"\\label\{tab:ascon-circuit\}.*?\\end\{tabular\}", tex, re.S)
+    assert t1_m is not None
+    t1_gates = tuple(
+        (int(a), int(b), int(c), int(hx, 16))
+        for a, b, c, hx in re.findall(r"\((\d+),\s*(\d+),\s*(\d+)\).*?\\texttt\{0x([0-9A-Fa-f]{2})\}", t1_m.group(0))
+    )
+    if len(t1_gates) != 9:
+        raise AssertionError(f"TEX_TAB1_LEN_FAIL: {len(t1_gates)}")
+    _eval_vpt_dag(5, t1_gates, (4, 5, 6, 7, 8), _data_ascon_sbox())
+
+    # 3b. Parse Table 3 (all 28 4-bit S-box lookup tables, DU, Inv, VPT, Depth) directly from main.tex
+    t3_m = re.search(r"\\label\{tab:atlas28\}.*?\\midrule(.*?)\\bottomrule", tex, re.S)
+    assert t3_m is not None
+    t3_rows = [ln.strip() for ln in t3_m.group(1).splitlines() if "&" in ln]
+    atlas = _data_sbox28_atlas()
+    if len(t3_rows) != 28:
+        raise AssertionError(f"TEX_TAB3_LEN_FAIL: {len(t3_rows)}")
+    for row_ln, ref in zip(t3_rows, atlas):
+        cols = [c.strip() for c in row_ln.split("&")]
+        hm = re.search(r"\\texttt\{([0-9A-Fa-f ]+)\}", cols[1])
+        assert hm is not None
+        parsed_tbl = tuple(int(ch, 16) for ch in hm.group(1).replace(" ", ""))
+        parsed_du = int(re.sub(r"[^0-9]", "", cols[2]))
+        parsed_inv = cols[3] == "Yes"
+        parsed_vpt = int(re.sub(r"[^0-9]", "", cols[4]))
+        dm = re.search(r"\$(\d+)\$", cols[5])
+        assert dm is not None
+        parsed_dep = int(dm.group(1))
+        if (parsed_tbl, parsed_du, parsed_inv, parsed_vpt, parsed_dep) != (
+            ref["tbl"], ref["du"], ref["inv"], ref["r"], ref["depth"]
+        ):
+            raise AssertionError(f"TEX_TAB3_ROW_MISMATCH: {ref['name']}")
+
+    # 4. Parse Tables 7 & 8 (all 28 4-bit S-box gate schedules) directly from main.tex & evaluate 28 x 16/16
+    s4_blocks = []
+    for lbl in ("tab:app-sbox-1", "tab:app-sbox-2"):
+        tm = re.search(rf"\\label\{{{lbl}\}}.*?\\midrule(.*?)\\bottomrule", tex, re.S)
+        assert tm is not None
+        s4_blocks.append(tm.group(1))
+    s4_rows_raw = [r.strip() for blk in s4_blocks for r in blk.split("\\\\[2pt]") if r.strip()]
+    if len(s4_rows_raw) != 28:
+        raise AssertionError(f"TEX_TAB78_ROW_COUNT_FAIL: {len(s4_rows_raw)}")
+    for idx, (row_txt, row_ref) in enumerate(zip(s4_rows_raw, atlas)):
+        om = re.search(r"\$\[(\d+),(\d+),(\d+),(\d+)\]\$", row_txt)
+        assert om is not None, f"Missing outs in row {idx}"
+        outs_p = tuple(int(om.group(i)) for i in range(1, 5))
+        gates_p = tuple(
+            (int(a), int(b), int(c), int(hx, 16))
+            for a, b, c, hx in re.findall(r"\((\d+),(\d+),(\d+),\\mathtt\{0x([0-9A-Fa-f]{2})\}\)", row_txt)
+        )
+        tbl_ref = row_ref["tbl"]
+        assert isinstance(tbl_ref, tuple)
+        if len(gates_p) != row_ref["r"]:
+            raise AssertionError(f"TEX_SBOX4_LEN_FAIL: {row_ref['name']}")
+        wd, fd, _ = _eval_vpt_dag(4, gates_p, outs_p, tbl_ref)
+        if wd != row_ref["depth"] or fd != row_ref["fdepth"]:
+            raise AssertionError(f"TEX_SBOX4_DEPTH_FAIL: {row_ref['name']}")
+
+    # 5. Parse Table 9 (complete 66-gate AES-66 circuit) directly from main.tex & evaluate 256/256
+    t9_m = re.search(r"\\label\{tab:app-aes66\}.*?\\midrule(.*?)\\bottomrule", tex, re.S)
+    assert t9_m is not None
+    aes_by_idx: dict[int, tuple[int, int, int, int]] = {}
+    for g_idx, a, b, c, hx in re.findall(
+        r"\$g_\{(\d+)\}\$\s*\(\$w_\{\d+\}\$\)\s*&\s*\$\((\d+),(\d+),(\d+),\\mathtt\{0x([0-9A-Fa-f]{2})\}\)\$",
+        t9_m.group(1),
+    ):
+        aes_by_idx[int(g_idx)] = (int(a), int(b), int(c), int(hx, 16))
+    if len(aes_by_idx) != 66 or set(aes_by_idx.keys()) != set(range(66)):
+        raise AssertionError(f"TEX_TAB9_LEN_FAIL: {len(aes_by_idx)}")
+    t9_pos = tex.index("\\label{tab:app-aes66}")
+    t9_head = tex[t9_pos - 220 : t9_pos]
+    out_wires = tuple(int(w) for w in re.findall(r"w_\{(\d+)\}", t9_head))
+    if len(out_wires) != 8:
+        raise AssertionError(f"TEX_TAB9_OUTS_FAIL: {out_wires}")
+    aes_gates_p = tuple(aes_by_idx[k] for k in range(66))
+    wd, fd, ar2 = _eval_vpt_dag(8, aes_gates_p, out_wires, _fips197_sbox_table(), msb_first=False, outs_are_gate_idx=False)
+    if (wd, fd, ar2) != (20, 20, 11):
+        raise AssertionError(f"TEX_TAB9_META_FAIL: {(wd, fd, ar2)}")
+
+    # 6. Parse Table 10 (all 3 5-bit APN circuits) directly from main.tex & evaluate 32/32
+    t10_m = re.search(r"\\label\{tab:app-apn5\}.*?\\midrule(.*?)\\bottomrule", tex, re.S)
+    assert t10_m is not None
+    apn_rows_raw = [r.strip() for r in t10_m.group(1).split("\\\\[3pt]") if r.strip()]
+    apn_ref = _data_apn5_dags()
+    if len(apn_rows_raw) != 3:
+        raise AssertionError(f"TEX_TAB10_ROW_COUNT_FAIL: {len(apn_rows_raw)}")
+    for row_txt, ref in zip(apn_rows_raw, apn_ref):
+        om = re.search(r"\$\[(\d+),(\d+),(\d+),(\d+),(\d+)\]\$", row_txt)
+        assert om is not None
+        outs_p = tuple(int(om.group(i)) for i in range(1, 6))
+        gates_p = tuple(
+            (int(a), int(b), int(c), int(hx, 16))
+            for a, b, c, hx in re.findall(r"\((\d+),(\d+),(\d+),\\mathtt\{0x([0-9A-Fa-f]{2})\}\)", row_txt)
+        )
+        tbl_ref = ref["tbl"]
+        assert isinstance(tbl_ref, tuple)
+        wd, _, _ = _eval_vpt_dag(5, gates_p, outs_p, tbl_ref)
+        if len(gates_p) != ref["r"] or wd != ref["depth"]:
+            raise AssertionError(f"TEX_APN5_FAIL: {ref['name']}")
+
+
+def verify_hygiene(inject_src: str = "") -> None:
+    src = inject_src if inject_src else Path(__file__).resolve().read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, float):
+            raise AssertionError(f"AST_FLOAT_LITERAL_FORBIDDEN: {node.value!r}")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "float":
+            raise AssertionError("AST_FLOAT_CALL_FORBIDDEN")
+    if not inject_src:
+        for fname in (
+            "main.tex", "references.bib", "ascon_vpternlogd9.h",
+            "aes66_vpternlogd.h", "sbox4_atlas28_vpternlogd.h", "verify_paper6.py",
+        ):
+            raw = (SCRIPT_DIR / fname).read_bytes()
+            if b"\r" in raw:
+                raise AssertionError(f"CRLF_FORBIDDEN: {fname}")
+
+
+# =============================================================================
+# 6. Top-Level Runner & Comprehensive Fail-First --selftest (>= 36 Mutants)
+# =============================================================================
+
+def run_all() -> tuple[bytes, dict[str, bytes]]:
+    t0_ns = time.perf_counter_ns()
+
+    verify_ascon_and_keccak()
+    print("[PASS 1/10] Ascon SP 800-232 9-gate depth-3 unchained witness (32/32, 2-VPT=[0,1,10,1,8]) & Keccak chi_5 (5, d=1).")
+
+    verify_canonicalizers()
+    print("[PASS 2/10] Constructive (I_pre, R U I_post, S) DAG canonicalizers & literal CNF satisfaction (n=5 4 modes + n=4 25-shard).")
+
+    ascon_k1_o0_cnf = verify_ascon_r8_36_cnfs()
+    print("[PASS 3/10] 36/36 Ascon r=8 CNFs regenerated byte-for-byte & SHA-256 verified (44,582 vars, 509,259 clauses, fb6c9dd8a2deb921).")
+
+    s4_cnfs = verify_sbox4_atlas28()
+    print("[PASS 4/10] Complete 28/28 distinct (30/30 named) 4-bit atlas ({4:3, 5:1, 6:5, 7:16, 8:3}), 22 unsharded + 93-shard r=7 closure.")
+
+    verify_aes66_inv16_rigidity()
+    print("[PASS 5/10] Flat AES-66 (256/256 FIPS 197, d=20, 11/66 <=2-in, -41.59%), inv16_kout staircase, & live ZZ26a/b rigidity.")
+
+    verify_apn5_brackets()
+    print("[PASS 6/10] 5-bit APN brackets (FIDES-5 [8,12] |G_1|=1,140, SC2000-5 [8,23], GF32_inv [8,24]) & 3 r=7 CNFs verified.")
+
+    verify_embedded_lrat_replays(ascon_k1_o0_cnf, s4_cnfs)
+    print("[PASS 7/10] 4 embedded real UNSAT LRAT proofs replayed in pure Python (Ascon, GIFT, KLEIN, SERPENT_S7; 158 proofs / 49,398,588 RUP).")
+
+    verify_c_headers()
+    print("[PASS 8/10] Direct C-source parsing & bit-exact evaluation of all 3 C99/AVX-512 headers (Ascon + AES-66 + 30x2 4-bit kernels).")
+
+    verify_main_tex_parity()
+    print("[PASS 9/10] main.tex parity verified (Tables 1, 3, 7-10 LUTs & gate schedules, headline figures, 0 pre-appendix hash leaks).")
+
+    verify_hygiene()
+    dt_ms = (time.perf_counter_ns() - t0_ns) // 1_000_000
+    print(f"[PASS 10/10] Zero-AST-float & pure-LF hygiene verified (all 10 suites PASS in {dt_ms} ms).")
+    return ascon_k1_o0_cnf, s4_cnfs
 
 
 def run_selftest() -> None:
-    run_all()
-    _, _, raw_bad = _build_ascon_shard_cnf(8, "unchained", None, (), corrupt=True)
-    assert hashlib.sha256(raw_bad).hexdigest() != _data_ascon_r8_36()[0][7]
-    gates9 = _data_ascon_9gate_witness()
-    m_a, k1_a, p_a, cg_a, co_a = _canonicalize_ascon_dag(gates9, [4, 5, 6, 7, 8])
-    assert not _verify_canon_satisfies_cnf(9, m_a, k1_a, p_a, cg_a, co_a, corrupt_cnf=True)
-    atlas = _data_sboxes_atlas()
-    _, _, raw4_bad = _build_sbox4_vpt_cnf(atlas["GIFT"][1], 5, corrupt=True)
-    assert hashlib.sha256(raw4_bad).hexdigest() != _data_cipher5_lrat()[0][6]
-    _, _, gift_r5_raw = _build_sbox4_vpt_cnf(atlas["GIFT"][1], 5)
-    g_nv, g_cls = _parse_dimacs_bytes(gift_r5_raw)
-    g_txt = zlib.decompress(base64.b64decode(_data_compact_gift_r5()[11])).decode("ascii")
-    trunc_txt = "\n".join(g_txt.splitlines()[:-1]) + "\n"
-    ok_tr, _, _, _ = _verify_lrat_pure_py(g_nv, g_cls, trunc_txt)
-    assert not ok_tr
-    print("[SELFTEST PASS] 4/4 fail-first adversarial mutants caught.")
+    t0_ns = time.perf_counter_ns()
+    ascon_k1_o0_cnf, s4_cnfs = run_all()
+
+    mutants: list[tuple[str, object]] = [
+        ("ascon_2vpt_tamper", lambda: verify_ascon_and_keccak("vpt2")),
+        ("ascon_9gate_tamper", lambda: verify_ascon_and_keccak("ascon_gate")),
+        ("keccak_chi5_tamper", lambda: verify_ascon_and_keccak("keccak_gate")),
+        ("canon_n5_cnf_tamper", lambda: verify_canonicalizers("n5_cnf")),
+        ("canon_n4_drop_shard", lambda: verify_canonicalizers("n4_drop_shard")),
+        ("canon_n4_flip_gate", lambda: verify_canonicalizers("n4_flip_gate")),
+        ("canon_n4_cnf_tamper", lambda: verify_canonicalizers("n4_cnf")),
+        ("ascon36_shard0_cnf", lambda: verify_ascon_r8_36_cnfs("shard0")),
+        ("ascon36_rup_sum", lambda: verify_ascon_r8_36_cnfs("rup_sum")),
+        ("atlas28_drop_box", lambda: verify_sbox4_atlas28("drop_box")),
+        ("atlas28_dup_tbl", lambda: verify_sbox4_atlas28("dup_tbl")),
+        ("atlas28_wrong_hist", lambda: verify_sbox4_atlas28("wrong_hist")),
+        ("atlas28_serpent0_fdepth", lambda: verify_sbox4_atlas28("serpent0_fdepth")),
+        ("atlas28_klein_gate", lambda: verify_sbox4_atlas28("klein_gate")),
+        ("atlas28_gift_cnf", lambda: verify_sbox4_atlas28("gift_cnf")),
+        ("atlas28_alias_led", lambda: verify_sbox4_atlas28("alias_led")),
+        ("atlas28_qarma_sat_cnf", lambda: verify_sbox4_atlas28("qarma_sat_cnf")),
+        ("aes66_flip_gate", lambda: verify_aes66_inv16_rigidity("aes_gate")),
+        ("aes66_wrong_out", lambda: verify_aes66_inv16_rigidity("aes_out")),
+        ("aes66_sha_drift", lambda: verify_aes66_inv16_rigidity("aes_sha")),
+        ("inv16_subdag_tamper", lambda: verify_aes66_inv16_rigidity("inv_subdag")),
+        ("inv16_5out_cnf_tamper", lambda: verify_aes66_inv16_rigidity("inv16_cnf")),
+        ("zz26_lambda_tamper", lambda: verify_aes66_inv16_rigidity("zz_lambda")),
+        ("zz26_gamma01_tamper", lambda: verify_aes66_inv16_rigidity("zz_gamma01")),
+        ("zz26_stab_j8_tamper", lambda: verify_aes66_inv16_rigidity("zz_stab_j8")),
+        ("zz26_stab_saes_tamper", lambda: verify_aes66_inv16_rigidity("zz_stab_saes")),
+        ("zz26_p4_tamper", lambda: verify_aes66_inv16_rigidity("zz_p4")),
+        ("apn5_fides_gate", lambda: verify_apn5_brackets("FIDES-5")),
+        ("apn5_sc2000_gate", lambda: verify_apn5_brackets("SC2000-5")),
+        ("apn5_gf32_gate", lambda: verify_apn5_brackets("GF32_inv")),
+        ("apn5_cnf_tamper", lambda: verify_apn5_brackets("apn_cnf")),
+        ("rup_ascon_bad_hint", lambda: verify_embedded_lrat_replays(ascon_k1_o0_cnf, s4_cnfs, "bad_hint_ascon")),
+        ("rup_gift_trunc", lambda: verify_embedded_lrat_replays(ascon_k1_o0_cnf, s4_cnfs, "trunc_gift")),
+        ("rup_klein_rat_hint", lambda: verify_embedded_lrat_replays(ascon_k1_o0_cnf, s4_cnfs, "rat_klein")),
+        ("rup_serp7_bad_del", lambda: verify_embedded_lrat_replays(ascon_k1_o0_cnf, s4_cnfs, "bad_del_serp7")),
+        ("hdr_ascon_tamper", lambda: verify_c_headers("ascon_h")),
+        ("hdr_aes66_tamper", lambda: verify_c_headers("aes_h")),
+        ("hdr_sbox4_tamper", lambda: verify_c_headers("sbox4_h")),
+        ("tex_headline_tamper", lambda: verify_main_tex_parity("tex_headline")),
+        ("tex_aes66_gate_tamper", lambda: verify_main_tex_parity("tex_aes66_gate")),
+        ("tex_sbox4_gate_tamper", lambda: verify_main_tex_parity("tex_sbox4_gate")),
+        ("tex_apn5_gate_tamper", lambda: verify_main_tex_parity("tex_apn5_gate")),
+        ("tex_body_hash_leak", lambda: verify_main_tex_parity("tex_body_hash")),
+        ("tex_tab3_lut_tamper", lambda: verify_main_tex_parity("tex_tab3_lut")),
+        ("hygiene_float_lit", lambda: verify_hygiene("x = 1.5\n")),
+        ("hygiene_float_call", lambda: verify_hygiene("x = float(1)\n")),
+    ]
+    caught = 0
+    for name, fn in mutants:
+        assert callable(fn)
+        try:
+            fn()
+        except (AssertionError, ValueError, KeyError):
+            caught += 1
+        else:
+            raise AssertionError(f"SELFTEST_MUTANT_ESCAPED: {name}")
+    dt_ms = (time.perf_counter_ns() - t0_ns) // 1_000_000
+    print(f"[SELFTEST PASS] {caught}/{len(mutants)} fail-first adversarial mutants rejected cleanly ({dt_ms} ms total).")
 
 
 def main() -> int:

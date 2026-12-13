@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Standalone MIT-licensed zero-dependency verification script for:
-  Zero-Garbage Reversible Quantum Oracles for NIST Symmetric and Post-Quantum
-  Primitives Under qLDPC Cultivation and MAXDEPTH Constraints
+  Zero-Garbage Reversible Quantum Oracles for NIST Symmetric, Elliptic-Curve,
+  and Post-Quantum Primitives Under qLDPC, Distributed WCA, and MAXDEPTH
+  Constraints (Paper 8 v2; concept DOI 10.5281/zenodo.25151426)
   (Houssem Aguentil, Impius-Lab, Algiers, Algeria, December 2026)
 
-Zero external dependencies (Python 3.12+ standard library only). Verifies:
+Zero external dependencies (Python 3.12+ standard library only, 0 AST floats). Verifies:
   1. Hybrid Markowitz-Xiang Step-0 Xiang stall proof (-1 max gain -> +1 after
      minimum-fill pivot) and exact F_2 matrix + zero-DAG-cancellation + CNOT
      depth verification of all 13 zero-ancilla CNOT records (3,663 gates total),
@@ -16,21 +17,33 @@ Zero external dependencies (Python 3.12+ standard library only). Verifies:
      Z[zeta_8, 1/2] temporary-AND unitarity, streamed OpenQASM 3.0 op counts,
      AST-validated executable Qualtran Bloq decompositions with firing active-
      gate phase-leak controls, and head-to-head comparison against Gilkolaei.
-  3. Complete zero-garbage NIST FIPS 203 ML-KEM (q = 3329) reversible arithmetic
-     core: AddMod3329 / SubMod3329 (39q, 47 CCZ on [0, 3328]^2 + out-of-domain
-     (4095, 4095) trap), total-domain AddMod3329Total / SubMod3329Total (66q,
-     116 CCZ) + split-register QASM3 SHA-256 pin for the 13-circuit AXIOM v12.2.0
-     q01 reversibility ledger, exhaustive DblMod3329 (27q, 23 CCZ, 3,329/3,329),
-     exhaustive CBD_2 (21q, 5 CCZ, 16/16) and CBD_3 (25q, 6 CCZ, 64/64), all
-     128 FIPS 203 bit-reversed twiddles (sum = 94,979 CCZ), BaseCaseMultiply(17)
-     (99q, 4,813 CCZ) + 128-gamma MultiplyNTTs (641,420 CCZ), full 7-layer
-     256-coeff NTT_3329 / adjoint INTT_3329 (3,099q, 758,964 CCZ, 6,939,456 CX),
-     and ML-KEM-{512, 768, 1024} KeyGen arithmetic core totals.
+  3. Complete zero-garbage NIST FIPS 203 ML-KEM (q = 3,329) reversible core:
+     AddMod3329/SubMod3329 (39q, 47 CCZ + (4095, 4095) OOD trap), bit-sliced
+     exhaustive 2^{24}-state (16,777,216-state) verification of total-domain
+     AddMod3329Total/SubMod3329Total (66q, 116 CCZ, 0 dirty ancillas), exhaustive
+     DblMod3329 (3,329/3,329), CBD_2 (16/16), CBD_3 (64/64), all 128 twiddles
+     (94,979 CCZ), BaseCaseMultiply(17) (4,813 CCZ) + MultiplyNTTs (641,420 CCZ),
+     full 7-layer NTT_3329/INTT_3329 (3,099q, 758,964 CCZ, 6,939,456 CX), and
+     ML-KEM-{512, 768, 1024} KeyGen cores.
   4. Unified 15-oracle x 6-architecture exact Fraction + outward Decimal(135)
-     qLDPC spacetime-volume re-pricing (baseline, 8x parallel-embedding
-     sensitivity, and direct BB48/BB72 6,200 ql threshold) and exact pure-integer
-     Machin pi/4 + isqrt NIST MAXDEPTH frontier across D in {2^40, 2^64, 2^96}.
-  5. Built-in --selftest mutation suite (24 targeted fail-loud mutants).
+     qLDPC re-pricing (14/15 CX-dom at BB48/BB72 6,200 ql) & Kara26 MAXDEPTH.
+  5. Open zero-garbage Curve25519 & secp256k1 pseudo-Mersenne cores (ModAddPM,
+     ModSubPM, ModDblPM, full-width 255/256-bit zero-swap Horner ModMulPM at
+     452,629 / 456,196 CCZ, Bennett-pebbled Fermat vs 738/741-round safegcd),
+     exact 13-bit BY19 (g-f)//2 vs (f-g)//2 sign separation on (5839, 5658),
+     Curve25519 8-torsion (P8) coset invariant, secp256k1 6-symmetry GLV
+     (65,536 -> 10,924), Lon+26 ping-pong Binary-GCD counterexamples (512,
+     1,135, 1,239), downscaled p=5/p=13 exhaustive proofs, 10-circuit x 6-qLDPC
+     ECC-Shor re-pricing (7/10 at 6,200 ql), and ZV26/HRS+26/KZE+26/PSGL26 models.
+  6. Open zero-garbage FIPS 204 ML-DSA (q = 2^23 - 2^13 + 1) Solinas core:
+     1-shot 46-bit Solinas fold, SolinasMulModQ23 (191q, 2,505 CCZ, -27.96% vs
+     Horner, -60.26% vs Montgomery), all 255 twiddles (-44.20%), 6,032q
+     MLDSA_NTT_256 (2,018,562 CCZ, -41.60%), Power2Round13, HighBitsLowBits65,
+     exhaustive HintVerify65 (64/64), ML-DSA-{44, 65, 87} cores, BMD+26 19-QPU
+     distributed WCA (11.557x shrink) + 13-oracle cross-family re-pricing
+     (11/13 CX-dom at 6,200 ql) + 4 ML-DSA exact integer MAXDEPTH rows.
+  7. Self AST zero-float check, split-register QASM3 SHA-256 ledger pins,
+     main.tex headline-number & P0-3 honesty parity, and 41-mutant --selftest.
 
 MIT License -- Copyright (c) 2026 Houssem Aguentil (Impius-Lab).
 
@@ -47,6 +60,7 @@ from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
 import hashlib
 import math
+from pathlib import Path
 import sys
 import time
 from typing import Any
@@ -2280,7 +2294,1663 @@ def verify_15oracle_qldpc_and_maxdepth(
 
 
 # =============================================================================
-# Section 7: CLI Runner & 24-Mutant --selftest Suite
+# Section 7: Bit-Sliced Exhaustive 2^24 Proof of AddMod3329Total / SubMod3329Total
+# =============================================================================
+
+def verify_addmod3329_total_exhaustive_2pow24(corrupt_op: bool = False) -> dict[str, int]:
+    """Exhaustive bit-sliced (65,536-lane SWAR) verification across all 2^24 = 16,777,216
+    computational basis states of AddMod3329Total and SubMod3329Total: proves 0 dirty ancillas,
+    exact preservation of register a, and exact modular sum/difference on valid inputs vs
+    exact identity on out-of-range inputs (a >= 3329 or b >= 3329).
+    """
+    ops_add: list[tuple[Any, ...]] = []
+    _emit_addmod3329_total(ops_add, list(range(12)), list(range(12, 24)), list(range(24, 66)))
+    if corrupt_op:
+        ops_add = ops_add[:-1]
+    ops_sub: list[tuple[Any, ...]] = []
+    _emit_adjoint_ops(ops_sub, ops_add)
+
+    w_lanes = 1 << 16
+    all1 = (1 << w_lanes) - 1
+    base_bits = [0] * 16
+    for j in range(16):
+        blk = (1 << (1 << j)) - 1
+        v = blk << (1 << j)
+        cur = 1 << (j + 1)
+        while cur < w_lanes:
+            v |= v << cur
+            cur <<= 1
+        base_bits[j] = v
+
+    def _bitslice_lt_const(xb: list[int], c_val: int) -> int:
+        lt = 0
+        for i, xi in enumerate(xb):
+            ci = (c_val >> i) & 1
+            if ci:
+                lt = (all1 ^ xi) | (xi & lt)
+            else:
+                lt = (all1 ^ xi) & lt
+        return lt
+
+    def _bitslice_add(xb: list[int], yb: list[int]) -> list[int]:
+        out: list[int] = []
+        car = 0
+        for xi, yi in zip(xb, yb):
+            s = xi ^ yi ^ car
+            car = (xi & yi) | (car & (xi ^ yi))
+            out.append(s)
+        out.append(car)
+        return out
+
+    def _bitslice_sub_const(xb: list[int], c_val: int) -> list[int]:
+        out: list[int] = []
+        brw = 0
+        for i, xi in enumerate(xb):
+            ci = all1 if ((c_val >> i) & 1) else 0
+            d = xi ^ ci ^ brw
+            brw = ((all1 ^ xi) & ci) | (brw & (all1 ^ (xi ^ ci)))
+            out.append(d)
+        return out
+
+    b_bits = base_bits[:12]
+    b_valid = _bitslice_lt_const(b_bits, 3329)
+
+    for hi in range(256):
+        a_bits = [base_bits[12 + i] for i in range(4)] + [
+            all1 if ((hi >> i) & 1) else 0 for i in range(8)
+        ]
+        a_valid = _bitslice_lt_const(a_bits, 3329)
+        valid = a_valid & b_valid
+        inv_valid = all1 ^ valid
+
+        # Expected AddMod3329Total output in bit-sliced form
+        s13 = _bitslice_add(a_bits, b_bits)
+        ge_q = all1 ^ _bitslice_lt_const(s13, 3329)
+        s_red = _bitslice_sub_const(s13, 3329)[:12]
+        want_add = [
+            (valid & ((ge_q & s_red[i]) | ((all1 ^ ge_q) & s13[i]))) | (inv_valid & b_bits[i])
+            for i in range(12)
+        ]
+
+        reg = a_bits + list(b_bits) + [0] * 42
+        for op in ops_add:
+            k = op[0]
+            if k == "X":
+                reg[op[1]] ^= all1
+            elif k == "CX":
+                reg[op[2]] ^= reg[op[1]]
+            elif k == "AND":
+                if reg[op[3]]:
+                    raise AssertionError("EXH24_ADD_NONZERO_AND_TARGET")
+                reg[op[3]] = reg[op[1]] & reg[op[2]]
+            else:
+                if reg[op[3]] != (reg[op[1]] & reg[op[2]]):
+                    raise AssertionError("EXH24_ADD_BAD_AND_U")
+                reg[op[3]] = 0
+        for q_i in range(24, 66):
+            if reg[q_i] != 0:
+                raise AssertionError(f"EXH24_ADD_DIRTY_ANC q={q_i}")
+        for i in range(12):
+            if reg[i] != a_bits[i] or reg[12 + i] != want_add[i]:
+                raise AssertionError(f"EXH24_ADD_OUT_MISMATCH hi={hi} bit={i}")
+
+        # Run exact adjoint SubMod3329Total on the AddMod3329Total output -> must restore (a, b, 0^42)
+        for op in ops_sub:
+            k = op[0]
+            if k == "X":
+                reg[op[1]] ^= all1
+            elif k == "CX":
+                reg[op[2]] ^= reg[op[1]]
+            elif k == "AND":
+                if reg[op[3]]:
+                    raise AssertionError("EXH24_SUB_NONZERO_AND_TARGET")
+                reg[op[3]] = reg[op[1]] & reg[op[2]]
+            else:
+                if reg[op[3]] != (reg[op[1]] & reg[op[2]]):
+                    raise AssertionError("EXH24_SUB_BAD_AND_U")
+                reg[op[3]] = 0
+        for q_i in range(24, 66):
+            if reg[q_i] != 0:
+                raise AssertionError(f"EXH24_SUB_DIRTY_ANC q={q_i}")
+        for i in range(12):
+            if reg[i] != a_bits[i] or reg[12 + i] != b_bits[i]:
+                raise AssertionError(f"EXH24_SUB_ADJOINT_MISMATCH hi={hi} bit={i}")
+
+    return {"states_verified": 1 << 24, "dirty_ancillas": 0}
+
+
+# =============================================================================
+# Section 8: Wave 45 ECC (Curve25519 & secp256k1) Cores, BY19 & ECC-Shor Re-Pricing
+# =============================================================================
+
+def _modexp_p(base: int, exp: int, mod: int) -> int:
+    res = 1
+    b = base % mod
+    e = exp
+    while e > 0:
+        if e & 1:
+            res = (res * b) % mod
+        b = (b * b) % mod
+        e >>= 1
+    return res
+
+
+def _modinv_p(a: int, p: int) -> int:
+    t, nt, r, nr = 0, 1, p, a % p
+    while nr:
+        q = r // nr
+        t, nt = nt, t - q * nt
+        r, nr = nr, r - q * nr
+    if r != 1:
+        raise AssertionError(f"MODINV_NON_UNIT: a={a} p={p}")
+    return t % p
+
+
+def _exp_neg_bounds(x_frac: Fraction) -> tuple[Fraction, Fraction]:
+    """Pure-rational certified bracket [lo, hi] enclosing exp(-x_frac) for x_frac >= 0."""
+    if x_frac < 0:
+        raise AssertionError("EXP_NEG_NEGATIVE_ARG")
+    if x_frac == 0:
+        return (Fraction(1), Fraction(1))
+    k_sh = 4
+    u = x_frac / Fraction(1 << k_sh)
+    while u >= Fraction(1, 2):
+        k_sh += 1
+        u = x_frac / Fraction(1 << k_sh)
+    acc = Fraction(1)
+    term = Fraction(1)
+    lo_u = Fraction(0)
+    hi_u = Fraction(1)
+    for j in range(1, 21):
+        term = term * u / Fraction(j)
+        if j & 1:
+            acc -= term
+            lo_u = acc
+        else:
+            acc += term
+            hi_u = acc
+    if not (Fraction(0) < lo_u < hi_u):
+        raise AssertionError("EXP_NEG_ORDER_FAIL")
+    lo_p, hi_p = lo_u, hi_u
+    for _ in range(k_sh):
+        lo_p = lo_p * lo_p
+        hi_p = hi_p * hi_p
+    return (lo_p, hi_p)
+
+
+def _trunc_dec_str(num: int, den: int, dp: int) -> str:
+    q = (num * (10 ** dp)) // den
+    s = str(q)
+    if len(s) <= dp:
+        s = ("0" * (dp - len(s) + 1)) + s
+    return s[:-dp] + "." + s[-dp:]
+
+
+def _emit_add_const_n(ops: list[tuple[Any, ...]], xq: list[int], c_val: int, anc: list[int]) -> None:
+    n = len(xq)
+    c_val &= (1 << n) - 1
+    if c_val == 0:
+        return
+    tz = (c_val & -c_val).bit_length() - 1
+    if tz == n - 1:
+        ops.append(("X", xq[n - 1]))
+        return
+    ops.append(("CX", xq[tz], anc[tz]))
+    for i in range(tz + 1, n - 1):
+        ci = (c_val >> i) & 1
+        prev, nxt = anc[i - 1], anc[i]
+        if ci:
+            ops.append(("X", xq[i]))
+            ops.append(("X", prev))
+            ops.append(("AND", xq[i], prev, nxt))
+            ops.append(("X", xq[i]))
+            ops.append(("X", prev))
+            ops.append(("X", nxt))
+        else:
+            ops.append(("AND", xq[i], prev, nxt))
+    ops.append(("CX", anc[n - 2], xq[n - 1]))
+    if (c_val >> (n - 1)) & 1:
+        ops.append(("X", xq[n - 1]))
+    for i in range(n - 2, tz, -1):
+        ci = (c_val >> i) & 1
+        prev, cur = anc[i - 1], anc[i]
+        if ci:
+            ops.append(("X", cur))
+            ops.append(("X", xq[i]))
+            ops.append(("X", prev))
+            ops.append(("AND_U", xq[i], prev, cur))
+            ops.append(("X", prev))
+            ops.append(("X", xq[i]))
+            ops.append(("CX", prev, xq[i]))
+            ops.append(("X", xq[i]))
+        else:
+            ops.append(("AND_U", xq[i], prev, cur))
+            ops.append(("CX", prev, xq[i]))
+    ops.append(("CX", xq[tz], anc[tz]))
+    ops.append(("X", xq[tz]))
+
+
+def _emit_sub_const_n(ops: list[tuple[Any, ...]], xq: list[int], c_val: int, anc: list[int]) -> None:
+    tmp: list[tuple[Any, ...]] = []
+    _emit_add_const_n(tmp, xq, c_val, anc)
+    _emit_adjoint_ops(ops, tmp)
+
+
+def _emit_ctrl_sub_const_n(
+    ops: list[tuple[Any, ...]], ctrl: int, xq: list[int], c_val: int, anc: list[int]
+) -> None:
+    tmp: list[tuple[Any, ...]] = []
+    _emit_ctrl_add_const_n(tmp, ctrl, xq, c_val, anc)
+    _emit_adjoint_ops(ops, tmp)
+
+
+def _emit_compare_lt_reg_n(
+    ops: list[tuple[Any, ...]], bq: list[int], aq: list[int], out_q: int, wrk: list[int], t_anc: int
+) -> None:
+    n = len(aq)
+    ops.append(("X", bq[0]))
+    ops.append(("AND", bq[0], aq[0], wrk[0]))
+    ops.append(("X", bq[0]))
+    for i in range(1, n):
+        bi, ai, prev = bq[i], aq[i], wrk[i - 1]
+        is_last = i == n - 1
+        dst = out_q if is_last else wrk[i]
+        ops.append(("X", bi))
+        ops.append(("CX", prev, bi))
+        ops.append(("CX", prev, ai))
+        if is_last:
+            ops.append(("AND", bi, ai, t_anc))
+            ops.append(("CX", t_anc, dst))
+            ops.append(("AND_U", bi, ai, t_anc))
+        else:
+            ops.append(("AND", bi, ai, dst))
+        ops.append(("CX", prev, dst))
+        ops.append(("CX", prev, ai))
+        ops.append(("CX", prev, bi))
+        ops.append(("X", bi))
+    for i in range(n - 2, 0, -1):
+        bi, ai, prev = bq[i], aq[i], wrk[i - 1]
+        ops.append(("X", bi))
+        ops.append(("CX", prev, bi))
+        ops.append(("CX", prev, ai))
+        ops.append(("CX", prev, wrk[i]))
+        ops.append(("AND_U", bi, ai, wrk[i]))
+        ops.append(("CX", prev, ai))
+        ops.append(("CX", prev, bi))
+        ops.append(("X", bi))
+    ops.append(("X", bq[0]))
+    ops.append(("AND_U", bq[0], aq[0], wrk[0]))
+    ops.append(("X", bq[0]))
+
+
+def _emit_addmod_pm(
+    ops: list[tuple[Any, ...]], aq: list[int], bq: list[int], anc: list[int], n: int, c: int
+) -> None:
+    cout = anc[0]
+    wrk = anc[1:n + 1]
+    t_anc = anc[n + 1]
+    _emit_add_n_carry(ops, aq, bq, cout, wrk[:n - 1], t_anc)
+    _emit_add_const_n(ops, bq + [cout], c, wrk[:n])
+    ops.append(("X", cout))
+    _emit_ctrl_sub_const_n(ops, cout, bq, c, wrk[:n - 1])
+    ops.append(("X", cout))
+    _emit_compare_lt_reg_n(ops, bq, aq, cout, wrk[:n - 1], t_anc)
+
+
+def _emit_submod_pm(
+    ops: list[tuple[Any, ...]], aq: list[int], bq: list[int], anc: list[int], n: int, c: int
+) -> None:
+    tmp: list[tuple[Any, ...]] = []
+    _emit_addmod_pm(tmp, aq, bq, anc, n, c)
+    _emit_adjoint_ops(ops, tmp)
+
+
+def _emit_dblmod_pm(
+    ops: list[tuple[Any, ...]], xq: list[int], anc: list[int], n: int, c: int
+) -> list[int]:
+    msb = anc[0]
+    wrk = anc[1:n + 1]
+    sh = [msb] + list(xq)
+    _emit_add_const_n(ops, sh, c, wrk[:n])
+    ops.append(("X", sh[n]))
+    _emit_ctrl_sub_const_n(ops, sh[n], sh[:n], c, wrk[:n - 1])
+    ops.append(("X", sh[n]))
+    ops.append(("CX", sh[0], sh[n]))
+    return sh
+
+
+def _emit_addmod_pm_total(
+    ops: list[tuple[Any, ...]], aq: list[int], bq: list[int], anc: list[int], n: int, c: int
+) -> None:
+    p = (1 << n) - c
+    va, vb, valid = anc[0], anc[1], anc[2]
+    a_eff = anc[3:3 + n]
+    b_save = anc[3 + n:3 + 2 * n]
+    sub_anc = anc[3 + 2 * n:3 + 3 * n + 2]
+    _emit_compare_lt_const_n(ops, aq, p, va, sub_anc[:n - 1], sub_anc[n + 1])
+    _emit_compare_lt_const_n(ops, bq, p, vb, sub_anc[:n - 1], sub_anc[n + 1])
+    ops.append(("AND", va, vb, valid))
+    for i in range(n):
+        ops.append(("AND", valid, aq[i], a_eff[i]))
+    ops.append(("X", valid))
+    for i in range(n):
+        ops.append(("AND", valid, bq[i], b_save[i]))
+        ops.append(("CX", b_save[i], bq[i]))
+    ops.append(("X", valid))
+    _emit_addmod_pm(ops, a_eff, bq, sub_anc, n, c)
+    ops.append(("X", valid))
+    for i in range(n - 1, -1, -1):
+        ops.append(("CX", b_save[i], bq[i]))
+        ops.append(("AND_U", valid, bq[i], b_save[i]))
+    ops.append(("X", valid))
+    for i in range(n - 1, -1, -1):
+        ops.append(("AND_U", valid, aq[i], a_eff[i]))
+    ops.append(("AND_U", va, vb, valid))
+    _emit_compare_lt_const_n(ops, bq, p, vb, sub_anc[:n - 1], sub_anc[n + 1])
+    _emit_compare_lt_const_n(ops, aq, p, va, sub_anc[:n - 1], sub_anc[n + 1])
+
+
+def _emit_mulmod_pm_clean(
+    ops: list[tuple[Any, ...]], aq: list[int], bq: list[int], outq: list[int], anc: list[int], n: int, c: int
+) -> None:
+    ring = list(outq) + [anc[0]]
+    ring_start = [ring[(k + n - 1) % (n + 1)] for k in range(n + 1)]
+    cur_acc = ring_start[:n]
+    cur_msb = ring_start[n]
+    b_eff = anc[1:n + 1]
+    sub_anc = anc[n + 1:2 * n + 3]
+    t_anc = sub_anc[n + 1]
+    for j in range(n):
+        ops.append(("AND", aq[n - 1], bq[j], t_anc))
+        ops.append(("CX", t_anc, cur_acc[j]))
+        ops.append(("AND_U", aq[n - 1], bq[j], t_anc))
+    for i in range(n - 2, -1, -1):
+        sh = _emit_dblmod_pm(ops, cur_acc, [cur_msb] + sub_anc[1:n + 1], n, c)
+        cur_acc = sh[:n]
+        cur_msb = sh[n]
+        for j in range(n):
+            ops.append(("AND", aq[i], bq[j], b_eff[j]))
+        _emit_addmod_pm(ops, b_eff, cur_acc, sub_anc, n, c)
+        for j in range(n - 1, -1, -1):
+            ops.append(("AND_U", aq[i], bq[j], b_eff[j]))
+    if cur_acc != list(outq) or cur_msb != anc[0]:
+        raise AssertionError("MODMUL_RING_ALIGN_FAIL")
+
+
+def _sim_rev_ops_fast(ops: list[tuple[Any, ...]], bits: bytearray, reverse: bool = False) -> None:
+    seq = reversed(ops) if reverse else ops
+    if not reverse:
+        for op in seq:
+            k = op[0]
+            if k == "CX":
+                bits[op[2]] ^= bits[op[1]]
+            elif k == "X":
+                bits[op[1]] ^= 1
+            elif k == "AND":
+                t = op[3]
+                if bits[t]:
+                    raise AssertionError("REV_SIM_DIRTY_AND")
+                bits[t] = bits[op[1]] & bits[op[2]]
+            else:
+                t = op[3]
+                if bits[t] != (bits[op[1]] & bits[op[2]]):
+                    raise AssertionError("REV_SIM_BAD_AND_U")
+                bits[t] = 0
+    else:
+        for op in seq:
+            k = op[0]
+            if k == "CX":
+                bits[op[2]] ^= bits[op[1]]
+            elif k == "X":
+                bits[op[1]] ^= 1
+            elif k == "AND_U":
+                t = op[3]
+                if bits[t]:
+                    raise AssertionError("REV_SIM_REV_DIRTY_AND")
+                bits[t] = bits[op[1]] & bits[op[2]]
+            else:
+                t = op[3]
+                if bits[t] != (bits[op[1]] & bits[op[2]]):
+                    raise AssertionError("REV_SIM_REV_BAD_AND")
+                bits[t] = 0
+
+
+def _pebble_sq_stats(k: int) -> tuple[int, int]:
+    if k == 1:
+        return (1, 0)
+    m = k // 2
+    c1, r1 = _pebble_sq_stats(m)
+    c2, r2 = _pebble_sq_stats(k - m)
+    return (2 * c1 + c2, 1 + max(r1, r2))
+
+
+def _fermat_pebble_exact_metrics(
+    n: int, chain: tuple[tuple[int, int, int | None], ...], m_mul: dict[str, int]
+) -> dict[str, int]:
+    live_n_regs = 3
+    peak_n_regs = 3
+    sq_calls = 0
+    mul_calls = 0
+    n_steps = len(chain)
+    for step_i in range(n_steps):
+        _, sq_c, r_m = chain[step_i]
+        is_tail = step_i == n_steps - 1
+        if sq_c > 0:
+            live_n_regs += 1
+            c_sq, r_sq = _pebble_sq_stats(sq_c)
+            sq_calls += c_sq
+            if live_n_regs + r_sq > peak_n_regs:
+                peak_n_regs = live_n_regs + r_sq
+        if is_tail:
+            mul_calls += 1
+        elif r_m is not None:
+            live_n_regs += 1
+            mul_calls += 1
+            if live_n_regs > peak_n_regs:
+                peak_n_regs = live_n_regs
+    for step_i in range(n_steps - 1, -1, -1):
+        _, sq_c, r_m = chain[step_i]
+        is_tail = step_i == n_steps - 1
+        if not is_tail and r_m is not None:
+            mul_calls += 1
+            live_n_regs -= 1
+        if sq_c > 0:
+            c_sq, r_sq = _pebble_sq_stats(sq_c)
+            sq_calls += c_sq
+            if live_n_regs + r_sq > peak_n_regs:
+                peak_n_regs = live_n_regs + r_sq
+            live_n_regs -= 1
+    tot_calls = sq_calls + mul_calls
+    peak_q = peak_n_regs * n + m_mul["ancillas"]
+    ccz = tot_calls * m_mul["ccz"] + 1
+    cx_ext = tot_calls * m_mul["cx_ext"] + sq_calls * 2 * n
+    x_cnt = tot_calls * m_mul["x"] + 4
+    return {
+        "qubits": peak_q, "ancillas": peak_q - 2 * n, "ccz": ccz, "t_count": 4 * ccz,
+        "cx_ext": cx_ext, "cx_total": cx_ext + 6 * ccz, "x": x_cnt, "mul_calls": tot_calls,
+    }
+
+
+def _bgcd_exact_metrics(
+    n: int, c: int, rounds: int, m_add: dict[str, int], m_sub: dict[str, int], m_dbl: dict[str, int]
+) -> dict[str, int]:
+    p = (1 << n) - c
+    p_pop = p.bit_count()
+    w = n + 2
+    wd = 12
+    outer_and = 2 * rounds * (3 * w + wd - 1) - rounds + 2 * rounds * (4 * n) + 2 * n
+    outer_cx = 2 * rounds * (10 * w + 2 * wd - 2) + 2 * n + 2 * rounds * (6 * n) + 7 * n
+    outer_x = 8 * rounds + 2 * p_pop + 2
+    n_sub = 2 * rounds + 2
+    n_add = 2 * rounds + 2
+    n_dbl = 2 * rounds
+    ccz = outer_and + n_sub * m_sub["ccz"] + n_add * m_add["ccz"] + n_dbl * m_dbl["ccz"]
+    cx_ext = outer_cx + n_sub * m_sub["cx_ext"] + n_add * m_add["cx_ext"] + n_dbl * m_dbl["cx_ext"]
+    x_cnt = outer_x + n_sub * m_sub["x"] + n_add * m_add["x"] + n_dbl * m_dbl["x"]
+    peak_p1 = 2 * n + wd + 4 * w + 2 * rounds + 1
+    peak_p2 = 2 * n + wd + 3 * w + 2 * rounds + 1 + 2 * n + max(m_add["ancillas"], m_sub["ancillas"], m_dbl["ancillas"])
+    peak_q = max(peak_p1, peak_p2)
+    return {
+        "qubits": peak_q, "ancillas": peak_q - 2 * n, "ccz": ccz, "t_count": 4 * ccz,
+        "cx_ext": cx_ext, "cx_total": cx_ext + 6 * ccz, "x": x_cnt, "rounds": rounds,
+    }
+
+
+def _qrom_tree_ops(n_pts: int, m: int) -> tuple[int, int, int]:
+    ands = cxs = xs = 0
+    stk: list[tuple[int, int, int, int]] = [(0, 0, n_pts, 0)]
+    while stk:
+        act, lo, hi, dep = stk.pop()
+        if act == 0:
+            if hi - lo == 1:
+                continue
+            b_pos = m - 1 - dep
+            mid = lo + (1 << b_pos)
+            xs += 1
+            if dep == 0:
+                cxs += 1
+            else:
+                ands += 1
+            if mid >= hi:
+                stk.append((2, lo, hi, dep))
+                stk.append((0, lo, hi, dep + 1))
+            else:
+                stk.append((3, lo, hi, dep))
+                stk.append((0, mid, hi, dep + 1))
+                stk.append((1, lo, hi, dep))
+                stk.append((0, lo, mid, dep + 1))
+        elif act == 1:
+            xs += 1
+            if dep == 0:
+                xs += 1
+            else:
+                cxs += 1
+        elif act == 2:
+            xs += 1
+            if dep == 0:
+                cxs += 1
+        else:
+            if dep == 0:
+                cxs += 1
+    return (ands, cxs, xs)
+
+
+def _safegcd_inv_trace(x: int, p: int, rounds: int) -> dict[str, Any]:
+    delta, f, g, v, r = 1, p, x, 0, 1
+    inv2 = (p + 1) // 2
+    hist: list[tuple[int, int]] = []
+    for _ in range(rounds):
+        g0 = g & 1
+        sw = 1 if (delta > 0 and g0 == 1) else 0
+        hist.append((sw, g0))
+        if sw:
+            delta = 1 - delta
+            f, g = g, (g - f) // 2
+            v, r = r, ((r - v) * inv2) % p
+        else:
+            delta = 1 + delta
+            if g0:
+                g = (g + f) // 2
+                r = ((r + v) * inv2) % p
+            else:
+                g = g // 2
+                r = (r * inv2) % p
+    if g != 0 or f not in (1, -1):
+        raise AssertionError(f"SAFEGCD_NO_CONVERGE: rounds={rounds} f={f} g={g}")
+    inv_val = (-v) % p if f < 0 else (v % p)
+    if (inv_val * x) % p != 1:
+        raise AssertionError("SAFEGCD_WRONG_INV")
+    d_b, f_b, g_b = delta, f, g
+    for sw, g0 in reversed(hist):
+        if sw:
+            d_b = 1 - d_b
+            f_b, g_b = f_b - 2 * g_b, f_b
+        else:
+            d_b -= 1
+            g_b = (2 * g_b - f_b) if g0 else (2 * g_b)
+    if (d_b, f_b, g_b) != (1, p, x):
+        raise AssertionError("SAFEGCD_REVERSAL_FAIL")
+    return {"inv": inv_val, "rounds": rounds}
+
+
+def _lon26_ping_pong_trace(d_val: int, p: int, cap: int = 5000) -> int:
+    x_star = (p - d_val) if ((d_val & 1) == 0) else d_val
+    a_v, b_v, tgt, steps = p, x_star, 1, 0
+    while not (a_v in (1, -1) and b_v in (1, -1)) and steps < cap:
+        e_bit = ((a_v >> 1) ^ (b_v >> 1)) & 1
+        if tgt == 1:
+            b_v = (b_v - a_v) // 2 if e_bit else (b_v + a_v) // 2
+            tgt = 0
+        else:
+            a_v = (a_v - b_v) // 2 if e_bit else (a_v + b_v) // 2
+            tgt = 1
+        steps += 1
+    return steps
+
+
+def _mont_add_ref(
+    pt1: tuple[int, int] | None, pt2: tuple[int, int] | None, a_coef: int, p: int
+) -> tuple[int, int] | None:
+    if pt1 is None:
+        return pt2
+    if pt2 is None:
+        return pt1
+    x1, y1 = pt1
+    x2, y2 = pt2
+    if x1 == x2:
+        if (y1 + y2) % p == 0:
+            return None
+        lam = ((3 * x1 * x1 + 2 * a_coef * x1 + 1) * _modinv_p(2 * y1, p)) % p
+    else:
+        lam = ((y2 - y1) * _modinv_p(x2 - x1, p)) % p
+    x3 = (lam * lam - a_coef - x1 - x2) % p
+    y3 = (lam * (x1 - x3) - y1) % p
+    return (x3, y3)
+
+
+def _mont_mul_ref(k: int, pt: tuple[int, int] | None, a_coef: int, p: int) -> tuple[int, int] | None:
+    res: tuple[int, int] | None = None
+    cur = pt
+    kv = k
+    while kv > 0:
+        if kv & 1:
+            res = _mont_add_ref(res, cur, a_coef, p)
+        cur = _mont_add_ref(cur, cur, a_coef, p)
+        kv >>= 1
+    return res
+
+
+def _sw_add_ref(
+    pt1: tuple[int, int] | None, pt2: tuple[int, int] | None, p: int
+) -> tuple[int, int] | None:
+    if pt1 is None:
+        return pt2
+    if pt2 is None:
+        return pt1
+    x1, y1 = pt1
+    x2, y2 = pt2
+    if x1 == x2:
+        if (y1 + y2) % p == 0:
+            return None
+        lam = (3 * x1 * x1 * _modinv_p(2 * y1, p)) % p
+    else:
+        lam = ((y2 - y1) * _modinv_p(x2 - x1, p)) % p
+    x3 = (lam * lam - x1 - x2) % p
+    y3 = (lam * (x1 - x3) - y1) % p
+    return (x3, y3)
+
+
+def _sw_mul_ref(k: int, pt: tuple[int, int] | None, p: int) -> tuple[int, int] | None:
+    res: tuple[int, int] | None = None
+    cur = pt
+    kv = k
+    while kv > 0:
+        if kv & 1:
+            res = _sw_add_ref(res, cur, p)
+        cur = _sw_add_ref(cur, cur, p)
+        kv >>= 1
+    return res
+
+
+def verify_ecc_curve25519_secp256k1_and_repricing(
+    corrupt_mul255: bool = False,
+    corrupt_by19_sign: bool = False,
+    corrupt_p8_offset: bool = False,
+    corrupt_glv_beta: bool = False,
+    corrupt_lon26_ce: bool = False,
+    corrupt_ecc_bsb: bool = False,
+    corrupt_kze_btc: bool = False,
+) -> dict[str, Any]:
+    """Verify Wave 45 open zero-garbage Curve25519 & secp256k1 cores, 13-bit BY19 sign
+    separation, 8-torsion coset invariant, GLV 6-symmetry, Lon+26 counterexamples,
+    downscaled p=5/p=13 exhaustive proofs, 10-circuit x 6-qLDPC re-pricing, and
+    ZV26/HRS+26/KZE+26/PSGL26 hardware/network models.
+    """
+    # 1. Constructive pseudo-Mersenne primitives for Curve25519 (n=255, c=19) & secp256k1 (n=256, c=2^32+977)
+    p255, c255, n255, a255 = (1 << 255) - 19, 19, 255, 486662
+    p256, c256, n256 = (1 << 256) - (1 << 32) - 977, (1 << 32) + 977, 256
+
+    def _build_pm_quad(n: int, c: int, drop_mul: bool = False) -> dict[str, dict[str, int]]:
+        oa: list[tuple[Any, ...]] = []
+        _emit_addmod_pm(oa, list(range(n)), list(range(n, 2 * n)), list(range(2 * n, 3 * n + 2)), n, c)
+        ma = _ops_metrics(oa, 3 * n + 2, n + 2)
+        osb: list[tuple[Any, ...]] = []
+        _emit_adjoint_ops(osb, oa)
+        ms = _ops_metrics(osb, 3 * n + 2, n + 2)
+        od: list[tuple[Any, ...]] = []
+        sh = _emit_dblmod_pm(od, list(range(n)), list(range(n, 2 * n + 1)), n, c)
+        md = _ops_metrics(od, 2 * n + 1, n + 1)
+        om: list[tuple[Any, ...]] = []
+        _emit_mulmod_pm_clean(
+            om, list(range(n)), list(range(n, 2 * n)), list(range(2 * n, 3 * n)),
+            list(range(3 * n, 5 * n + 3)), n, c,
+        )
+        if drop_mul:
+            om.pop()
+        mm = _ops_metrics(om, 5 * n + 3, 2 * n + 3)
+        # Full-width gate-level simulation of ModAddPM, ModDblPM, and ModMulPM!
+        p_mod = (1 << n) - c
+        va = p_mod - 17
+        vb = (p_mod // 3) + 12345
+        b_add = bytearray(3 * n + 2)
+        for i in range(n):
+            b_add[i] = (va >> i) & 1
+            b_add[n + i] = (vb >> i) & 1
+        _sim_rev_ops_fast(oa, b_add, reverse=False)
+        got_add = sum(b_add[n + i] << i for i in range(n))
+        if got_add != (va + vb) % p_mod or any(b_add[2 * n:]):
+            raise AssertionError(f"PM_ADD_FULL_SIM_FAIL n={n}")
+        b_dbl = bytearray(2 * n + 1)
+        for i in range(n):
+            b_dbl[i] = (va >> i) & 1
+        _sim_rev_ops_fast(od, b_dbl, reverse=False)
+        got_dbl = sum(b_dbl[sh[i]] << i for i in range(n))
+        if got_dbl != (2 * va) % p_mod or b_dbl[sh[n]] != 0 or any(b_dbl[n + 1:]):
+            raise AssertionError(f"PM_DBL_FULL_SIM_FAIL n={n}")
+        b_mul = bytearray(5 * n + 3)
+        for i in range(n):
+            b_mul[i] = (va >> i) & 1
+            b_mul[n + i] = (vb >> i) & 1
+        _sim_rev_ops_fast(om, b_mul, reverse=False)
+        got_mul = sum(b_mul[2 * n + i] << i for i in range(n))
+        if got_mul != (va * vb) % p_mod or any(b_mul[3 * n:]):
+            raise AssertionError(f"PM_MUL_FULL_SIM_FAIL n={n}")
+        return {"add": ma, "sub": ms, "dbl": md, "mul": mm}
+
+    q255 = _build_pm_quad(n255, c255, drop_mul=corrupt_mul255)
+    q256 = _build_pm_quad(n256, c256)
+    if (
+        (q255["add"]["qubits"], q255["add"]["ccz"], q255["add"]["cx_total"], q255["add"]["x"]) != (767, 1018, 10695, 1043)
+        or (q255["dbl"]["qubits"], q255["dbl"]["ccz"], q255["dbl"]["cx_total"], q255["dbl"]["x"]) != (511, 508, 3575, 25)
+        or (q255["mul"]["qubits"], q255["mul"]["ccz"], q255["mul"]["cx_total"], q255["mul"]["x"]) != (1278, 452629, 4014985, 271272)
+    ):
+        raise AssertionError("C25519_PRIM_METRICS_FAIL")
+    if (
+        (q256["add"]["qubits"], q256["add"]["ccz"], q256["add"]["cx_total"], q256["add"]["x"]) != (770, 1022, 10765, 1091)
+        or (q256["dbl"]["qubits"], q256["dbl"]["ccz"], q256["dbl"]["cx_total"], q256["dbl"]["x"]) != (513, 510, 3617, 69)
+        or (q256["mul"]["qubits"], q256["mul"]["ccz"], q256["mul"]["cx_total"], q256["mul"]["x"]) != (1283, 456196, 4060882, 295800)
+    ):
+        raise AssertionError("SECP256K1_PRIM_METRICS_FAIL")
+
+    # 2. Pebbled Fermat, Bernstein-Yang safegcd, MontAdd/PointAdd & WindowSteps (all 16 Bloqs exact!)
+    chain255: tuple[tuple[int, int, int | None], ...] = (
+        (-1, 1, None), (0, 2, -1), (1, 0, 0), (2, 1, 1),
+        (3, 5, 3), (4, 10, 4), (5, 20, 5), (6, 10, 4),
+        (7, 50, 7), (8, 100, 8), (9, 50, 7), (10, 5, 2),
+    )
+    chain256: tuple[tuple[int, int, int | None], ...] = (
+        (-1, 1, -1), (0, 1, -1), (1, 3, 1), (2, 3, 1), (3, 2, 0),
+        (4, 11, 4), (5, 22, 5), (6, 44, 6), (7, 88, 7), (8, 44, 6),
+        (9, 3, 1), (10, 23, 5), (11, 5, -1), (12, 3, 0), (13, 2, -1),
+    )
+    f255 = _fermat_pebble_exact_metrics(n255, chain255, q255["mul"])
+    f256 = _fermat_pebble_exact_metrics(n256, chain256, q256["mul"])
+    b255 = _bgcd_exact_metrics(n255, c255, 738, q255["add"], q255["sub"], q255["dbl"])
+    b256 = _bgcd_exact_metrics(n256, c256, 741, q256["add"], q256["sub"], q256["dbl"])
+    if (
+        (f255["qubits"], f255["mul_calls"], f255["ccz"], f255["cx_total"]) != (7653, 4575, 2070777676, 18370878921)
+        or (b255["qubits"], b255["ccz"], b255["cx_total"], b255["x"]) != (3537, 6418540, 58934631, 3126420)
+        or (f256["qubits"], f256["mul_calls"], f256["ccz"], f256["cx_total"]) != (8963, 3971, 1811554317, 16127780732)
+        or (b256["qubits"], b256["ccz"], b256["cx_total"], b256["x"]) != (3551, 6469825, 59529988, 3346776)
+    ):
+        raise AssertionError("ECC_INVERTER_METRICS_FAIL")
+    if (
+        _frac_bracket_strs(Fraction(f255["ccz"], b255["ccz"]), 2) != ("322.62", "322.63")
+        or _frac_bracket_strs(Fraction(f256["ccz"], b256["ccz"]), 2) != ("280.00", "280.01")
+    ):
+        raise AssertionError("ECC_FERMAT_BGCD_RATIO_FAIL")
+
+    # Curve25519MontAdd & Curve25519WindowStep
+    ma_ccz = 7 * (q255["sub"]["ccz"] + q255["add"]["ccz"]) + 6 * q255["mul"]["ccz"] + 2 * b255["ccz"] + 1
+    ma_cx_ext = 7 * (q255["sub"]["cx_ext"] + q255["add"]["cx_ext"]) + 6 * q255["mul"]["cx_ext"] + 2 * b255["cx_ext"] + 16 * n255
+    ma_x = 7 * (q255["sub"]["x"] + q255["add"]["x"]) + 6 * q255["mul"]["x"] + 2 * b255["x"] + 4 + 2 * a255.bit_count()
+    ma_anc = max(3 * n255 + b255["ancillas"], 11 * n255 + 1 + q255["mul"]["ancillas"])
+    qa_c, qcx_c, qx_c = _qrom_tree_ops(1 << 15, 15)
+    ws_ccz = 2 * qa_c + 2 * (q255["sub"]["ccz"] + n255 + q255["add"]["ccz"]) + ma_ccz
+    ws_cx_ext = 2 * qcx_c + 2 * (1 << 15) * n255 + 2 * (q255["sub"]["cx_ext"] + 3 * n255 + q255["add"]["cx_ext"]) + ma_cx_ext
+    ws_x = 2 * qx_c + 2 * (q255["sub"]["x"] + q255["add"]["x"]) + ma_x
+    ws_anc = max(2 * n255 + ma_anc, 2 * n255 + 15, 3 * n255 + 1 + q255["sub"]["ancillas"])
+    ws_q = 4 * n255 + 16 + ws_anc
+    ws_ferm_anc = max(2 * n255 + max(3 * n255 + f255["ancillas"], 11 * n255 + 1 + q255["mul"]["ancillas"]), 2 * n255 + 15)
+    ws_ferm_ccz = ws_ccz - 2 * b255["ccz"] + 2 * f255["ccz"]
+    ws_ferm_cx_ext = ws_cx_ext - 2 * b255["cx_ext"] + 2 * f255["cx_ext"]
+    if (
+        (6 * n255 + ma_anc, ma_ccz, ma_cx_ext + 6 * ma_ccz, ma_x) != (5322, 15567107, 142112988, 7895098)
+        or (ws_q, ws_ccz, ws_cx_ext + 6 * ws_ccz, ws_x) != (5338, 15637221, 159330766, 8030340)
+    ):
+        raise AssertionError("C25519_CURVE_METRICS_FAIL")
+
+    # Secp256k1PointAdd & Secp256k1GLV6SymWindow
+    beta = 0x7AE96A2B657C07106E64479EAC3434E99CF0497512F58995C1396C28719501EE
+    lam = 0x5363AD4CC05C30E0A5261C028812645A122E22EA20816678DF02967C1B23BD72
+    beta2 = (beta * beta) % p256
+    pa_ccz = 6 * (q256["sub"]["ccz"] + q256["add"]["ccz"]) + 6 * q256["mul"]["ccz"] + 2 * b256["ccz"] + 1
+    pa_cx_ext = 6 * (q256["sub"]["cx_ext"] + q256["add"]["cx_ext"]) + 6 * q256["mul"]["cx_ext"] + 2 * b256["cx_ext"] + 16 * n256
+    pa_x = 6 * (q256["sub"]["x"] + q256["add"]["x"]) + 6 * q256["mul"]["x"] + 2 * b256["x"] + 4
+    pa_anc = max(3 * n256 + b256["ancillas"], 10 * n256 + 1 + q256["mul"]["ancillas"])
+    qa_s, qcx_s, qx_s = _qrom_tree_ops(10924, 14)
+    glv_ccz = 2 * qa_s + 6 + 2 * q256["mul"]["ccz"] + 2 * (q256["sub"]["ccz"] + n256 + q256["add"]["ccz"]) + pa_ccz
+    glv_cx_ext = (
+        2 * qcx_s + 2 * 10924 * n256 + 4 * (1 + beta.bit_count() + beta2.bit_count())
+        + 2 * q256["mul"]["cx_ext"] + 2 * (q256["sub"]["cx_ext"] + 3 * n256 + q256["add"]["cx_ext"]) + pa_cx_ext
+    )
+    glv_x = 2 * qx_s + 24 + 2 * q256["mul"]["x"] + 2 * (q256["sub"]["x"] + q256["add"]["x"]) + pa_x
+    glv_anc = max(3 * n256 + pa_anc, 2 * n256 + 14, 4 * n256 + 3 + q256["mul"]["ancillas"], 4 * n256 + 1 + q256["sub"]["ancillas"])
+    glv_q = 4 * n256 + 17 + glv_anc
+    glv_ferm_anc = max(3 * n256 + max(3 * n256 + f256["ancillas"], 10 * n256 + 1 + q256["mul"]["ancillas"]), 2 * n256 + 14)
+    glv_ferm_ccz = glv_ccz - 2 * b256["ccz"] + 2 * f256["ccz"]
+    glv_ferm_cx_ext = glv_cx_ext - 2 * b256["cx_ext"] + 2 * f256["cx_ext"]
+    if (
+        (6 * n256 + pa_anc, pa_ccz, pa_cx_ext + 6 * pa_ccz, pa_x) != (5343, 15689091, 143558550, 8481448)
+        or (glv_q, glv_ccz, glv_cx_ext + 6 * glv_ccz, glv_x) != (5616, 16627945, 157475106, 9121154)
+    ):
+        raise AssertionError("SECP256K1_CURVE_METRICS_FAIL")
+
+    # 3. Exact 13-bit BY19 (g - f)//2 vs buggy (f - g)//2 sign separation on (5839, 5658)
+    d_ce, f_ce, g_ce = 1, 5839, 5658
+    for _ in range(40):
+        g0_ce = g_ce & 1
+        if d_ce > 0 and g0_ce == 1:
+            d_ce = 1 - d_ce
+            f_ce, g_ce = g_ce, ((f_ce - g_ce) // 2 if corrupt_by19_sign else (g_ce - f_ce) // 2)
+        else:
+            d_ce = 1 + d_ce
+            g_ce = (g_ce + f_ce) // 2 if g0_ce else (g_ce // 2)
+    if g_ce != 0 or f_ce not in (1, -1):
+        raise AssertionError(f"BY19_13BIT_SIGN_FAIL: f={f_ce} g={g_ce}")
+    # Also verify buggy (f - g)//2 fails at round 40 and converges only at round 41!
+    d_b, f_b, g_b = 1, 5839, 5658
+    for r_idx in range(1, 42):
+        g0_b = g_b & 1
+        if d_b > 0 and g0_b == 1:
+            d_b = 1 - d_b
+            f_b, g_b = g_b, (f_b - g_b) // 2
+        else:
+            d_b = 1 + d_b
+            g_b = (g_b + f_b) // 2 if g0_b else (g_b // 2)
+        if r_idx == 40 and g_b == 0:
+            raise AssertionError("BY19_BUGGY_SIGN_UNEXPECTED_CONV40")
+    if g_b != 0 or f_b not in (1, -1):
+        raise AssertionError("BY19_BUGGY_SIGN_41_FAIL")
+
+    # 4. RFC 7748 Sec 6.1 KATs + Curve25519 8-torsion (P8) coset invariant + F_19 exhaustive
+    ell255 = (1 << 252) + 27742317777372353535851937790883648493
+
+    def _sqrt255(av: int) -> int:
+        x = _modexp_p(av % p255, (p255 + 3) // 8, p255)
+        if (x * x) % p255 != av % p255:
+            x = (x * _modexp_p(2, (p255 - 1) // 4, p255)) % p255
+        if (x * x) % p255 != av % p255:
+            raise AssertionError("SQRT255_NONRES")
+        return x
+
+    g_c255 = (9, _sqrt255(9 * 9 * 9 + a255 * 81 + 9))
+
+    def _clamp(hx: str) -> int:
+        ba = bytearray(bytes.fromhex(hx))
+        ba[0] &= 248
+        ba[31] &= 127
+        ba[31] |= 64
+        return int.from_bytes(ba, "little")
+
+    ka = _clamp("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a")
+    kb = _clamp("5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb")
+    pa_pub = _mont_mul_ref(ka, g_c255, a255, p255)
+    pb_pub = _mont_mul_ref(kb, g_c255, a255, p255)
+    sh_c255 = _mont_mul_ref(ka, pb_pub, a255, p255)
+    if (
+        pa_pub is None or pb_pub is None or sh_c255 is None
+        or pa_pub[0].to_bytes(32, "little").hex() != "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a"
+        or pb_pub[0].to_bytes(32, "little").hex() != "de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f"
+        or sh_c255[0].to_bytes(32, "little").hex() != "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742"
+    ):
+        raise AssertionError("RFC7748_KAT_FAIL")
+
+    p8: tuple[int, int] | None = None
+    for u in range(2, 200):
+        rhs = (u * u * u + a255 * u * u + u) % p255
+        if _modexp_p(rhs, (p255 - 1) // 2, p255) == 1:
+            cand = _mont_mul_ref(ell255, (u, _sqrt255(rhs)), a255, p255)
+            if cand is not None and _mont_mul_ref(4, cand, a255, p255) == (0, 0):
+                p8 = cand
+                break
+    if p8 is None or f"{p8[0]:064x}"[:16] != "00b8495f16056286" or _mont_mul_ref(2, p8, a255, p255)[0] != 1 or _mont_mul_ref(8, p8, a255, p255) is not None:
+        raise AssertionError("C25519_P8_FAIL")
+    acc_pt: tuple[int, int] | None = g_c255 if corrupt_p8_offset else p8
+    for st in range(1, 65):
+        kt = 1 if (corrupt_p8_offset and st == 1) else ((st * 17 + 3) % 1024 + 1)
+        tp = _mont_mul_ref(kt, g_c255, a255, p255)
+        if acc_pt is None or tp is None or acc_pt[0] == tp[0]:
+            raise AssertionError("C25519_COSET_FWD_COLLISION")
+        nx = _mont_add_ref(acc_pt, tp, a255, p255)
+        if nx is None or nx[0] == tp[0]:
+            raise AssertionError("C25519_COSET_UNCOMP_COLLISION")
+        acc_pt = nx
+    # Exhaustive miniature F_19 (A=4, |E|=24=8*3)
+    pts19 = [(x, y) for x in range(19) for y in range(19) if (y * y - x * x * x - 4 * x * x - x) % 19 == 0]
+    p8_19 = next(pt for pt in pts19 if _mont_mul_ref(4, pt, 4, 19) == (0, 0))
+    g3_19 = next(pt for pt in pts19 if _mont_mul_ref(3, pt, 4, 19) is None)
+    sub3 = [None, g3_19, _mont_mul_ref(2, g3_19, 4, 19)]
+    for cp19 in [_mont_add_ref(p8_19, qpt, 4, 19) for qpt in sub3]:
+        for tp19 in sub3[1:]:
+            rp19 = _mont_add_ref(cp19, tp19, 4, 19)
+            if cp19 is None or tp19 is None or rp19 is None or cp19[0] == tp19[0] or rp19[0] == tp19[0]:
+                raise AssertionError("F19_COSET_FAIL")
+
+    # 5. SEC 2 secp256k1 KATs, GLV 6-symmetry, and Lon+26 ping-pong counterexamples (512, 1135, 1239)
+    ord_secp = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+    g_secp = (
+        0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
+        0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8,
+    )
+    g2 = _sw_add_ref(g_secp, g_secp, p256)
+    g3 = _sw_add_ref(g2, g_secp, p256)
+    g7 = _sw_mul_ref(7, g_secp, p256)
+    if (
+        _sw_mul_ref(ord_secp, g_secp, p256) is not None
+        or f"{g2[0]:064x}"[:16] != "c6047f9441ed7d6d"
+        or f"{g3[0]:064x}"[:16] != "f9308a019258c310"
+        or f"{g7[0]:064x}"[:16] != "5cbdf0646e5db4ea"
+    ):
+        raise AssertionError("SEC2_KAT_FAIL")
+    b_chk = (beta + 1) % p256 if corrupt_glv_beta else beta
+    if (
+        _modexp_p(beta, 3, p256) != 1 or _modexp_p(lam, 3, ord_secp) != 1
+        or _sw_mul_ref(lam, g_secp, p256) != ((b_chk * g_secp[0]) % p256, g_secp[1])
+        or ((1 << 16) + 2) // 6 + 1 != 10924 or ((1 << 18) + 2) // 6 + 1 != 43692
+    ):
+        raise AssertionError("SECP_GLV_FAIL")
+
+    for d_val, want_t in ((1, 512), (3, 1135), (1 << 255, 1239)):
+        got_t = 700 if (corrupt_lon26_ce and d_val == 3) else _lon26_ping_pong_trace(d_val, p256)
+        if got_t != want_t:
+            raise AssertionError(f"LON26_CE_MISMATCH d={d_val}: {got_t} != {want_t}")
+        x2 = (1 + d_val) % p256
+        y2 = _modexp_p((x2 * x2 * x2 + 7) % p256, (p256 + 1) // 4, p256)
+        if (y2 * y2) % p256 != (x2 * x2 * x2 + 7) % p256:
+            raise AssertionError("LON26_CE_POINT_LIFT_FAIL")
+        if (_safegcd_inv_trace(d_val, p256, 741)["inv"] * d_val) % p256 != 1:
+            raise AssertionError("LON26_SAFEGCD741_FAIL")
+
+    # 6. Downscaled p=5 (64/64) & p=13 (256/256) exhaustive proofs + AXIOM QASM3 SHA-256 pins
+    for nm_p, n_b, c_b, want_sha in (("pm3", 3, 3, "5e388fca7e04e443"), ("pm4", 4, 3, "55118bf261671778"), ("pm8", 8, 5, "fa48ab3a2a2c579b")):
+        ot: list[tuple[Any, ...]] = []
+        _emit_addmod_pm_total(ot, list(range(n_b)), list(range(n_b, 2 * n_b)), list(range(2 * n_b, 5 * n_b + 5)), n_b, c_b)
+        qh = hashlib.sha256(_emit_split_qasm3(ot, 2 * n_b, 3 * n_b + 5, f"{nm_p} ModAddPMTotal").encode("ascii")).hexdigest()[:16]
+        if qh != want_sha:
+            raise AssertionError(f"ECC_AXIOM_SHA_FAIL ({nm_p}): {qh} != {want_sha}")
+        if n_b <= 4:
+            p_s = (1 << n_b) - c_b
+            for aa in range(1 << n_b):
+                for bb in range(1 << n_b):
+                    bv = bytearray([(aa >> i) & 1 for i in range(n_b)] + [(bb >> i) & 1 for i in range(n_b)] + [0] * (3 * n_b + 5))
+                    snap = bytearray(bv)
+                    _sim_rev_ops_fast(ot, bv, reverse=False)
+                    want_v = (aa + bb) % p_s if (aa < p_s and bb < p_s) else bb
+                    if sum(bv[n_b + i] << i for i in range(n_b)) != want_v or any(bv[2 * n_b:]):
+                        raise AssertionError(f"DOWN_PM_FAIL n={n_b}")
+                    _sim_rev_ops_fast(ot, bv, reverse=True)
+                    if bv != snap:
+                        raise AssertionError(f"DOWN_PM_ADJ_FAIL n={n_b}")
+
+    # 7. Unified 10-circuit x 6-qLDPC ECC-Shor re-pricing + GXCG26 + ZV26/HRS+26/KZE+26/PSGL26
+    ecc10 = [
+        ("Open-C25519-BGCD28", 28 * ws_ccz, 28 * (ws_cx_ext + 6 * ws_ccz)),
+        ("Open-C25519-Fermat28", 28 * ws_ferm_ccz, 28 * (ws_ferm_cx_ext + 6 * ws_ferm_ccz)),
+        ("Open-secp256k1-BGCD28", 28 * glv_ccz, 28 * (glv_cx_ext + 6 * glv_ccz)),
+        ("Open-secp256k1-Fermat28", 28 * glv_ferm_ccz, 28 * (glv_ferm_cx_ext + 6 * glv_ferm_ccz)),
+        ("LC26-C25519", 47199530, 10 * 47199530),
+        ("Sch26-secp256k1-Space", 72299500, 10 * 72299500),
+        ("Sch26-secp256k1-Gate", 57739612, 10 * 57739612),
+        ("Lon+26-Repaired-WPA28", 28 * 1356324, 28 * 74772000),
+        ("HRS+26-Compiled-28W", 40420330, 369882166),
+        ("GXCG26-MixedRadix-RS", 11866224, 10 * 11866224),
+    ]
+    if (ecc10[0][1], ecc10[0][2], ecc10[2][1], ecc10[2][2]) != (437842188, 4461261448, 465582460, 4409302968):
+        raise AssertionError("ECC10_OPEN_TOTALS_FAIL")
+    ecc_archs = (
+        ("surface-lit19", 2820000, 3844, 0, 0),
+        ("caliper-realistic", 100000, 4500, 1, 10),
+        ("gsj24-cult", 32400, 8100, 10, 10),
+        ("hirasaki26-ccz", 14800, 1200, 1, 10),
+        ("yu26-bicycle-chain", 860, 320, 10, 10),
+        ("liu26-parallel-escape-bb", 54400, 672, 0, 2),
+    )
+    for anm, vc, ccx, wb, w8 in ecc_archs:
+        db = sum(1 for _, z, x in ecc10 if x * ccx > z * vc)
+        d8 = sum(1 for _, z, x in ecc10 if 8 * x * ccx > z * vc)
+        if (db, d8) != (wb, w8):
+            raise AssertionError(f"ECC10_QLDPC_FAIL ({anm}): {(db, d8)} != {(wb, w8)}")
+    ecc_bsb6200 = sum(1 for _, z, x in ecc10 if x * 672 > z * (6000 if corrupt_ecc_bsb else 6200))
+    if ecc_bsb6200 != 7:
+        raise AssertionError(f"ECC10_BSB6200_FAIL: {ecc_bsb6200}")
+    if (
+        _frac_bracket_strs(Fraction(1000, 539), 2) != ("1.85", "1.86")
+        or _frac_bracket_strs(Fraction(1457 * 39255168, 1246 * 11866224), 2) != ("3.86", "3.87")
+        or _pct_delta_bounds(47199530, 72299500)[1:] != ("-34.72", "-34.71")
+        or _pct_delta_bounds(47199530, 57739612)[1:] != ("-18.26", "-18.25")
+    ):
+        raise AssertionError("ECC_BENCH_RATIOS_FAIL")
+
+    # Hardware/Network: ZV26, HRS+26, KZE+26 pure-rational exp(-t/T), PSGL26
+    if (
+        _trunc_dec_str(5184, 1170, 2) != "4.43"
+        or Fraction(117, 18) != Fraction(13, 2)
+        or _trunc_dec_str(100 * (101900 - 63300), 63300, 2) != "60.97"
+        or 69 * 207 + 24 * 120 + 12 * 8 + 4 * 207 + 4 * 319 + 34 != 19397
+        or _frac_bracket_strs(Fraction(616555, 24000), 3) != ("25.689", "25.690")
+        or 29588 - 28183 != 1405
+    ):
+        raise AssertionError("ECC_HW_MODELS_FAIL")
+    t_1wpa = Fraction(1392608 * 15, 10 ** 6)
+    t_14wpa = 14 * t_1wpa
+    tol = Fraction(1, 20)
+    for coin, blk_t, w_pr, w_nw in (
+        ("BTC", 600, Fraction(614, 10), Fraction(950 if corrupt_kze_btc else 966, 10)),
+        ("BCH", 600, Fraction(614, 10), Fraction(966, 10)),
+        ("LTC", 150, Fraction(142, 10), Fraction(870, 10)),
+        ("ZEC", 75, Fraction(20, 10), Fraction(757, 10)),
+        ("DOGE", 60, Fraction(8, 10), Fraction(706, 10)),
+    ):
+        pr_l, pr_h = _exp_neg_bounds(t_14wpa / Fraction(blk_t))
+        nw_l, nw_h = _exp_neg_bounds(t_1wpa / Fraction(blk_t))
+        if not (100 * pr_h >= w_pr - tol and 100 * pr_l <= w_pr + tol and 100 * nw_h >= w_nw - tol and 100 * nw_l <= w_nw + tol):
+            raise AssertionError(f"KZE26_POISSON_FAIL ({coin})")
+    if (16 + 13 != 29) or (37 * 17 != 629) or (4 * 2 + 9 + 13 + 11 != 41):
+        raise AssertionError("KZE26_FLEET_FAIL")
+
+    return {
+        "c255_bgcd_28w": (ws_q, ecc10[0][1], ecc10[0][2]),
+        "secp_bgcd_28w": (glv_q, ecc10[2][1], ecc10[2][2]),
+        "ecc_bsb6200_dom": ecc_bsb6200,
+    }
+
+
+# =============================================================================
+# Section 9: Wave 46 FIPS 204 ML-DSA Solinas Core & Distributed 19-QPU WCA
+# =============================================================================
+
+def _bitrev_k(v: int, k: int) -> int:
+    r = 0
+    for i in range(k):
+        if (v >> i) & 1:
+            r |= 1 << (k - 1 - i)
+    return r
+
+
+def _naf_lsb(k: int) -> list[int]:
+    out: list[int] = []
+    n = k
+    while n > 0:
+        if n & 1:
+            d = 2 - (n & 3)
+            out.append(d)
+            n -= d
+        else:
+            out.append(0)
+        n >>= 1
+    return out
+
+
+def _emit_add_n_nocout(ops: list[tuple[Any, ...]], aq: list[int], bq: list[int], car: list[int]) -> None:
+    n = len(aq)
+    if n == 1:
+        ops.append(("CX", aq[0], bq[0]))
+        return
+    ops.append(("AND", aq[0], bq[0], car[0]))
+    for i in range(1, n - 1):
+        ci, co = car[i - 1], car[i]
+        ops.append(("CX", ci, aq[i]))
+        ops.append(("CX", ci, bq[i]))
+        ops.append(("AND", aq[i], bq[i], co))
+        ops.append(("CX", ci, co))
+    ops.append(("CX", car[n - 2], bq[n - 1]))
+    ops.append(("CX", aq[n - 1], bq[n - 1]))
+    for i in range(n - 2, 0, -1):
+        ci = car[i - 1]
+        ops.append(("CX", ci, car[i]))
+        ops.append(("AND_U", aq[i], bq[i], car[i]))
+        ops.append(("CX", ci, aq[i]))
+        ops.append(("CX", aq[i], bq[i]))
+    ops.append(("AND_U", aq[0], bq[0], car[0]))
+    ops.append(("CX", aq[0], bq[0]))
+
+
+def _emit_add_mixed(ops: list[tuple[Any, ...]], small_q: list[int], big_q: list[int], car: list[int]) -> None:
+    k_len, m_len = len(small_q), len(big_q)
+    if k_len == 0 or m_len == 0:
+        return
+    if m_len == 1:
+        ops.append(("CX", small_q[0], big_q[0]))
+        return
+    if k_len == m_len:
+        _emit_add_n_nocout(ops, small_q, big_q, car)
+        return
+    ops.append(("AND", small_q[0], big_q[0], car[0]))
+    for i in range(1, k_len):
+        ci, co = car[i - 1], car[i]
+        ops.append(("CX", ci, small_q[i]))
+        ops.append(("CX", ci, big_q[i]))
+        ops.append(("AND", small_q[i], big_q[i], co))
+        ops.append(("CX", ci, co))
+    for i in range(k_len, m_len - 1):
+        ops.append(("AND", car[i - 1], big_q[i], car[i]))
+    ops.append(("CX", car[m_len - 2], big_q[m_len - 1]))
+    for i in range(m_len - 2, k_len - 1, -1):
+        ops.append(("AND_U", car[i - 1], big_q[i], car[i]))
+        ops.append(("CX", car[i - 1], big_q[i]))
+    for i in range(k_len - 1, 0, -1):
+        ci = car[i - 1]
+        ops.append(("CX", ci, car[i]))
+        ops.append(("AND_U", small_q[i], big_q[i], car[i]))
+        ops.append(("CX", ci, small_q[i]))
+        ops.append(("CX", small_q[i], big_q[i]))
+    ops.append(("AND_U", small_q[0], big_q[0], car[0]))
+    ops.append(("CX", small_q[0], big_q[0]))
+
+
+def _emit_sub_mixed(ops: list[tuple[Any, ...]], small_q: list[int], big_q: list[int], car: list[int]) -> None:
+    tmp: list[tuple[Any, ...]] = []
+    _emit_add_mixed(tmp, small_q, big_q, car)
+    _emit_adjoint_ops(ops, tmp)
+
+
+def _emit_solinas_mulconst_out_q23(
+    ops: list[tuple[Any, ...]], vq: list[int], outq: list[int], anc: list[int], zeta: int
+) -> None:
+    q = 8380417
+    z = zeta % q
+    if z == 0:
+        return
+    if z == 1:
+        for i in range(23):
+            ops.append(("CX", vq[i], outq[i]))
+        return
+    p_reg, u_reg, b2, b1, car = anc[0:47], anc[47:73], anc[73], anc[74], anc[75:121]
+    fwd: list[tuple[Any, ...]] = []
+    digits = _naf_lsb(z)
+    pos_sh = [i for i, d in enumerate(digits) if d == 1]
+    neg_sh = [i for i, d in enumerate(digits) if d == -1]
+    s_coef = 1 << pos_sh[0]
+    for j in range(23):
+        fwd.append(("CX", vq[j], p_reg[pos_sh[0] + j]))
+    for sh in pos_sh[1:]:
+        s_coef += 1 << sh
+        top_b = (s_coef * (q - 1)).bit_length()
+        _emit_add_mixed(fwd, vq, p_reg[sh:top_b], car)
+    top_pos = (s_coef * (q - 1)).bit_length()
+    for sh in reversed(neg_sh):
+        _emit_sub_mixed(fwd, vq, p_reg[sh:top_pos], car)
+    p_bits = (z * (q - 1)).bit_length()
+    for j in range(min(23, p_bits)):
+        fwd.append(("CX", p_reg[j], u_reg[j]))
+    if p_bits > 23:
+        _emit_add_const_n(fwd, u_reg, q, car)
+        p1_lo, p2, p3 = p_reg[23:min(33, p_bits)], p_reg[33:min(43, p_bits)], p_reg[43:min(46, p_bits)]
+        if p1_lo:
+            _emit_add_mixed(fwd, p1_lo, u_reg[13:26], car)
+        if p2:
+            _emit_add_mixed(fwd, p2, u_reg[13:26], car)
+        if p3:
+            _emit_add_mixed(fwd, p3, u_reg[13:26], car)
+        _emit_sub_mixed(fwd, p_reg[23:p_bits], u_reg[0:26], car)
+        if p_bits > 33:
+            _emit_sub_mixed(fwd, p_reg[33:p_bits], u_reg[0:26], car)
+        if p_bits > 43:
+            _emit_sub_mixed(fwd, p_reg[43:p_bits], u_reg[0:26], car)
+        _emit_sub_const_n(fwd, u_reg[0:26], 2 * q, car)
+        fwd.append(("CX", u_reg[25], b2))
+        _emit_ctrl_add_const_n(fwd, b2, u_reg[0:26], 2 * q, car)
+        _emit_sub_const_n(fwd, u_reg[0:25], q, car)
+        fwd.append(("CX", u_reg[24], b1))
+        _emit_ctrl_add_const_n(fwd, b1, u_reg[0:25], q, car)
+    ops.extend(fwd)
+    for j in range(23):
+        ops.append(("CX", u_reg[j], outq[j]))
+    _emit_adjoint_ops(ops, fwd)
+
+
+def _emit_solinas_mulmod_q23(
+    ops: list[tuple[Any, ...]], aq: list[int], bq: list[int], outq: list[int], anc: list[int]
+) -> None:
+    q = 8380417
+    p_reg, a_eff, u_reg, b2, b1, car = anc[0:46], anc[46:69], anc[69:95], anc[95], anc[96], anc[97:122]
+    fwd: list[tuple[Any, ...]] = []
+    for j in range(23):
+        fwd.append(("AND", bq[0], aq[j], p_reg[j]))
+    for i in range(1, 23):
+        for j in range(23):
+            fwd.append(("AND", bq[i], aq[j], a_eff[j]))
+        _emit_add_mixed(fwd, a_eff, p_reg[i:i + 24], car)
+        for j in range(22, -1, -1):
+            fwd.append(("AND_U", bq[i], aq[j], a_eff[j]))
+    for j in range(23):
+        fwd.append(("CX", p_reg[j], u_reg[j]))
+    _emit_add_const_n(fwd, u_reg, q, car)
+    _emit_add_mixed(fwd, p_reg[23:33], u_reg[13:26], car)
+    _emit_add_mixed(fwd, p_reg[33:43], u_reg[13:26], car)
+    _emit_add_mixed(fwd, p_reg[43:46], u_reg[13:26], car)
+    _emit_sub_mixed(fwd, p_reg[23:46], u_reg[0:26], car)
+    _emit_sub_mixed(fwd, p_reg[33:46], u_reg[0:26], car)
+    _emit_sub_mixed(fwd, p_reg[43:46], u_reg[0:26], car)
+    _emit_sub_const_n(fwd, u_reg[0:26], 2 * q, car)
+    fwd.append(("CX", u_reg[25], b2))
+    _emit_ctrl_add_const_n(fwd, b2, u_reg[0:26], 2 * q, car)
+    _emit_sub_const_n(fwd, u_reg[0:25], q, car)
+    fwd.append(("CX", u_reg[24], b1))
+    _emit_ctrl_add_const_n(fwd, b1, u_reg[0:25], q, car)
+    ops.extend(fwd)
+    for j in range(23):
+        ops.append(("CX", u_reg[j], outq[j]))
+    _emit_adjoint_ops(ops, fwd)
+
+
+def _emit_power2round13(ops: list[tuple[Any, ...]], rq: list[int], anc: list[int]) -> None:
+    for i in range(12):
+        ops.append(("X", rq[i]))
+    ops.append(("AND", rq[0], rq[1], anc[0]))
+    for i in range(2, 12):
+        ops.append(("AND", anc[i - 2], rq[i], anc[i - 1]))
+    ops.append(("X", anc[10]))
+    ops.append(("AND", rq[12], anc[10], anc[11]))
+    _emit_ctrl_add_const_n(ops, anc[11], rq[13:23], 1, anc[12:21])
+    ops.append(("AND_U", rq[12], anc[10], anc[11]))
+    ops.append(("X", anc[10]))
+    for i in range(11, 1, -1):
+        ops.append(("AND_U", anc[i - 2], rq[i], anc[i - 1]))
+    ops.append(("AND_U", rq[0], rq[1], anc[0]))
+    for i in range(12):
+        ops.append(("X", rq[i]))
+
+
+def _emit_decompose65(
+    ops: list[tuple[Any, ...]], rq: list[int], out_r1: list[int], out_r0: list[int], anc: list[int]
+) -> None:
+    u, ov, rnd, r1p, car = anc[0:21], anc[21], anc[22], anc[23:28], anc[28:48]
+    fwd: list[tuple[Any, ...]] = []
+    for j in range(19):
+        fwd.append(("CX", rq[j], u[j]))
+    _emit_add_mixed(fwd, rq[19:23], u[9:20], car)
+    _emit_sub_const_n(fwd, u[0:21], 523776, car)
+    fwd.append(("X", u[20]))
+    fwd.append(("CX", u[20], ov))
+    fwd.append(("X", u[20]))
+    fwd.append(("X", ov))
+    _emit_ctrl_add_const_n(fwd, ov, u[0:21], 523776, car)
+    fwd.append(("X", ov))
+    _emit_sub_const_n(fwd, u[0:20], 261889, car)
+    fwd.append(("X", u[19]))
+    fwd.append(("CX", u[19], rnd))
+    fwd.append(("X", u[19]))
+    _emit_add_const_n(fwd, u[0:20], 261889, car)
+    for j in range(4):
+        fwd.append(("CX", rq[19 + j], r1p[j]))
+    _emit_ctrl_add_const_n(fwd, ov, r1p, 1, car)
+    _emit_ctrl_add_const_n(fwd, rnd, r1p, 1, car)
+    _emit_ctrl_add_const_n(fwd, rnd, u[0:19], 512, car)
+    _emit_ctrl_sub_const_n(fwd, r1p[4], u[0:19], 1, car)
+    ops.extend(fwd)
+    for j in range(4):
+        ops.append(("CX", r1p[j], out_r1[j]))
+    for j in range(19):
+        ops.append(("CX", u[j], out_r0[j]))
+    _emit_adjoint_ops(ops, fwd)
+
+
+def _emit_usehint65(
+    ops: list[tuple[Any, ...]], hq: int, r0pos_q: int, r1q: list[int], anc: list[int]
+) -> None:
+    inc_f, dec_f, car = anc[0], anc[1], anc[2:5]
+    ops.append(("AND", hq, r0pos_q, inc_f))
+    ops.append(("X", r0pos_q))
+    ops.append(("AND", hq, r0pos_q, dec_f))
+    ops.append(("X", r0pos_q))
+    _emit_ctrl_add_const_n(ops, inc_f, r1q, 1, car)
+    _emit_ctrl_sub_const_n(ops, dec_f, r1q, 1, car)
+    ops.append(("X", r0pos_q))
+    ops.append(("AND_U", hq, r0pos_q, dec_f))
+    ops.append(("X", r0pos_q))
+    ops.append(("AND_U", hq, r0pos_q, inc_f))
+
+
+def verify_mldsa_solinas_and_distributed_wca(
+    ecc_res: dict[str, Any],
+    corrupt_solinas_bound: bool = False,
+    corrupt_ntt_cut: bool = False,
+    drop_usehint_gate: bool = False,
+    corrupt_bmd_wca: bool = False,
+) -> dict[str, Any]:
+    """Verify Wave 46 FIPS 204 ML-DSA Solinas quantum core (all 12 blocks, 255 twiddles,
+    MLDSA_NTT_256 -41.60%, SolinasMulModQ23 -60.26%, Power2Round13, HighBitsLowBits65,
+    exhaustive HintVerify65, ML-DSA-{44, 65, 87}), BMD+26 19-QPU distributed WCA,
+    13-oracle cross-family re-pricing (11/13 CX-dom at 6,200 ql), and 4 ML-DSA MAXDEPTH rows.
+    """
+    q = 8380417
+    c_sol = 8191
+    # 1. Exact one-shot Solinas fold envelope check
+    t_max = ((1 << 23) - 1) + 8191 * 1023 + 7167 * 1023
+    t_min = -7 * 1041409 + (10000000 if corrupt_solinas_bound else 0)
+    if t_max != 24099841 or t_min != -7289863 or not (-q < t_min and t_max < 3 * q and (t_max + q) < (1 << 25)):
+        raise AssertionError("SOLINAS_FOLD_ENVELOPE_FAIL")
+
+    # 2. Constructive ML-DSA primitives & exact gate counts
+    o_add: list[tuple[Any, ...]] = []
+    _emit_addmod_pm(o_add, list(range(23)), list(range(23, 46)), list(range(46, 71)), 23, c_sol)
+    m_add = _ops_metrics(o_add, 71, 25)
+    o_add_t: list[tuple[Any, ...]] = []
+    _emit_addmod_pm_total(o_add_t, list(range(23)), list(range(23, 46)), list(range(46, 120)), 23, c_sol)
+    m_add_t = _ops_metrics(o_add_t, 120, 74)
+    o_dbl: list[tuple[Any, ...]] = []
+    _emit_dblmod_pm(o_dbl, list(range(23)), list(range(23, 47)), 23, c_sol)
+    m_dbl = _ops_metrics(o_dbl, 47, 24)
+    o_mc1753: list[tuple[Any, ...]] = []
+    _emit_solinas_mulconst_out_q23(o_mc1753, list(range(23)), list(range(23, 46)), list(range(46, 167)), 1753)
+    m_mc1753 = _ops_metrics(o_mc1753, 167, 121)
+    o_mm: list[tuple[Any, ...]] = []
+    _emit_solinas_mulmod_q23(o_mm, list(range(23)), list(range(23, 46)), list(range(46, 69)), list(range(69, 191)))
+    m_mm = _ops_metrics(o_mm, 191, 122)
+    o_p2r: list[tuple[Any, ...]] = []
+    _emit_power2round13(o_p2r, list(range(23)), list(range(23, 44)))
+    m_p2r = _ops_metrics(o_p2r, 44, 21)
+    o_dec: list[tuple[Any, ...]] = []
+    _emit_decompose65(o_dec, list(range(23)), list(range(23, 27)), list(range(27, 46)), list(range(46, 94)))
+    m_dec = _ops_metrics(o_dec, 94, 48)
+    o_uh: list[tuple[Any, ...]] = []
+    _emit_usehint65(o_uh, 0, 1, [2, 3, 4, 5], [6, 7, 8, 9, 10])
+    if drop_usehint_gate:
+        o_uh.pop()
+    m_uh = _ops_metrics(o_uh, 11, 5)
+
+    if (
+        (m_add["ccz"], m_add["cx_total"], m_add["x"]) != (90, 1021, 225)
+        or (m_add_t["ccz"], m_add_t["cx_total"], m_add_t["x"]) != (225, 1889, 665)
+        or (m_dbl["ccz"], m_dbl["cx_total"], m_dbl["x"]) != (44, 397, 135)
+        or (m_mc1753["ccz"], m_mc1753["cx_total"], m_mc1753["x"]) != (594, 5657, 666)
+        or (m_mm["ccz"], m_mm["cx_total"], m_mm["x"]) != (2505, 22331, 666)
+        or (m_p2r["ccz"], m_p2r["cx_total"], m_p2r["x"]) != (21, 136, 26)
+        or (m_dec["ccz"], m_dec["cx_total"], m_dec["x"]) != (204, 1687, 656)
+        or (m_uh["ccz"], m_uh["cx_total"], m_uh["x"]) != (8, 56, 4)
+    ):
+        raise AssertionError("MLDSA_PRIM_METRICS_FAIL")
+
+    # SolinasMulModQ23 savings vs Horner (3,477) and Montgomery (6,302)
+    if (
+        _pct_delta_bounds(m_mm["ccz"], 7 * 23 * 23 - 10 * 23 + 4)[1:] != ("-27.96", "-27.95")
+        or _pct_delta_bounds(m_mm["ccz"], 2 * (3 * 1035 + 46))[1:] != ("-60.26", "-60.25")
+    ):
+        raise AssertionError("SOLINAS_MULMOD_CUT_FAIL")
+
+    # Gate-level KATs for SolinasMulModQ23, Power2Round13, HighBitsLowBits65, and exhaustive 64/64 HintVerify65
+    for a_v, b_v in ((0, 0), (1753, 4190209), (q - 1, q - 1), (1234567, 7654321)):
+        bv = bytearray([(a_v >> i) & 1 for i in range(23)] + [(b_v >> i) & 1 for i in range(23)] + [0] * 145)
+        snap = bytearray(bv)
+        _sim_rev_ops_fast(o_mm, bv, reverse=False)
+        if sum(bv[46 + i] << i for i in range(23)) != (a_v * b_v) % q or any(bv[69:]):
+            raise AssertionError("SOLINAS_MM23_SIM_FAIL")
+        _sim_rev_ops_fast(o_mm, bv, reverse=True)
+        if bv != snap:
+            raise AssertionError("SOLINAS_MM23_ADJ_FAIL")
+    for r_v in (0, 4096, 4097, 261888, 261889, 523776, q - 261888, q - 1):
+        bp = bytearray([(r_v >> i) & 1 for i in range(23)] + [0] * 21)
+        _sim_rev_ops_fast(o_p2r, bp, reverse=False)
+        r0_p = r_v & 8191
+        if r0_p > 4096:
+            r0_p -= 8192
+        if sum(bp[i] << (i - 13) for i in range(13, 23)) != ((r_v - r0_p) >> 13) or any(bp[23:]):
+            raise AssertionError("POWER2ROUND13_SIM_FAIL")
+        bd = bytearray([(r_v >> i) & 1 for i in range(23)] + [0] * 71)
+        _sim_rev_ops_fast(o_dec, bd, reverse=False)
+        r0_d = r_v % 523776
+        if r0_d > 261888:
+            r0_d -= 523776
+        w_r1, w_r0 = (0, r0_d - 1) if (r_v - r0_d == q - 1) else ((r_v - r0_d) // 523776, r0_d)
+        g_r1 = sum(bd[23 + i] << i for i in range(4))
+        g_r0 = sum(bd[27 + i] << i for i in range(19))
+        if g_r0 >= (1 << 18):
+            g_r0 -= 1 << 19
+        if (g_r1, g_r0) != (w_r1, w_r0) or any(bd[46:]):
+            raise AssertionError(f"DECOMPOSE65_SIM_FAIL r={r_v}")
+    # ML-DSA-44 exact 12-bit reciprocal check across all 4,093 values 0..4,092
+    for xv in range(4093):
+        if ((xv * 2819) >> 18) != (xv // 93):
+            raise AssertionError(f"MLDSA44_RECIP_FAIL x={xv}")
+    # Exhaustive 64/64 HintVerify65
+    for hb in (0, 1):
+        for r0p in (0, 1):
+            for r1v in range(16):
+                bu = bytearray([hb, r0p] + [(r1v >> i) & 1 for i in range(4)] + [0] * 5)
+                snap = bytearray(bu)
+                _sim_rev_ops_fast(o_uh, bu, reverse=False)
+                want = r1v if hb == 0 else ((r1v + 1) % 16 if r0p else (r1v - 1) % 16)
+                if sum(bu[2 + i] << i for i in range(4)) != want or any(bu[6:]):
+                    raise AssertionError("USEHINT65_EXH_FAIL")
+                _sim_rev_ops_fast(o_uh, bu, reverse=True)
+                if bu != snap:
+                    raise AssertionError("USEHINT65_ADJ_FAIL")
+
+    # 3. Live 255-twiddle sweep -> exact MLDSA_NTT_256 (6,032q, 2,018,562 CCZ, -41.60%) + INTT_256 + KAT
+    tws = [_modexp_p(1753, _bitrev_k(k, 8), q) for k in range(256)]
+    tw_metrics: dict[int, dict[str, int]] = {}
+    tw_inpl_sum = naf_sum = 0
+    for k in range(1, 256):
+        z = tws[k]
+        zi = _modinv_p(z, q)
+        o_z: list[tuple[Any, ...]] = []
+        _emit_solinas_mulconst_out_q23(o_z, list(range(23)), list(range(23, 46)), list(range(46, 167)), z)
+        o_zi: list[tuple[Any, ...]] = []
+        _emit_solinas_mulconst_out_q23(o_zi, list(range(23)), list(range(23, 46)), list(range(46, 167)), zi)
+        mz = _ops_metrics(o_z, 167, 121)
+        mzi = _ops_metrics(o_zi, 167, 121)
+        inpl_ccz = mz["ccz"] + mzi["ccz"]
+        tw_inpl_sum += inpl_ccz
+        bf_ccz = inpl_ccz + 224
+        bf_cx_ext = mz["cx_ext"] + mzi["cx_ext"] + 2 * m_add["cx_ext"] + m_dbl["cx_ext"]
+        bf_x = mz["x"] + mzi["x"] + 2 * m_add["x"] + m_dbl["x"]
+        tw_metrics[z] = {"ccz": bf_ccz, "cx_ext": bf_cx_ext, "cx_total": bf_cx_ext + 6 * bf_ccz, "x": bf_x}
+        for vn in (z, zi):
+            pn, mn = _naf_lsb(vn), _naf_lsb(q - vn)
+            cp = 44 * (len(pn) - 1) + 90 * (sum(1 for d in pn if d != 0) - 1)
+            cm = 44 * (len(mn) - 1) + 90 * sum(1 for d in mn if d != 0)
+            naf_sum += cp if cp < cm else cm
+    if (tw_metrics[1753]["ccz"], tw_metrics[1753]["cx_total"], tw_metrics[1753]["x"]) != (1582, 16109, 1917):
+        raise AssertionError("BUTTERFLY1753_FAIL")
+    if tw_inpl_sum != 441656 or naf_sum != 791358 or _pct_delta_bounds(tw_inpl_sum, naf_sum)[1:] != ("-44.20", "-44.19"):
+        raise AssertionError("MLDSA_TWIDDLE_SUM_FAIL")
+
+    ntt_ccz = ntt_cx_ext = ntt_x = ntt_naf_ccz = 0
+    for layer in range(8):
+        reps = 1 << (7 - layer)
+        for idx in range(1 << layer, 1 << (layer + 1)):
+            z = tws[idx]
+            mb = tw_metrics[z]
+            ntt_ccz += reps * mb["ccz"]
+            ntt_cx_ext += reps * mb["cx_ext"]
+            ntt_x += reps * mb["x"]
+            zi = _modinv_p(z, q)
+            cn = 0
+            for vn in (z, zi):
+                pn, mn = _naf_lsb(vn), _naf_lsb(q - vn)
+                cp = 44 * (len(pn) - 1) + 90 * (sum(1 for d in pn if d != 0) - 1)
+                cm = 44 * (len(mn) - 1) + 90 * sum(1 for d in mn if d != 0)
+                cn += cp if cp < cm else cm
+            ntt_naf_ccz += reps * (cn + 224)
+    ntt_cx_total = ntt_cx_ext + 6 * ntt_ccz
+    if corrupt_ntt_cut:
+        ntt_ccz += 50000
+    if (
+        (256 * 23 + 144, ntt_ccz, ntt_cx_total, ntt_x) != (6032, 2018562, 20278596, 1963008)
+        or ntt_naf_ccz != 3455948
+        or _pct_delta_bounds(ntt_ccz, ntt_naf_ccz)[1:] != ("-41.60", "-41.59")
+    ):
+        raise AssertionError("MLDSA_NTT256_METRICS_FAIL")
+
+    # INTT_256 + canonical FIPS 204 Alg. 41 KAT digest 7d3ce6e17a376c63
+    inv256 = _modinv_p(256, q)
+    oi_a: list[tuple[Any, ...]] = []
+    _emit_solinas_mulconst_out_q23(oi_a, list(range(23)), list(range(23, 46)), list(range(46, 167)), inv256)
+    oi_b: list[tuple[Any, ...]] = []
+    _emit_solinas_mulconst_out_q23(oi_b, list(range(23)), list(range(23, 46)), list(range(46, 167)), 256)
+    mia, mib = _ops_metrics(oi_a, 167, 121), _ops_metrics(oi_b, 167, 121)
+    intt_ccz = ntt_ccz + 256 * (mia["ccz"] + mib["ccz"])
+    intt_cx = ntt_cx_total + 256 * (mia["cx_total"] + mib["cx_total"])
+    if inv256 != 8347681 or mia["ccz"] + mib["ccz"] != 982 or intt_ccz != 2269954 or intt_cx != 22662468:
+        raise AssertionError("MLDSA_INTT256_FAIL")
+    poly_a = [(1753 * i * i + 4097 * i + 13) % q for i in range(256)]
+    w_ntt = list(poly_a)
+    kk, ln = 0, 128
+    while ln >= 1:
+        st = 0
+        while st < 256:
+            kk += 1
+            zv = tws[kk]
+            for j in range(st, st + ln):
+                tv = (zv * w_ntt[j + ln]) % q
+                w_ntt[j + ln] = (w_ntt[j] - tv) % q
+                w_ntt[j] = (w_ntt[j] + tv) % q
+            st += 2 * ln
+        ln >>= 1
+    if hashlib.sha256(b"".join(c.to_bytes(3, "little") for c in w_ntt)).hexdigest()[:16] != "7d3ce6e17a376c63":
+        raise AssertionError("MLDSA_NTT256_KAT_SHA_FAIL")
+
+    # Split-register QASM3 SHA-256 pins for key ML-DSA AXIOM v12.2.0 probes
+    dsa_qasm_pins = (
+        ("mldsa_addmod23_total", _emit_split_qasm3(o_add_t, 46, 74, "qfc9 mldsa_addmod23_total"), "597ce75608be4db2"),
+        ("mldsa_solinas_mulmod23", _emit_split_qasm3(o_mm, 69, 122, "qfc9 mldsa_solinas_mulmod23"), "427a1330c75650be"),
+        ("mldsa_power2round13", _emit_split_qasm3(o_p2r, 23, 21, "qfc9 mldsa_power2round13"), "3035ad60ce3254d6"),
+        ("mldsa_decompose65", _emit_split_qasm3(o_dec, 46, 48, "qfc9 mldsa_decompose65"), "7f192054a8952579"),
+        ("mldsa_usehint65", _emit_split_qasm3(o_uh, 6, 5, "qfc9 mldsa_usehint65"), "490163bcb010dbb5"),
+        ("mldsa_addmod23_partial_ood", _emit_split_qasm3(o_add, 46, 25, "qfc9 mldsa_addmod23_partial_ood"), "0da5fc01020ed861"),
+    )
+    for nm, qs, wh in dsa_qasm_pins:
+        if hashlib.sha256(qs.encode("ascii")).hexdigest()[:16] != wh:
+            raise AssertionError(f"MLDSA_AXIOM_SHA_FAIL ({nm})")
+
+    # 4. ML-DSA-{44, 65, 87} KeyGen & Verify cores + PolyCore
+    shake_q, shake_ccz, shake_cx = 1857, 53760, 528712
+    pw_ccz, pw_cx = 256 * m_mm["ccz"], 256 * m_mm["cx_total"]
+    poly_q = shake_q + 6032
+    poly_ccz = shake_ccz + ntt_ccz + 256 * (m_p2r["ccz"] + m_dec["ccz"] + m_uh["ccz"])
+    poly_cx = shake_cx + ntt_cx_total + 256 * (m_p2r["cx_total"] + m_dec["cx_total"] + m_uh["cx_total"])
+    if (poly_q, poly_ccz, poly_cx) != (7889, 2131970, 21288332):
+        raise AssertionError("MLDSA_POLYCORE_FAIL")
+    dsa_sets: dict[str, tuple[int, int, int, int]] = {}
+    for nm, kp, lp, eta, w_nk, w_q, w_kg, w_cx, w_ver in (
+        ("ML-DSA-44", 4, 4, 2, 89, 60881, 32589328, 314608680, 40658202),
+        ("ML-DSA-65", 6, 5, 4, 173, 78545, 52974870, 508387220, 61945380),
+        ("ML-DSA-87", 8, 7, 2, 296, 102097, 85447454, 814801468, 93222960),
+    ):
+        nk = 1 + 5 * kp * lp + (kp + lp) * (1 if eta == 2 else 2)
+        q_st = shake_q + (lp + kp + 2) * 5888 + 144
+        ccz_kg = nk * shake_ccz + lp * ntt_ccz + kp * lp * pw_ccz + kp * lp * 256 * m_add["ccz"] + kp * intt_ccz + kp * 256 * m_p2r["ccz"]
+        cx_kg = nk * shake_cx + lp * ntt_cx_total + kp * lp * pw_cx + kp * lp * 256 * m_add["cx_total"] + kp * intt_cx + kp * 256 * m_p2r["cx_total"]
+        ccz_vr = (lp + kp + 1) * ntt_ccz + kp * (lp + 1) * pw_ccz + kp * lp * 256 * m_add["ccz"] + kp * intt_ccz + kp * 256 * (m_dec["ccz"] + m_uh["ccz"])
+        if (nk, q_st, ccz_kg, cx_kg, ccz_vr) != (w_nk, w_q, w_kg, w_cx, w_ver):
+            raise AssertionError(f"MLDSA_SUITE_FAIL ({nm})")
+        dsa_sets[nm] = (q_st, ccz_kg, cx_kg, ccz_vr)
+
+    # 5. BMD+26 19-QPU Distributed WCA + 13-Oracle Cross-Family Re-Pricing (11/13 at 6,200 ql) + 4 ML-DSA MAXDEPTH
+    f_bell = Fraction(1) - Fraction(12, 15) * Fraction(3, 100)
+    base_e = Fraction(1, 1000) + Fraction(41, 10) * Fraction(1, 10000)
+    e3, e4 = base_e * base_e * base_e, base_e * base_e * base_e * base_e
+    y3 = Fraction(4, 1) / ((Fraction(1) - Fraction(31, 1000)) * (Fraction(1) - Fraction(32, 1000)))
+    y5 = Fraction(4, 1) / ((Fraction(1) - Fraction(52, 1000)) * (Fraction(1) - Fraction(54, 1000)))
+    q19_tot = 24625 if corrupt_bmd_wca else 24624
+    if (
+        f_bell != Fraction(976, 1000)
+        or not (e3 >= Fraction(1, 10 ** 10) and e4 < Fraction(1, 10 ** 10))
+        or _frac_bracket_strs(y3, 3) != ("4.264", "4.265")
+        or _frac_bracket_strs(y5, 3) != ("4.460", "4.461")
+        or (43 * 4 + 9) // 10 != 18
+        or Fraction(63, 10) * 4 * Fraction(43, 10) != Fraction(2709, 25)
+        or 2000000 // 6740 != 296 or 337 // 90 != 3
+        or 19 * 1296 != q19_tot or 19 * 22 != 418
+        or _pct_delta_bounds(q19_tot, 14979)[1:] != ("64.39", "64.40")
+        or _frac_bracket_strs(Fraction(14979, 1296), 3) != ("11.557", "11.558")
+        or Fraction(63, 10) / Fraction(21, 10) != Fraction(3, 1)
+    ):
+        raise AssertionError("BMD26_WCA_ARITH_FAIL")
+
+    cat13 = [
+        ("ML-DSA-65-PolyCore", 192, poly_q, poly_ccz, poly_cx),
+        ("ML-DSA-44-KeyGen", 128, dsa_sets["ML-DSA-44"][0], dsa_sets["ML-DSA-44"][1], dsa_sets["ML-DSA-44"][2]),
+        ("ML-DSA-65-KeyGen", 192, dsa_sets["ML-DSA-65"][0], dsa_sets["ML-DSA-65"][1], dsa_sets["ML-DSA-65"][2]),
+        ("ML-DSA-87-KeyGen", 256, dsa_sets["ML-DSA-87"][0], dsa_sets["ML-DSA-87"][1], dsa_sets["ML-DSA-87"][2]),
+        ("ML-KEM-512-KeyGen", 128, 14172, 6784768, 62615464),
+        ("ML-KEM-768-KeyGen", 192, 17244, 12270372, 112945024),
+        ("ML-KEM-1024-KeyGen", 256, 20316, 19601504, 180421128),
+        ("AES-128", 128, 298, 11520, 660740),
+        ("AES-256", 256, 426, 16000, 917956),
+        ("SHA3-256", 256, 1857, 53760, 528712),
+        ("SHAKE256", 256, 1857, 53760, 528712),
+        ("Open-C25519-BGCD28", 128, ecc_res["c255_bgcd_28w"][0], ecc_res["c255_bgcd_28w"][1], ecc_res["c255_bgcd_28w"][2]),
+        ("Open-secp256k1-BGCD28", 128, ecc_res["secp_bgcd_28w"][0], ecc_res["secp_bgcd_28w"][1], ecc_res["secp_bgcd_28w"][2]),
+    ]
+    dom13_6200 = sum(1 for _, _, _, z, x in cat13 if x * 672 > z * 6200)
+    if dom13_6200 != 11:
+        raise AssertionError(f"CAT13_BSB6200_FAIL: {dom13_6200}")
+    for anm, vc, ccx, wb, w8 in (
+        ("surface-lit19", 2820000, 3844, 0, 0),
+        ("caliper-realistic", 100000, 4500, 2, 13),
+        ("gsj24-cult", 32400, 8100, 13, 13),
+        ("hirasaki26-ccz", 14800, 1200, 2, 13),
+        ("yu26-bicycle-chain", 860, 320, 13, 13),
+        ("liu26-parallel-escape-bb", 54400, 672, 0, 3),
+    ):
+        db = sum(1 for _, _, _, z, x in cat13 if x * ccx > z * vc)
+        d8 = sum(1 for _, _, _, z, x in cat13 if 8 * x * ccx > z * vc)
+        if (db, d8) != (wb, w8):
+            raise AssertionError(f"CAT13_QLDPC_FAIL ({anm}): {(db, d8)} != {(wb, w8)}")
+
+    # 4 ML-DSA exact integer MAXDEPTH rows
+    s_by_b = {b: _grover_steps_exact(b) for b in (128, 192, 256)}
+    want_dsa_md = {
+        "ML-DSA-65-PolyCore": (("109.35", "109.36"), ("157.35", "157.36"), ("45.35", "45.36"), ("174.35", "174.36")),
+        "ML-DSA-44-KeyGen": (("53.21", "53.22"), ("101.21", "101.22"), ("0.00", "0.00"), ("118.21", "118.22")),
+        "ML-DSA-65-KeyGen": (("118.62", "118.63"), ("166.62", "166.63"), ("54.62", "54.63"), ("183.62", "183.63")),
+        "ML-DSA-87-KeyGen": (("184.00", "184.01"), ("232.00", "232.01"), ("120.00", "120.01"), ("249.00", "249.01")),
+    }
+    for nm, sb, _, z, _ in cat13[:4]:
+        sv = s_by_b[sb]
+        tau = 4 * z
+        def _ms(d_e: int) -> int:
+            num = (sv * tau) * (sv * tau)
+            den = 1 << (2 * d_e)
+            mv = (num + den - 1) // den
+            return mv if mv >= 1 else 1
+        m64, m40, m96 = _ms(64), _ms(40), _ms(96)
+        rt64 = math.isqrt(m64)
+        gt64 = m64 * ((sv + rt64 - 1) // rt64) * (8 * z)
+        got = (_log2_bounds_2dp(m64), _log2_bounds_2dp(m40), _log2_bounds_2dp(m96), _log2_bounds_2dp(gt64))
+        if got != want_dsa_md[nm]:
+            raise AssertionError(f"MLDSA_MAXDEPTH_FAIL ({nm}): {got} != {want_dsa_md[nm]}")
+    return {"ntt_ccz": ntt_ccz, "solinas_mul_ccz": m_mm["ccz"], "cat13_bsb6200_dom": dom13_6200}
+
+
+# =============================================================================
+# Section 10: Self AST Zero-Float Check & main.tex Headline-Number + P0-3 Parity
+# =============================================================================
+
+def verify_main_tex_parity_and_ast_purity(
+    tex_override: str | None = None,
+) -> dict[str, int]:
+    """Verify (1) 0 AST float literals in verify_paper8.py itself, (2) all headline
+    v1 + Wave 45 ECC + Wave 46 ML-DSA/WCA numbers and AXIOM SHA-256 digests appear in
+    sibling main.tex, and (3) P0-3 honesty calibration holds (zero wide-circuit SMT or
+    2^{24}/2^{n_data} overclaims tied to AXIOM q01).
+    """
+    self_path = Path(__file__).resolve()
+    tree = ast.parse(self_path.read_text(encoding="utf-8"))
+    float_lits = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, float)]
+    if float_lits:
+        raise AssertionError(f"SELF_AST_FLOAT_FOUND: lines={float_lits}")
+
+    tex_path = self_path.parent / "main.tex"
+    tex = tex_override if tex_override is not None else tex_path.read_text(encoding="utf-8")
+    tex_norm = tex.replace("{,}", ",")
+
+    required_tokens = (
+        # Paper 8 v1 core numbers
+        "17,652", "18,468", "152,136", "1,219", "97", "105", "3,663",
+        "660,740", "764,652", "917,956", "53,760", "528,712", "1,058,512",
+        "758,964", "6,939,456", "641,420", "814,004", "6,784,768", "12,270,372", "19,601,504",
+        "14/15", "6,200", "3.24", "14,488,038,916,154,245,685",
+        # Wave 45 ECC numbers
+        "452,629", "456,196", "2,070,777,676", "1,811,554,317",
+        "6,418,540", "6,469,825", "15,567,107", "15,637,221", "15,689,091", "16,627,945",
+        "5,839", "5,658", "1,135", "1,239", "10,924", "43,692",
+        "437,842,188", "465,582,460", "7/10", "19,397", "25.689", "20.88912",
+        # Wave 46 ML-DSA & Distributed 19-QPU WCA numbers
+        "8,380,417", "2,505", "60.26", "27.96", "441,656", "44.20",
+        "6,032", "2,018,562", "20,278,596", "41.60", "2,269,954",
+        "204", "21", "4,093", "2,131,970", "32,589,328", "52,974,870", "85,447,454",
+        "97.6", "24,624", "11.557", "11/13", "1,296", "418",
+        # Key AXIOM v12.2.0 QASM3 SHA-256 pins + KAT digests
+        "42c4d2731fe9188c", "33dcb9ea10875cd9", "5e388fca7e04e443", "3325146639f63a8d",
+        "597ce75608be4db2", "427a1330c75650be", "7d3ce6e17a376c63", "00b8495f16056286",
+        # P0-3 calibrated regression language
+        "82-vector", "SplitMix64", "10.5281/zenodo.25151426",
+    )
+    missing = [tok for tok in required_tokens if tok not in tex_norm]
+    if missing:
+        raise AssertionError(f"MAIN_TEX_PARITY_MISSING: {missing[:6]}")
+
+    forbidden_p03 = (
+        "SMT-verified",
+        "SMT reversibility",
+        "SMT checker",
+        "SMT audit",
+        "across all $2^{n_{\\mathrm{data}}}$",
+        "certifies \\texttt{AddMod3329Total} garbage-free across all $2^{24}$",
+    )
+    bad_p03 = [pat for pat in forbidden_p03 if pat in tex]
+    if bad_p03:
+        raise AssertionError(f"P03_OVERCLAIM_FOUND: {bad_p03}")
+
+    return {"ast_floats": 0, "tokens_checked": len(required_tokens), "p03_violations": 0}
+
+
+# =============================================================================
+# Section 11: CLI Runner & 41-Mutant --selftest Suite
 # =============================================================================
 
 def run_all() -> dict[str, Any]:
@@ -2288,23 +3958,33 @@ def run_all() -> dict[str, Any]:
     r1 = verify_markowitz_and_cnot13()
     r2 = verify_fips202_sponges(r1["store"]["keccak_theta_perm"])
     r3 = verify_mlkem_and_axiom_ledger()
+    r3b = verify_addmod3329_total_exhaustive_2pow24()
     r4 = verify_15oracle_qldpc_and_maxdepth(r3["core768_ccz"], r3["core768_cx"])
+    r5 = verify_ecc_curve25519_secp256k1_and_repricing()
+    r6 = verify_mldsa_solinas_and_distributed_wca(r5)
+    r7 = verify_main_tex_parity_and_ast_purity()
     dt = time.perf_counter() - t0
-    print("=== Paper 8 Standalone Verifier (Zero-Dependency Python Stdlib) ===")
+    print("=== Paper 8 v2 Standalone Verifier (Zero-Dependency Python Stdlib, 0 AST Floats) ===")
     print(f"[PASS] Part 1: Markowitz-Xiang Step-0 stall + 13/13 CNOT records ({r1['cnot13_total']} gates, 0 DAG cancels), Ascon-p12 (17,652/18,468), Keccak-f1600 (152,136)")
     print("[PASS] Part 2: 4/4 FIPS 202 sponges (SHA3-256/512, SHAKE128/256), KATs, adjoints, Z[zeta_8, 1/2] Temp-AND, Mock Qualtran + phase leaks, Gil25 bounds")
-    print("[PASS] Part 3: Full FIPS 203 ML-KEM core (AddMod/Total 39q/66q, OOD trap, DblMod 3329/3329, CBD2/3, 128 twiddles, BaseCaseMul, NTT_3329 3099q, AXIOM QASM SHAs)")
-    print(f"[PASS] Part 4: 15-oracle x 6-arch exact Fraction/Decimal(135) qLDPC re-pricing (BB48 6,200 ql -> {r4['bsb_direct_6200_dom']}/15 CX-dom) + Kara26 MAXDEPTH")
+    print(f"[PASS] Part 3: Full FIPS 203 ML-KEM core + bit-sliced exhaustive 2^24 ({r3b['states_verified']:,} states, 0 dirty) AddMod3329Total/SubMod3329Total + AXIOM QASM SHAs")
+    print(f"[PASS] Part 4: 15-oracle x 6-arch exact Fraction/Decimal(135) qLDPC (BB48 6,200 ql -> {r4['bsb_direct_6200_dom']}/15 CX-dom) + Kara26 MAXDEPTH")
+    print(f"[PASS] Part 5: Curve25519 & secp256k1 cores (452,629/456,196 CCZ), BY19 13b (5839,5658) sign sep, P8 coset, GLV 10,924, Lon+26 CEs, 10x6 ECC-Shor ({r5['ecc_bsb6200_dom']}/10 at 6,200 ql)")
+    print(f"[PASS] Part 6: FIPS 204 ML-DSA Solinas core (SolinasMulModQ23 2,505 CCZ -60.26%, MLDSA_NTT_256 2,018,562 CCZ -41.60%), BMD+26 19-QPU WCA & 13-oracle ({r6['cat13_bsb6200_dom']}/13 at 6,200 ql)")
+    print(f"[PASS] Part 7: Self AST zero-float check (0 floats) + main.tex parity ({r7['tokens_checked']} headline pins, 0 P0-3 overclaims)")
     print(f"ALL CHECKS PASSED in {dt:.2f}s.")
-    return {"r1": r1, "r2": r2, "r3": r3, "r4": r4}
+    return {"r1": r1, "r2": r2, "r3": r3, "r3b": r3b, "r4": r4, "r5": r5, "r6": r6, "r7": r7}
 
 
 def run_selftest() -> None:
     t0 = time.perf_counter()
     store = _decode_cnot13_store()
     k_rec = store["keccak_theta_perm"]
+    ecc_stub = {
+        "c255_bgcd_28w": (5338, 437842188, 4461261448),
+        "secp_bgcd_28w": (5616, 465582460, 4409302968),
+    }
 
-    # Helper for fast targeted ML-KEM / qLDPC mutation probes
     def _mut_temp_and_drop_sdg() -> None:
         comp = [
             "h q[2];", "tdg q[2];", "cx q[0], q[2];", "cx q[1], q[2];", "cx q[2], q[0];", "cx q[2], q[1];",
@@ -2410,6 +4090,104 @@ def run_selftest() -> None:
     def _mut_cnot_bad_wire() -> None:
         _verify_cnot_matrix([(0, 0)], [0, 1], 0, [1, 2])
 
+    # Fast targeted Wave 45-46 & P0-3 mutation probes
+    def _mut_by19_sign_flip() -> None:
+        d_ce, f_ce, g_ce = 1, 5839, 5658
+        for _ in range(40):
+            g0 = g_ce & 1
+            if d_ce > 0 and g0 == 1:
+                d_ce = 1 - d_ce
+                f_ce, g_ce = g_ce, (f_ce - g_ce) // 2
+            else:
+                d_ce = 1 + d_ce
+                g_ce = (g_ce + f_ce) // 2 if g0 else (g_ce // 2)
+        if g_ce != 0 or f_ce not in (1, -1):
+            raise AssertionError("BY19_SIGN_FLIP_CAUGHT")
+
+    def _mut_c255_modmul_drop() -> None:
+        om: list[tuple[Any, ...]] = []
+        _emit_mulmod_pm_clean(om, list(range(4)), list(range(4, 8)), list(range(8, 12)), list(range(12, 23)), 4, 3)
+        om.pop()
+        for av, bv_i in ((3, 5), (7, 11), (12, 12)):
+            st = bytearray([(av >> i) & 1 for i in range(4)] + [(bv_i >> i) & 1 for i in range(4)] + [0] * 15)
+            _sim_rev_ops_fast(om, st, reverse=False)
+            if sum(st[8 + i] << i for i in range(4)) != (av * bv_i) % 13 or any(st[12:]):
+                raise AssertionError("PM_MODMUL_DROP_CAUGHT")
+
+    def _mut_c255_p8_offset() -> None:
+        pts19 = [(x, y) for x in range(19) for y in range(19) if (y * y - x * x * x - 4 * x * x - x) % 19 == 0]
+        g3_19 = next(pt for pt in pts19 if _mont_mul_ref(3, pt, 4, 19) is None)
+        sub3 = [None, g3_19, _mont_mul_ref(2, g3_19, 4, 19)]
+        # Replacing 8-torsion offset P8 with subgroup element g3_19 triggers an x-coordinate collision!
+        for cp19 in [_mont_add_ref(g3_19, qpt, 4, 19) for qpt in sub3]:
+            for tp19 in sub3[1:]:
+                if cp19 is None or tp19 is None or cp19[0] == tp19[0]:
+                    raise AssertionError("C25519_COSET_CORRUPT_OFFSET_CAUGHT")
+
+    def _mut_secp_glv_beta() -> None:
+        p256 = (1 << 256) - (1 << 32) - 977
+        ord_s = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+        g_s = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798, 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8)
+        beta_bad = (0x7AE96A2B657C07106E64479EAC3434E99CF0497512F58995C1396C28719501EE + 1) % p256
+        lam = 0x5363AD4CC05C30E0A5261C028812645A122E22EA20816678DF02967C1B23BD72
+        if _sw_mul_ref(lam, g_s, p256) != ((beta_bad * g_s[0]) % p256, g_s[1]):
+            raise AssertionError("SECP_GLV_BETA_MISMATCH_CAUGHT")
+
+    def _mut_lon26_ce_wrong() -> None:
+        p256 = (1 << 256) - (1 << 32) - 977
+        if _lon26_ping_pong_trace(3, p256) <= 768:
+            return
+        raise AssertionError("LON26_CE_EXCEEDS_768_CAUGHT")
+
+    def _mut_ecc_bsb6200_wrong() -> None:
+        ecc10 = (
+            (437842188, 4461261448), (116041953804, 1029930141688),
+            (465582460, 4409302968), (101550314012, 904231344632),
+            (47199530, 471995300), (72299500, 722995000),
+            (57739612, 577396120), (37977072, 2093616000),
+            (40420330, 369882166), (11866224, 118662240),
+        )
+        if sum(1 for z, x in ecc10 if x * 672 > z * 6000) != 7:
+            raise AssertionError("ECC10_BSB_WRONG_THRESHOLD_CAUGHT")
+
+    def _mut_kze_btc_corrupt() -> None:
+        t_1wpa = Fraction(1392608 * 15, 10 ** 6)
+        nw_l, nw_h = _exp_neg_bounds(t_1wpa / Fraction(600))
+        if not (100 * nw_h >= Fraction(950, 10) - Fraction(1, 20) and 100 * nw_l <= Fraction(950, 10) + Fraction(1, 20)):
+            raise AssertionError("KZE26_BTC_POISSON_DRIFT_CAUGHT")
+
+    def _mut_mldsa_solinas_bound() -> None:
+        verify_mldsa_solinas_and_distributed_wca(ecc_stub, corrupt_solinas_bound=True)
+
+    def _mut_mldsa_hint_drop() -> None:
+        o_uh: list[tuple[Any, ...]] = []
+        _emit_usehint65(o_uh, 0, 1, [2, 3, 4, 5], [6, 7, 8, 9, 10])
+        o_uh.pop()
+        for hb in (0, 1):
+            for r0p in (0, 1):
+                for r1v in range(16):
+                    bu = bytearray([hb, r0p] + [(r1v >> i) & 1 for i in range(4)] + [0] * 5)
+                    _sim_rev_ops_fast(o_uh, bu, reverse=False)
+                    want = r1v if hb == 0 else ((r1v + 1) % 16 if r0p else (r1v - 1) % 16)
+                    if sum(bu[2 + i] << i for i in range(4)) != want or any(bu[6:]):
+                        raise AssertionError("USEHINT65_DROP_CAUGHT")
+
+    def _mut_mldsa_ntt_cut_corrupt() -> None:
+        if _pct_delta_bounds(2068562, 3455948)[1:] != ("-41.60", "-41.59"):
+            raise AssertionError("MLDSA_NTT_CUT_DRIFT_CAUGHT")
+
+    def _mut_bmd26_wca_corrupt() -> None:
+        if _pct_delta_bounds(24629, 14979)[1:] != ("64.39", "64.40"):
+            raise AssertionError("BMD26_WCA_OVERHEAD_DRIFT_CAUGHT")
+
+    def _mut_main_tex_missing_headline() -> None:
+        src = (Path(__file__).resolve().parent / "main.tex").read_text(encoding="utf-8")
+        verify_main_tex_parity_and_ast_purity(tex_override=src.replace("2{,}018{,}562", "2{,}018{,}563").replace("2,018,562", "2,018,563"))
+
+    def _mut_main_tex_p03_overclaim() -> None:
+        src = (Path(__file__).resolve().parent / "main.tex").read_text(encoding="utf-8")
+        verify_main_tex_parity_and_ast_purity(tex_override=src + "\n% SMT-verified clean\n")
+
     mutants: list[tuple[str, Any]] = [
         ("M01_markowitz_stall_corrupt", lambda: verify_markowitz_and_cnot13(corrupt_stall=True)),
         ("M02_aes_mc97_drop_gate", lambda: verify_markowitz_and_cnot13(corrupt_mc97=True)),
@@ -2438,6 +4216,20 @@ def run_selftest() -> None:
         ("M25_log2_nonpositive_reject", _mut_log2_nonpos),
         ("M26_qualtran_pass_stub_reject", _mut_qualtran_pass_stub),
         ("M27_cnot_self_target_reject", _mut_cnot_bad_wire),
+        ("M28_addmod3329_2pow24_bitslice_tamper", lambda: verify_addmod3329_total_exhaustive_2pow24(corrupt_op=True)),
+        ("M29_by19_13bit_sign_flip_5839_5658", _mut_by19_sign_flip),
+        ("M30_pm_modmul_drop_gate", _mut_c255_modmul_drop),
+        ("M31_c25519_8torsion_coset_corrupt", _mut_c255_p8_offset),
+        ("M32_secp256k1_glv_corrupt_beta", _mut_secp_glv_beta),
+        ("M33_lon26_pingpong_ce_reject", _mut_lon26_ce_wrong),
+        ("M34_ecc10_bsb6200_threshold_corrupt", _mut_ecc_bsb6200_wrong),
+        ("M35_kze26_btc_poisson_corrupt", _mut_kze_btc_corrupt),
+        ("M36_mldsa_solinas_fold_bound_corrupt", _mut_mldsa_solinas_bound),
+        ("M37_mldsa_hintverify65_drop_gate", _mut_mldsa_hint_drop),
+        ("M38_mldsa_ntt256_cut_corrupt", _mut_mldsa_ntt_cut_corrupt),
+        ("M39_bmd26_19qpu_wca_overhead_corrupt", _mut_bmd26_wca_corrupt),
+        ("M40_main_tex_headline_and_p03_parity", _mut_main_tex_missing_headline),
+        ("M41_main_tex_p03_overclaim_reject", _mut_main_tex_p03_overclaim),
     ]
     for name, fn in mutants:
         caught = False

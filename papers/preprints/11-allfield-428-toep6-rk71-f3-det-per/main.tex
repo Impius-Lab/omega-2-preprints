@@ -1,0 +1,733 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Unconditional All-Field Lower Bounds for <4,2,8> Matrix Multiplication, World-Record Binary Toeplitz Circuits, Artin-Schreier Multiplication, and Machine-Checked Characteristic-3 Determinant-Permanent Separations},
+  pdfauthor={Houssem Aguentil},
+  pdfkeywords={tensor rank, matrix multiplication, Toeplitz circuits, Artin-Schreier curves, determinant, permanent, LRAT, Schubert calculus}
+}
+
+\emergencystretch=1.5em
+\raggedbottom
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\def\UrlBreaks{\do\/\do-\do\_}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize\linespread{0.85}\selectfont,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{gray!70!black}\itshape,
+  columns=fullflexible,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{gray!50},
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.5em,
+  belowskip=0.5em,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\rk}{\mathrm{rk}}
+\newcommand{\minrk}{\mathrm{minrk}}
+\newcommand{\syz}{\mathrm{syz}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\Gr}{\mathrm{Gr}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Toep}{\mathrm{Toep}}
+\newcommand{\per}{\mathrm{per}}
+\newcommand{\detm}{\mathrm{det}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Skew}{\mathrm{Skew}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\colspan}{\mathrm{colspan}}
+\newcommand{\colspace}{\mathrm{colspace}}
+\newcommand{\ev}{\mathrm{ev}}
+
+\title{\textbf{Unconditional All-Field Lower Bounds for $\langle 4, 2, 8 \rangle$ Matrix Multiplication, World-Record Binary Toeplitz Circuits, Artin--Schreier Multiplication, and Machine-Checked Characteristic-3 Determinant--Permanent Separations}}
+
+\author{
+  Houssem Aguentil\\
+  \small Impius-Lab, Algiers, Algeria\\
+  \small \texttt{2aghous94@gmail.com}
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We establish three exact results in algebraic complexity across arbitrary and finite fields, pairing conceptual geometric obstructions with independently checkable bit-vector proof certificates. First, we introduce a characteristic-free Cubic-Prolongation Cap for semi-symmetric border apolarity and combine it with Grassmannian Thom--Porteous degeneracy, Gotzmann persistence, and six $\Z$-unimodular pivot minors to eliminate all 51 branches of $\langle 4, 2, 8 \rangle$ at rank 49 over every field $K$, proving $50 \le R_K(\langle 4, 2, 8 \rangle) \le 51$. The same mechanism eliminates 96 of 112 branches of $\langle 4, 2, 9 \rangle$ at rank 55 via the $\Gr(2, 5)$ Porteous class $230\,\sigma_{3,3}$, closes the $\rk\,H \le \rk\,L + 3$ sub-slice of $\langle 4, 2, 7 \rangle$ at rank 44, isolates a 12-point $\F_8$ barrier at $\langle 4, 2, 5 \rangle$, and certifies $R_{\F_2}(\langle 3, 2, 16 \rangle) = 79 < 80$. Second, we prove the characteristic-free Riccati--Hamiltonian spectral identity $\det(x I_{2n-2} - \mathcal{H}_n(\sigma)) = \prod_{i=1}^{2n-2} (x + \beta_i^n)$ for $n \times n$ Toeplitz multiplication, classifying all 511 cosets of $\Toep_5/\F_2$ (271 of rank 5, 240 of rank 6) and constructing an $n = 6$ non-factoring rank-6 slice via $\Phi_9(t) = 1 + t^3 + t^6$. Flip-graph descent reduces $\Toep_6/\F_2$ from 78 to 71 AND gates ($46 \le R_{\F_2}(\Toep_6) \le 71$), verified exhaustively on all $4{,}194{,}304$ inputs and certified by a 72,102-step RUP-only LRAT proof. A Weil--Cauchy--Schwarz barrier refutes high-$N_1$ simple-place genus-9 plans at $q = 16$, whereas the explicit $\F_{256}$-maximal Artin--Schreier curve $y^2 + y = x^{17}$ yields $T_{13} \le 56{,}487$ and $T_{14} \le 120{,}159$. Third, we prove the exact characteristic-3 separations $R_{\F_3}(\per_3) = 4 < 5 = R_{\F_3}(\det_3)$ and $R_{\F_3}(\per_4) = 8 < 12 = R_{\F_3}(\det_4)$, backed by eight RUP-only bit-vector LRAT proofs totaling 122,944 RUP steps with zero RAT steps and zero SMT calls.
+\end{abstract}
+
+\noindent\textbf{Keywords:} tensor rank, matrix multiplication, Toeplitz circuits, Artin--Schreier curves, determinant, permanent, Schubert calculus, LRAT certification.
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+Determining exact bilinear complexity over arbitrary fields remains difficult even for small structured tensors. Classical lower bounds such as Strassen's substitution method~\cite{Str69,BCS97} and Hopcroft--Kerr upper bounds~\cite{HK71} leave stubborn gaps on rectangular matrix multiplication $\langle 4, 2, m \rangle$, Toeplitz matrix-vector products $\Toep_n$, and fundamental multilinear forms such as $\det_n$ and $\per_n$. Closing those gaps demands two complementary tools: characteristic-free algebraic obstructions that hold uniformly without hidden division by small primes, and explicit constructive decompositions checked at the bit level.
+
+Recent progress on both fronts sharpens this picture. For rectangular matrix multiplication $\langle n, 2, m \rangle$, Yang~\cite{Yang26} combined commuting-operator normalization with Koszul syzygy analysis to push lower bounds past classical substitution limits, while a Lean~4 formalization~\cite{Justus26} established the all-field bounds $24m + 7 \le 5 R_K(\langle 3, 2, m \rangle)$ ($m \ge 12$) and $63m \le 13 R_K(\langle 3, 2, m \rangle)$ alongside a 79-term binary Pappus scheme for $\langle 3, 2, 16 \rangle$. On the constructive side, automated search produced pure-$\Z$ schemes such as the 51-term algorithm for $\langle 4, 2, 8 \rangle$~\cite{AE25}, flip-graph connectivity was mechanized in ACL2~\cite{LMM26}, and reinforcement-learning heuristics on flip graphs appeared in~\cite{FM26rl}. For the determinant tensor, Ragel~\cite{Rag26} proved $R_{\F_2}(\det_n) = R_{\F_2}(\per_n) = 2^n - n$ over $\F_2$ (extending $n = 4$ in~\cite{HGJ24}), whereas over fields of characteristic $\ne 2$ the permanent and determinant already diverge at $n = 3$~\cite{KM21}. In parallel, algebraic-geometry multiplication via Chudnovsky--Chudnovsky interpolation~\cite{CC88} over Garcia--Stichtenoth towers~\cite{GS96} controls the best finite-field binary multiplication circuits at widths $2^{10}$ through $2^{14}$.
+
+\subsection{Main Contributions}
+
+This paper advances exact rank bounds across all three families and links every constructive witness to an independently checkable RUP-only bit-vector LRAT certificate~\cite{CHHKS17}.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{All-field matrix multiplication bounds ($50 \le R_K(\langle 4, 2, 8 \rangle) \le 51$ and $\langle 4, 2, 9 \rangle$ frontier).} We prove a characteristic-free Cubic-Prolongation Cap (Theorem~\ref{thm:cubic-cap}) using Hasse-order-$q$ semi-symmetric apolarity, Macaulay's bound~\cite{Mac27}, and a Hilbert--Burch refinement at $k_0 = 3$. Paired with $\Gr(2, 4)$ Porteous degeneracy, Gotzmann persistence~\cite{Got78}, and six $\Z$-unimodular pivot minors, it eliminates all 51 branches of $\langle 4, 2, 8 \rangle$ at $r = 49$ over every field $K$ (Theorem~\ref{thm:428}). On $\Gr(2, 5)$, Fulton's Thom--Porteous formula~\cite{Fulton98} yields $230\,\sigma_{3,3}$ and eliminates 96 of 112 branches of $\langle 4, 2, 9 \rangle$ at $r = 55$ (Theorem~\ref{thm:429}). We also close the $\rk\,H \le \rk\,L + 3$ sub-slice of $\langle 4, 2, 7 \rangle$ at $r = 44$, construct a 12-point $\F_8$ barrier at $\langle 4, 2, 5 \rangle$, and certify $R_{\F_2}(\langle 3, 2, 16 \rangle) = 79 < 80$ (Theorem~\ref{thm:3216}).
+  \item \emph{Universal Riccati--Hamiltonian Toeplitz spectrum, 71-AND $\Toep_6$ circuit, and $C_8/\F_{16}$ multiplication.} For every $n \ge 2$ and every field $\F$, minimum slice rank in $\sigma + W_{(n-1)^2}$ is governed by an algebraic matrix Riccati equation whose Hamiltonian $\mathcal{H}_n(\sigma)$ satisfies $\det(x I_{2n-2} - \mathcal{H}_n(\sigma)) = \prod_{i=1}^{2n-2}(x + \beta_i^n)$ (Theorem~\ref{thm:riccati}). This classifies all 511 cosets of $\Toep_5/\F_2$ (271 rank 5, 240 rank 6) and yields an explicit $n = 6$ non-factoring rank-6 witness via $\Phi_9(t) = 1 + t^3 + t^6$ (Theorem~\ref{thm:toep-spec}), while showing honestly that linear-map embeddings of $\mathrm{QR}_{17}$ and all 36 $[13, 7, 4]_2$ classes survive (Proposition~\ref{prop:qr17}). Guided flip-graph descent compresses $\Toep_6/\F_2$ to 71 AND gates (Theorem~\ref{thm:toep6-rk71}), verified on all $2^{22} = 4{,}194{,}304$ inputs and certified by a 72,102-step RUP-only LRAT proof. A Weil--Cauchy--Schwarz barrier refutes genus-9 simple-place plans with $N_1 \in [72, 81]$, and the $\F_{256}$-maximal Artin--Schreier curve $C_8/\F_{16}: y^2 + y = x^{17}$ strictly improves the Garcia--Stichtenoth $F_2$ bounds across $T_{10},\dots,T_{14}$, achieving $T_{13} \le 56{,}487$ and $T_{14} \le 120{,}159$ (Theorem~\ref{thm:c8}).
+  \item \emph{Exact characteristic-3 determinant--permanent separations with LRAT certification.} Over $\F_3$, we prove $R_{\F_3}(\det_2) = R_{\F_3}(\per_2) = 2$, $R_{\F_3}(\per_3) = 4 < 5 = R_{\F_3}(\det_3)$, and $R_{\F_3}(\per_4) = 8 < 12 = R_{\F_3}(\det_4)$ (gap 4, versus $12 = 12$ over $\F_2$), together with $12 \le R_{\F_3}(\per_5) \le 16$ and $R_{\F_3}(\det_5) \ge 16$ (Theorem~\ref{thm:f3-det-per}). Eight bit-vector contracts under \texttt{AXIOM~v12.2.0} certify all exact decompositions with 122,944 RUP steps, zero RAT steps, and zero SMT calls (bringing the combined suite to 9 targets, 107 obligations, and 195,046 RUP steps).
+  \item \emph{Comparative finite-size verification.} We include exact pure-integer and outward-rounded decimal verification notes on determinantal complexity bounds~\cite{Ju26}, flip-graph RL tables~\cite{FM26rl}, and the finite-size crossovers and Lean~4 formalization boundary of arithmetic tensor geometry~\cite{OAI26atg} (extending~\cite{OAI26euc,OAI26eq}).
+\end{enumerate}
+
+Section~\ref{sec:matmul} develops the all-field matrix multiplication bounds. Section~\ref{sec:toeplitz} establishes the Riccati--Hamiltonian spectrum, the 71-AND $\Toep_6$ circuit, and the $C_8$ Artin--Schreier bounds. Section~\ref{sec:f3detper} proves the exact $\F_3$ determinant--permanent separations and describes their LRAT verification. Section~\ref{sec:oai382} records our comparative finite-size audit of arithmetic tensor geometry, and Section~\ref{sec:conclusion} concludes with open problems. A standalone pure-Python script reproduces every theorem, witness, interval bracket, and table in this paper; Appendices~\ref{app:lrat}--\ref{app:oai382} collect the full LRAT receipt ledger, explicit algebraic witnesses, and primary-source commit inventory.
+
+% ===========================================================================
+\section{Unconditional All-Field Lower Bounds for \texorpdfstring{$\langle 4, 2, 8 \rangle$}{<4,2,8>} and \texorpdfstring{$\langle 4, 2, 9 \rangle$}{<4,2,9>}}\label{sec:matmul}
+% ===========================================================================
+
+Let $K$ be any field of arbitrary characteristic $p \ge 0$, and let $L = \overline{\overline{K}(S, T)}$ be the algebraic closure of a purely transcendental extension. Following the commuting-operator normalization of~\cite{Yang26}, any rank-$r$ bilinear algorithm for $\langle 4, 2, m \rangle$ induces three commuting operators $F_1, F_2, F_3$ acting on an $m$-dimensional subspace $U = L^m$ embedded via $\phi_0 : U \hookrightarrow L^r$ with image $J = \phi_0(U)$ and quotient $Q = L^r / J$. Let $N = \{u \in U : F_k(u) \in J \text{ for } k = 1, 2, 3\}$ be the common kernel modulo $J$. When $0 \ne x \in N$, let $U_0 = \im(E) = \langle x, E e_1, E e_2, E e_3 \rangle$ ($\dim U_0 = 4$), $V_* = U / U_0$ ($\dim V_* = m - 4$), and $L_0 = F_1(U_0) + F_2(U_0) + F_3(U_0) \subseteq Q$. Set $R = L[X_1, X_2, X_3]$ with graded pieces $R_d$, and define the degree-2 vanishing subspace
+\begin{equation}\label{eq:v2-def}
+  V_2 \;=\; \bigl\{q \in R_2 : \ev_\mu(q) \in J\bigr\}, \qquad r_0 \;=\; \dim_L L_0 \;=\; 6 - \dim_L V_2.
+\end{equation}
+Denote $\delta = \rk\,L - r_0$, $\syz_1(V_2) = 3\dim_L V_2 - \dim_L(R_1 \cdot V_2)$, and $\pi : V_* \to (Q / L_0)^3$ with kernel $K_\pi = \ker \pi$ of dimension $k_{\ker} = \dim_L K_\pi$.
+
+\subsection{Universal Semi-Symmetric Cubic-Prolongation Cap}
+
+The obstruction closing $\langle 4, 2, 8 \rangle$ requires no characteristic assumptions and no hypothesis on the cubic kernel $\ker \Psi_3$.
+
+\begin{theorem}[Universal Cubic-Prolongation Cap]\label{thm:cubic-cap}
+Over every field $K$ of characteristic $p \ge 0$, every normalized rank-$r$ algorithm for $\langle 4, 2, m \rangle$ with $0 \ne x \in N$ satisfies the following four properties.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Injective degree-2 embedding.} Hasse-order-$q$ semi-symmetric vanishing ensures $I_\mu = 0$ on all 10 quadrics of $L[X_0, X_1, X_2, X_3]_2$, so $\ev_\mu(R_2) \cap J_0 = 0$. The assignment $q \mapsto w_q \bmod U_0$ (where $\phi_0(w_q) = \ev_\mu(q)$) is an injective $L$-linear embedding $V_2 \hookrightarrow V_*$, leaving $d_{\mathrm{free}} = (m - 4) - (6 - r_0) = r_0 + m - 10 \ge 0$ complement dimensions.
+  \item \emph{Exact cubic evaluation.} Under normalization $a_{t,0} \ne 0$ for every $t \in \{1, \dots, r\}$, the $L$-linear map $\Psi_3 : R_3 \to L^r$ given by $\Psi_3(P)_t = (\mu_t / a_{t,0}) P(a_{t,1}, a_{t,2}, a_{t,3})$ satisfies $\phi_k(w_q) = \Psi_3(X_k q)$ identically in every characteristic $p \ge 0$ for all $q \in V_2$ and $k \in \{1, 2, 3\}$.
+  \item \emph{Linear cap on $\delta$.} Exactness of the Koszul complex on $(X_1, X_2, X_3)$ gives $\mathrm{base\_rk} = \rk(H|_{U_0^3}) = 8 - \syz_1(V_2)$. Setting $W_0 = \{q \in V_2 : w_q \bmod U_0 \in K_\pi\}$, $k_0 = \dim_L W_0 \in [\max(0, k_{\ker} - d_{\mathrm{free}}), \min(k_{\ker}, 6 - r_0)]$, and $k_{\mathrm{out}} = k_{\ker} - k_0 \in [0, d_{\mathrm{free}}]$, linearity forces
+  \begin{equation}\label{eq:cubic-cap}
+    \delta \;\le\; \bigl(3(6 - r_0) - \syz_1(V_2)\bigr) - \min_{\substack{W_0 \subseteq V_2 \\ \dim W_0 = k_0}} \dim_L(R_1 \cdot W_0) + 3(d_{\mathrm{free}} - k_{\mathrm{out}}).
+  \end{equation}
+  \item \emph{Sharp characteristic-free minima.} Over every field $L$, Macaulay's theorem gives $\dim_L(R_1 \cdot W_0) \ge 10 - (6 - k_0)^{\langle 2 \rangle} = (0, 3, 5, 6, 8, 9)$ for $k_0 = 0, \dots, 5$. When $r_0 = 2$ and $\syz_1(V_2) \in \{2, 3\}$, the sharp refinement $\dim_L(R_1 \cdot W_0) \ge 7$ holds at $k_0 = 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), Hasse-order-$q$ differentiation on the semi-symmetric identity $\tau(t) = (s + \varepsilon)^q = t + \varepsilon^q$ in $\F_p[s, \varepsilon]/(\varepsilon^{q+1})$ (using $q = p^e$ in characteristic $p > 0$ and ordinary derivatives in characteristic $0$) eliminates all denominators and proves that no nonzero quadratic relation in $(X_0, X_1, X_2, X_3)$ vanishes on the evaluation nodes. Thus $\ev_\mu(R_2) \cap J_0 = 0$. If $w_q \in U_0$, then $\ev_\mu(q) = \phi_0(w_q) \in J_0$, forcing $q = 0$. Injectivity of $V_2 \hookrightarrow V_*$ follows at once.
+
+For (ii), the diagonal action gives
+\[
+  \phi_k(w_q)_t \;=\; (a_{t,k} / a_{t,0})\,\phi_0(w_q)_t \;=\; (a_{t,k} / a_{t,0})\,\mu_t\,q(a_{t,1}, a_{t,2}, a_{t,3}) \;=\; \Psi_3(X_k q)_t.
+\]
+Zero factorials appear.
+
+For (iii), pick a complement $V_{\mathrm{rem}}$ of $V_2 + K_\pi$ inside $V_*$, so $\dim_L V_{\mathrm{rem}} = d_{\mathrm{free}} - k_{\mathrm{out}}$. On $V_2$, the induced map $\overline{\Psi}_3 : R_1 \cdot V_2 \to Q / L_0$ annihilates $R_1 \cdot W_0$ because $w_q \bmod U_0 \in K_\pi$ implies $\phi_k(w_q) \in L_0 + J$ for $k = 1, 2, 3$. Hence $\dim_L \overline{\Psi}_3(R_1 \cdot V_2) \le \dim_L(R_1 \cdot V_2) - \dim_L(R_1 \cdot W_0)$. Adding at most $3 \dim_L V_{\mathrm{rem}}$ dimensions from $F_k(V_{\mathrm{rem}})$ yields~\eqref{eq:cubic-cap}.
+
+For (iv), Macaulay's growth theorem~\cite{Mac27} is characteristic-free and gives $H_{R/(W_0)}(3) \le (6 - k_0)^{\langle 2 \rangle}$, yielding $(0, 3, 5, 6, 8, 9)$. At $k_0 = 3$, suppose $\dim_L(R_1 \cdot W_0) = 6$, so $\syz_1(W_0) = 3$. If $\gcd(q_1, q_2, q_3) = 1$ in the UFD $R = L[X_1, X_2, X_3]$, then the $2 \times 2$ minors of any two independent linear syzygies are proportional to $(q_1, q_2, q_3)$ and force every third linear syzygy into their $L$-span, contradicting $\syz_1(W_0) = 3$. Hence $\gcd(q_1, q_2, q_3)$ has degree at least 1, forcing $W_0 = \ell R_1$ for some nonzero linear form $\ell \in R_1$. If $r_0 = 2$ ($\dim V_2 = 4$) and $\ell R_1 \subseteq V_2$, write $V_2 = \ell R_1 \oplus L q$. Then $\dim_L(R_1 \cdot V_2) = \dim_L(\ell R_2) + \dim_L(\bar{q} \cdot (R/\ell R)_1) = 6 + 2 = 8$, which forces $\syz_1(V_2) = 12 - 8 = 4$. Contrapositively, $\syz_1(V_2) \in \{2, 3\}$ implies $\dim_L(R_1 \cdot W_0) \ge 7$.
+\end{proof}
+
+Exhaustive enumeration across all $2{,}760 = 63 + 651 + 1{,}395 + 651$ subspaces of $\F_2^6$ for $k_0 \in \{1, 2, 3, 4\}$ corroborates the exact histograms $\{3: 63\}$ ($k_0 = 1$), $\{5: 49, 6: 602\}$ ($k_0 = 2$), $\{6: 7, 7: 176, 8: 364, 9: 848\}$ ($k_0 = 3$), and $\{8: 49, 9: 154, 10: 448\}$ ($k_0 = 4$), with $0/154$ linear-factor containments at $(r_0 = 2, \syz_1 = 3)$ versus $49/49$ at $(r_0 = 2, \syz_1 = 4)$.
+
+Four of the twelve residual $\langle 4, 2, 8 \rangle$ branches are independently over-determined by a secondary block-triangular rank floor certified uniformly across all primes.
+
+\begin{proposition}[Secondary $\rho$ Floor and Six $\Z$-Unimodular Pivot Minors]\label{prop:unimod-rho}
+Over every infinite field $L$, $\rho \ge \max_\gamma \rk(A_\gamma) + \max_\gamma \rk(C_\gamma)$, where:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Every $r_0 = 2$ subspace satisfies $\max_\gamma \rk(A_\gamma) = 2$, and every $(r_0 = 3, \syz_1 = 2)$ subspace satisfies $\max_\gamma \rk(A_\gamma) = 3$. Across canonical $r_0 = 2$ representatives and all four $\GL_3(\overline{L})$-orbits of $(r_0 = 3, \syz_1 = 2)$, this is certified unconditionally over all characteristics by six explicit $6 \times 6$ $\Z$-unimodular pivot minors ($|\det| = 1$, verified over $\Q, \F_2, \F_3, \F_5, \F_7$).
+  \item For the complement block, $\max_\gamma \rk(C_\gamma) = 2$ at $(t_{\im} = 2, \delta = 6)$ and $\max_\gamma \rk(C_\gamma) = 3$ at $(t_{\im} = 3, \delta = 7)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $r_0 = 2$, $V_2^\perp = \langle C_1, C_2 \rangle$ is a pencil of $3 \times 3$ symmetric matrices. If $\rk[C_1 \gamma \mid C_2 \gamma] \le 1$ identically in $\gamma$, then $C_1 \gamma$ and $C_2 \gamma$ are collinear over the UFD $L[\gamma_1, \gamma_2, \gamma_3]$, forcing a linear dependence among the quadrics of $V_2^\perp$ and contradicting $\dim V_2^\perp = 2$. Hence $\max_\gamma \rk(A_\gamma) = 2$. For $(r_0 = 3, \syz_1 = 2)$, the Hilbert--Burch syzygy matrix classifies all four $\GL_3(\overline{L})$-orbits (listed explicitly in Appendix~\ref{app:witnesses}); each orbit admits a $6 \times 6$ integer submatrix of $[V_2 \mid \gamma \cdot R_1]$ with determinant $\pm 1$, eliminating all bad primes simultaneously. Exhaustive $\F_2$ sweeps over all $651$ subspaces with $r_0 = 2$ ($\{(2,2):448, (3,2):154, (4,2):49\}$) and all $176$ subspaces with $(r_0 = 3, \syz_1 = 2)$ confirm zero exceptions. For $C_\gamma$, at $(t_{\im} = 2, \delta = 6)$ the image consists of two disjoint 3-planes so $\max_\gamma \rk(C_\gamma) = 2$; at $(t_{\im} = 3, \delta = 7)$, a minimal kernel syzygy of degree $d \in \{0, 1, 2\}$ would cap $\delta \le 6, 4, 3 < 7$, forcing $\max_\gamma \rk(C_\gamma) = 3$.
+\end{proof}
+
+\subsection{Unconditional Closure \texorpdfstring{$50 \le R_K(\langle 4, 2, 8 \rangle) \le 51$}{50 <= R(K)(<4,2,8>) <= 51}}
+
+\begin{theorem}[All-Field Rank Window for $\langle 4, 2, 8 \rangle$]\label{thm:428}
+For every field $K$ of arbitrary characteristic,
+\begin{equation}\label{eq:428-window}
+  50 \;\le\; R_K(\langle 4, 2, 8 \rangle) \;\le\; 51.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+At $m = 8$ and $r = 48$, the triple inequalities of~\cite{Yang26} admit 0 triples. At $r = 49$ ($q = r - 5m = 9$, $q - m = 1$), exact enumeration yields 19 triples $(\rho; \rk\,L, \rk\,H)$ and 51 admissible $(r_0, \mathrm{base}, k_{\ker})$ branches. All 19 $N = 0$ cases fail directly from the slack bound of~\cite{Yang26}.
+
+When $N \ne 0$, the Thom--Porteous degeneracy class $\Delta_{2,2}((\mathcal{S}^*)^{\oplus 4}) = 56\,\sigma_{2,2}$ on $\Gr(2, 4)_L$ (paired with Hasse-order-$q$ semi-symmetric apolarity in characteristics $2$ and $7$) forces $\dim_L N \le 3$. Together with Gotzmann persistence~\cite{Got78} on the $(r_0 = 2, \syz_1 = 4)$ stratum, this eliminates 39 of 51 branches (14 of 19 triples), leaving exactly 12 residual branches across 5 triples. Table~\ref{tab:428-residuals} evaluates Theorem~\ref{thm:cubic-cap} on every residual branch: in all 12 cases, $\mathrm{cubic\_ub} < \delta$, leaving $0/51$ branches alive. Branches \#3, \#4, \#7, and \#9 are additionally over-determined by Proposition~\ref{prop:unimod-rho} ($\rho_{\mathrm{lb}} > \rho$). Hence $R_K(\langle 4, 2, 8 \rangle) \ge 50$ over every field $K$.
+
+For the upper bound, the 51-term pure-$\Z$ scheme of~\cite{AE25} reduces cleanly modulo every prime. Direct entrywise verification over $\F_2$ confirms 0 errors across all $4{,}096$ tensor entries (64 nonzero entries) as well as 0 errors on its $\langle 8, 2, 4 \rangle$ transpose. Both bounds follow.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete elimination of all 12 residual branches of $\langle 4, 2, 8 \rangle$ at $r = 49$ (out of 51 total branches across 19 triples) by Theorem~\ref{thm:cubic-cap}. Four branches (\#3, \#4, \#7, \#9) are independently over-determined by Proposition~\ref{prop:unimod-rho}.}\label{tab:428-residuals}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cllllllc@{}}
+\toprule
+\# & Triple $(\rho;\,\rk L,\rk H)$ & Degree-2 Stratum & Parameters & Cubic Cap & Secondary $\rho_{\mathrm{lb}}$ & Status \\
+\midrule
+1 & $(3;\,5,8)$ & $r_0=2,\;\mathrm{base}=4\;(\syz_1=4)$ & $\delta=3,\;k_{\ker}=3,\;\mathrm{sl}=1$ & $2 < 3$ & --- & Eliminated \\
+2 & $(3;\,5,8)$ & $r_0=2,\;\mathrm{base}=5\;(\syz_1=3)$ & $\delta=3,\;k_{\ker}=3,\;\mathrm{sl}=0$ & $2 < 3$ & --- & Eliminated \\
+3 & $(3;\,8,11)$ & $r_0=2,\;\mathrm{base}=4\;(\syz_1=4)$ & $\delta=6,\;k_{\ker}=2,\;\mathrm{sl}=1$ & $3 < 6$ & $4 > 3$ & Eliminated \\
+4 & $(3;\,8,11)$ & $r_0=2,\;\mathrm{base}=5\;(\syz_1=3)$ & $\delta=6,\;k_{\ker}=2,\;\mathrm{sl}=0$ & $4 < 6$ & $4 > 3$ & Eliminated \\
+5 & $(4;\,8,11)$ & $r_0=2,\;\mathrm{base}=4\;(\syz_1=4)$ & $\delta=6,\;k_{\ker}=2,\;\mathrm{sl}=1$ & $3 < 6$ & --- & Eliminated \\
+6 & $(4;\,8,11)$ & $r_0=2,\;\mathrm{base}=5\;(\syz_1=3)$ & $\delta=6,\;k_{\ker}=2,\;\mathrm{sl}=0$ & $4 < 6$ & --- & Eliminated \\
+7 & $(4;\,9,12)$ & $r_0=2,\;\mathrm{base}=4\;(\syz_1=4)$ & $\delta=7,\;k_{\ker}=1,\;\mathrm{sl}=0$ & $5 < 7$ & $5 > 4$ & Eliminated \\
+8 & $(4;\,9,12)$ & $r_0=3,\;\mathrm{base}=5\;(\syz_1=3)$ & $\delta=6,\;k_{\ker}=2,\;\mathrm{sl}=1$ & $4 < 6$ & --- & Eliminated \\
+9 & $(4;\,9,12)$ & $r_0=3,\;\mathrm{base}=6\;(\syz_1=2)$ & $\delta=6,\;k_{\ker}=2,\;\mathrm{sl}=0$ & $5 < 6$ & $5 > 4$ & Eliminated \\
+10 & $(5;\,9,12)$ & $r_0=2,\;\mathrm{base}=4\;(\syz_1=4)$ & $\delta=7,\;k_{\ker}=1,\;\mathrm{sl}=0$ & $5 < 7$ & --- & Eliminated \\
+11 & $(5;\,9,12)$ & $r_0=3,\;\mathrm{base}=5\;(\syz_1=3)$ & $\delta=6,\;k_{\ker}=2,\;\mathrm{sl}=1$ & $4 < 6$ & --- & Eliminated \\
+12 & $(5;\,9,12)$ & $r_0=3,\;\mathrm{base}=6\;(\syz_1=2)$ & $\delta=6,\;k_{\ker}=2,\;\mathrm{sl}=0$ & $5 < 6$ & --- & Eliminated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:428-ablation} confirms via strict three-way ablation that all three obstructions (Porteous $\dim_L N \le 3$, Gotzmann $\syz_1 = 4$, and Cubic-Prolongation) are individually indispensable. Removing any one of the three leaves surviving branches.
+
+\begin{table}[htbp]
+\centering
+\caption{Strict three-way ablation of obstructions on $\langle 4, 2, 8 \rangle$ at $r = 49$.}\label{tab:428-ablation}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Active Obstruction Regime & Alive Branches & Alive Triples & Remaining Structure \\
+\midrule
+Porteous ($56$) + Gotzmann ($\syz_1 = 4$) only & $12/51$ & $5/19$ & 8 branches at $r_0 = 2$, 4 at $r_0 \ge 3$ \\
+Cubic-Prolongation + Gotzmann (no Porteous) & $29/51$ & $13/19$ & 29 high-$\dim N$ branches \\
+Porteous + Cubic-Prolongation (no Gotzmann) & $2/51$ & $2/19$ & Triples $(3; 3, 6)$ and $(3; 4, 7)$ \\
+\textbf{Porteous + Gotzmann + Cubic-Prolongation} & $\mathbf{0/51}$ & $\mathbf{0/19}$ & \textbf{All 19 triples closed; $R_K(\langle 4, 2, 8 \rangle) \ge 50$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Boundary Diagnostics, \texorpdfstring{$\langle 4, 2, 9 \rangle$}{<4,2,9>} Frontier, and Exact \texorpdfstring{$R_{\F_2}(\langle 3, 2, 16 \rangle) = 79$}{R(F2)(<3,2,16>) = 79}}
+
+Testing Theorem~\ref{thm:cubic-cap} on neighboring widths pinpoints both its reach and its exact sharpness.
+
+\begin{proposition}[$\langle 4, 2, 7 \rangle$ Sub-Slice Closure and $\langle 4, 2, 5 \rangle$ Characteristic-2 Barrier]\label{prop:427-425}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item At $\langle 4, 2, 7 \rangle$ and $r = 44$, Theorem~\ref{thm:cubic-cap} eliminates all 4 residual branches of $(4; 9, 12)$ and $(5; 9, 12)$ ($\mathrm{cubic\_ub} \in \{3, 4\} < 6$), closing all $34/34$ branches ($19/19$ triples) of the $\rk\,H \le \rk\,L + 3$ sub-slice. The full $\rk\,H \le \rk\,L + 6$ space retains $58/75$ open triples ($44 \le R_K(\langle 4, 2, 7 \rangle) \le 46$). A 19-coordinate commuting-operator construction that survives on this sub-slice violates semi-symmetric apolarity because $\rk(\ev_\mu) = 7 < 10$ across $\Q, \F_2, \F_3, \F_5$, with $xy, xz, yz \in I_\mu$.
+  \item At $\langle 4, 2, 5 \rangle$ and $r = 32$, Theorem~\ref{thm:cubic-cap} gives $\mathrm{cubic\_ub} = 3 \ge 1$ at $(r_0 = 6, \mathrm{base} = 8, k_{\ker} = 0)$ and does not obstruct. Over $\F_8 = \F_2[t]/(t^3 + t + 1)$, there exists an explicit 12-point diagonal commuting-operator algebra (Appendix~\ref{app:witnesses}) with full $10 \times 10$ quadric Vandermonde rank 10 ($I_\mu = 0$), $\dim J_0 = 4$, $\dim J = 5$, $r_0 = 6$, $\rk\,L = 7$, $\mathrm{base\_rk} = 8$, $\rk\,H = 10$, $\dim N = 1$, and exhaustive $\max_\gamma \rho = 4$ over all 511 nonzero $\gamma \in \F_8^3$, literally realizing $(4; 7, 10)$ in characteristic 2. Combined with a verified 33-term $\F_2$ scheme ($1{,}600$ entries, 40 nonzero, 0 errors), this proves local Koszul, semi-symmetric apolarity, and Cubic-Prolongation cannot separate $R_{\F_2}(\langle 4, 2, 5 \rangle) \in \{32, 33\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[$\Gr(2, 5)$ Porteous Class $230\,\sigma_{3,3}$ and $\langle 4, 2, 9 \rangle$ Elimination]\label{thm:429}
+In the integral Chow ring $A^*(\Gr(2, 5))$ of the 6-dimensional Grassmannian $\Gr(2, 5)_L$, Fulton's rank-$\le 6$ Thom--Porteous degeneracy class for $\mathcal{O}^9 \to (\mathcal{S}^*)^{\oplus 4}$ satisfies
+\begin{equation}\label{eq:gr25-230}
+  \Delta^{(3)}_2\bigl((\mathcal{S}^*)^{\oplus 4}\bigr) \;=\; \Delta_{2,2,2}\bigl(c((\mathcal{S}^*)^{\oplus 4})\bigr) \;=\; \Delta_{3,3}\bigl(s((\mathcal{S}^*)^{\oplus 4})\bigr) \;=\; \Delta_{3,3}\bigl(c(\mathcal{Q}^{\oplus 4})\bigr) \;=\; 230\,\sigma_{3,3} \;\ne\; 0,
+\end{equation}
+where $230 = 2 \cdot 5 \cdot 23$ (contrasting $\Delta_{3,3}(c((\mathcal{S}^*)^{\oplus 4})) = c_3^2 - c_2 c_4 = 126\,\sigma_{3,3}$). Paired with Hasse-order-$q$ semi-symmetric apolarity for $(p, q) \in \{(2, 2), (2, 4), (3, 3), (5, 5), (7, 7), (23, 23)\}$, this forces $\dim_L N \le 4$ unconditionally over every field $K$. Combined with the all-characteristic 4-orbit classification of $r_0 = 1$ hyperplanes and Theorem~\ref{thm:cubic-cap}, we eliminate 96 of 112 branches (16 of 23 triples) of $\langle 4, 2, 9 \rangle$ at $r = 55$, leaving exactly 7 triples (16 branches): $(3; 5, 8)$, $(3; 8, 11)$, $(4; 8, 11)$, $(4; 9, 12)$, $(4; 10, 13)$, $(5; 9, 12)$, and $(5; 10, 13)$.
+\end{theorem}
+
+\begin{proof}
+Exact Pieri multiplication in $A^*(\Gr(2, 5))$ evaluates all three independent determinants in~\eqref{eq:gr25-230}---the $3 \times 3$ Chern determinant $\det(c_{2+j-i}((\mathcal{S}^*)^{\oplus 4}))$, the dual $2 \times 2$ Segre determinant $\det(s_{3+j-i}((\mathcal{S}^*)^{\oplus 4}))$, and the $2 \times 2$ quotient determinant $\det(c_{3+j-i}(\mathcal{Q}^{\oplus 4}))$---to the same nonvanishing class $230\,\sigma_{3,3}$. Because $\mathcal{O}^9 \to (\mathcal{S}^*)^{\oplus 4}$ cannot degenerate everywhere without contradicting $I_\mu = 0$ via Hasse-order-$q$ vanishing at primes dividing $230$, every algorithm obeys $\dim_L N \le 4$.
+
+For $r_0 = 1$ (a hyperplane $V_2 = \ker \lambda \subset R_2$ represented by a nonzero symmetric $3 \times 3$ matrix $C$), $\GL_3(\overline{L})$ has four all-characteristic orbits: rank 1, diagonal rank 2, characteristic-2 alternating rank 2, and nondegenerate rank 3. Each orbit is certified by an explicit $9 \times 9$ or $10 \times 10$ $\Z$-unimodular minor ($|\det| = 1$) and corroborated across all 63 hyperplanes in $\F_2^6$ ($\{(6, 2, 2, 1, 3): 7, (5, 3, 0, 3, 1): 28, (5, 3, 0, 3, 0): 28\}$). On $(r_0 = 1, \mathrm{base} = 2)$ we get $\dim_L(N \cap U_0) = 3$ with zero extra nullity; on $(r_0 = 1, \mathrm{base} = 3)$ with $\mathrm{sl} = 0$, $\rk\,C = 3$ yields $1 + k_{\ker}$ while $\rk\,C = 2$ yields $2 + \max(0, k_{\ker} - 1) \ge 1 + k_{\ker}$, unifying both cases to $\dim_L N \ge 1 + k_{\ker}$. Evaluating all 112 branches across the 23 triples of $\langle 4, 2, 9 \rangle$ at $r = 55$ (where all 23 $N = 0$ cases die directly) eliminates 96 branches and isolates the stated 7 triples.
+\end{proof}
+
+Turning briefly to $\langle 3, 2, m \rangle$, we independently certify an exact binary rank strictly below the classical $5m$ bound of~\cite{HK71} and record the updated $\langle 4, 2, m \rangle$ summary in Table~\ref{tab:42m-cross}.
+
+\begin{theorem}[Exact Binary Rank $R_{\F_2}(\langle 3, 2, 16 \rangle) = 79$]\label{thm:3216}
+Over $\F_2$,
+\begin{equation}\label{eq:3216-exact}
+  R_{\F_2}(\langle 3, 2, 16 \rangle) \;=\; 79 \;<\; 80 \;=\; 5 \cdot 16.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For the upper bound, entrywise evaluation of the 79-term binary Pappus scheme from~\cite{Justus26} confirms 0 errors across all $9{,}216$ entries of $\langle 3, 2, 16 \rangle$ (96 nonzero entries) and 0 errors on the $\langle 16, 2, 3 \rangle$ transpose. For the lower bound, the Lean-verified inequality $24m + 7 \le 5 R_K(\langle 3, 2, m \rangle)$ for $m \ge 12$~\cite{Justus26} evaluates at $m = 16$ to $24 \cdot 16 + 7 = 391$. Since $5 \cdot 78 = 390 < 391 \le 395 = 5 \cdot 79$, exact integer arithmetic forces $R_K(\langle 3, 2, 16 \rangle) \ge 79$ over every field $K$.
+\end{proof}
+
+\begin{remark}[Exact $\langle 3, 2, m \rangle$ Slope Staircase]
+Evaluating the 11-rung rational slope staircase of~\cite{Justus26} from $24/5$ through $5/1$ in exact rational arithmetic confirms strict monotonicity with positive steps. Comparing integer ceilings without floating-point rounding shows that $\lceil 63m/13 \rceil$ first strictly exceeds $\lceil (24m + 7)/5 \rceil$ at $m = 31 \to 32$ ($151 = 151$ versus $156 > 155$) and strictly dominates for all $m \ge 47$ (verified across a complete mod-65 period $47 \le m \le 111$, since $63m/13 - (24m+7)/5 = (3m - 91)/65$). The exploratory slope $165/34$ (whose 13-variable symbolic combination $5 h_7 + 20 h_{11} + 5 h_{13} - 40 h_1 - 12 h_2$ yields nonnegative defect weights summing to $485$ bounded by $20(34r - 165m)$) first exceeds $\max(\lceil (24m+7)/5\rceil, \lceil 63m/13\rceil)$ at $m = 26 \to 27$ ($132 > 131$), while $1626/335$ (characteristic $\ne 2$, step $+9/11390$) first beats $165/34$ at $m = 33 \to 34$ ($166 > 165$). Small widths $m \in \{9, 10, 11\}$ stay fixed at $[44, 45]$, $[49, 50]$, and $[54, 55]$.
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Updated all-field tensor rank bounds for $\langle 4, 2, m \rangle$ ($m = 4, \dots, 12$), comparing~\cite{Yang26}, Theorem~\ref{thm:428}, Theorem~\ref{thm:429},~\cite{AE25}, and~\cite{HK71}.}\label{tab:42m-cross}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Format & \cite{Yang26} LB & All-Field LB & UB ($\mathrm{char}\ne 2$) & UB ($\mathrm{char}\,2$) & \cite{HK71} & Status \\
+\midrule
+$\langle 4,2,4 \rangle$ & 25 & 26 & 26 & 26 & 26 & Exact rank 26 \\
+$\langle 4,2,5 \rangle$ & 31 & 32 & 32 & 33 & 33 & Exact 32 ($\mathrm{char}\ne 2$); $\{32, 33\}$ in $\mathrm{char}\,2$ \\
+$\langle 4,2,6 \rangle$ & 37 & 38 & 39 & 39 & 39 & All-field $[38, 39]$ \\
+$\langle 4,2,7 \rangle$ & 43 & 44 & 46 & 46 & 46 & $34/34$ sub-slice closed at $r=44$ \\
+$\langle 4,2,8 \rangle$ & 49 & \textbf{50} & \textbf{51} & \textbf{51} & 52 & \textbf{Theorem~\ref{thm:428}: $51/51$ killed; gap 1} \\
+$\langle 4,2,9 \rangle$ & 55 & 55 & 58 & 59 & 59 & Theorem~\ref{thm:429}: $96/112$ killed at $r=55$ \\
+$\langle 4,2,10 \rangle$ & 61 & 61 & 64 & 65 & 65 & $32+32=64$ ($\mathrm{char}\ne 2$) / 65 (\cite{HK71}) \\
+$\langle 4,2,11 \rangle$ & 67 & 67 & 71 & 71 & 72 & Pure-$\Z$ $51+20=71 < 72$ \\
+$\langle 4,2,12 \rangle$ & 73 & 73 & 77 & 77 & 78 & Pure-$\Z$ $51+26=77 < 78$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Riccati--Hamiltonian Toeplitz Spectrum, a 71-AND \texorpdfstring{$\Toep_6$}{Toep6} Circuit, and \texorpdfstring{$C_8$}{C8} Multiplication}\label{sec:toeplitz}
+% ===========================================================================
+
+Let $\Toep_n$ denote the $(2n - 1) \times (2n - 1) \times n^2$ bilinear tensor mapping a vector $a \in \F^{2n-1}$ (encoding an $n \times n$ Toeplitz matrix $T_{i,j} = a_{j - i + n - 1}$) and a vector $b \in \F^{2n-1}$ (encoding a second Toeplitz matrix $U_{j,k} = b_{k - j + n - 1}$) to the $n \times n$ product $C_{i,k} = \sum_{j=0}^{n-1} a_{j-i+n-1} b_{k-j+n-1}$. Linear combinations of the $n^2$ output slices span a space of $(2n - 1) \times (2n - 1)$ matrices partitioned by diagonal sums $\sigma = (s_0, \dots, s_{2n-2}) \in \F^{2n-1}$ modulo the $(n - 1)^2$-dimensional kernel $W_{(n-1)^2}$ of zero-diagonal-sum slices. Each slice $S(\sigma, A) \in \sigma + W_{(n-1)^2}$ is uniquely determined by its top-right $(n - 1) \times (n - 1)$ block $A$, with bottom-left block $B = H_{n-1}(\sigma) - A$.
+
+\subsection{Universal Characteristic-Free Riccati--Hamiltonian Spectral Theorem}
+
+\begin{theorem}[Riccati--Hamiltonian Spectrum of $\Toep_n$]\label{thm:riccati}
+Let $n \ge 2$, let $\F$ be any field, and let $\sigma = (s_0, \dots, s_{2n-2}) \in \F^{2n-1}$ satisfy $s_0 \ne 0$ (or $s_{2n-2} \ne 0$ via reversal $S \mapsto J S J$). Write $\sigma(t) = \sum_{m=0}^{2n-2} s_m t^m = s_0 \prod_{i=1}^{2n-2}(1 - \beta_i t)$ over $\overline{\F}$, padding with $\beta_i = 0$ for roots at infinity. Let $P_L(\sigma)$ be the invertible $n \times n$ top-left anti-lower-triangular block of $S(\sigma, A)$, partition
+\[
+  P_L(\sigma)^{-1} \;=\; \begin{pmatrix} Q_{11} & q_{12} \\ q_{21} & q_{22} \end{pmatrix},
+\]
+and form the $(2n - 2) \times (2n - 2)$ Riccati Hamiltonian
+\begin{equation}\label{eq:riccati-ham}
+  \mathcal{H}_n(\sigma) \;:=\; \begin{pmatrix} D & R \\ F & E \end{pmatrix} \;=\;
+  \begin{pmatrix}
+    q_{12} v_2^\top & Q_{11} \\
+    H_{n-1} q_{12} v_2^\top + v_2 q_{22} v_2^\top - T_R & H_{n-1} Q_{11} + v_2 q_{21}
+  \end{pmatrix}.
+\end{equation}
+Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item $\rk_{\F}(S(\sigma, A)) = n$ if and only if $A \in \F^{(n-1)\times(n-1)}$ solves the algebraic matrix Riccati equation $A R A + A D - E A - F = 0$, equivalently $\colspan\binom{I_{n-1}}{A}$ is an $(n - 1)$-dimensional $\mathcal{H}_n(\sigma)$-invariant subspace.
+  \item Over the universal ring $\Z[s_0^{-1}, s_1, \dots, s_{2n-2}]$,
+  \begin{equation}\label{eq:riccati-spec}
+    \det\bigl(x I_{2n-2} - \mathcal{H}_n(\sigma)\bigr) \;=\; \prod_{i=1}^{2n-2} \bigl(x + \beta_i^n\bigr).
+  \end{equation}
+  \item If $\det(x I_{2n-2} - \mathcal{H}_n(\sigma))$ has no degree-$(n - 1)$ factor over $\F$, then $\minrk_{\F}(\sigma) \ge n + 1$. Conversely, if $\sigma(t) = u(t) v(t)$ with $\deg u, \deg v \le n - 1$, then $L = \tilde{u} v^\top$ produces $S(L) \in \sigma + W_{(n-1)^2}$ of rank $n$, so $\minrk_{\F}(\sigma) = n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\det P_L(\sigma) = \pm s_0^n \ne 0$, $\rk(S(\sigma, A)) = n$ holds if and only if the $(n - 1) \times (n - 1)$ Schur complement $T_R - (H_{n-1} - A,\; v_2) P_L^{-1} \binom{A}{v_2^\top}$ vanishes. Expanding via the block partition of $P_L^{-1}$ yields $A R A + A D - E A - F = 0$, which is equivalent to $\mathcal{H}_n(\sigma) \binom{I_{n-1}}{A} = \binom{I_{n-1}}{A}(D + R A)$. This proves (i).
+
+For (ii), take any nonzero root $\alpha = \beta^{-1}$ of $\sigma(\alpha) = 0$. Set $u = (1, \alpha, \dots, \alpha^{n-2})^\top$, $\lambda = -\alpha^{-n} = -\beta^n$, $z_2 = -\alpha^{-1} = -\beta$, and $y = \lambda T_L u + v_0 z_2$. Writing $\binom{z_1}{z_2} = P_L^{-1} \binom{y}{v_2^\top u}$ gives $\lambda v_0^\top u + s_{n-1} z_2 - v_2^\top u = -\alpha^{-n}\sigma(\alpha) = 0$, so $z_1 = \lambda u$. In every row $0 \le r \le n - 2$, the five telescoping sums of $(\lambda^2 T_L u + \lambda(v_0 z_2 - H_{n-1} u) + T_R u - v_2 z_2)_r$ reconstruct $\alpha^{-n-1-r} \sum_{m=0}^{2n-2} s_m \alpha^m = \alpha^{-n-1-r}\sigma(\alpha) = 0$. Hence $\mathcal{H}_n(\sigma)\binom{u}{y} = (-\beta^n)\binom{u}{y}$. Zariski density of distinct generic roots over $\Z[s_0^{-1}, s_1, \dots, s_{2n-2}]$ establishes~\eqref{eq:riccati-spec} identically.
+
+For (iii), an invariant $(n - 1)$-subspace over $\F$ forces its characteristic polynomial to divide $\det(x I_{2n-2} - \mathcal{H}_n(\sigma))$ in $\F[x]$, giving the obstruction. Conversely, when $\sigma(t) = u(t) v(t)$ with $\deg u, \deg v \le n - 1$, the rank-1 coefficient matrix $L = \tilde{u} v^\top$ builds $S(L)$ directly as a rank-$n$ slice in $\sigma + W_{(n-1)^2}$.
+\end{proof}
+
+We independently verify~\eqref{eq:riccati-spec} and the Riccati residual over $\Q$ in exact rational arithmetic for $n \in \{2, 3, 4\}$ (with $s_0 = 5$, signed roots, and a root at infinity) alongside $\F_2$ and $\F_3$.
+
+\subsection{Complete 511-Coset \texorpdfstring{$\Toep_5$}{Toep5} Spectrum, the \texorpdfstring{$n = 6$ $\Phi_9$}{n=6 Phi9} Counterexample, and Linear-Map Survival}
+
+\begin{theorem}[Coset Spectra for $\Toep_{2,\dots,6}$ and First Binary Non-Factoring Rank-6 Slice]\label{thm:toep-spec}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Over $\F_2$, for $n \in \{2, 3, 4, 5\}$, $\minrk_{\F_2}(\sigma) = n$ if and only if $\sigma(t) = u(t) v(t)$ with $\deg u, \deg v < n$. In particular, all $511$ nonzero cosets of $\Toep_5/\F_2$ partition into exactly $271$ cosets of minimum rank $5$, $240$ cosets of minimum rank $6$ ($[46.966\%, 46.967\%]$, span histogram $\{5:24, 6:45, 7:78, 8:93\}$), and $0$ cosets of minimum rank $\ge 7$.
+  \item At $n = 6$ over $\F_2$, naive polynomial factorization fails. The non-factoring degree-10 polynomial
+  \begin{equation}\label{eq:phi9-wit}
+    \sigma(t) \;=\; (1 + t^3 + t^6)(1 + t + t^3)(1 + t)
+  \end{equation}
+  has irreducible factor degrees $(6, 3, 1)$ (impossible to group into two factors of degree $\le 5$), yet achieves $\minrk_{\F_2}(\sigma) = 6$. Under $\beta \mapsto \beta^6$, $\Phi_9(t) = 1 + t^3 + t^6$ collapses to $(x^2 + x + 1)^3$, yielding $\det(x I_{10} - \mathcal{H}_6(\sigma)) = (x + 1)(x^2 + x + 1)^3(x^3 + x + 1)$; among the 63 nonzero vectors of the 6-dimensional $x^2 + x + 1$ eigenspace, 24 yield invertible top blocks collapsing 3-to-1 under $\F_4^*$ into 8 distinct explicit rank-6 $11 \times 11$ slices in $\sigma + W_{25}$.
+  \item Over $\F_3$, the same collapse already appears at $n = 2$: $\beta^2 = -1 \in \F_3$ lowers $1 + t^2$ and $2 + 2t^2$ to minimum rank 2, yielding $22$ rank-2 cosets versus $20$ polynomial products (Table~\ref{tab:toep-spec}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $n \in \{2, 3, 4\}$, exhaustive Gray-code sweeps over $W_{(n-1)^2}$ confirm the counts in Table~\ref{tab:toep-spec}. At $n = 5$, all $271$ factorizing cosets receive explicit rank-5 slices $S(\tilde{u} v^\top)$. Among the remaining $240$ cosets, $213$ are boundary cosets ($s_0 = 1$ or $s_8 = 1$) whose degree-8 characteristic polynomial $\det(x I_8 - \mathcal{H}_5(\sigma))$ has zero degree-4 factors over $\F_2$, forcing $\minrk_{\F_2}(\sigma) \ge 6$ by Theorem~\ref{thm:riccati}(iii). The remaining $27$ interior cosets ($s_0 = s_8 = 0$) collapse under reversal to $14$ representatives, all with $s_1 = 1$. By Schur-complement zero-row/zero-column dichotomy and transpose symmetry, assuming $A[0, :] = 0$ reduces each representative to a $4{,}096$-state Gray sweep, proving $\minrk_{\F_2}(\sigma) = 6$. Every coset admits a slice of rank at most 6, ruling out $\ge 7$.
+
+At $n = 6$, direct Krylov computation on $\mathcal{H}_6(\sigma)$ for~\eqref{eq:phi9-wit} gives $(x+1)(x^2+x+1)^3(x^3+x+1)$. Pairing the 3-dimensional $\ker(\mathcal{H}_6^3 + \mathcal{H}_6 + I)$ with $\{w, \mathcal{H}_6 w\}$ for each $w \in \ker(\mathcal{H}_6^2 + \mathcal{H}_6 + I) \setminus \{0\}$ yields 24 invertible $5 \times 5$ upper blocks and 8 distinct matrices $A$ with $\rk_{\F_2}(S(\sigma, A)) = 6$. Over $\F_3$, exhaustive evaluation over $3^{(n-1)^2}$ states certifies $\Toep_2$ and $\Toep_3$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete coset minimum-rank spectra for $\Toep_n$ over $\F_2$ and $\F_3$.}\label{tab:toep-spec}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Tensor / Field & Nonzero & $\minrk = n$ & $\minrk = n+1$ & $\ge n+2$ & Prods vs.\ $\minrk=n$ & Mechanism \\
+\midrule
+$\Toep_2/\F_2$ & 7 & 6 & 1 & 0 & $6 = 6$ & Exh.\ $W_1$; $1+t+t^2$ irred. \\
+$\Toep_3/\F_2$ & 31 & 22 & 9 ($[29.032, 29.033]\%$) & 0 & $22 = 22$ & Exh.\ $W_4$ (16/coset) \\
+$\Toep_4/\F_2$ & 127 & 78 & 49 ($[38.582, 38.583]\%$) & 0 & $78 = 78$ & Exh.\ $W_9$ (512/coset) \\
+$\Toep_5/\F_2$ & 511 & 271 & 240 ($[46.966, 46.967]\%$) & 0 & $271 = 271$ & $271$ rk-1 + $213$ $\mathcal{H}_5$ + $27$ int. \\
+$\Toep_6/\F_2$ ($\Phi_9$) & 2,047 & \eqref{eq:phi9-wit} hits 6 & $(6,3,1)$ non-factor & --- & Strictly exceeds & $24/63$ vecs (8 slices), $(x^2+x+1)^3$ \\
+$\Toep_2/\F_3$ & 26 & 22 & 4 & 0 & $20 < 22$ ($+2$) & $1+t^2$, $2+2t^2$ ($\beta^2 = -1$) \\
+$\Toep_3/\F_3$ & 242 & 142 & 100 & 0 & $142 = 142$ & Exh.\ $W_4$ (81/coset) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+It is natural to ask whether the $240/511$ rank-6 cosets of $\Toep_5/\F_2$ obstruct rank 33 (which induces the unique $[17, 9, 5]_2$ cyclic quadratic-residue code $\mathrm{QR}_{17}$ on its 17-column shortening, with 34 weight-5 words) or whether the $49/127$ rank-5 cosets of $\Toep_4/\F_2$ obstruct rank 22 (inducing one of 36 $[13, 7, 4]_2$ weight-distribution classes across $275{,}730$ symmetry-broken parity-check matrices, $\#\mathrm{wt}_4 \in [14, 39]$). They do not at the linear-map tier.
+
+\begin{proposition}[Honest Linear-Map Positive Controls]\label{prop:qr17}
+There exist explicit invertible linear maps (Appendix~\ref{app:witnesses}) $Y_{\mathrm{QR}_{17}} \in \GL_9(\F_2)$ mapping all $34/34$ weight-5 codewords of $\mathrm{QR}_{17}$ into the 271 rank-5 cosets of $\Toep_5/\F_2$, and $Y_{\mathrm{cls0}}, Y_{\mathrm{cls35}} \in \GL_7(\F_2)$ mapping all $14/14$ and $39/39$ weight-4 codewords of the extremal $[13, 7, 4]_2$ classes into the 78 rank-4 cosets of $\Toep_4/\F_2$.
+\end{proposition}
+
+Consequently, $\Toep_4 \in [22, 26]$ and $\Toep_5 \in [33, 44]$ remain honest open windows. Any genuine improvement must enforce all $(2n - 1)^2 - n^2$ linear slice equations ($(5, 16, 33, 56, 85)$ for $n = 2, \dots, 6$, verified alongside the $[28, 9, 5]_2$ shortening control of the 44-AND $\Toep_5$ circuit, whose 9 basis slices satisfy all 56 equations) jointly with rank-1 factor structure, as in Tomar's subspace-class method~\cite{Tom26}.
+
+\subsection{A 71-AND Binary \texorpdfstring{$\Toep_6$}{Toep6} Circuit with Machine-Checked LRAT Proof}
+
+\begin{theorem}[71-AND Binary $\Toep_6$ Circuit and Flip-Graph Certification]\label{thm:toep6-rk71}
+Over $\F_2$, the tensor $\Toep_6$ admits an explicit bilinear circuit using 71 AND gates (Appendix~\ref{app:witnesses}), narrowing the binary rank window from $[46, 78]$ (gap 32) to
+\begin{equation}\label{eq:toep6-window}
+  46 \;\le\; R_{\F_2}(\Toep_6) \;\le\; 71
+\end{equation}
+(gap 25, an exact $21.875\%$ gap reduction; $[8.974\%, 8.975\%]$ fewer ANDs than 78, $[18.390\%, 18.391\%]$ fewer than the 87-AND seed, and $[67.129\%, 67.130\%]$ fewer than the 216 schoolbook multiplications). This circuit is independently certified by:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item exact algebraic normal form agreement on all $121/121$ basis pairs and exhaustive bit-sliced evaluation across all $2^{22} = 4{,}194{,}304$ inputs ($150{,}994{,}944$ output bits, 0 errors);
+  \item constructive flip-graph connectedness~\cite{LMM26} to the schoolbook algorithm on the concise $(11, 11, 36)$ tensor (24,035 forward moves, 41,493 reverse moves); and
+  \item a live RUP-only bit-vector LRAT certificate under \texttt{AXIOM~v12.2.0} across 99 proof obligations (84 implementation, 14 specification, and 1 symbolic basis-pair obligation of 1,500 variables and 5,781 clauses) totaling 72,102 RUP steps, 0 RAT steps, and 0 SMT calls, with offline checker-only replay speedups of $[12.83, 12.84]\times$ (wall clock) and $[15.16, 15.17]\times$ (checker time) and $2/2$ tamper rejections.
+\end{enumerate}
+\end{theorem}
+
+The circuit was found by an $O(r)$ incremental flip-graph search adopting the recency-weighting, no-undo, and greedy-reduction biases of~\cite{FM26rl} together with multi-step plus-move escapes ($3{,}667{,}866{,}897$ cumulative flips on $\Toep_6$: $78 \to 75$ in $120{,}804{,}625$ flips, $75 \to 71$ in $1{,}504{,}751{,}616$ flips, and a $2{,}042{,}310{,}656$-flip plateau at 71). Over $2{,}123{,}583{,}234$ fresh flips, $\Toep_5$ stayed at 44 AND gates.
+
+\begin{remark}[Primary-Source Check of~\cite{FM26rl}]
+Checking all seven tables of the primary LaTeX source of~\cite{FM26rl} confirms exact rank averages across $T_{2,3,3}$ ($16.193$), $T_{2,3,4}$ ($21.375$), and $T_{3,3,3}$ ($23.960$), and confirms that all $46/46$ evaluation groups in Appendix Tables 3--7 sum to exactly $1{,}024$ environments. In Table 1, however, the Decision Transformer column entries $785 + 196 + 105 + 112 + 87 + 52 + 27 + 4$ sum to $1{,}368$ rather than the printed subtotal $1{,}367$ (whereas the two comparison columns sum cleanly to $1{,}073$ and $1{,}777$).
+\end{remark}
+
+\subsection{Weil--Cauchy--Schwarz Barrier and the Artin--Schreier Curve \texorpdfstring{$C_8/\F_{16}$}{C8/F16}}
+
+In binary multiplication via Chudnovsky--Chudnovsky interpolation~\cite{CC88} over curves defined over $\F_{16}$, simple places of degrees $1, 2, 3, 4$ cost $9, 24, 42, 63$ binary AND gates ($9, 12, 14, 15.75$ ANDs per row). The Garcia--Stichtenoth $F_2$ curve~\cite{GS96} ($g = 9$, $(B_1, B_2, B_3) = (56, 96, 1{,}408)$) yields a baseline of $56{,}820$ ANDs at $T_{13}$ ($8{,}192$-bit multiplication, $k = 2{,}048$). One might hope that a genus-9 curve over $\F_{16}$ with maximal rational point count $N_1 \in [72, 81]$ improves on $56{,}820$. A Weil--Cauchy--Schwarz trade-off rules out that entire regime for simple-place plans, and instead points directly to an explicit low-$N_1$, maximal-$N_2$ Artin--Schreier curve.
+
+\begin{theorem}[Weil--Cauchy--Schwarz Barrier and $C_8/\F_{16}$ Dominance]\label{thm:c8}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Simple-place genus-9 barrier.} For any smooth genus-9 curve over $\F_{16}$ with Frobenius real parts $x_1, \dots, x_9$ ($\sum x_j = 17 - N_1$), $N_2 = 545 - \sum_{j=1}^9 x_j^2 \le 545 - \lceil (N_1 - 17)^2 / 9 \rceil$ with $N_2 \equiv N_1 \pmod 2$. Minimizing the simple-place cost $9 u_1 + 24 u_2 + 42 u_3 + 63 u_4$ over $u_1 + 2u_2 + 3u_3 + 4u_4 \ge \dim L(2G) = 4{,}104$ across all feasible $N_1 \in [0, 89]$ achieves its global minimum $56{,}307$ at $N_1 \in \{21, 25\}$. Conversely, every $N_1 \in [72, 81]$ satisfies $T_{13} \ge 56{,}829 > 56{,}820$ in exact integer planning (continuous LP $\ge 56{,}824$; at $N_1 = 81$, $\ge 57{,}039$ ILP and $\ge 57{,}035$ LP), whereas $N_1 = 71$ still permits $56{,}805$.
+  \item \emph{Explicit Artin--Schreier curve $C_8/\F_{16}$.} The smooth $\F_{256}$-maximal Artin--Schreier curve
+  \begin{equation}\label{eq:c8-curve}
+    C_8 / \F_{16} : \quad y^2 + y \;=\; x^{17} \qquad (g = 8,\;\text{Weierstrass semigroup }\langle 2, 17 \rangle)
+  \end{equation}
+  has exact point counts $N_1 = 17$, $N_2 = 513$, $N_3 = 4{,}097$, $N_4 = 61{,}441$ and place counts $B_1 = 17$, $B_2 = 248$, $B_3 = 1{,}360$, $B_4 = 15{,}232$. Using at most 16 affine rational places (disjoint from $P_\infty$) under unconditional $2\deg(G) + 1$ Riemann--Roch injectivity strictly beats both the unconditional $2\deg(G)+1$ and rank-conditional $\dim L(2G)$ plans of Garcia--Stichtenoth $F_2$ (with Hasse--Weil floor $B_4(F_2) \ge 15{,}170$) across all five tower levels $T_{10}, \dots, T_{14}$:
+  \begin{equation}\label{eq:c8-bounds}
+    T_{10} \le 6{,}306,\quad T_{11} \le 13{,}479,\quad T_{12} \le 27{,}810,\quad T_{13} \le 56{,}487,\quad T_{14} \le 120{,}159.
+  \end{equation}
+  At $T_{13}$, $56{,}487$ saves 333 ANDs ($[0.586\%, 0.587\%]$) against $56{,}820$ (rank-conditional $\dim L(2G) = 4{,}103$ target $56{,}370$, saving 450 ANDs or $[0.791\%, 0.792\%]$); at $T_{14}$, $120{,}159$ saves 648 ANDs ($[0.536\%, 0.537\%]$) against $F_2$'s strict exact-ILP $120{,}807$ (rank-conditional target $120{,}033$ versus $120{,}660$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), Cauchy--Schwarz on $\sum_{j=1}^9 x_j = 17 - N_1$ gives $\sum x_j^2 \ge (N_1 - 17)^2 / 9$. Because $N_2 = 16^2 + 1 - \sum (\alpha_j^2 + \bar{\alpha}_j^2) = 257 + 18 \cdot 16 - \sum x_j^2 = 545 - \sum x_j^2$ is an integer with $N_2 \equiv N_1 \pmod 2$, $B_2 = (N_2 - N_1)/2$ is bounded explicitly for each $N_1$. Since marginal costs satisfy $9 < 12 < 14 < 15.75$, exact integer search over $(u_1, u_2, u_3, u_4)$ checked against the continuous LP floor $14 \cdot 4{,}104 - 5 N_1 - 4 B_2$ proves all claimed lower bounds.
+
+For (ii), exhaustive trace evaluation of $\mathrm{Tr}_{\F_{2^m}/\F_2}(x^{17}) = 0$ over $\F_{16}, \F_{256}, \F_{4096}, \F_{65536}$ (with irreducible polynomials $t^4+t+1$, $t^8+t^4+t^3+t^2+1$, $t^{12}+t^6+t^4+t+1$, and $t^{16}+t^5+t^3+t^2+1$) gives $N_r = 2 \cdot \#\{x : \mathrm{Tr}(x^{17}) = 0\} + 1$ and hence $B_1 = 17$, $B_2 = (513 - 17)/2 = 248$, $B_3 = (4{,}097 - 17)/3 = 1{,}360$, and $B_4 = (61{,}441 - 513)/4 = 15{,}232$. Since $P_\infty$ carries the divisor $G = (k + g - 1) P_\infty$, restricting rational evaluation points to the 16 affine rational places guarantees disjoint support. Running exact integer planning for both $C_8$ and $F_2$ across $k = 2^\ell / 4$ ($\ell = 10, \dots, 14$) yields Table~\ref{tab:c8-tower}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact simple-place Chudnovsky ILP comparison over $\F_{16}$: Weil barrier regimes ($g = 9$), Garcia--Stichtenoth $F_2$~\cite{GS96}, and the explicit Artin--Schreier curve $C_8: y^2 + y = x^{17}$ ($g = 8$).}\label{tab:c8-tower}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Curve / Weil Regime ($q = 16$) & Places $(B_1, B_2, B_3, B_4)$ & $T_{13}$ Strict / $\dim L(2G)$ & $T_{14}$ Strict / $\dim L(2G)$ & Delta vs.\ $F_2$ \\
+\midrule
+GS $F_2$ ($g=9$) & $(56, 96, 1408, \ge 15170)$ & $56{,}922$/$56{,}796$ ($56{,}820$ ref.) & $120{,}807$/$120{,}660$ & Baseline \\
+Weil $g = 9, N_1 = 72$ & $N_2 \le 208,\; B_2 \le 68$ & $\ge 56{,}829$ ILP ($\ge 56{,}824$ LP) & --- & Refuted ($+9$) \\
+Weil $g = 9, N_1 = 81$ & $N_2 \le 89,\; B_2 \le 4$ & $\ge 57{,}039$ ILP ($\ge 57{,}035$ LP) & --- & Refuted ($+219$) \\
+Weil $g = 9, N_1 \in \{21, 25\}$ & $B_2 \le 261$ ($21$)/$256$ ($25$) & $\ge 56{,}307$ ILP & Opt.\ low-$N_1$ & Floor ($-513$) \\
+\textbf{$C_8: y^2 + y = x^{17}$ ($g=8$)} & $\mathbf{(17, 248, 1360, 15232)}$ & $\mathbf{56{,}487}$/$\mathbf{56{,}370}$ & $\mathbf{120{,}159}$/$\mathbf{120{,}033}$ & $\mathbf{-333}$/$\mathbf{-648}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Exact Characteristic-3 Determinant--Permanent Separations}\label{sec:f3detper}
+% ===========================================================================
+
+Over $\F_2$, the determinant and permanent coincide and satisfy $R_{\F_2}(\det_n) = R_{\F_2}(\per_n) = 2^n - n$ for every $n \ge 2$~\cite{Rag26} (with $n = 4$ giving 12 in~\cite{HGJ24}). Over $\F_3$, where $-1 \ne 1$, the two tensors separate sharply.
+
+\subsection{Unique Line-Pair Lemma and Exact Ranks for \texorpdfstring{$n = 2, 3, 4$}{n = 2, 3, 4}}
+
+\begin{lemma}[Unique Line-Pair Lemma]\label{lem:line-pair}
+Let $\F$ be any field of characteristic $\ne 2$, and let $\pi_{\mathrm{sym}}(M) = \frac{1}{2}(M + M^\top)$ denote symmetrization on $M_n(\F)$, with kernel $\Skew_n$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item No nonzero rank-1 matrix $A = u v^\top \in M_n(\F)$ lies in $\Skew_n$ or in the zero-diagonal symmetric subspace $\Sym_n^0$.
+  \item For every projective line $[Q] \in \PP(\Sym_n)$, the skew parts $\frac{1}{2}(A - A^\top)$ of all rank-1 matrices $A = u v^\top$ with $[\pi_{\mathrm{sym}}(A)] = [Q]$ span at most a 1-dimensional subspace of $\Skew_n$ (and $\{0\}$ whenever $\rk(Q) \ne 2$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), a rank-1 matrix $u v^\top$ is skew-symmetric only if $u$ and $v$ are proportional and $u_i^2 = 0$, impossible for nonzero $u$; it lies in $\Sym_n^0$ only if $v = \lambda u$ with $\lambda u_i^2 = 0$ for all $i$, again impossible. For (ii), if $\pi_{\mathrm{sym}}(u v^\top) = Q$ has rank 2, then the quadratic form $x^\top (u v^\top + v u^\top) x = 2(u^\top x)(v^\top x)$ factors into two linearly independent linear forms. Because $\F[x_1, \dots, x_n]$ is a UFD, the unordered pair of projective lines $\{[u], [v]\}$ is uniquely determined by $[Q]$, so $u v^\top - v u^\top$ is determined up to a nonzero scalar multiple. If $\rk(Q) \le 1$, then $u$ and $v$ are proportional and $u v^\top - v u^\top = 0$; if $\rk(Q) \ge 3$, no rank-1 matrix projects to $Q$.
+\end{proof}
+
+Exhaustive enumeration across all $169$ projective rank-1 matrices in $M_3(\F_3)$ and all $1{,}600$ projective rank-1 matrices in $M_4(\F_3)$ directly confirms $0$ hits in $\Skew_n$, $0$ hits in $\Sym_n^0$, and maximum skew-line multiplicity $1$ per $[Q]$.
+
+\begin{theorem}[Exact Characteristic-3 Ranks of $\det_n$ and $\per_n$]\label{thm:f3-det-per}
+Over $\F_3$, the exact tensor ranks of $\det_n, \per_n \in (\F_3^n)^{\otimes n}$ satisfy
+\begin{equation}\label{eq:f3-ranks}
+  R_{\F_3}(\detm_2) = R_{\F_3}(\per_2) = 2,\;\; R_{\F_3}(\per_3) = 4 < 5 = R_{\F_3}(\detm_3),\;\; R_{\F_3}(\per_4) = 8 < 12 = R_{\F_3}(\detm_4),
+\end{equation}
+together with $12 \le R_{\F_3}(\per_5) \le 16$ and $R_{\F_3}(\det_5) \ge 16$. Moreover, $R_{\F}(\per_4) = 8$ holds over every field $\F$ of characteristic $\ne 2$, and $R_{\F}(\det_4) \le 12$ holds over $\Z[1/2]$ and every field of characteristic $\ne 2$.
+\end{theorem}
+
+\begin{proof}
+We establish the upper and lower bounds in turn.
+
+\emph{Upper bounds.} Since $2^{n-1} \not\equiv 0 \pmod 3$, Glynn's formula~\cite{Glynn10}
+\[
+  \per_n(a^{(1)}, \dots, a^{(n)}) \;=\; \frac{1}{2^{n-1}} \sum_{\varepsilon \in \{+1\} \times \{+1, -1\}^{n-1}} \Bigl(\prod_{j=1}^n \varepsilon_j\Bigr) \prod_{i=1}^n \Bigl(\sum_{j=1}^n \varepsilon_j a^{(i)}_j\Bigr)
+\]
+gives decompositions of ranks $2, 4, 8, 16$ for $n = 2, 3, 4, 5$ over every field of characteristic $\ne 2$ (verified entrywise with 0 errors across $4, 27, 256, 3{,}125$ multilinear indices). For $\det_2$, the defining 2-term formula is immediate. For $\det_3$ over $\F_3$, writing $M_{ij}^\pm = (e_i \pm e_j)(e_i \mp e_j)^\top = D_{ij} \mp (e_i e_j^\top - e_j e_i^\top)$ yields the exact 5-term decomposition (matching~\cite{KM21}, 0/27 errors):
+\begin{align*}
+  \detm_3(a, b, c) &= (a_1 + a_2)(b_0 + b_1)(c_0 - c_1) + (a_1 - a_2)(b_0 - b_1)(c_0 + c_1) \\
+  &\quad + (a_0 + a_1)(b_1 + b_2)(c_1 - c_2) + (a_1 - a_0)(b_1 - b_2)(c_1 + c_2) + a_1(b_0 + b_2)(c_0 - c_2).
+\end{align*}
+For $\det_4$, summing over the six ordered complementary pairs $((i,j), (k,l))$ with $i < j$ and $k < l$ yields the exact 12-term $\Z[1/2]$ symmetric-cancelling Laplace identity
+\begin{equation}\label{eq:det4-rk12}
+\begin{aligned}
+  \detm_4(a, b, c, d) \;=\; \frac{1}{2} \sum_{((i,j),(k,l))} \sgn(i,j,k,l)\Bigl[&(a_i - a_j)(b_i + b_j)(c_k - c_l)(d_k + d_l) \\[-2pt]
+  &+ (a_i + a_j)(b_i - b_j)(c_k + c_l)(d_k - d_l)\Bigr].
+\end{aligned}
+\end{equation}
+For each pair, $\frac{1}{2}\bigl((a_i - a_j)(b_i + b_j)(c_k - c_l)(d_k + d_l) + (a_i + a_j)(b_i - b_j)(c_k + c_l)(d_k - d_l)\bigr) = D_{ij}(a,b) D_{kl}(c,d) + P_{ij}(a,b) P_{kl}(c,d)$, where $D_{ij}(a,b) = a_i b_i - a_j b_j$ and $P_{ij}(a,b) = a_i b_j - a_j b_i$. The signed sum $\sum \sgn(i,j,k,l) D_{ij}(a,b) D_{kl}(c,d)$ vanishes identically in $\Z[a,b,c,d]$, leaving the Laplace expansion $\sum \sgn(i,j,k,l) P_{ij}(a,b) P_{kl}(c,d) = \det_4$ (verified with 0/256 errors over both $\Z[1/2]$ and $\F_3$, where $1/2 \equiv 2 \pmod 3$).
+
+\emph{Lower bounds.} At $n = 2$, flattening rank is $2$. At $n = 3$, the slices of $\per_3$ span $\Sym_3^0$ ($\dim 3$), which contains no rank-1 matrix by Lemma~\ref{lem:line-pair}(i), forcing $R_{\F_3}(\per_3) \ge 4$. For $\det_3$, any rank-$r$ decomposition gives $r$ rank-1 matrices $A_1, \dots, A_r$ whose span $V$ contains $\Skew_3$ ($\dim 3$). If $r \le 4$, then $\dim \pi_{\mathrm{sym}}(V) = \dim V - 3 \le 1$, so $|\PP(\pi_{\mathrm{sym}}(V))| \le 1$; by Lemma~\ref{lem:line-pair}(ii), the skew parts of rank-1 generators projecting into $\pi_{\mathrm{sym}}(V)$ span at most 1 dimension in $\Skew_3$, contradicting $\dim \Skew_3 = 3$. Thus $R_{\F_3}(\det_3) \ge 5$~\cite{KM21}.
+
+At $n = 4$, flatten modes $(0, 1)$ against $(2, 3)$ as $\Phi = M_A M_B^\top \in \F_3^{16 \times 16}$, where the $r$ columns of $M_A$ and $M_B$ are rank-1 matrices $A_t = u_t v_t^\top$ and $B_t = w_t z_t^\top$ with ranks $d_A = \rk(M_A)$ and $d_B = \rk(M_B)$. Direct rank computation gives $\rk(\Phi) = 6$ for both $\per_4$ and $\det_4$.
+\begin{itemize}[leftmargin=1.8em]
+  \item For $\per_4$: $\Sym_4^0 \subseteq \colspace(M_A), \colspace(M_B)$ has dimension 6 and contains no rank-1 matrix by Lemma~\ref{lem:line-pair}(i), forcing $d_A \ge 7$ and $d_B \ge 7$. Sylvester's rank inequality $6 = \rk(M_A M_B^\top) \ge d_A + d_B - r \ge 14 - r$ gives $r \ge 8$ over every field of characteristic $\ne 2$.
+  \item For $\det_4$: $\Skew_4 \subseteq \colspace(M_A), \colspace(M_B)$ has dimension 6. If $d_A \le 8$, then $U_A = \pi_{\mathrm{sym}}(\colspace(M_A))$ has dimension $d_A - 6 \le 2$, so $|\PP(U_A)| \le (3^2 - 1)/2 = 4 < 6 = \dim \Skew_4$. By Lemma~\ref{lem:line-pair}(ii), the rank-1 generators of $\colspace(M_A)$ span at most a 4-dimensional subspace of $\Skew_4$, contradicting $\Skew_4 \subseteq \colspace(M_A)$. Hence $d_A \ge 9$, and symmetrically $d_B \ge 9$. Sylvester's inequality $6 \ge d_A + d_B - r \ge 18 - r$ forces $r \ge 12$.
+\end{itemize}
+
+At $n = 5$, choose a nonzero vector $a^* \in \F_3^5$ annihilating four linearly independent mode-1 linear forms in an optimal decomposition, pick an index $k$ with $a^*_k \ne 0$, and restrict modes $2, \dots, 5$ to $x_k = 0$. This leaves $a^*_k \per_4$ or $\pm a^*_k \det_4$ while eliminating at least 4 rank-1 terms, yielding $R_{\F_3}(\per_5) \ge 4 + 8 = 12$ and $R_{\F_3}(\det_5) \ge 4 + 12 = 16$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of exact tensor ranks of $\det_n$ and $\per_n$ over $\F_2$~\cite{Rag26,HGJ24} and $\F_3$ (Theorem~\ref{thm:f3-det-per}).}\label{tab:f3-det-per}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ccccl@{}}
+\toprule
+Size $n$ & $R_{\F_2}(\det_n) = R_{\F_2}(\per_n)$ & $R_{\F_3}(\per_n)$ & $R_{\F_3}(\det_n)$ & Characteristic-3 Proof Mechanism \\
+\midrule
+$n = 2$ & $2$ & \textbf{2} (exact) & \textbf{2} (exact) & Tie ($2 = 2$); flattening rank 2, Glynn 2 \\
+$n = 3$ & $5$ & \textbf{4} (exact) & \textbf{5} (exact) & Separates ($5 > 4$); 169 proj.\ rk-1~\cite{KM21} \\
+$n = 4$ & $12$ & \textbf{8} (exact) & \textbf{12} (exact) & Separates ($12 > 8$, gap 4); 1,600 rk-1 + Sylvester \\
+$n = 5$ & $27$ & $[12, 16]$ & $\ge 16$ & Coordinate substitution $4 + R(n - 1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Machine-Checked Bit-Vector LRAT Certificates and Determinantal Complexity}
+
+To verify every characteristic-3 decomposition at the hardware bit-vector level without trusting an SMT solver, we encode $\F_3$ elements as 2-bit unsigned bytes ($v < 3$) using divider-free addition/subtraction and multiplier-free multiplication. Under \texttt{AXIOM~v12.2.0}, eight contracts discharge all exact identities as RUP-only bit-vector LRAT proofs~\cite{CHHKS17}: direct exhaustive proofs on all $3^9 = 19{,}683$ matrices for $\per_3 = 4$ and $\det_3 = 5$; compositional pair-identity and symmetric-cancellation lemmas certifying~\eqref{eq:det4-rk12} on all $3^{16} = 43{,}046{,}721$ matrices for $\det_4 = 12$; and row-pair plus 256-entry multilinear Glynn-basis lemmas certifying $\per_4 = 8$ on all $3^{16}$ matrices. Across the eight $\F_3$ contracts, verification requires 8 obligations, 16,533 variables, 52,882 original clauses, and 122,944 RUP steps with 0 RAT steps, 0 SMT calls, and 3/3 tamper rejections. Together with the 71-AND $\Toep_6$ proof of Theorem~\ref{thm:toep6-rk71}, the full certification suite spans 9 targets, 107 obligations, 195,046 RUP steps, 0 RAT steps, and 5/5 tamper rejections (receipt tables in Appendix~\ref{app:lrat}).
+
+\begin{remark}[Determinantal Complexity Cross-Check of~\cite{Ju26}]
+Whereas Theorem~\ref{thm:f3-det-per} separates tensor rank of $\det_n$ and $\per_n$ in characteristic 3, Ju~\cite{Ju26} investigates determinantal complexity $\mathrm{dc}(\per_m)$ via affine linear subspaces and Hessian rank loci. Pure-integer verification of the primary LaTeX tables and algebraic identities of~\cite{Ju26} confirms all 22 rows of Table~1 ($\lceil m^2/2 \rceil$ versus $\lceil 2(m-2)(m-3)/3 \rceil + 1$, first surpassing the Mignon--Ressayre bound at $m = 19$: $183 > 181$ versus $161 < 162$ at $m = 18$, together with the algebraic identity $(m-2)^2 + 1 - \lfloor m(m-2)/3 \rfloor = \lceil 2(m-2)(m-3)/3 \rceil + 1$ for $4 \le m \le 199$), all 16 rows of Table~2 (strictly improving $2N + 1$ on $5 \le N \le 12$, tying at $N \in \{13, 14\}$), exact 3-jet coefficients on doubly-centered integer matrices at $m = 4$ ($c_2 = -34, c_3 = 84$) and $m = 5$ ($c_2 = -72, c_3 = -12$), exact symbolic determinantal representations for Chow forms $F_{3,3}$ ($7 \times 7$) and $F_{3,4}$ ($10 \times 10$), and the Hessian rank-loci barrier $B(\per_5) \le 16$.
+\end{remark}
+
+% ===========================================================================
+\section{Comparative Finite-Size Audit of Arithmetic Tensor Geometry}\label{sec:oai382}
+% ===========================================================================
+
+Asymptotic tensor methods have recently been connected to period geometry and transcendence in the public Lean~4 corpus \texttt{openai/math} (Family 382~\cite{OAI26atg}, building in exposition on Euclidean tensor geometry~\cite{OAI26euc} and the matrix-multiplication exponent formalization~\cite{OAI26eq}). Because asymptotic bounds often incur nontrivial finite-size activation thresholds, we record exact pure-integer and outward-rounded 135-digit decimal audits of four concrete quantitative statements in~\cite{OAI26atg} alongside its mechanized scope boundary.
+
+\begin{proposition}[Finite-Size Crossovers in~\cite{OAI26atg}]\label{prop:oai382}
+Using exact integer arithmetic and outward-rounded decimal intervals ($\log_2 3 \in [1.584962500721, 1.584962500722]$):
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Equilateral triangle modularity threshold.} On the unit equilateral triangle ($\mathrm{diam}(S) = 1$, $\Delta(S) = 3/2$, $Y = D_S(2)$, $D_Y = 8$, $w(Y) = 3/2$) evaluated on $Y^{\otimes n}$, the zero-error lower bound $\mathcal{P}(Z) \ge \frac{3}{2} n - \frac{3}{2}\log_2 3$ of~\cite[Theorem~1.1]{OAI26atg} is vacuous ($< 0$) at $n = 1$ ($[-0.877444, -0.877443]$), turns positive at $n = 2$ ($[0.622556, 0.622557]$), and first strictly exceeds the trivial pairwise cut bound $n$ at $n = 5$ ($[5.122556, 5.122557]$, via $2^4 = 16 < 27 = 3^3 < 32 = 2^5$). With dyadic denominator error $\beta = b/(b+q)$, the asymptotic slope $\frac{3(q - 2b)}{2q}$ is positive iff $q \ge 2b + 1$ and exceeds $1$ iff $q \ge 6b + 1$; at $(b, q) = (1, 7)$ ($\beta = 1/8$, slope $15/14$), the bound first exceeds $n$ at $n = 39$ via
+  \[
+    2^{38} = 274{,}877{,}906{,}944 \;<\; 3^{24} = 282{,}429{,}536{,}481 \;<\; 549{,}755{,}813{,}888 = 2^{39}.
+  \]
+  \item \emph{Robust cut-rank Pythagorean audit.} Across rational ratios $\varepsilon \in \{0, 3/5, 4/5, 5/13, 8/17\}$ in~\cite[Theorem~2.1]{OAI26atg}, $\varepsilon = 3/5$ gives $1 + \varepsilon/\sqrt{1-\varepsilon^2} = 7/4 < 2$ (positive at $q = 1$), whereas $\varepsilon = 4/5$ gives $7/3 > 2$ ($6 < 7 < 12$), making $q = 1$ vacuous and crossing to positive rank at $q = 2$.
+  \item \emph{Zagier--Hoffman recurrence and plastic constant.} The Padovan recurrence $d_0 = 1$, $d_1 = 0$, $d_2 = 1$, $d_n = d_{n-2} + d_{n-3}$ satisfies $(1 - t^2 - t^3)\sum_{n=0}^{30} d_n t^n \equiv 1 \pmod{t^{31}}$ ($d_{12} = 12, d_{16} = 37, d_{20} = 114, d_{24} = 351, d_{30} = 1{,}897$) and matches exhaustive enumeration of all $1{,}431$ Hoffman $\{2, 3\}$-words across weights $0 \le n \le 24$. Outward interval evaluation brackets the plastic constant root of $x^3 - x - 1 = 0$ to $\rho_P \in [1.324717957244746, 1.324717957244747]$.
+  \item \emph{Finite-height $\pi$ approximation.} Pure-integer Machin evaluation of $\pi$ (scale $10^{50}$) certifies $q_k |q_k \pi - p_k| < 1$ on all six continued-fraction convergents through $104{,}348 / 33{,}215$ and pins the finite-height spike at $355/113$: $|\pi - 355/113| \in [2.66764, 2.66765] \times 10^{-7}$ and $|113\pi - 355| \in [3.01443, 3.01444] \times 10^{-5}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact finite-size transition summary for Proposition~\ref{prop:oai382} on~\cite{OAI26atg}.}\label{tab:oai382-cross}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Instance in~\cite{OAI26atg} & Exact Threshold / Value & Benchmark & Regime \\
+\midrule
+Thm.~1.1 ($n = 1$, $\alpha=\beta=0$) & $[-0.877444, -0.877443]$ & $n = 1$ & Vacuous ($< 0$) \\
+Thm.~1.1 ($n = 2$, $\alpha=\beta=0$) & $[0.622556, 0.622557]$ & $n = 2$ & Positive ($< n$) \\
+Thm.~1.1 ($n = 4$, $\alpha=\beta=0$) & $[3.622556, 3.622557]$ & $n = 4$ & Positive ($< n$) \\
+Thm.~1.1 ($n = 5$, $\alpha=\beta=0$) & $[5.122556, 5.122557]$ & $n = 5$ & Beats pairwise ($> n$) \\
+Thm.~1.1 ($b = 1, q = 7$, $\beta = 1/8$) & $2^{38} < 3^{24} < 2^{39}$ & $n = 38 \to 39$ & First beats pairwise \\
+Thm.~2.1 ($\varepsilon = 4/5$) & $1 + 4/3 = 7/3 > 2$ & $q = 1 \to 2$ & First positive $q$ \\
+Zagier--Hoffman ($n \le 24$) & $1{,}431$ ($d_{30} = 1{,}897$) & $\rho_P \in [1.324717957244746, 1.324717957244747]$ & Exact match \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Inspecting the primary Lean~4 scope documentation of~\cite{OAI26atg} (full inventory in Appendix~\ref{app:oai382}) highlights the clean boundary between mechanized and unformalized claims: 17 challenge files verify 38 theorems across 13 solution modules using only standard axioms, while seven structural theorems remain explicitly unformalized in the repository (general tensor bounds, adelic comparison of Hodge filtrations, period-relation monodromy, Mumford--Tate for abelian varieties, decidability of the real exponential field, Gross's leading-term formula, and the local dimension formula for $p$-adic exponential graphs).
+
+% ===========================================================================
+\section{Concluding Remarks}\label{sec:conclusion}
+% ===========================================================================
+
+Three concrete open problems stand out directly from our results. First, closing the remaining gap $50 \le R_K(\langle 4, 2, 8 \rangle) \le 51$ and resolving the 7 surviving triples (16 branches) of $\langle 4, 2, 9 \rangle$ at $r = 55$ will require an invariant that distinguishes the pure-$\Z$ 51-term algorithm from hypothetical rank-50 schemes without violating the 12-point $\F_8$ barrier observed at $\langle 4, 2, 5 \rangle$. Second, on binary Toeplitz circuits, incorporating all 56 linear slice equations jointly with rank-1 factor structure (or extending the Riccati--Hamiltonian analysis beyond single-coset minimum rank) is the natural route to tightening $\Toep_4 \in [22, 26]$, $\Toep_5 \in [33, 44]$, and $\Toep_6 \in [46, 71]$; in parallel, exploring higher-genus $\F_{256}$-maximal Artin--Schreier curves may push $T_{13}$ and $T_{14}$ further toward the global Weil floor $56{,}307$. Third, determining the exact characteristic-3 tensor ranks $R_{\F_3}(\per_5) \in [12, 16]$ and $R_{\F_3}(\det_5) \ge 16$ would clarify whether the permanent--determinant gap grows exponentially in characteristic 3.
+
+Every algebraic identity, branch elimination, unimodular minor, exhaustive input sweep, exact ILP optimization, outward-rounded decimal bracket, embedded LRAT receipt ledger, and table entry in this paper is independently reproduced by the companion zero-dependency Python~3.12+ script \texttt{verify\_paper11.py} (pure standard library, zero floating-point operations).
+
+\appendix
+
+% ===========================================================================
+\section{Machine-Checked Bit-Vector LRAT Receipt Ledger}\label{app:lrat}
+% ===========================================================================
+
+Table~\ref{tab:axiom-lrat} records the complete \texttt{AXIOM~v12.2.0} zero-trust bit-vector LRAT certificate ledger (\texttt{Tier3\allowbreak BvLrat\allowbreak ZeroTrust}, \texttt{cadical\_\allowbreak lrat}, TCB \texttt{axiom-\allowbreak bv-\allowbreak lrat-\allowbreak tcb} and \texttt{axiom-\allowbreak lrat-\allowbreak tcb}) across all 9 certified targets. The 71-AND binary $\Toep_6$ circuit (\texttt{impl\_\allowbreak toep6\_\allowbreak rk71 == spec\_\allowbreak toep6}) uses a deterministic 15,341-byte source (SHA-256 prefix \texttt{de964c0a\allowbreak f00e9ff0}), a 6,282,145-byte proof bundle, and binary-wire hash \texttt{binwire:\allowbreak 4a1c418a\allowbreak e8987b01}, with offline replay from $2{,}413\text{ ms}$ to $188\text{ ms}$ wall clock and from $2{,}368{,}535\,\mu\text{s}$ to $156{,}211\,\mu\text{s}$ TCB time. The eight 2-bit-wire \texttt{u8} $\F_3$ contracts use a deterministic 10,676-byte source (SHA-256 prefix \texttt{60357e06\allowbreak 0ed998ce}) and binary-wire hash \texttt{binwire:\allowbreak df23d42d\allowbreak 606f2a2f}.
+
+All 5 tamper controls fail closed: for $\Toep_6$, mutating bundle layer~0 (\texttt{302867f0\allowbreak c08b7c68} $\to$ \texttt{77cc3f77\allowbreak 2dd719ea}) and mutating source gate \texttt{m0} (\texttt{\&} $\to$ \texttt{|}, binwire \texttt{4a1c418a\allowbreak e8987b01} $\to$ \texttt{8292d136\allowbreak ba83bf6d}) both trigger \texttt{E0331\_\allowbreak LRAT\_\allowbreak HASH\_\allowbreak MISMATCH}; for the $\F_3$ module, dropping \texttt{t4} in $\det_3$, dropping \texttt{g7} in $\per_4$, and corrupting the binwire digest trigger \texttt{E0330\_\allowbreak TIER3\_\allowbreak PROOF\_\allowbreak REJECTED} and \texttt{E0331\_\allowbreak LRAT\_\allowbreak HASH\_\allowbreak MISMATCH}.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete 9-target \texttt{AXIOM~v12.2.0} \texttt{VERIFIED\_LRAT} certificate ledger (107 obligations, 195,046 RUP steps, 0 RAT steps, 0 SMT calls, 5/5 tamper rejections).}\label{tab:axiom-lrat}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llrrrrrll@{}}
+\toprule
+Group & Target Contract & Obl. & Vars & Clauses & RUP & RAT & Receipt BLAKE3 & L0 LRAT \\
+\midrule
+$\Toep_6$ & \texttt{impl\_toep6\_rk71 == spec\_toep6} & 99 & 1,500 & 5,781 & 72,102 & 0 & \texttt{a62cc51169b7fd8b} & \texttt{302867f0c08b7c68} \\
+\midrule
+$\F_3$ $\det_2$ & \texttt{toep7\_det2\_f3\_rk2} & 1 & 1 & 2 & 1 & 0 & \texttt{3994f5b70776e571} & \texttt{212b2b1366b89235} \\
+$\F_3$ $\per_2$ & \texttt{toep7\_per2\_f3\_rk2} & 1 & 883 & 2,822 & 999 & 0 & \texttt{9eb71d0b8a652351} & \texttt{79a5893183da923a} \\
+$\F_3$ $\per_3$ & \texttt{toep7\_per3\_f3\_rk4} & 1 & 3,487 & 11,245 & 34,516 & 0 & \texttt{5051f23fbf26e16b} & \texttt{090cf158cb3f3bda} \\
+$\F_3$ $\det_3$ & \texttt{toep7\_det3\_f3\_rk5} & 1 & 3,213 & 10,380 & 23,250 & 0 & \texttt{7ec8f17b5f13fea7} & \texttt{fcb1b300572d7ea2} \\
+$\F_3$ $\det_4$ & \texttt{toep7\_det4\_f3\_pair\_id} & 1 & 2,208 & 7,096 & 5,222 & 0 & \texttt{0ca1a426a8f14018} & \texttt{197046145e6ba41c} \\
+$\F_3$ $\det_4$ & \texttt{toep7\_det4\_f3\_sym\_cancel} & 1 & 2,370 & 7,698 & 17,954 & 0 & \texttt{24a91bde7b8c14c2} & \texttt{60d00fbdd49a2aa6} \\
+$\F_3$ $\per_4$ & \texttt{toep7\_per4\_f3\_rowpair\_id} & 1 & 3,042 & 9,561 & 38,643 & 0 & \texttt{9ab63a2814b74f70} & \texttt{973497500b781e9d} \\
+$\F_3$ $\per_4$ & \texttt{toep7\_per4\_f3\_glynn\_basis} & 1 & 1,329 & 4,078 & 2,359 & 0 & \texttt{6c3b4f67c90a17dd} & \texttt{faeab454d2b12c47} \\
+\midrule
+$\F_3$ Subtotal & 8 contracts (\texttt{df23d42d606f2a2f}) & 8 & 16,533 & 52,882 & 122,944 & 0 & 3/3 tampers & \texttt{E0330}/\texttt{E0331} \\
+\textbf{Grand Total} & \textbf{9 targets (5/5 tampers)} & \textbf{107} & --- & --- & \textbf{195,046} & \textbf{0} & \texttt{4a1c418a}+\texttt{df23d42d} & \texttt{VERIFIED\_LRAT} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Explicit Algebraic Witnesses}\label{app:witnesses}
+% ===========================================================================
+
+Listing~\ref{lst:toep6-rk71} gives all 71 bilinear triples $(u, v, w)$ of \texttt{TOEP6\_RK71} (11-bit input masks $u, v$ and 36-bit output mask $w$).
+
+\begin{lstlisting}[float=htbp,caption={Explicit 71-AND binary bilinear circuit \texttt{TOEP6\_RK71} for $\Toep_6/\F_2$ (11-bit $u$, 11-bit $v$, 36-bit $w$; 0 errors on all $4{,}194{,}304$ inputs).},label={lst:toep6-rk71}]
+(0x5c0,0x011,0x1050860c6), (0x210,0x006,0x3cfb07460), (0x4c4,0x008,0x166ceb0ee), (0x300,0x013,0x3ead10005),
+(0x010,0x186,0x1c6186186), (0x090,0x086,0x28bac25a6), (0x011,0x400,0xc568bf676), (0x500,0x014,0x022c23265),
+(0x008,0x52c,0x142040020), (0x440,0x003,0x3dd39ed9b), (0x006,0x450,0xe9e3be78e), (0x348,0x008,0x2e0c521ce),
+(0x0a0,0x0a0,0x000810224), (0x280,0x009,0x3ec77f3ac), (0x020,0x020,0xf3efff7ef), (0x014,0x700,0x02d95fe76),
+(0x600,0x00b,0x388121994), (0x088,0x088,0x3cf3f6abe), (0x030,0x432,0x5cb142040), (0x3c0,0x01c,0x160c71812),
+(0x480,0x013,0x014285095), (0x3c0,0x017,0x023c77085), (0x23d,0x200,0x46ebd1746), (0x10d,0x100,0x508c5ae9e),
+(0x640,0x01f,0x041041061), (0x104,0x100,0x52b001df8), (0x340,0x142,0x000000830), (0x009,0x300,0xcdbb0e910),
+(0x200,0x36a,0x000000810), (0x050,0x056,0x020c38f1e), (0x110,0x116,0x023c7bf5e), (0x3a8,0x13c,0x102040020),
+(0x005,0x2c0,0xb5375478e), (0x028,0x028,0x204081020), (0x5c0,0x013,0x3ead04283), (0x120,0x1e3,0x040020428),
+(0x620,0x027,0x000000020), (0x12b,0x1e0,0x040000000), (0x01e,0x600,0xc5ba9bb56), (0x00a,0x380,0x541090abe),
+(0x096,0x010,0x15065e7be), (0x01e,0x100,0xed532ed10), (0x060,0x060,0x020408122), (0x001,0x7c0,0x9a3860820),
+(0x018,0x440,0x62f1e0000), (0x01d,0x140,0xd72090abe), (0x280,0x00f,0x28ab9c85c), (0x018,0x1c0,0xd7ade2810),
+(0x01b,0x600,0x60fa9bb76), (0x00c,0x1c8,0x3a4c80810), (0x00a,0x540,0xd39180000), (0x005,0x5c0,0xbfaa44520),
+(0x480,0x003,0x2d8317f48), (0x3c0,0x016,0x023c7872d), (0x1e0,0x0c3,0x000020408), (0x032,0x430,0x0c1000020),
+(0x6c0,0x018,0x2afd8b913), (0x080,0x082,0x144104124), (0x006,0x690,0x91223e78e), (0x22c,0x200,0x46ebd1f56),
+(0x00f,0x140,0xcf2090abe), (0x030,0x402,0x50a142040), (0x30c,0x008,0x38002b8fe), (0x008,0x208,0x3ce38ebbe),
+(0x3b4,0x128,0x102040000), (0x05a,0x330,0x000000020), (0x017,0x3c0,0x84a570a8e), (0x440,0x013,0x15120ab32),
+(0x016,0x3d0,0x65d7de7be), (0x5c0,0x006,0x1050860c5), (0x780,0x017,0x166ce42e5)
+\end{lstlisting}
+
+\paragraph{Additional compact witnesses.}
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{12-point $\F_8$ positive control for $\langle 4, 2, 5 \rangle$ at $r = 32$ (Proposition~\ref{prop:427-425}(ii)).} Over $\F_8 = \F_2[t]/(t^3 + t + 1)$ (elements encoded as 3-bit integers), with $v_{\mathrm{ext}} = e_{10} + e_{11}$, the 12 evaluation triples $(x_i, y_i, z_i)$ are $(1,0,4)$, $(3,3,2)$, $(1,1,6)$, $(0,0,1)$, $(3,3,0)$, $(3,6,3)$, $(7,4,0)$, $(2,6,5)$, $(4,2,3)$, $(5,1,1)$, $(0,0,1)$, $(0,0,2)$.
+  \item \emph{Linear-map positive controls (Proposition~\ref{prop:qr17}).} For $\mathrm{QR}_{17}$ (generator polynomial \texttt{0x139}), $Y_{\mathrm{QR}_{17}} = (\texttt{0x189}, \texttt{0x058}, \texttt{0x00c}, \texttt{0x068}, \texttt{0x03e}, \texttt{0x004}, \texttt{0x1e4}, \texttt{0x132}, \texttt{0x19e})$. For $[13, 7, 4]_2$ Class~0 ($A = (63, 7, 11, 19, 29, 37, 57)$), $Y_{\mathrm{cls0}} = (2, 1, 4, 8, 18, 34, 66)$; for Class~35 ($A = (31, 7, 11, 13, 14, 19, 28)$), $Y_{\mathrm{cls35}} = (111, 36, 29, 63, 39, 120, 127)$.
+  \item \emph{Six $\Z$-unimodular orbit generators (Proposition~\ref{prop:unimod-rho}).} In the monomial basis $(x^2, xy, xz, y^2, yz, z^2)$: $(r_0=2, \syz_1=4)$ uses $\langle x^2, xy, xz, y^2 \rangle$ at $\gamma = (0,1,1)$; $(r_0=2, \syz_1=3)$ uses $\langle x^2, xy, yz, z^2 \rangle$ at $\gamma = (1,1,0)$; the four $(r_0=3, \syz_1=2)$ orbits use $\langle xy, xz, yz \rangle$ at $(1,1,1)$, $\langle x^2, xy, yz \rangle$ at $(1,1,1)$, $\langle x^2, xy, y^2 - xz \rangle$ at $(0,0,1)$, and $\langle x^2, xy, y^2 \rangle$ at $(0,0,1)$.
+  \item \emph{Full bilinear bitmask witnesses.} Complete bitmasks for the 51-term $\langle 4, 2, 8 \rangle$ scheme~\cite{AE25}, the 33-term $\langle 4, 2, 5 \rangle$ $\F_2$ scheme, and the 79-term $\langle 3, 2, 16 \rangle$ Pappus $\F_2$ scheme (SHA-256 prefix \texttt{dab13b42d35098f7} on mask table) are embedded verbatim in \texttt{verify\_paper11.py}.
+\end{itemize}
+
+% ===========================================================================
+\section{Primary-Source Verification Ledger and Lean Scope}\label{app:oai382}
+% ===========================================================================
+
+Table~\ref{tab:primary-digests} pins the exact primary-source archives and repository snapshots inspected across this study. Table~\ref{tab:oai382-challenges} records all 17 Comparator challenge files in \texttt{openai/math} Family~382~\cite{OAI26atg} at commit \texttt{0a7d702b\allowbreak a75db81b\allowbreak a09de760\allowbreak 0adeefcd\allowbreak 637588c1}: \texttt{lean/docs/382.md} (7,353~bytes, 53~lines, SHA-256 \texttt{261dd401\allowbreak 7a881638}), \texttt{main.tex} (428,909~bytes, 8,156~lines, 19~sections, 59~theorem items, SHA-256 \texttt{e2535996\allowbreak d9b9d318}, citing~\cite{OAI26euc} 61 times and~\cite{OAI26eq} 7 times), 11,724 recursive \texttt{.lean} files under \path{lean/OAI/NumberTheory/Transcendence/}, and 16/17 JSON configs setting \texttt{enable\_\allowbreak nanoda: false} (\texttt{PadicSchanuel.json} omits the flag).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary-source archive and repository verification ledger (parenthesized prefixes denote inner primary \texttt{.tex} files: \texttt{main\_acml2026.tex} for~\cite{FM26rl} and \texttt{main.tex} for~\cite{Ju26}).}\label{tab:primary-digests}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Source / Repository & Identifier / File & Size / Lines / Commit & SHA-256 (16 hex) \\
+\midrule
+Fu--Mortazavi~\cite{FM26rl} & \texttt{arXiv:2612.14593} & 285,409~B; \texttt{.tex} 40,534~B / 651~L & \texttt{cc55c531c64e4341} (\texttt{dddd6b15bfed4327}) \\
+Ju~\cite{Ju26} & \texttt{arXiv:2612.16495} & 29,405~B; \texttt{.tex} 97,364~B / 1,129~L & \texttt{8b4526ac30cb6d7d} (\texttt{344e7657c6a49235}) \\
+\cite{Justus26} PALOMAR & \texttt{ChallengeBundle6313.lean} & 5,276~B / 111~L (\texttt{4578e6e74579}) & \texttt{6646fdec54960019} \\
+\cite{Justus26} PALOMAR & \texttt{formalization.yaml} & 14,594~B / 231~L & \texttt{a04d72b1c1170869} \\
+\cite{Justus26} PALOMAR & \texttt{schranken-32m.md} & 9,910~B / 85~L & \texttt{6d5e727048002782} \\
+\cite{Justus26} Exploratory & \texttt{Slope165.lean} & 3,106~B / 82~L (\texttt{PR \#1062}) & \texttt{f9491a70e84bc571} \\
+\cite{Justus26} Pappus & \texttt{3x2x16-r79-gf2.json} & 120,886~B / 8,707~L (\texttt{f4e891e28719}) & \texttt{ce5e9d5f50a8953a} \\
+\cite{OAI26atg} Scope & \texttt{lean/docs/382.md} & 7,353~B / 53~L (\texttt{0a7d702ba75db81b}) & \texttt{261dd4017a881638} \\
+\cite{OAI26atg} Preprint & \texttt{build/main.tex} & 428,909~B / 8,156~L & \texttt{e2535996d9b9d318} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete 17-file Comparator challenge inventory for \texttt{openai/math} Family~382~\cite{OAI26atg} (38 Lean theorems across 13 distinct solution modules; standard axioms only; 7 unformalized claims explicitly documented in \texttt{lean/docs/382.md}).}\label{tab:oai382-challenges}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrlcl@{}}
+\toprule
+Challenge File (\texttt{.lean}) & Bytes & Lines & SHA-256 (16 hex) & Thms & Solution Module (\texttt{OAI.NumberTheory.Transcendence.\dots}) \\
+\midrule
+\texttt{AlgebraicIndependenceEPi} & 943 & 35 & \texttt{55b6569587cff1f2} & 1 & \texttt{Exponential.EulerPi} \\
+\texttt{AlgebraicIndependenceExpPi} & 608 & 20 & \texttt{608f361d5d5887ac} & 2 & \texttt{Exponential.EulerPi} \\
+\texttt{ComplexFourExponentials} & 519 & 17 & \texttt{1aa92dcbfe319bfc} & 1 & \texttt{Exponential.FourExponentials} \\
+\texttt{ComplexLogarithms} & 927 & 26 & \texttt{833b519843124728} & 2 & \texttt{MixedTate.NumericalPeriods} \\
+\texttt{CurvePeriodApproximation} & 3,113 & 64 & \texttt{62fc4b79af849382} & 3 & \texttt{CurvePeriods.ApproximationAndSubspace} \\
+\texttt{CurvePeriodSubspace} & 4,848 & 97 & \texttt{51594693e8dcbf6b} & 2 & \texttt{CurvePeriods.ApproximationAndSubspace} \\
+\texttt{ExponentialPowers} & 428 & 16 & \texttt{020e8cab7c27d0ae} & 2 & \texttt{Exponential.Powers} \\
+\texttt{FourExponentials} & 1,614 & 52 & \texttt{f01415dd34043a16} & 2 & \texttt{Exponential.FourExponentials} \\
+\texttt{HoffmanBasis} & 2,379 & 68 & \texttt{6b7926aae5863267} & 3 & \texttt{MixedTate.HoffmanBasis} \\
+\texttt{PadicLogarithms} & 4,592 & 107 & \texttt{a13385c5dca992b4} & 6 & \texttt{PadicLogarithms.AlgebraicIndependence} \\
+\texttt{PadicSchanuel} & 1,449 & 39 & \texttt{42ee503cdfb93bc9} & 2 & \texttt{PadicSchanuel.Theorem} \\
+\texttt{PiPolynomialApproximation} & 1,368 & 31 & \texttt{9ff9c1ad01135339} & 2 & \texttt{CurvePeriods.PiApproximation} \\
+\texttt{RiemannZetaValues} & 1,868 & 67 & \texttt{44fc9aa00e10e1bd} & 5 & \texttt{MixedTate.RiemannZetaValues} \\
+\texttt{Schanuel} & 1,317 & 44 & \texttt{8c13d781e51f1052} & 1 & \texttt{Schanuel} \\
+\texttt{SchanuelDiscrepancies} & 1,058 & 29 & \texttt{284ef61f5606df68} & 2 & \texttt{Schanuel.Discrepancy} \\
+\texttt{TranscendentalExpExp} & 886 & 34 & \texttt{b307ec1bce1ee59e} & 1 & \texttt{Exponential.Powers} \\
+\texttt{ZagierMZV} & 3,806 & 100 & \texttt{4bc8e5eb9acbf12f} & 1 & \texttt{MixedTate.ZagierMZV} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+{\small\raggedright
+\bibliographystyle{alpha}
+\bibliography{references}
+}
+
+\end{document}

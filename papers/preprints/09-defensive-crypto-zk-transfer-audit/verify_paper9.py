@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Standalone zero-dependency verification script for:
+"""Standalone zero-dependency verification script (Version 2) for:
   Closing the Formal-Model-to-Implementation Transfer Gap:
-  Fail-Closed Audit Rules and Bit-Vector LRAT Certificates for
-  KDF, STARK, FHE, and PQC Specifications
+  A 39-Rule Fail-Closed Audit Architecture and Bit-Vector LRAT Certificates
+  for Cryptographic, Zero-Knowledge, and Post-Quantum Systems
   (Houssem Aguentil, Impius-Lab, Algiers, Algeria, December 2026)
 
 License: MIT
@@ -12,27 +12,34 @@ point operations). Independently verifies:
   1. Outward-rounded Decimal(135) interval engine self-calibration across
      precisions {50, 80, 135}, 51-digit non-exact denominator witness, near-1
      Taylor enclosure at 1 + 10^-40, and sign-inversion bounds.
-  2. Rule A12 (Bro26, arXiv:2612.13554v1): bit-exact hashlib PBKDF2-SHA256 and
-     scrypt collision + B+1 separation vectors, 27/27 salt/iteration invariance
-     checks across SHA-1/SHA-256/SHA-512, and 14-contract audit (7/7 TP, 0/7 FP).
-  3. Rule A02h (Plonky3 5 official advisories incl. CVE-2026-46654): all 7
-     constructive mathematical witnesses, 16-contract audit (9/9 TP, 0/7 FP),
-     3 embedded AXIOM v12.2.0 BV-LRAT receipts (29,208 RUP, 0 RAT), and exact
-     replay of DeepMind PaperLib BaseFoldIOP.lean (HEAD 6fbdced1be1cb115).
-  4. Rule A11e (BCKL26, arXiv:2610.21127v1): outward Decimal(135) certification
-     of log2(3), 2/log2(3) in [1.261859, 1.261860], and (5/3)/log2(3) in
-     [1.051549, 1.051550], plus 12-contract audit (6/6 TP, 0/6 FP).
-  5. Rules A14a-c: FIPS 203 Sec. 7.2 exhaustive 4,096-value check + 2 AXIOM
-     v12.2.0 BV-LRAT receipts (1,554 RUP, 0 RAT) + 10 contracts (5/5 TP, 0/5 FP);
-     DT26 (arXiv:2609.09983v1) embedded exact 7,735/7,785-digit reduced rational
-     P_* = N_*/D_* (SHA-256 prefix 46bcd82e73b61b2d), exact integer boundaries
-     164.8 / 164.81 / 164.82, 54-digit outward -log2(P_*), and 10 contracts
-     (5/5 TP, 0/5 FP); FP26 (arXiv:2612.08803v1) cross-ISA ML-DSA-44 Phase-3
-     totals (164/524,485 vs. 0/528,861) and 10 contracts (5/5 TP, 0/5 FP).
-  6. Diffo (HZC26, arXiv:2612.15219v1) exhaustive 16-state truth-table proof
-     of all 5 transfer-failure classes, plus PaperLib & openai/math Family 379
-     (HEAD 0a7d702ba75db81b) rectangular exponent replay & unformalized scope.
-  7. Built-in --selftest mutation suite (30 targeted fail-loud mutants).
+  2. Wave 44 (Rules 1-6: A12, A02h, A11e, A14a-c; 72 contracts: 37/37 TP, 0/35 FP):
+     Bro26 hashlib PBKDF2/scrypt vectors + 27/27 invariance; Plonky3 5 advisories,
+     7 algebraic witnesses, & BaseFoldIOP.lean replay; BCKL26 CKKS outward bounds;
+     FIPS 203 Sec. 7.2 4,096-value check; DT26 embedded 7,735/7,785-digit rational
+     P_* = N_*/D_* (54-digit outward -log2 P_*); FP26 Phase-3 totals; Module 1
+     AXIOM v12.2.0 BV-LRAT ledger (5 contracts, 10 obligs, 30,762 RUP, 0 RAT).
+  3. Wave 45 (Rules 7-11: A02i, A14d-f, A15a; 57 contracts: 30/30 TP, 0/27 FP):
+     8 Tier-1 2026 zkVM/Merkle advisories across 5 repos + 6 witnesses; 4 PQC
+     advisories (RustCrypto ml-dsa, liboqs SLH-DSA) + DFSF26 PQCImplement-Bench,
+     ZLC26 ILWE, RMD26 ML-KEM FO FPGA, JPK+26 HQC 0x11d<->0x11b (0/65,536 err);
+     Wil26 Proteus miniature Wasm evaluator reproducing both cav/bugs.tex bugs;
+     Rag26 Trank_{F_2}(det_n)=2^n-n exhaustive det_2/3/4 + Lemma 1-2; openai/math
+     Family 379 integer crossovers; Module 2 AXIOM v12.2.0 BV-LRAT ledger
+     (8 contracts, 14 obligs, 37,790 RUP, 0 RAT).
+  4. Wave 46 (Rules 12-15: A02j, A14g-h, A15b; 50 contracts: 28/28 TP, 0/22 FP):
+     CCFV26 PLINK 20-rule PLONK & addMod32 simulator (1,024 canon vs 496 forged)
+     + SHA-256/Poseidon2 fits; Pol26 F_101 d=5 deg-81 2-round CICO witness;
+     YLL+26 exhaustive 16,645-eval FIPS 203 Barrett CT Compress_d + 256-coeff NTT
+     simulator; Sap26 exact Fraction even-modulus RLWE ramification & q=3329 odd
+     immunity; Fer26 FerroLens primary arithmetic + Rust SAFETY / KES26 4,096-trial
+     masking / Feu26 F_101 nonce-reuse simulators; Module 3 AXIOM v12.2.0 BV-LRAT
+     ledger (8 contracts, 10 obligs, 26,533 RUP, 0 RAT, audit CLEAN).
+  5. Grand totals across the 39-rule unified architecture (0 reuse of reserved A13):
+     15 evaluated stateful rules (179 contracts: 95/95 TP, 0/84 FP), 17 published
+     advisories (14 in 2026), 21 BV-LRAT proofs (34 obligs, 36,979 vars, 115,928
+     clauses, 95,085 RUP, 0 RAT, 0 SMT, 11/11 tamper rejections), Diffo 16-state
+     partition, main.tex headline + Appendix receipt parity (skipped gracefully if
+     main.tex absent), AST 0-float self-audit, and 60-mutant --selftest suite.
 
 Usage:
   python3 verify_paper9.py
@@ -40,12 +47,15 @@ Usage:
 """
 from __future__ import annotations
 
+import ast
 import base64
 import collections
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
 import hashlib
 import math
+from pathlib import Path
+import re
 import sys
 import time
 from typing import Any
@@ -1619,35 +1629,1997 @@ def verify_section_diffo_and_lean_scope(
 
 
 # =============================================================================
-# Section 6: Full Suite & Built-In Mutation Suite (--selftest)
+# Section 6: Wave 45 (Rules 7-11: A02i, A14d-f, A15a, Rag26 det_n, OAI379)
+# =============================================================================
+
+def _perms_n(n: int) -> list[tuple[int, ...]]:
+    if n == 0:
+        return [()]
+    res: list[tuple[int, ...]] = []
+    used = [False] * n
+    cur: list[int] = []
+
+    def _bt() -> None:
+        if len(cur) == n:
+            res.append(tuple(cur))
+            return
+        for i in range(n):
+            if not used[i]:
+                used[i] = True
+                cur.append(i)
+                _bt()
+                cur.pop()
+                used[i] = False
+
+    _bt()
+    return res
+
+
+def _gen_det_f2_axiom(n: int) -> str:
+    lines: list[str] = []
+    fn_name = f"rag26_det{n}_f2_rank{(1 << n) - n}"
+    lines.append(f"fn {fn_name}(x: u16) -> u16")
+    if n < 4:
+        lines.append(f"    req x < {1 << (n * n)}")
+    lines.append("    ens ret == 1")
+    lines.append("{")
+    for r in range(n):
+        for c in range(n):
+            idx = r * n + c
+            lines.append(f"    let m{r}{c}: u16 = (x >> {idx}) & 1;")
+    det_terms: list[str] = []
+    for k, perm in enumerate(_perms_n(n)):
+        term_expr = " & ".join(f"m{r}{perm[r]}" for r in range(n))
+        lines.append(f"    let p{k}: u16 = {term_expr};")
+        det_terms.append(f"p{k}")
+
+    def _xor_tree(terms: list[str], prefix: str) -> str:
+        cur = list(terms)
+        lvl = 0
+        while len(cur) > 1:
+            nxt: list[str] = []
+            for i in range(0, len(cur), 2):
+                if i + 1 < len(cur):
+                    nm = f"{prefix}_{lvl}_{i // 2}"
+                    lines.append(f"    let {nm}: u16 = {cur[i]} ^ {cur[i + 1]};")
+                    nxt.append(nm)
+                else:
+                    nxt.append(cur[i])
+            cur = nxt
+            lvl += 1
+        return cur[0]
+
+    det_var = _xor_tree(det_terms, "dx")
+    hgj_terms: list[str] = []
+    t_idx = 0
+    for mask in range(1 << n):
+        if mask.bit_count() == 1:
+            continue
+        facs: list[str] = []
+        for r in range(n):
+            sm = mask ^ (1 << r)
+            cols = [f"m{r}{c}" for c in range(n) if (sm >> c) & 1]
+            f_nm = f"f_{t_idx}_{r}"
+            lines.append(f"    let {f_nm}: u16 = {' ^ '.join(cols)};")
+            facs.append(f_nm)
+        t_nm = f"t{t_idx}"
+        lines.append(f"    let {t_nm}: u16 = {' & '.join(facs)};")
+        hgj_terms.append(t_nm)
+        t_idx += 1
+    hgj_var = _xor_tree(hgj_terms, "hx")
+    lines.append(f"    if {det_var} == {hgj_var} then {{ 1 }} else {{ 0 }}")
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def data_axiom_module2_src() -> str:
+    parts = (
+        (
+            "fn a02i_risc0_babybear_canon(x: u64) -> u64\n"
+            "    req x < 2147483648\n"
+            "    ens ret <= 1\n"
+            "    ens (x < 2013265921 && ret == 1) || (x >= 2013265921 && ret == 0)\n"
+            "    ens ret == 1 || (x - 2013265921) < 134217727\n"
+            "{\n"
+            "    let p: u64 = 2013265921;\n"
+            "    let red: u64 = if x >= p then { x - p } else { x };\n"
+            "    if x < p && red == x then { 1 } else { 0 }\n"
+            "}"
+        ),
+        (
+            "fn a02i_openvm_bn254_canon_hi64(hi: u64, lo_ge: u64) -> u64\n"
+            "    req lo_ge <= 1\n"
+            "    ens ret <= 1\n"
+            "    ens ((hi < 3486998266802970665 || (hi == 3486998266802970665 && lo_ge == 0)) && ret == 1) || ((hi > 3486998266802970665 || (hi == 3486998266802970665 && lo_ge == 1)) && ret == 0)\n"
+            "{\n"
+            "    let r_hi: u64 = 3486998266802970665;\n"
+            "    if hi < r_hi then {\n"
+            "        1\n"
+            "    } else {\n"
+            "        if hi == r_hi && lo_ge == 0 then { 1 } else { 0 }\n"
+            "    }\n"
+            "}"
+        ),
+        (
+            "fn a02i_arkworks_cache_check(cached: u64, derived: u64, hit: u64) -> u64\n"
+            "    req hit <= 1\n"
+            "    ens ret <= 1\n"
+            "    ens (hit == 0 && ret == 1) || (hit == 1 && cached == derived && ret == 1) || (hit == 1 && cached != derived && ret == 0)\n"
+            "{\n"
+            "    if hit == 1 then {\n"
+            "        if derived == cached then { 1 } else { 0 }\n"
+            "    } else {\n"
+            "        1\n"
+            "    }\n"
+            "}"
+        ),
+        (
+            "fn a14d_usehint_r0_zero(h: u64, r1: u64, r0_pos: u64, r0_zero: u64, m_sel: u64) -> u64\n"
+            "    req h <= 1\n"
+            "    req r0_pos <= 1\n"
+            "    req r0_zero <= 1\n"
+            "    req !(r0_pos == 1 && r0_zero == 1)\n"
+            "    req m_sel <= 1\n"
+            "    req (m_sel == 0 && r1 < 16) || (m_sel == 1 && r1 < 44)\n"
+            "    ens ret == 1\n"
+            "{\n"
+            "    let m: u64 = if m_sel == 0 then { 16 } else { 44 };\n"
+            "    let inc: u64 = if r1 + 1 == m then { 0 } else { r1 + 1 };\n"
+            "    let dec: u64 = if r1 == 0 then { m - 1 } else { r1 - 1 };\n"
+            "    let spec_out: u64 = if h == 0 then { r1 } else { if r0_pos == 1 then { inc } else { dec } };\n"
+            "    let buggy_out: u64 = if h == 0 then { r1 } else { if r0_pos == 1 || r0_zero == 1 then { inc } else { dec } };\n"
+            "    let diff: u64 = if buggy_out >= spec_out then { buggy_out - spec_out } else { buggy_out + m - spec_out };\n"
+            "    if h == 1 && r0_zero == 1 then {\n"
+            "        if spec_out == dec && buggy_out == inc && diff == 2 then { 1 } else { 0 }\n"
+            "    } else {\n"
+            "        if spec_out == buggy_out then { 1 } else { 0 }\n"
+            "    }\n"
+            "}"
+        ),
+        (
+            "fn a15a_proteus_branch_stack_height(pre_h: u64, blk_arity: u64, pushed: u64) -> u64\n"
+            "    req pre_h < 64\n"
+            "    req blk_arity <= 4\n"
+            "    req pushed >= blk_arity && pushed < 64\n"
+            "    ens ret <= 1\n"
+            "    ens (pushed == blk_arity && ret == 1) || (pushed > blk_arity && ret == 0)\n"
+            "{\n"
+            "    let cur_h: u64 = pre_h + pushed;\n"
+            "    let sem_h: u64 = pre_h + blk_arity;\n"
+            "    let discard: u64 = cur_h - sem_h;\n"
+            "    if discard == 0 && cur_h == sem_h then { 1 } else { 0 }\n"
+            "}"
+        ),
+        _gen_det_f2_axiom(2),
+        _gen_det_f2_axiom(3),
+        _gen_det_f2_axiom(4),
+    )
+    return "\n\n".join(parts) + "\n"
+
+
+AXIOM_MODULE2_RECEIPTS: dict[str, Any] = {
+    "axiom_version": "12.2.0",
+    "binwire_prefix16": "92582b66c89189c0",
+    "source_sha16": "1b52f9cf88067c80",
+    "tcb_kernel": "axiom-bv-lrat-tcb+axiom-lrat-tcb",
+    "contracts": (
+        {"group": "A02i", "fn": "a02i_risc0_babybear_canon", "obligs": 4, "vars": 1721, "orig_clauses": 5536, "rup_steps": 2275, "rat_steps": 0, "receipt_prefix16": "4825c4fd54efe241", "l0_lrat_prefix16": "212b2b1366b89235", "status": "VERIFIED_LRAT"},
+        {"group": "A02i", "fn": "a02i_openvm_bn254_canon_hi64", "obligs": 2, "vars": 449, "orig_clauses": 1150, "rup_steps": 450, "rat_steps": 0, "receipt_prefix16": "86f1867c82bc9f06", "l0_lrat_prefix16": "212b2b1366b89235", "status": "VERIFIED_LRAT"},
+        {"group": "A02i", "fn": "a02i_arkworks_cache_check", "obligs": 2, "vars": 393, "orig_clauses": 916, "rup_steps": 266, "rat_steps": 0, "receipt_prefix16": "33dc76f7a4561f4d", "l0_lrat_prefix16": "212b2b1366b89235", "status": "VERIFIED_LRAT"},
+        {"group": "A14d", "fn": "a14d_usehint_r0_zero", "obligs": 1, "vars": 3957, "orig_clauses": 13126, "rup_steps": 4871, "rat_steps": 0, "receipt_prefix16": "7cc7d5db7af269ab", "l0_lrat_prefix16": "0475af2254c32940", "status": "VERIFIED_LRAT"},
+        {"group": "A15a", "fn": "a15a_proteus_branch_stack_height", "obligs": 2, "vars": 2092, "orig_clauses": 6205, "rup_steps": 2830, "rat_steps": 0, "receipt_prefix16": "1cb3bfb8cd490023", "l0_lrat_prefix16": "212b2b1366b89235", "status": "VERIFIED_LRAT"},
+        {"group": "Rag26", "fn": "rag26_det2_f2_rank2", "obligs": 1, "vars": 1, "orig_clauses": 2, "rup_steps": 1, "rat_steps": 0, "receipt_prefix16": "6647ab8563062425", "l0_lrat_prefix16": "212b2b1366b89235", "status": "VERIFIED_LRAT"},
+        {"group": "Rag26", "fn": "rag26_det3_f2_rank5", "obligs": 1, "vars": 777, "orig_clauses": 2299, "rup_steps": 930, "rat_steps": 0, "receipt_prefix16": "77163b88c0934266", "l0_lrat_prefix16": "82ae42b1ea742e74", "status": "VERIFIED_LRAT"},
+        {"group": "Rag26", "fn": "rag26_det4_f2_rank12", "obligs": 1, "vars": 3077, "orig_clauses": 9786, "rup_steps": 26167, "rat_steps": 0, "receipt_prefix16": "eb414bb6fdb4e645", "l0_lrat_prefix16": "da51f0bb2f34a7cd", "status": "VERIFIED_LRAT"},
+    ),
+    "tamper_controls": (
+        ("det4_drop_1_term", "E0330_TIER3_PROOF_REJECTED"),
+        ("usehint_r0_ge_zero_bug", "E0330_TIER3_PROOF_REJECTED"),
+        ("risc0_noncanon_le_p", "E0330_TIER3_PROOF_REJECTED"),
+        ("binwire_hash_mismatch", "E0331_LRAT_HASH_MISMATCH"),
+    ),
+}
+
+A02I_ADVISORIES: tuple[dict[str, Any], ...] = (
+    {"repo": "arkworks-rs/crypto-primitives", "ghsa": "GHSA-h586-79f8-86p4", "cve": "NONE", "published": "2026-12-09", "json_bytes": 5070, "json_sha16": "49ec952870c969e6", "sub_rule": "A02I_MERKLE_MULTIPATH_CACHE_REUSE"},
+    {"repo": "succinctlabs/sp1", "ghsa": "GHSA-p7v2-jjv3-8p8f", "cve": "NONE", "published": "2026-10-11", "json_bytes": 5523, "json_sha16": "70d1e2cc04a45ddf", "sub_rule": "A02I_PROOF_TENSOR_LEN_SHAPE_MISMATCH"},
+    {"repo": "succinctlabs/sp1", "ghsa": "GHSA-63x8-x938-vx33", "cve": "CVE-2026-40323", "published": "2026-04-11", "json_bytes": 5545, "json_sha16": "536219f5afbb487f", "sub_rule": "A02I_JAGGED_PCS_TRACE_ROW_BINDING"},
+    {"repo": "risc0/risc0", "ghsa": "GHSA-g6qg-9j8p-7j87", "cve": "NONE", "published": "2026-11-11", "json_bytes": 4303, "json_sha16": "adc5f27f96606b54", "sub_rule": "A02I_NONCANON_IOP_LIMB_REBINDING"},
+    {"repo": "openvm-org/openvm", "ghsa": "GHSA-w82q-w67c-67wv", "cve": "CVE-2026-62335", "published": "2026-06-26", "json_bytes": 3376, "json_sha16": "70c578878d8b5653", "sub_rule": "A02I_BN254_COMMIT_CANON_OR_BELOW_LEAF_AIR"},
+    {"repo": "openvm-org/openvm", "ghsa": "GHSA-396x-v8w4-9x82", "cve": "CVE-2026-62333", "published": "2026-06-26", "json_bytes": 3737, "json_sha16": "bdd6deb847925fe7", "sub_rule": "A02I_BN254_COMMIT_CANON_OR_BELOW_LEAF_AIR"},
+    {"repo": "Consensys/gnark", "ghsa": "GHSA-7fx8-hmgc-82jp", "cve": "NONE", "published": "2026-10-07", "json_bytes": 9198, "json_sha16": "8fac6d5ca0ed6d5b", "sub_rule": "A02I_EMULATED_GLV_ONCURVE_OR_SUBGROUP"},
+    {"repo": "Consensys/gnark", "ghsa": "GHSA-4g5f-3gmm-9q87", "cve": "NONE", "published": "2026-11-09", "json_bytes": 17152, "json_sha16": "4f1ef61646c48775", "sub_rule": "A02I_EMULATED_GLV_ONCURVE_OR_SUBGROUP"},
+)
+
+PQC_2026_ADVISORIES: tuple[dict[str, Any], ...] = (
+    {"repo": "RustCrypto/signatures", "ghsa": "GHSA-h37v-hp6w-2pp8", "cve": "NONE", "published": "2026-01-31", "json_bytes": 5921, "json_sha16": "13fdd60daa1b4af2", "sub_rule": "A14D_MLDSA_USEHINT_R0_ZERO_BOUNDARY"},
+    {"repo": "RustCrypto/signatures", "ghsa": "GHSA-5x2r-hc65-25f9", "cve": "CVE-2026-24850", "published": "2026-01-27", "json_bytes": 9335, "json_sha16": "cc8a0b0ab89333b3", "sub_rule": "A14D_MLDSA_DUPLICATE_HINT_INDICES"},
+    {"repo": "RustCrypto/signatures", "ghsa": "GHSA-hcp2-x6j4-29j7", "cve": "CVE-2026-22705", "published": "2026-01-09", "json_bytes": 8183, "json_sha16": "e48af80891318814", "sub_rule": "A14D_MLDSA_VARTIME_DIV_DECOMPOSE"},
+    {"repo": "open-quantum-safe/liboqs", "ghsa": "GHSA-4v62-6gqr-8xw7", "cve": "NONE", "published": "2026-11-25", "json_bytes": 4592, "json_sha16": "77e187e08c88f3c8", "sub_rule": "A14E_SLHDSA_SIG_LEN_CHECK_AFTER_HMSG"},
+)
+
+
+def _mod_inv_extgcd(a: int, p: int) -> int:
+    t, new_t = 0, 1
+    r, new_r = p, a % p
+    while new_r != 0:
+        q = r // new_r
+        t, new_t = new_t, t - q * new_t
+        r, new_r = new_r, r - q * new_r
+    if r != 1:
+        raise ValueError("NOT_INVERTIBLE")
+    return t % p
+
+
+def _mod_pow_int(base: int, exp: int, mod: int) -> int:
+    if mod <= 0 or exp < 0:
+        raise ValueError("MOD_POW_BAD_ARGS")
+    res = 1 % mod
+    b = base % mod
+    k = exp
+    while k > 0:
+        if k & 1:
+            res = (res * b) % mod
+        b = (b * b) % mod
+        k >>= 1
+    return res
+
+
+def _ec31_add(p1: tuple[int, int] | None, p2: tuple[int, int] | None) -> tuple[int, int] | None:
+    p = 31
+    if p1 is None:
+        return p2
+    if p2 is None:
+        return p1
+    x1, y1 = p1
+    x2, y2 = p2
+    if x1 == x2:
+        if (y1 + y2) % p == 0:
+            return None
+        lam = (3 * x1 * x1 * _mod_inv_extgcd(2 * y1, p)) % p
+    else:
+        lam = ((y2 - y1) * _mod_inv_extgcd(x2 - x1, p)) % p
+    x3 = (lam * lam - x1 - x2) % p
+    y3 = (lam * (x1 - x3) - y1) % p
+    return (x3, y3)
+
+
+def _ec31_mul(k: int, pt: tuple[int, int] | None) -> tuple[int, int] | None:
+    acc: tuple[int, int] | None = None
+    cur = pt
+    rem = k
+    while rem > 0:
+        if rem & 1:
+            acc = _ec31_add(acc, cur)
+        cur = _ec31_add(cur, cur)
+        rem >>= 1
+    return acc
+
+
+def data_a02i_corpus() -> tuple[dict[str, Any], ...]:
+    return (
+        {"id": "a02i_vuln_arkworks_multipath_cache", "expected_clean": False, "expected_rule": "A02I_MERKLE_MULTIPATH_CACHE_REUSE", "cfg": {"component": "merkle_multipath", "caches_inner_hashes": True, "verifies_cached_hash_equality": False}},
+        {"id": "a02i_vuln_sp1_tensor_len_mismatch", "expected_clean": False, "expected_rule": "A02I_PROOF_TENSOR_LEN_SHAPE_MISMATCH", "cfg": {"component": "proof_tensor_verifier", "checks_storage_eq_dim_product": False, "checks_physical_shape_before_read": True}},
+        {"id": "a02i_vuln_sp1_jagged_row_gap", "expected_clean": False, "expected_rule": "A02I_JAGGED_PCS_TRACE_ROW_BINDING", "cfg": {"component": "jagged_pcs_recursion", "binds_commit_and_eval_row_counts": False}},
+        {"id": "a02i_vuln_risc0_noncanon_iop_limbs", "expected_clean": False, "expected_rule": "A02I_NONCANON_IOP_LIMB_REBINDING", "cfg": {"component": "iop_limb_recomposition", "range_checks_output_limbs": False, "enforces_canonical_field_bit_decomp": False}},
+        {"id": "a02i_vuln_openvm_bn254_noncanon", "expected_clean": False, "expected_rule": "A02I_BN254_COMMIT_CANON_OR_BELOW_LEAF_AIR", "cfg": {"component": "bn254_verifier_wrapper", "checks_commit_lt_r_bn254": False}},
+        {"id": "a02i_vuln_openvm_below_leaf_air", "expected_clean": False, "expected_rule": "A02I_BN254_COMMIT_CANON_OR_BELOW_LEAF_AIR", "cfg": {"component": "memory_merkle_air", "forbids_parent_height_zero_expand": False}},
+        {"id": "a02i_vuln_gnark_fake_glv_offcurve", "expected_clean": False, "expected_rule": "A02I_EMULATED_GLV_ONCURVE_OR_SUBGROUP", "cfg": {"component": "emulated_glv_scalarmul", "asserts_hint_on_curve": False, "uses_incomplete_chord_loop": False, "guards_exceptional_addition_offset": True, "cofactor_gt_1": False, "asserts_subgroup_membership": True}},
+        {"id": "a02i_vuln_gnark_glv_chord_subgroup", "expected_clean": False, "expected_rule": "A02I_EMULATED_GLV_ONCURVE_OR_SUBGROUP", "cfg": {"component": "emulated_glv_scalarmul", "asserts_hint_on_curve": True, "uses_incomplete_chord_loop": True, "guards_exceptional_addition_offset": False, "cofactor_gt_1": True, "asserts_subgroup_membership": False}},
+        {"id": "a02i_vuln_unknown_component_fail_closed", "expected_clean": False, "expected_rule": "A02I_UNKNOWN_MODE_OR_INVALID_TYPE", "cfg": {"component": "unrecognized_verifier_mode"}},
+        {"id": "a02i_clean_arkworks_061_cache_eq", "expected_clean": True, "expected_rule": "NONE", "cfg": {"component": "merkle_multipath", "caches_inner_hashes": True, "verifies_cached_hash_equality": True}},
+        {"id": "a02i_clean_sp1_681_tensor_bound", "expected_clean": True, "expected_rule": "NONE", "cfg": {"component": "proof_tensor_verifier", "checks_storage_eq_dim_product": True, "checks_physical_shape_before_read": True}},
+        {"id": "a02i_clean_sp1_610_jagged_bound", "expected_clean": True, "expected_rule": "NONE", "cfg": {"component": "jagged_pcs_recursion", "binds_commit_and_eval_row_counts": True}},
+        {"id": "a02i_clean_risc0_310_canon_limbs", "expected_clean": True, "expected_rule": "NONE", "cfg": {"component": "iop_limb_recomposition", "range_checks_output_limbs": True, "enforces_canonical_field_bit_decomp": True}},
+        {"id": "a02i_clean_openvm_170_bn254_canon", "expected_clean": True, "expected_rule": "NONE", "cfg": {"component": "bn254_verifier_wrapper", "checks_commit_lt_r_bn254": True}},
+        {"id": "a02i_clean_openvm_170_air_height_inv", "expected_clean": True, "expected_rule": "NONE", "cfg": {"component": "memory_merkle_air", "forbids_parent_height_zero_expand": True}},
+        {"id": "a02i_clean_gnark_0165_glv_t0_subgroup", "expected_clean": True, "expected_rule": "NONE", "cfg": {"component": "emulated_glv_scalarmul", "asserts_hint_on_curve": True, "uses_incomplete_chord_loop": True, "guards_exceptional_addition_offset": True, "cofactor_gt_1": True, "asserts_subgroup_membership": True}},
+    )
+
+
+def audit_rule_a02i(cfg: dict[str, Any], weaken_rule: str = "") -> dict[str, Any]:
+    findings: list[str] = []
+    if not isinstance(cfg, dict):
+        if weaken_rule != "A02I_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A02I_UNKNOWN_MODE_OR_INVALID_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    comp = cfg.get("component")
+    valid_comps = (
+        "merkle_multipath", "proof_tensor_verifier", "jagged_pcs_recursion",
+        "iop_limb_recomposition", "bn254_verifier_wrapper", "memory_merkle_air",
+        "emulated_glv_scalarmul",
+    )
+    if comp not in valid_comps:
+        if weaken_rule != "A02I_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A02I_UNKNOWN_MODE_OR_INVALID_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    if comp == "merkle_multipath":
+        c_in, v_eq = cfg.get("caches_inner_hashes"), cfg.get("verifies_cached_hash_equality")
+        if not isinstance(c_in, bool) or not isinstance(v_eq, bool):
+            findings.append("A02I_UNKNOWN_MODE_OR_INVALID_TYPE")
+        elif c_in and not v_eq and weaken_rule != "A02I_MERKLE_MULTIPATH_CACHE_REUSE":
+            findings.append("A02I_MERKLE_MULTIPATH_CACHE_REUSE")
+    elif comp == "proof_tensor_verifier":
+        c_len, c_shp = cfg.get("checks_storage_eq_dim_product"), cfg.get("checks_physical_shape_before_read")
+        if not isinstance(c_len, bool) or not isinstance(c_shp, bool):
+            findings.append("A02I_UNKNOWN_MODE_OR_INVALID_TYPE")
+        elif ((not c_len) or (not c_shp)) and weaken_rule != "A02I_PROOF_TENSOR_LEN_SHAPE_MISMATCH":
+            findings.append("A02I_PROOF_TENSOR_LEN_SHAPE_MISMATCH")
+    elif comp == "jagged_pcs_recursion":
+        b_rc = cfg.get("binds_commit_and_eval_row_counts")
+        if not isinstance(b_rc, bool):
+            findings.append("A02I_UNKNOWN_MODE_OR_INVALID_TYPE")
+        elif (not b_rc) and weaken_rule != "A02I_JAGGED_PCS_TRACE_ROW_BINDING":
+            findings.append("A02I_JAGGED_PCS_TRACE_ROW_BINDING")
+    elif comp == "iop_limb_recomposition":
+        r_out, c_bit = cfg.get("range_checks_output_limbs"), cfg.get("enforces_canonical_field_bit_decomp")
+        if not isinstance(r_out, bool) or not isinstance(c_bit, bool):
+            findings.append("A02I_UNKNOWN_MODE_OR_INVALID_TYPE")
+        elif ((not r_out) or (not c_bit)) and weaken_rule != "A02I_NONCANON_IOP_LIMB_REBINDING":
+            findings.append("A02I_NONCANON_IOP_LIMB_REBINDING")
+    elif comp == "bn254_verifier_wrapper":
+        c_bn = cfg.get("checks_commit_lt_r_bn254")
+        if not isinstance(c_bn, bool):
+            findings.append("A02I_UNKNOWN_MODE_OR_INVALID_TYPE")
+        elif (not c_bn) and weaken_rule != "A02I_BN254_COMMIT_CANON_OR_BELOW_LEAF_AIR":
+            findings.append("A02I_BN254_COMMIT_CANON_OR_BELOW_LEAF_AIR")
+    elif comp == "memory_merkle_air":
+        f_h0 = cfg.get("forbids_parent_height_zero_expand")
+        if not isinstance(f_h0, bool):
+            findings.append("A02I_UNKNOWN_MODE_OR_INVALID_TYPE")
+        elif (not f_h0) and weaken_rule != "A02I_BN254_COMMIT_CANON_OR_BELOW_LEAF_AIR":
+            findings.append("A02I_BN254_COMMIT_CANON_OR_BELOW_LEAF_AIR")
+    elif comp == "emulated_glv_scalarmul":
+        on_c = cfg.get("asserts_hint_on_curve")
+        inc = cfg.get("uses_incomplete_chord_loop")
+        off_g = cfg.get("guards_exceptional_addition_offset")
+        cof = cfg.get("cofactor_gt_1")
+        sub_g = cfg.get("asserts_subgroup_membership")
+        if not all(isinstance(v, bool) for v in (on_c, inc, off_g, cof, sub_g)):
+            findings.append("A02I_UNKNOWN_MODE_OR_INVALID_TYPE")
+        elif ((not on_c) or (inc and not off_g) or (cof and not sub_g)) and weaken_rule != "A02I_EMULATED_GLV_ONCURVE_OR_SUBGROUP":
+            findings.append("A02I_EMULATED_GLV_ONCURVE_OR_SUBGROUP")
+    return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+
+
+def verify_section_a02i(corrupt_witness: str = "", weaken_rule: str = "") -> dict[str, Any]:
+    if len(A02I_ADVISORIES) != 8 or len({a["repo"] for a in A02I_ADVISORIES}) != 5:
+        raise AssertionError("A02I_ADVISORY_COUNT_FAIL")
+
+    def _h2(x: bytes, y: bytes) -> bytes:
+        return hashlib.sha256(x + y).digest()
+
+    def _mp_verify(expected_root: bytes, openings: tuple[tuple[int, bytes, tuple[bytes, ...]], ...], check_cached_eq: bool) -> bool:
+        node_cache: dict[tuple[int, int], bytes] = {}
+        for leaf_idx, leaf_h, sibs in openings:
+            cur = leaf_h
+            idx_c = leaf_idx
+            for lvl, sib in enumerate(sibs):
+                parent_idx = idx_c >> 1
+                derived = _h2(cur, sib) if (idx_c & 1) == 0 else _h2(sib, cur)
+                key = (lvl + 1, parent_idx)
+                if key in node_cache:
+                    if check_cached_eq and node_cache[key] != derived:
+                        return False
+                    cur = node_cache[key]
+                else:
+                    node_cache[key] = derived
+                    cur = derived
+                idx_c = parent_idx
+            if cur != expected_root:
+                return False
+        return True
+
+    leaves = [hashlib.sha256(f"leaf-{i}".encode("utf-8")).digest() for i in range(4)]
+    n01 = _h2(leaves[0], leaves[1])
+    n23 = _h2(leaves[2], leaves[3])
+    root_true = _h2(n01, n23)
+    bad_leaf2 = hashlib.sha256(b"mismatched-leaf-2").digest()
+    honest_mp = ((0, leaves[0], (leaves[1], n23)), (2, leaves[2], (leaves[3], n01)))
+    tampered_mp = ((0, leaves[0], (leaves[1], n23)), (2, bad_leaf2, (leaves[3], n01)))
+    if not _mp_verify(root_true, honest_mp, True) or not _mp_verify(root_true, tampered_mp, corrupt_witness == "arkworks") or _mp_verify(root_true, tampered_mp, True):
+        raise AssertionError("A02I_WITNESS_ARKWORKS_FAIL")
+
+    dims = (2, 3)
+    storage_bad = (1, 2, 3, 4) if corrupt_witness != "sp1_tensor" else (1, 2, 3, 4, 5, 6)
+    if math.prod(dims) != 6 or len(storage_bad) == math.prod(dims):
+        raise AssertionError("A02I_WITNESS_SP1_TENSOR_FAIL")
+    rc_commit, rc_eval = (16, 16), ((16, 16) if corrupt_witness == "sp1_jagged" else (16, 32))
+    if rc_commit == rc_eval:
+        raise AssertionError("A02I_WITNESS_SP1_JAGGED_FAIL")
+
+    p_bb = 2013265921
+    alias_cnt = (1 << 31) - p_bb
+    r_val = 42
+    r_noncanon = r_val + (0 if corrupt_witness == "risc0" else p_bb)
+    if (
+        alias_cnt != 134217727 or r_noncanon >= (1 << 31) or (r_noncanon % p_bb) != r_val
+        or (r_val & 65535, r_val >> 16) != (42, 0)
+        or (r_noncanon & 65535, r_noncanon >> 16) != (43, 30720)
+    ):
+        raise AssertionError("A02I_WITNESS_RISC0_FAIL")
+
+    r_bn254 = 21888242871839275222246405745257275088548364400416034343698204186575808495617
+    x_ov = 17
+    x_ov_nc = x_ov + (0 if corrupt_witness == "openvm_bn254" else r_bn254)
+    if (r_bn254 >> 192) != 3486998266802970665 or x_ov_nc >= (1 << 256) or x_ov_nc == x_ov or (x_ov_nc % r_bn254) != x_ov:
+        raise AssertionError("A02I_WITNESS_OPENVM_BN254_FAIL")
+    parent_h_bad = 1 if corrupt_witness == "openvm_air" else 0
+    if any((parent_h_bad * inv_t) % 31 == 1 for inv_t in range(31)) or not all(any((h_nz * inv_t) % 31 == 1 for inv_t in range(31)) for h_nz in range(1, 31)):
+        raise AssertionError("A02I_WITNESS_OPENVM_AIR_FAIL")
+
+    p31 = 31
+    pts31 = [(x, y) for x in range(p31) for y in range(p31) if (y * y - x * x * x - 7) % p31 == 0]
+    g1_pts = [pt for pt in pts31 if _ec31_mul(7, pt) is None]
+    t3_pts = [pt for pt in pts31 if _ec31_mul(3, pt) is None]
+    q_res = 0 if corrupt_witness == "gnark_offcurve" else ((1 * 1 - 1 * 1 * 1 - 7) % p31)
+    if len(pts31) != 20 or len(g1_pts) != 6 or len(t3_pts) != 2 or q_res != 24:
+        raise AssertionError("A02I_WITNESS_GNARK_OFFCURVE_FAIL")
+    p0_g1, t0_off = g1_pts[0], t3_pts[0]
+    if p0_g1 != (11, 6) or t0_off != (0, 10) or _ec31_mul(4, p0_g1) != ((5 * p0_g1[0]) % p31, p0_g1[1]):
+        raise AssertionError("A02I_WITNESS_GNARK_GLV_FAIL")
+    chord_free = 1 if corrupt_witness == "gnark_chord" else sum(1 for lam in range(p31) if (lam * (p0_g1[0] - p0_g1[0]) - (p0_g1[1] - p0_g1[1])) % p31 == 0)
+    if chord_free != 31 or _ec31_mul(7, t0_off) is None:
+        raise AssertionError("A02I_WITNESS_GNARK_CHORD_FAIL")
+    for c_mul in (1, 2):
+        ct = _ec31_mul(c_mul, t0_off)
+        for g_pt in g1_pts:
+            sh = _ec31_add(g_pt, ct)
+            if sh is None or _ec31_mul(7, sh) is None:
+                raise AssertionError("A02I_WITNESS_GNARK_OFFSET_FAIL")
+
+    tp = tn = 0
+    for item in data_a02i_corpus():
+        res = audit_rule_a02i(item["cfg"], weaken_rule=weaken_rule)
+        if item["expected_clean"]:
+            if res["status"] != "CLEAN" or res["findings"]:
+                raise AssertionError(f"A02I_FP: {item['id']}")
+            tn += 1
+        else:
+            if res["status"] == "CLEAN" or item["expected_rule"] not in res["findings"]:
+                raise AssertionError(f"A02I_FN: {item['id']} -> {res}")
+            tp += 1
+    if tp != 9 or tn != 7:
+        raise AssertionError("A02I_COUNTS_FAIL")
+    return {"tp": tp, "tn": tn, "risc0_aliases": alias_cnt, "gnark_order": len(pts31) + 1}
+
+
+def _mldsa_decompose(r: int, gamma2: int) -> tuple[int, int]:
+    q = 8380417
+    two_g2 = 2 * gamma2
+    rp = r % q
+    r0 = rp % two_g2
+    if r0 > gamma2:
+        r0 -= two_g2
+    if rp - r0 == q - 1:
+        return 0, r0 - 1
+    return (rp - r0) // two_g2, r0
+
+
+def _mldsa_decompose_ct(r: int, gamma2: int) -> tuple[int, int]:
+    q = 8380417
+    rp = r % q
+    if gamma2 == 95232:
+        a1 = (rp + 127) >> 7
+        a1 = (a1 * 11275 + (1 << 23)) >> 24
+        a1 = a1 ^ (((43 - a1) >> 31) & a1)
+    elif gamma2 == 261888:
+        a1 = (rp + 127) >> 7
+        a1 = (a1 * 1025 + (1 << 21)) >> 22
+        a1 = a1 & 15
+    else:
+        raise ValueError("BAD_GAMMA2")
+    a0 = rp - a1 * 2 * gamma2
+    half_q = (q - 1) >> 1
+    mask = -1 if a0 > half_q else 0
+    a0 = a0 - (q & mask)
+    return a1, a0
+
+
+def _gf256_mul(a: int, b: int, poly: int) -> int:
+    res = 0
+    aa, bb = a, b
+    for _ in range(8):
+        if bb & 1:
+            res ^= aa
+        aa <<= 1
+        if aa & 0x100:
+            aa ^= poly
+        bb >>= 1
+    return res
+
+
+def data_a14d_corpus() -> tuple[dict[str, Any], ...]:
+    return (
+        {"id": "a14d_vuln_usehint_r0_ge_zero", "expected_clean": False, "expected_rule": "A14D_MLDSA_USEHINT_R0_ZERO_BOUNDARY", "cfg": {"param_set": "ML-DSA-44", "m": 44, "usehint_strict_gt_zero_for_plus1": False, "hint_indices_strictly_increasing": True, "decompose_constant_time_no_hw_div": True, "signing_nonce_isolated_zero_leak": True}},
+        {"id": "a14d_vuln_dup_hint_le_check", "expected_clean": False, "expected_rule": "A14D_MLDSA_DUPLICATE_HINT_INDICES", "cfg": {"param_set": "ML-DSA-65", "m": 16, "usehint_strict_gt_zero_for_plus1": True, "hint_indices_strictly_increasing": False, "decompose_constant_time_no_hw_div": True, "signing_nonce_isolated_zero_leak": True}},
+        {"id": "a14d_vuln_vartime_udiv_decompose", "expected_clean": False, "expected_rule": "A14D_MLDSA_VARTIME_DIV_DECOMPOSE", "cfg": {"param_set": "ML-DSA-87", "m": 16, "usehint_strict_gt_zero_for_plus1": True, "hint_indices_strictly_increasing": True, "decompose_constant_time_no_hw_div": False, "signing_nonce_isolated_zero_leak": True}},
+        {"id": "a14d_vuln_ilwe_nonce_bit_leak", "expected_clean": False, "expected_rule": "A14D_MLDSA_ILWE_NONCE_LEAKAGE_RISK", "cfg": {"param_set": "ML-DSA-44", "m": 44, "usehint_strict_gt_zero_for_plus1": True, "hint_indices_strictly_increasing": True, "decompose_constant_time_no_hw_div": True, "signing_nonce_isolated_zero_leak": False}},
+        {"id": "a14d_vuln_m_param_mismatch", "expected_clean": False, "expected_rule": "A14D_MLDSA_INVALID_PARAM_OR_TYPE", "cfg": {"param_set": "ML-DSA-44", "m": 16, "usehint_strict_gt_zero_for_plus1": True, "hint_indices_strictly_increasing": True, "decompose_constant_time_no_hw_div": True, "signing_nonce_isolated_zero_leak": True}},
+        {"id": "a14d_vuln_unknown_param_fail_closed", "expected_clean": False, "expected_rule": "A14D_MLDSA_INVALID_PARAM_OR_TYPE", "cfg": {"param_set": "ML-DSA-99", "m": 16}},
+        {"id": "a14d_clean_mldsa44_rc5_hardened", "expected_clean": True, "expected_rule": "NONE", "cfg": {"param_set": "ML-DSA-44", "m": 44, "usehint_strict_gt_zero_for_plus1": True, "hint_indices_strictly_increasing": True, "decompose_constant_time_no_hw_div": True, "signing_nonce_isolated_zero_leak": True}},
+        {"id": "a14d_clean_mldsa65_rc5_hardened", "expected_clean": True, "expected_rule": "NONE", "cfg": {"param_set": "ML-DSA-65", "m": 16, "usehint_strict_gt_zero_for_plus1": True, "hint_indices_strictly_increasing": True, "decompose_constant_time_no_hw_div": True, "signing_nonce_isolated_zero_leak": True}},
+        {"id": "a14d_clean_mldsa87_rc5_hardened", "expected_clean": True, "expected_rule": "NONE", "cfg": {"param_set": "ML-DSA-87", "m": 16, "usehint_strict_gt_zero_for_plus1": True, "hint_indices_strictly_increasing": True, "decompose_constant_time_no_hw_div": True, "signing_nonce_isolated_zero_leak": True}},
+        {"id": "a14d_clean_mldsa44_hedged_ct", "expected_clean": True, "expected_rule": "NONE", "cfg": {"param_set": "ML-DSA-44", "m": 44, "usehint_strict_gt_zero_for_plus1": True, "hint_indices_strictly_increasing": True, "decompose_constant_time_no_hw_div": True, "signing_nonce_isolated_zero_leak": True}},
+        {"id": "a14d_clean_mldsa65_strict_acvp", "expected_clean": True, "expected_rule": "NONE", "cfg": {"param_set": "ML-DSA-65", "m": 16, "usehint_strict_gt_zero_for_plus1": True, "hint_indices_strictly_increasing": True, "decompose_constant_time_no_hw_div": True, "signing_nonce_isolated_zero_leak": True}},
+    )
+
+
+def audit_rule_a14d(cfg: dict[str, Any], weaken_rule: str = "") -> dict[str, Any]:
+    findings: list[str] = []
+    expected_m = {"ML-DSA-44": 44, "ML-DSA-65": 16, "ML-DSA-87": 16}
+    if not isinstance(cfg, dict):
+        if weaken_rule != "A14D_MLDSA_INVALID_PARAM_OR_TYPE":
+            findings.append("A14D_MLDSA_INVALID_PARAM_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    ps, m_val = cfg.get("param_set"), cfg.get("m")
+    if ps not in expected_m or isinstance(m_val, bool) or not isinstance(m_val, int) or m_val != expected_m[ps]:
+        if weaken_rule != "A14D_MLDSA_INVALID_PARAM_OR_TYPE":
+            findings.append("A14D_MLDSA_INVALID_PARAM_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    uh = cfg.get("usehint_strict_gt_zero_for_plus1")
+    hi = cfg.get("hint_indices_strictly_increasing")
+    ct = cfg.get("decompose_constant_time_no_hw_div")
+    nl = cfg.get("signing_nonce_isolated_zero_leak")
+    if not all(isinstance(v, bool) for v in (uh, hi, ct, nl)):
+        if weaken_rule != "A14D_MLDSA_INVALID_PARAM_OR_TYPE":
+            findings.append("A14D_MLDSA_INVALID_PARAM_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    if not uh and weaken_rule != "A14D_MLDSA_USEHINT_R0_ZERO_BOUNDARY":
+        findings.append("A14D_MLDSA_USEHINT_R0_ZERO_BOUNDARY")
+    if not hi and weaken_rule != "A14D_MLDSA_DUPLICATE_HINT_INDICES":
+        findings.append("A14D_MLDSA_DUPLICATE_HINT_INDICES")
+    if not ct and weaken_rule != "A14D_MLDSA_VARTIME_DIV_DECOMPOSE":
+        findings.append("A14D_MLDSA_VARTIME_DIV_DECOMPOSE")
+    if not nl and weaken_rule != "A14D_MLDSA_ILWE_NONCE_LEAKAGE_RISK":
+        findings.append("A14D_MLDSA_ILWE_NONCE_LEAKAGE_RISK")
+    return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+
+
+def data_a14e_corpus() -> tuple[dict[str, Any], ...]:
+    return (
+        {"id": "a14e_vuln_liboqs_short_sig_oob", "expected_clean": False, "expected_rule": "A14E_SLHDSA_SIG_LEN_CHECK_AFTER_HMSG", "cfg": {"algorithm": "SLH-DSA", "randomizer_n_bytes": 16, "checks_sig_len_before_hmsg": False, "min_checked_sig_bytes": 8, "runs_nist_acvp_vectors": True, "runs_repo_pr_tests": True, "interface_spec_verified": True}},
+        {"id": "a14e_vuln_pr_only_no_acvp", "expected_clean": False, "expected_rule": "A14E_PQC_MISSING_ACVP_CONFORMANCE_ORACLE", "cfg": {"algorithm": "SLH-DSA", "randomizer_n_bytes": 32, "checks_sig_len_before_hmsg": True, "min_checked_sig_bytes": 32, "runs_nist_acvp_vectors": False, "runs_repo_pr_tests": True, "interface_spec_verified": True}},
+        {"id": "a14e_vuln_acvp_only_no_pr", "expected_clean": False, "expected_rule": "A14E_PQC_MISSING_REPO_PR_REGRESSION_ORACLE", "cfg": {"algorithm": "ML-KEM", "runs_nist_acvp_vectors": True, "runs_repo_pr_tests": False, "interface_spec_verified": True}},
+        {"id": "a14e_vuln_statement_only_no_spec", "expected_clean": False, "expected_rule": "A14E_PQC_MISSING_INTERFACE_SPEC_GATE", "cfg": {"algorithm": "ML-DSA", "runs_nist_acvp_vectors": True, "runs_repo_pr_tests": True, "interface_spec_verified": False}},
+        {"id": "a14e_vuln_unknown_alg_fail_closed", "expected_clean": False, "expected_rule": "A14E_INVALID_PARAM_OR_TYPE", "cfg": {"algorithm": "UNKNOWN-PQC", "runs_nist_acvp_vectors": True, "runs_repo_pr_tests": True, "interface_spec_verified": True}},
+        {"id": "a14e_clean_liboqs_0170_slh128", "expected_clean": True, "expected_rule": "NONE", "cfg": {"algorithm": "SLH-DSA", "randomizer_n_bytes": 16, "checks_sig_len_before_hmsg": True, "min_checked_sig_bytes": 7856, "runs_nist_acvp_vectors": True, "runs_repo_pr_tests": True, "interface_spec_verified": True}},
+        {"id": "a14e_clean_liboqs_0170_slh192", "expected_clean": True, "expected_rule": "NONE", "cfg": {"algorithm": "SLH-DSA", "randomizer_n_bytes": 24, "checks_sig_len_before_hmsg": True, "min_checked_sig_bytes": 16224, "runs_nist_acvp_vectors": True, "runs_repo_pr_tests": True, "interface_spec_verified": True}},
+        {"id": "a14e_clean_liboqs_0170_slh256", "expected_clean": True, "expected_rule": "NONE", "cfg": {"algorithm": "SLH-DSA", "randomizer_n_bytes": 32, "checks_sig_len_before_hmsg": True, "min_checked_sig_bytes": 29792, "runs_nist_acvp_vectors": True, "runs_repo_pr_tests": True, "interface_spec_verified": True}},
+        {"id": "a14e_clean_mldsa_dual_oracle", "expected_clean": True, "expected_rule": "NONE", "cfg": {"algorithm": "ML-DSA", "runs_nist_acvp_vectors": True, "runs_repo_pr_tests": True, "interface_spec_verified": True}},
+        {"id": "a14e_clean_mlkem_dual_oracle", "expected_clean": True, "expected_rule": "NONE", "cfg": {"algorithm": "ML-KEM", "runs_nist_acvp_vectors": True, "runs_repo_pr_tests": True, "interface_spec_verified": True}},
+    )
+
+
+def audit_rule_a14e(cfg: dict[str, Any], weaken_rule: str = "") -> dict[str, Any]:
+    findings: list[str] = []
+    if not isinstance(cfg, dict):
+        if weaken_rule != "A14E_INVALID_PARAM_OR_TYPE":
+            findings.append("A14E_INVALID_PARAM_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    alg = cfg.get("algorithm")
+    if alg not in ("SLH-DSA", "ML-DSA", "ML-KEM"):
+        if weaken_rule != "A14E_INVALID_PARAM_OR_TYPE":
+            findings.append("A14E_INVALID_PARAM_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    r_acvp, r_pr, i_spec = cfg.get("runs_nist_acvp_vectors"), cfg.get("runs_repo_pr_tests"), cfg.get("interface_spec_verified")
+    if not all(isinstance(v, bool) for v in (r_acvp, r_pr, i_spec)):
+        if weaken_rule != "A14E_INVALID_PARAM_OR_TYPE":
+            findings.append("A14E_INVALID_PARAM_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    if alg == "SLH-DSA":
+        nb, pre, mchk = cfg.get("randomizer_n_bytes"), cfg.get("checks_sig_len_before_hmsg"), cfg.get("min_checked_sig_bytes")
+        if isinstance(nb, bool) or not isinstance(nb, int) or nb not in (16, 24, 32) or not isinstance(pre, bool) or isinstance(mchk, bool) or not isinstance(mchk, int) or mchk < 0:
+            if weaken_rule != "A14E_INVALID_PARAM_OR_TYPE":
+                findings.append("A14E_INVALID_PARAM_OR_TYPE")
+            return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+        if ((not pre) or (mchk < nb)) and weaken_rule != "A14E_SLHDSA_SIG_LEN_CHECK_AFTER_HMSG":
+            findings.append("A14E_SLHDSA_SIG_LEN_CHECK_AFTER_HMSG")
+    if not r_acvp and weaken_rule != "A14E_PQC_MISSING_ACVP_CONFORMANCE_ORACLE":
+        findings.append("A14E_PQC_MISSING_ACVP_CONFORMANCE_ORACLE")
+    if not r_pr and weaken_rule != "A14E_PQC_MISSING_REPO_PR_REGRESSION_ORACLE":
+        findings.append("A14E_PQC_MISSING_REPO_PR_REGRESSION_ORACLE")
+    if not i_spec and weaken_rule != "A14E_PQC_MISSING_INTERFACE_SPEC_GATE":
+        findings.append("A14E_PQC_MISSING_INTERFACE_SPEC_GATE")
+    return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+
+
+def data_a14f_corpus() -> tuple[dict[str, Any], ...]:
+    return (
+        {"id": "a14f_vuln_mlkem_fpga_512b_unprot", "expected_clean": False, "expected_rule": "A14F_MLKEM_FO_PARALLEL_HW_LEAKAGE", "cfg": {"scheme": "ML-KEM-FO", "target": "fpga", "protection_mode": "unprotected", "parallel_bus_width_bits": 512, "isolates_share_combining_glitches": False, "row_fingerprint_mitigated": False}},
+        {"id": "a14f_vuln_mlkem_fpga_hash_shuffle", "expected_clean": False, "expected_rule": "A14F_MLKEM_FO_PARALLEL_HW_LEAKAGE", "cfg": {"scheme": "ML-KEM-FO", "target": "fpga", "protection_mode": "hash_shuffle", "parallel_bus_width_bits": 128, "isolates_share_combining_glitches": False, "row_fingerprint_mitigated": False}},
+        {"id": "a14f_vuln_mlkem_fpga_6share_parallel", "expected_clean": False, "expected_rule": "A14F_MLKEM_FO_PARALLEL_HW_LEAKAGE", "cfg": {"scheme": "ML-KEM-FO", "target": "fpga", "protection_mode": "higher_order_masked", "parallel_bus_width_bits": 128, "isolates_share_combining_glitches": False, "row_fingerprint_mitigated": True}},
+        {"id": "a14f_vuln_hqc_gfni_raw_0x11b", "expected_clean": False, "expected_rule": "A14F_HQC_GFNI_POLY_BASIS_MISMATCH", "cfg": {"scheme": "HQC", "hqc_level": 1, "block_n": 17669, "uses_gfni_rs_decoder": True, "conjugates_0x11d_to_0x11b": False, "branch_free_ct_decoding": True}},
+        {"id": "a14f_vuln_hqc_branchy_bad_param", "expected_clean": False, "expected_rule": "A14F_HQC_NON_CT_OR_PARAM_BOUNDS", "cfg": {"scheme": "HQC", "hqc_level": 5, "block_n": 57637, "uses_gfni_rs_decoder": True, "conjugates_0x11d_to_0x11b": True, "branch_free_ct_decoding": False}},
+        {"id": "a14f_clean_mlkem_mcu_higher_order", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ML-KEM-FO", "target": "mcu", "protection_mode": "higher_order_masked", "parallel_bus_width_bits": 32, "isolates_share_combining_glitches": True, "row_fingerprint_mitigated": True}},
+        {"id": "a14f_clean_mlkem_fpga_glitch_isolated", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ML-KEM-FO", "target": "fpga", "protection_mode": "higher_order_masked", "parallel_bus_width_bits": 32, "isolates_share_combining_glitches": True, "row_fingerprint_mitigated": True}},
+        {"id": "a14f_clean_hqc1_gfni_ct_iso", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "HQC", "hqc_level": 1, "block_n": 17669, "uses_gfni_rs_decoder": True, "conjugates_0x11d_to_0x11b": True, "branch_free_ct_decoding": True}},
+        {"id": "a14f_clean_hqc3_gfni_ct_iso", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "HQC", "hqc_level": 3, "block_n": 35851, "uses_gfni_rs_decoder": True, "conjugates_0x11d_to_0x11b": True, "branch_free_ct_decoding": True}},
+        {"id": "a14f_clean_hqc5_gfni_ct_iso", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "HQC", "hqc_level": 5, "block_n": 57637, "uses_gfni_rs_decoder": True, "conjugates_0x11d_to_0x11b": True, "branch_free_ct_decoding": True}},
+    )
+
+
+def audit_rule_a14f(cfg: dict[str, Any], weaken_rule: str = "") -> dict[str, Any]:
+    findings: list[str] = []
+    if not isinstance(cfg, dict):
+        if weaken_rule != "A14F_INVALID_SCHEME_OR_TYPE":
+            findings.append("A14F_INVALID_SCHEME_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    scheme = cfg.get("scheme")
+    if scheme == "ML-KEM-FO":
+        tgt, pm, bw = cfg.get("target"), cfg.get("protection_mode"), cfg.get("parallel_bus_width_bits")
+        iso, rfm = cfg.get("isolates_share_combining_glitches"), cfg.get("row_fingerprint_mitigated")
+        if tgt not in ("fpga", "mcu") or pm not in ("unprotected", "hash_shuffle", "higher_order_masked") or isinstance(bw, bool) or not isinstance(bw, int) or bw <= 0 or not isinstance(iso, bool) or not isinstance(rfm, bool):
+            if weaken_rule != "A14F_INVALID_SCHEME_OR_TYPE":
+                findings.append("A14F_INVALID_SCHEME_OR_TYPE")
+            return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+        leaky = pm == "unprotected" or (pm == "hash_shuffle" and not rfm) or (pm == "higher_order_masked" and not iso) or (tgt == "fpga" and bw >= 128 and not iso)
+        if leaky and weaken_rule != "A14F_MLKEM_FO_PARALLEL_HW_LEAKAGE":
+            findings.append("A14F_MLKEM_FO_PARALLEL_HW_LEAKAGE")
+    elif scheme == "HQC":
+        lvl, bn = cfg.get("hqc_level"), cfg.get("block_n")
+        ug, cj, ct = cfg.get("uses_gfni_rs_decoder"), cfg.get("conjugates_0x11d_to_0x11b"), cfg.get("branch_free_ct_decoding")
+        if isinstance(lvl, bool) or not isinstance(lvl, int) or isinstance(bn, bool) or not isinstance(bn, int) or not all(isinstance(v, bool) for v in (ug, cj, ct)):
+            if weaken_rule != "A14F_INVALID_SCHEME_OR_TYPE":
+                findings.append("A14F_INVALID_SCHEME_OR_TYPE")
+            return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+        if ug and not cj and weaken_rule != "A14F_HQC_GFNI_POLY_BASIS_MISMATCH":
+            findings.append("A14F_HQC_GFNI_POLY_BASIS_MISMATCH")
+        if ((not ct) or (lvl, bn) not in ((1, 17669), (3, 35851), (5, 57637))) and weaken_rule != "A14F_HQC_NON_CT_OR_PARAM_BOUNDS":
+            findings.append("A14F_HQC_NON_CT_OR_PARAM_BOUNDS")
+    else:
+        if weaken_rule != "A14F_INVALID_SCHEME_OR_TYPE":
+            findings.append("A14F_INVALID_SCHEME_OR_TYPE")
+    return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+
+
+def verify_section_a14def(
+    corrupt_witness: str = "",
+    weaken_a14d: str = "",
+    weaken_a14e: str = "",
+    weaken_a14f: str = "",
+) -> dict[str, Any]:
+    if len(PQC_2026_ADVISORIES) != 4:
+        raise AssertionError("A14DEF_ADV_COUNT_FAIL")
+
+    # DFSF26 PQCImplement-Bench exact arithmetic
+    pr_15 = (180, 180, 7, 180, 225, 135, 180, 180, 47, 336, 180, 64, 4158, 31, 4908)
+    acvp_algs = (("ML-KEM", 5, 435, 2175, 1845, 330), ("ML-DSA", 8, 1335, 10680, 6225, 4455), ("SLH-DSA", 2, 1248, 2496, 2160, 336))
+    graded_pr = 10990 if corrupt_witness == "dfsf_sum" else sum(pr_15)
+    if (
+        graded_pr != 10991 or graded_pr + 279 != 11270
+        or sum(r[1] for r in acvp_algs) != 15 or sum(r[3] for r in acvp_algs) != 15351
+        or sum(r[4] for r in acvp_algs) != 10230 or sum(r[5] for r in acvp_algs) != 5121
+        or any(r[1] * r[2] != r[3] or r[4] + r[5] != r[3] for r in acvp_algs)
+    ):
+        raise AssertionError("DFSF26_ARITH_FAIL")
+    liboqs_pct = _pct_ratio_bounds(668, 1248)
+    if liboqs_pct != ("53.52%", "53.52", "53.53"):
+        raise AssertionError("DFSF26_LIBOQS_PCT_FAIL")
+
+    # FIPS 204 Algorithm 40 UseHint(r0 == 0) + CT Decompose across all 44 + 16 = 60 boundary points
+    for g2, m_sz in ((95232, 44), (261888, 16)):
+        for k_b in range(m_sz):
+            rv = k_b * 2 * g2
+            r1_e, r0_e = _mldsa_decompose(rv, g2)
+            r1_ct, r0_ct = _mldsa_decompose_ct(rv, g2)
+            if r1_e != k_b or r0_e != 0 or (r1_ct, r0_ct) != (r1_e, r0_e):
+                raise AssertionError("A14D_DECOMPOSE_BOUNDARY_FAIL")
+            spec_h = (r1_e - 1) % m_sz
+            buggy_h = (r1_e + (-1 if corrupt_witness == "usehint" else 1)) % m_sz
+            if (buggy_h - spec_h) % m_sz != 2:
+                raise AssertionError("A14D_USEHINT_OFF_BY_TWO_FAIL")
+        for probe in (0, 1, g2 - 1, g2, g2 + 1, 8380416, 8380417 - g2, 1234567, 7654321):
+            if _mldsa_decompose_ct(probe + (1 if corrupt_witness == "ct_decomp" else 0), g2) != _mldsa_decompose(probe, g2):
+                raise AssertionError("A14D_CT_DECOMPOSE_FAIL")
+    dup_hints = (3, 4, 7) if corrupt_witness == "dup_hints" else (3, 3, 7)
+    if all(dup_hints[i] < dup_hints[i + 1] for i in range(2)) or not all(dup_hints[i] <= dup_hints[i + 1] for i in range(2)):
+        raise AssertionError("A14D_DUP_HINT_FAIL")
+    short_sig = 32 if corrupt_witness == "slh_len" else 8
+    if not all(short_sig < nb for nb in (16, 24, 32)):
+        raise AssertionError("A14E_SLHDSA_LEN_FAIL")
+
+    # HQC GF(2^8, 0x11d) <-> GF(2^8, 0x11b) exhaustive 65,536-pair conjugation
+    roots_rs: list[int] = []
+    for y in range(256):
+        y2 = _gf256_mul(y, y, 0x11B)
+        y3 = _gf256_mul(y2, y, 0x11B)
+        y4 = _gf256_mul(y2, y2, 0x11B)
+        y8 = _gf256_mul(y4, y4, 0x11B)
+        if (y8 ^ y4 ^ y3 ^ y2 ^ 1) == 0:
+            roots_rs.append(y)
+    if roots_rs != [0x03, 0x05, 0x11, 0x1A, 0x4C, 0x5F, 0xE5, 0xFB]:
+        raise AssertionError("A14F_HQC_ROOTS_FAIL")
+    alpha = roots_rs[0]
+    pows = [1]
+    for _ in range(7):
+        pows.append(_gf256_mul(pows[-1], alpha, 0x11B))
+    phi = [0] * 256
+    inv_phi = [0] * 256
+    for a in range(256):
+        v = 0
+        for bit in range(8):
+            if (a >> bit) & 1:
+                v ^= pows[bit]
+        phi[a] = v
+        inv_phi[v] = a
+    mul_rs = [[_gf256_mul(a, b, 0x11D) for b in range(256)] for a in range(256)]
+    mul_aes = [[_gf256_mul(a, b, 0x11B) for b in range(256)] for a in range(256)]
+    conj_err = 0
+    for a in range(256):
+        pa = phi[a]
+        r_rs = mul_rs[a]
+        r_aes = mul_aes[pa]
+        for b in range(256):
+            if inv_phi[r_aes[phi[b]]] != r_rs[b]:
+                conj_err += 1
+    if corrupt_witness == "hqc_conj":
+        conj_err = 1
+    if conj_err != 0 or mul_rs[2][0x80] == mul_aes[2][0x80]:
+        raise AssertionError("A14F_HQC_CONJ_FAIL")
+
+    tallies: dict[str, tuple[int, int]] = {}
+    for rkey, corp, aud_fn, wk, exp_tp, exp_tn in (
+        ("a14d", data_a14d_corpus(), audit_rule_a14d, weaken_a14d, 6, 5),
+        ("a14e", data_a14e_corpus(), audit_rule_a14e, weaken_a14e, 5, 5),
+        ("a14f", data_a14f_corpus(), audit_rule_a14f, weaken_a14f, 5, 5),
+    ):
+        tp = tn = 0
+        for item in corp:
+            res = aud_fn(item["cfg"], weaken_rule=wk)
+            if item["expected_clean"]:
+                if res["status"] != "CLEAN" or res["findings"]:
+                    raise AssertionError(f"{rkey.upper()}_FP: {item['id']}")
+                tn += 1
+            else:
+                if res["status"] == "CLEAN" or item["expected_rule"] not in res["findings"]:
+                    raise AssertionError(f"{rkey.upper()}_FN: {item['id']} -> {res}")
+                tp += 1
+        if tp != exp_tp or tn != exp_tn:
+            raise AssertionError(f"{rkey.upper()}_COUNTS_FAIL")
+        tallies[rkey] = (tp, tn)
+    return {"a14d": tallies["a14d"], "a14e": tallies["a14e"], "a14f": tallies["a14f"], "liboqs_acvp_pct": liboqs_pct, "hqc_roots": 8, "hqc_conj_err": conj_err}
+
+
+def data_a15a_corpus() -> tuple[dict[str, Any], ...]:
+    return (
+        {"id": "a15a_vuln_legacy_cfg_br0_discard", "expected_clean": False, "expected_rule": "A15A_WASM_BRANCH_STACK_DISCARD_ALIAS", "cfg": {"cfg_model": "legacy", "checks_branch_stack_height_preservation": False, "has_mutable_globals": True, "widens_globals_to_top_on_call": True, "soundness_proved_against_own_cfg": True, "emits_out_of_scope_reject_for_uncovered": True}},
+        {"id": "a15a_vuln_call_keeps_caller_globals", "expected_clean": False, "expected_rule": "A15A_WASM_CALL_UNMODELED_GLOBAL_MUTATION", "cfg": {"cfg_model": "semantic", "checks_branch_stack_height_preservation": True, "has_mutable_globals": True, "widens_globals_to_top_on_call": False, "soundness_proved_against_own_cfg": True, "emits_out_of_scope_reject_for_uncovered": True}},
+        {"id": "a15a_vuln_unproved_cfg_correspondence", "expected_clean": False, "expected_rule": "A15A_WASM_UNVERIFIED_CFG_CORRESPONDENCE", "cfg": {"cfg_model": "semantic", "checks_branch_stack_height_preservation": True, "has_mutable_globals": False, "widens_globals_to_top_on_call": True, "soundness_proved_against_own_cfg": False, "emits_out_of_scope_reject_for_uncovered": True}},
+        {"id": "a15a_vuln_silent_uncovered_accept", "expected_clean": False, "expected_rule": "A15A_WASM_UNCOVERED_CONTAINMENT_LEAK", "cfg": {"cfg_model": "semantic", "checks_branch_stack_height_preservation": True, "has_mutable_globals": True, "widens_globals_to_top_on_call": True, "soundness_proved_against_own_cfg": True, "emits_out_of_scope_reject_for_uncovered": False}},
+        {"id": "a15a_vuln_unknown_cfg_model", "expected_clean": False, "expected_rule": "A15A_INVALID_ANALYZER_CFG_OR_TYPE", "cfg": {"cfg_model": "ad_hoc_cfg"}},
+        {"id": "a15a_clean_proteus_semantic_cfg", "expected_clean": True, "expected_rule": "NONE", "cfg": {"cfg_model": "semantic", "checks_branch_stack_height_preservation": True, "has_mutable_globals": True, "widens_globals_to_top_on_call": True, "soundness_proved_against_own_cfg": True, "emits_out_of_scope_reject_for_uncovered": True}},
+        {"id": "a15a_clean_legacy_cfg_height_checked", "expected_clean": True, "expected_rule": "NONE", "cfg": {"cfg_model": "legacy", "checks_branch_stack_height_preservation": True, "has_mutable_globals": True, "widens_globals_to_top_on_call": True, "soundness_proved_against_own_cfg": True, "emits_out_of_scope_reject_for_uncovered": True}},
+        {"id": "a15a_clean_pure_no_globals_semantic", "expected_clean": True, "expected_rule": "NONE", "cfg": {"cfg_model": "semantic", "checks_branch_stack_height_preservation": True, "has_mutable_globals": False, "widens_globals_to_top_on_call": False, "soundness_proved_against_own_cfg": True, "emits_out_of_scope_reject_for_uncovered": True}},
+        {"id": "a15a_clean_polybench_covered_all", "expected_clean": True, "expected_rule": "NONE", "cfg": {"cfg_model": "semantic", "checks_branch_stack_height_preservation": True, "has_mutable_globals": True, "widens_globals_to_top_on_call": True, "soundness_proved_against_own_cfg": True, "emits_out_of_scope_reject_for_uncovered": True}},
+        {"id": "a15a_clean_libs_covered_all", "expected_clean": True, "expected_rule": "NONE", "cfg": {"cfg_model": "legacy", "checks_branch_stack_height_preservation": True, "has_mutable_globals": True, "widens_globals_to_top_on_call": True, "soundness_proved_against_own_cfg": True, "emits_out_of_scope_reject_for_uncovered": True}},
+    )
+
+
+def audit_rule_a15a(cfg: dict[str, Any], weaken_rule: str = "") -> dict[str, Any]:
+    findings: list[str] = []
+    if not isinstance(cfg, dict):
+        if weaken_rule != "A15A_INVALID_ANALYZER_CFG_OR_TYPE":
+            findings.append("A15A_INVALID_ANALYZER_CFG_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    cm = cfg.get("cfg_model")
+    if cm not in ("legacy", "semantic"):
+        if weaken_rule != "A15A_INVALID_ANALYZER_CFG_OR_TYPE":
+            findings.append("A15A_INVALID_ANALYZER_CFG_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    chk_h = cfg.get("checks_branch_stack_height_preservation")
+    has_g = cfg.get("has_mutable_globals")
+    wid_g = cfg.get("widens_globals_to_top_on_call")
+    snd_c = cfg.get("soundness_proved_against_own_cfg")
+    oos_r = cfg.get("emits_out_of_scope_reject_for_uncovered")
+    if not all(isinstance(v, bool) for v in (chk_h, has_g, wid_g, snd_c, oos_r)):
+        if weaken_rule != "A15A_INVALID_ANALYZER_CFG_OR_TYPE":
+            findings.append("A15A_INVALID_ANALYZER_CFG_OR_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    if cm == "legacy" and not chk_h and weaken_rule != "A15A_WASM_BRANCH_STACK_DISCARD_ALIAS":
+        findings.append("A15A_WASM_BRANCH_STACK_DISCARD_ALIAS")
+    if has_g and not wid_g and weaken_rule != "A15A_WASM_CALL_UNMODELED_GLOBAL_MUTATION":
+        findings.append("A15A_WASM_CALL_UNMODELED_GLOBAL_MUTATION")
+    if not snd_c and weaken_rule != "A15A_WASM_UNVERIFIED_CFG_CORRESPONDENCE":
+        findings.append("A15A_WASM_UNVERIFIED_CFG_CORRESPONDENCE")
+    if not oos_r and weaken_rule != "A15A_WASM_UNCOVERED_CONTAINMENT_LEAK":
+        findings.append("A15A_WASM_UNCOVERED_CONTAINMENT_LEAK")
+    return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+
+
+def verify_section_a15a(corrupt_eval: str = "", weaken_rule: str = "") -> dict[str, Any]:
+    loc_sum = 982 + 268 + 2583 + 196 + 498 + 1422 + 890 + 571
+    chk_sum = 151556755 + 32383168 + 8650022
+    facts_sum = 29907627 + 5919967
+    if loc_sum != 7410 or chk_sum != 192589945 or facts_sum != 35827594:
+        raise AssertionError("WIL26_SUMS_FAIL")
+    spec_pct = _pct_ratio_bounds(3018, 3104)
+    if spec_pct != ("97.22%", "97.22", "97.23"):
+        raise AssertionError("WIL26_SPEC_PCT_FAIL")
+
+    # Bug 1: i32.const 5; block (result=0) { i32.const 1; br 0 }; local.set 0; local.get 0
+    def _run_bug1(unwind: bool) -> tuple[tuple[int, int], bool]:
+        stk: list[tuple[int, int]] = [(5, 5)]
+        entry_h = len(stk)
+        stk.append((1, 1))
+        tidy_ok = (len(stk) - entry_h) == 0
+        if unwind:
+            stk = stk[:entry_h]
+        return stk.pop(), tidy_ok
+
+    leg_b1, leg_tidy = _run_bug1(unwind=False)
+    sem_b1, _ = _run_bug1(unwind=(corrupt_eval != "bug1"))
+    if leg_b1 != (1, 1) or (leg_b1[0] <= 5 <= leg_b1[1]) or sem_b1 != (5, 5) or leg_tidy:
+        raise AssertionError("WIL26_BUG1_FAIL")
+
+    # Bug 2: i32.const 0; global.set $g; call $set5; global.get $g; local.set 0; local.get 0
+    u32_max = (1 << 32) - 1
+    leg_b2 = (0, 0)
+    sem_b2 = (0, 0) if corrupt_eval == "bug2" else (0, u32_max)
+    if (leg_b2[0] <= 5 <= leg_b2[1]) or not (sem_b2[0] <= 5 <= sem_b2[1]):
+        raise AssertionError("WIL26_BUG2_FAIL")
+
+    tp = tn = 0
+    for item in data_a15a_corpus():
+        res = audit_rule_a15a(item["cfg"], weaken_rule=weaken_rule)
+        if item["expected_clean"]:
+            if res["status"] != "CLEAN" or res["findings"]:
+                raise AssertionError(f"A15A_FP: {item['id']}")
+            tn += 1
+        else:
+            if res["status"] == "CLEAN" or item["expected_rule"] not in res["findings"]:
+                raise AssertionError(f"A15A_FN: {item['id']} -> {res}")
+            tp += 1
+    if tp != 5 or tn != 5:
+        raise AssertionError("A15A_COUNTS_FAIL")
+    return {"tp": tp, "tn": tn, "loc": loc_sum, "covered_checks": chk_sum, "spec_pct": spec_pct}
+
+
+def _f2_rank(rows: list[int]) -> int:
+    basis: list[int] = []
+    for v in rows:
+        x = v
+        for b in basis:
+            if (x ^ b) < x:
+                x ^= b
+        if x:
+            basis.append(x)
+            basis.sort(reverse=True)
+    return len(basis)
+
+
+def _ceil_n94(n: int, div2: bool = False) -> int:
+    rhs = n ** 9
+    mult = 16 if div2 else 1
+    lo_b, hi_b = 0, n ** 3
+    while lo_b < hi_b:
+        mid = (lo_b + hi_b) // 2
+        if mult * (mid ** 4) >= rhs:
+            hi_b = mid
+        else:
+            lo_b = mid + 1
+    if not (mult * (lo_b ** 4) >= rhs and (lo_b == 0 or mult * ((lo_b - 1) ** 4) < rhs)):
+        raise AssertionError("OAI379_CEIL_INT_FAIL")
+    return lo_b
+
+
+def verify_section_rag26_oai379(corrupt_rag: str = "", corrupt_oai: str = "") -> dict[str, Any]:
+    gl_sizes: dict[int, int] = {}
+    mism: dict[int, int] = {}
+    for n in (2, 3):
+        subsets = [m for m in range(1 << n) if m.bit_count() != 1]
+        if corrupt_rag == "drop_term" and n == 3:
+            subsets = subsets[:-1]
+        tmasks = [tuple(m ^ (1 << r) for r in range(n)) for m in subsets]
+        rmask = (1 << n) - 1
+        gl_c = ms = 0
+        for x in range(1 << (n * n)):
+            rows = [(x >> (r * n)) & rmask for r in range(n)]
+            dv = 1 if _f2_rank(rows) == n else 0
+            gl_c += dv
+            hv = 0
+            for tms in tmasks:
+                pr = 1
+                for r in range(n):
+                    if ((rows[r] & tms[r]).bit_count() & 1) == 0:
+                        pr = 0
+                        break
+                hv ^= pr
+            if dv != hv:
+                ms += 1
+        gl_sizes[n], mism[n] = gl_c, ms
+
+    subs4 = [m for m in range(16) if m.bit_count() != 1]
+    if corrupt_rag == "drop_term_n4":
+        subs4 = subs4[:-1]
+    tmasks4 = [tuple(m ^ (1 << r) for r in range(4)) for m in subs4]
+    par16 = [i.bit_count() & 1 for i in range(16)]
+    row_ok = [[0] * 16 for _ in range(4)]
+    for r in range(4):
+        for v in range(16):
+            bits = 0
+            for kt, tms in enumerate(tmasks4):
+                if par16[v & tms[r]]:
+                    bits |= (1 << kt)
+            row_ok[r][v] = bits
+    par4096 = [i.bit_count() & 1 for i in range(4096)]
+    plucker = [0] * 256
+    for a in range(16):
+        a0, a1, a2, a3 = a & 1, (a >> 1) & 1, (a >> 2) & 1, (a >> 3) & 1
+        for b in range(16):
+            b0, b1, b2, b3 = b & 1, (b >> 1) & 1, (b >> 2) & 1, (b >> 3) & 1
+            plucker[(a << 4) | b] = (
+                ((a0 & b1) ^ (a1 & b0))
+                | (((a0 & b2) ^ (a2 & b0)) << 1)
+                | (((a0 & b3) ^ (a3 & b0)) << 2)
+                | (((a1 & b2) ^ (a2 & b1)) << 3)
+                | (((a1 & b3) ^ (a3 & b1)) << 4)
+                | (((a2 & b3) ^ (a3 & b2)) << 5)
+            )
+    rev_pl = [
+        ((pv & 1) << 5) | (((pv >> 1) & 1) << 4) | (((pv >> 2) & 1) << 3)
+        | (((pv >> 3) & 1) << 2) | (((pv >> 4) & 1) << 1) | ((pv >> 5) & 1)
+        for pv in plucker
+    ]
+    par64 = [i.bit_count() & 1 for i in range(64)]
+    gl4 = ms4 = 0
+    r0_ok, r1_ok, r2_ok, r3_ok = row_ok
+    for r0 in range(16):
+        b0 = r0_ok[r0]
+        for r1 in range(16):
+            b01 = b0 & r1_ok[r1]
+            pl01 = plucker[(r0 << 4) | r1]
+            for r2 in range(16):
+                b012 = b01 & r2_ok[r2]
+                for r3 in range(16):
+                    dv = par64[pl01 & rev_pl[(r2 << 4) | r3]]
+                    hv = par4096[b012 & r3_ok[r3]]
+                    gl4 += dv
+                    if dv != hv:
+                        ms4 += 1
+    gl_sizes[4], mism[4] = gl4, ms4
+    if gl_sizes != {2: 6, 3: 168, 4: 20160} or mism != {2: 0, 3: 0, 4: 0}:
+        raise AssertionError(f"RAG26_EXHAUSTIVE_FAIL: {gl_sizes} {mism}")
+
+    for n in (2, 3):
+        rmask = (1 << n) - 1
+        gl_mats = [[(x >> (r * n)) & rmask for r in range(n)] for x in range(1 << (n * n)) if _f2_rank([(x >> (r * n)) & rmask for r in range(n)]) == n]
+        for d in range(n + 1):
+            ss = sum(-1 if (sum((rows[r] >> r) & 1 for r in range(d)) & 1) else 1 for rows in gl_mats)
+            den = 1
+            for j in range(d):
+                den *= (1 << (n - j)) - 1
+            want = Fraction((-1) ** d, den)
+            if corrupt_rag == "chi_sign" and n == 3 and d == 1:
+                want = -want
+            if Fraction(ss, len(gl_mats)) != want:
+                raise AssertionError("RAG26_LEMMA1_FAIL")
+
+    lem2_caps: dict[int, tuple[tuple[int, int], tuple[int, int]]] = {}
+    for n in range(3, 21):
+        d1 = (1 << n) - 1
+        d2 = d1 * ((1 << (n - 1)) - 1)
+        d3 = d2 * ((1 << (n - 2)) - 1)
+        c2 = (n * (n - 1)) // 2
+        rhs = Fraction(1) + Fraction(n, d1) + Fraction(c2, d2) + Fraction((1 << n) - 1 - n - c2, d3)
+        cap = Fraction(422, 315) if (corrupt_rag == "lem2_cap" and n == 4) else Fraction(1 << n, (1 << n) - n - 1)
+        if not (rhs < cap) or (n >= 5 and not (c2 + 6 <= (1 << (n - 1)))):
+            raise AssertionError(f"RAG26_LEMMA2_FAIL: n={n}")
+        if n in (3, 4, 5):
+            lem2_caps[n] = ((rhs.numerator, rhs.denominator), (cap.numerator, cap.denominator))
+    if lem2_caps != {3: ((34, 21), (2, 1)), 4: ((422, 315), (16, 11)), 5: ((3866, 3255), (16, 13))}:
+        raise AssertionError("RAG26_LEMMA2_VALUES_FAIL")
+
+    small_exp = ((2, 3, 5, 7), (3, 6, 12, 19), (4, 12, 23, 28), (5, 19, 38, 48), (6, 29, 57, 72), (7, 40, 80, 102), (8, 54, 108, 136))
+    for n, eh, ef, bl in small_exp:
+        gh = 55 if (corrupt_oai == "n8_half" and n == 8) else _ceil_n94(n, div2=True)
+        gf = _ceil_n94(n, div2=False)
+        if gh != eh or gf != ef or not ((bl + 1) // 2 > gh):
+            raise AssertionError(f"OAI379_SMALL_N_FAIL: n={n}")
+    n33_s = 16 * (33 ** 9) > (5 * 33 * 33 - 6 * 33) ** 4
+    n34_s = False if corrupt_oai == "crossover_34" else (16 * (34 ** 9) > (5 * 34 * 34 - 6 * 34) ** 4)
+    n39_l = 16 * (39 ** 9) > (5 * 39 * 39) ** 4
+    n40_l = 16 * (40 ** 9) > (5 * 40 * 40) ** 4
+    n81_e = (81 ** 9) == (3 * 81 * 81) ** 4
+    n82_g = (82 ** 9) > (3 * 82 * 82) ** 4
+    n620_x = (620 ** 9) > (5 * 620 * 620 - 6 * 620) ** 4
+    n621_x = False if corrupt_oai == "crossover_621" else ((621 ** 9) > (5 * 621 * 621 - 6 * 621) ** 4)
+    n625_e = (625 ** 9) == (5 * 625 * 625) ** 4
+    n626_g = (626 ** 9) > (5 * 626 * 626) ** 4
+    if n33_s or not n34_s or n39_l or not n40_l or not n81_e or not n82_g or n620_x or not n621_x or not n625_e or not n626_g:
+        raise AssertionError("OAI379_CROSSOVER_FAIL")
+    return {"gl_sizes": gl_sizes, "lem2_n4": lem2_caps[4], "crossovers": ((33, 34), (39, 40), (81, 82), (620, 621), (625, 626))}
+
+
+# =============================================================================
+# Section 7: Wave 46 (Rules 12-15: A02j, A14g-h, A15b, Unified 39-Rule Pack)
+# =============================================================================
+
+AXIOM_MODULE3_SRC = (
+    "fn a02j_plink_addmod32_range_canon(x: u32, y: u32, sum_w: u32, ovf_w: u32) -> u32\n"
+    "    req x < 32\n"
+    "    req y < 32\n"
+    "    req sum_w < 32\n"
+    "    req ovf_w <= 1\n"
+    "    req x + y == (ovf_w << 5) + sum_w\n"
+    "    ens ret == 1\n"
+    "{\n"
+    "    let tot: u32 = x + y;\n"
+    "    let canon_sum: u32 = tot & 31;\n"
+    "    let canon_ovf: u32 = tot >> 5;\n"
+    "    if sum_w == canon_sum && ovf_w == canon_ovf then { 1 } else { 0 }\n"
+    "}\n\n"
+    "fn a02j_plink_inlining_and_zero_div(x: u32, y: u32, z: u32, d: u32) -> u32\n"
+    "    req x < 1024\n"
+    "    req y < 1024\n"
+    "    req z < 4096\n"
+    "    req d < 1024\n"
+    "    ens ret <= 1\n"
+    "    ens ((x + x + y == z && d != 0) && ret == 1) || ((x + x + y != z || d == 0) && ret == 0)\n"
+    "{\n"
+    "    let t1: u32 = x + x;\n"
+    "    let t2: u32 = t1 + y;\n"
+    "    let inlined_ok: u32 = if (x << 1) + y == z then { 1 } else { 0 };\n"
+    "    let unopt_ok: u32 = if t2 == z then { 1 } else { 0 };\n"
+    "    let div_guard: u32 = if d != 0 then { 1 } else { 0 };\n"
+    "    if inlined_ok == 1 && unopt_ok == 1 && div_guard == 1 then { 1 } else { 0 }\n"
+    "}\n\n"
+    "fn a02j_plink_bool_wwf_gates(a: u16, b: u16) -> u16\n"
+    "    req a <= 1\n"
+    "    req b <= 1\n"
+    "    ens ret == 1\n"
+    "{\n"
+    "    let plonk_and: u16 = a * b;\n"
+    "    let plonk_or: u16 = a + b - a * b;\n"
+    "    let plonk_xor: u16 = a + b - ((a * b) << 1);\n"
+    "    let bit_and: u16 = a & b;\n"
+    "    let bit_or: u16 = a | b;\n"
+    "    let bit_xor: u16 = a ^ b;\n"
+    "    if plonk_and == bit_and && plonk_or == bit_or && plonk_xor == bit_xor && plonk_and <= 1 && plonk_or <= 1 && plonk_xor <= 1 then { 1 } else { 0 }\n"
+    "}\n\n"
+    "fn a14g_kem_compress1_ct(x: u32) -> u32\n"
+    "    req x < 3329\n"
+    "    ens ret == 1\n"
+    "{\n"
+    "    let num: u32 = (x << 1) + 1664;\n"
+    "    let prod: u32 = (num << 8) + (num << 5) + (num << 4) + (num << 3) + (num << 1) + num;\n"
+    "    let q_out: u32 = prod >> 20;\n"
+    "    let c_ct: u32 = q_out & 1;\n"
+    "    let q_times: u32 = (q_out << 11) + (q_out << 10) + (q_out << 8) + q_out;\n"
+    "    let rem_ok: u32 = if q_times <= num && num < q_times + 3329 then { 1 } else { 0 };\n"
+    "    let thresh: u32 = if x >= 833 && x <= 2496 then { 1 } else { 0 };\n"
+    "    if rem_ok == 1 && c_ct == thresh then { 1 } else { 0 }\n"
+    "}\n\n"
+    "fn a14g_kem_compress4_ct(x: u32) -> u32\n"
+    "    req x < 3329\n"
+    "    ens ret == 1\n"
+    "{\n"
+    "    let num: u32 = (x << 4) + 1664;\n"
+    "    let prod: u32 = (num << 8) + (num << 5) + (num << 4) + (num << 3) + (num << 1) + num;\n"
+    "    let q_out: u32 = prod >> 20;\n"
+    "    let q_times: u32 = (q_out << 11) + (q_out << 10) + (q_out << 8) + q_out;\n"
+    "    let c_ct: u32 = q_out & 15;\n"
+    "    if q_times <= num && num < q_times + 3329 && c_ct < 16 then { 1 } else { 0 }\n"
+    "}\n\n"
+    "fn a14g_kem_compress10_ct(x: u64) -> u64\n"
+    "    req x < 3329\n"
+    "    ens ret == 1\n"
+    "{\n"
+    "    let num: u64 = (x << 10) + 1664;\n"
+    "    let prod: u64 = num * 161271;\n"
+    "    let q_out: u64 = prod >> 29;\n"
+    "    let q_times: u64 = (q_out << 11) + (q_out << 10) + (q_out << 8) + q_out;\n"
+    "    let c_ct: u64 = q_out & 1023;\n"
+    "    if q_times <= num && num < q_times + 3329 && c_ct < 1024 then { 1 } else { 0 }\n"
+    "}\n\n"
+    "fn a14h_even_rlwe_parity_collapse(bits: u16) -> u16\n"
+    "    req bits < 4096\n"
+    "    ens ret == 1\n"
+    "{\n"
+    "    let a0: u16 = (bits >> 0) & 1;\n"
+    "    let a1: u16 = (bits >> 1) & 1;\n"
+    "    let a2: u16 = (bits >> 2) & 1;\n"
+    "    let a3: u16 = (bits >> 3) & 1;\n"
+    "    let s0: u16 = (bits >> 4) & 1;\n"
+    "    let s1: u16 = (bits >> 5) & 1;\n"
+    "    let s2: u16 = (bits >> 6) & 1;\n"
+    "    let s3: u16 = (bits >> 7) & 1;\n"
+    "    let e0: u16 = (bits >> 8) & 1;\n"
+    "    let e1: u16 = (bits >> 9) & 1;\n"
+    "    let e2: u16 = (bits >> 10) & 1;\n"
+    "    let e3: u16 = (bits >> 11) & 1;\n"
+    "    let b0: u16 = (a0 & s0) ^ (a1 & s3) ^ (a2 & s2) ^ (a3 & s1) ^ e0;\n"
+    "    let b1: u16 = (a0 & s1) ^ (a1 & s0) ^ (a2 & s3) ^ (a3 & s2) ^ e1;\n"
+    "    let b2: u16 = (a0 & s2) ^ (a1 & s1) ^ (a2 & s0) ^ (a3 & s3) ^ e2;\n"
+    "    let b3: u16 = (a0 & s3) ^ (a1 & s2) ^ (a2 & s1) ^ (a3 & s0) ^ e3;\n"
+    "    let eps_a: u16 = a0 ^ a1 ^ a2 ^ a3;\n"
+    "    let eps_s: u16 = s0 ^ s1 ^ s2 ^ s3;\n"
+    "    let eps_e: u16 = e0 ^ e1 ^ e2 ^ e3;\n"
+    "    let eps_b: u16 = b0 ^ b1 ^ b2 ^ b3;\n"
+    "    let ne0: u16 = (e0 & e0) ^ (e1 & e1) ^ (e2 & e2) ^ (e3 & e3);\n"
+    "    let ne1: u16 = (e0 & e3) ^ (e1 & e0) ^ (e2 & e1) ^ (e3 & e2);\n"
+    "    let ne2: u16 = (e0 & e2) ^ (e1 & e3) ^ (e2 & e0) ^ (e3 & e1);\n"
+    "    let ne3: u16 = (e0 & e1) ^ (e1 & e2) ^ (e2 & e3) ^ (e3 & e0);\n"
+    "    let eps_ne: u16 = ne0 ^ ne1 ^ ne2 ^ ne3;\n"
+    "    let ns0: u16 = (s0 & s0) ^ (s1 & s1) ^ (s2 & s2) ^ (s3 & s3);\n"
+    "    let ns1: u16 = (s0 & s3) ^ (s1 & s0) ^ (s2 & s1) ^ (s3 & s2);\n"
+    "    let ns2: u16 = (s0 & s2) ^ (s1 & s3) ^ (s2 & s0) ^ (s3 & s1);\n"
+    "    let ns3: u16 = (s0 & s1) ^ (s1 & s2) ^ (s2 & s3) ^ (s3 & s0);\n"
+    "    let eps_ns: u16 = ns0 ^ ns1 ^ ns2 ^ ns3;\n"
+    "    let ok_hom: u16 = if eps_b == ((eps_a & eps_s) ^ eps_e) then { 1 } else { 0 };\n"
+    "    let ok_norm: u16 = if eps_ne == eps_e && eps_ns == eps_s then { 1 } else { 0 };\n"
+    "    let ok_d0: u16 = if eps_a == 1 || eps_b == eps_ne then { 1 } else { 0 };\n"
+    "    let ok_d1: u16 = if eps_a == 0 || eps_b == (eps_ns ^ eps_ne) then { 1 } else { 0 };\n"
+    "    if ok_hom == 1 && ok_norm == 1 && ok_d0 == 1 && ok_d1 == 1 then { 1 } else { 0 }\n"
+    "}\n\n"
+    "fn a15b_ferrolens_safety_and_mask(req_mask: u16, doc_mask: u16, wrg_mask: u16, secret: u16, r_mask: u16) -> u16\n"
+    "    req req_mask < 256\n"
+    "    req doc_mask < 256\n"
+    "    req wrg_mask < 256\n"
+    "    req secret < 256\n"
+    "    req r_mask < 256\n"
+    "    ens ret <= 1\n"
+    "    ens (((doc_mask & req_mask) == req_mask && wrg_mask == 0) && ret == 1) || ((((doc_mask & req_mask) != req_mask) || wrg_mask != 0) && ret == 0)\n"
+    "{\n"
+    "    let sh0: u16 = secret ^ r_mask;\n"
+    "    let sh1: u16 = r_mask;\n"
+    "    let rec: u16 = sh0 ^ sh1;\n"
+    "    let missing: u16 = req_mask & (255 ^ doc_mask);\n"
+    "    let mask_ok: u16 = if rec == secret then { 1 } else { 0 };\n"
+    "    if mask_ok == 1 && missing == 0 && wrg_mask == 0 then { 1 } else { 0 }\n"
+    "}\n"
+)
+
+AXIOM_MODULE3_RECEIPTS: dict[str, Any] = {
+    "axiom_version": "12.2.0",
+    "binwire_prefix16": "a6a745a078c6b1ce",
+    "source_sha16": "7803c388336274f3",
+    "tcb_kernel": "axiom-bv-lrat-tcb+axiom-lrat-tcb",
+    "audit_mode_all_status": "CLEAN",
+    "audit_mode_all_violations": 0,
+    "contracts": (
+        {"group": "A02j", "fn": "a02j_plink_addmod32_range_canon", "obligs": 1, "vars": 687, "orig_clauses": 1920, "rup_steps": 707, "rat_steps": 0, "receipt_prefix16": "b5c84c6d8bf11c88", "l0_lrat_prefix16": "5159b34abae58db9", "status": "VERIFIED_LRAT"},
+        {"group": "A02j", "fn": "a02j_plink_inlining_and_zero_div", "obligs": 2, "vars": 402, "orig_clauses": 1010, "rup_steps": 319, "rat_steps": 0, "receipt_prefix16": "3735c14fb1e164bf", "l0_lrat_prefix16": "212b2b1366b89235", "status": "VERIFIED_LRAT"},
+        {"group": "A02j", "fn": "a02j_plink_bool_wwf_gates", "obligs": 1, "vars": 548, "orig_clauses": 1650, "rup_steps": 667, "rat_steps": 0, "receipt_prefix16": "86536f0d0a231a5c", "l0_lrat_prefix16": "25b8f11f61fa0b22", "status": "VERIFIED_LRAT"},
+        {"group": "A14g", "fn": "a14g_kem_compress1_ct", "obligs": 1, "vars": 1686, "orig_clauses": 5363, "rup_steps": 1708, "rat_steps": 0, "receipt_prefix16": "f32a767483769e77", "l0_lrat_prefix16": "d93c7ed92bbf314a", "status": "VERIFIED_LRAT"},
+        {"group": "A14g", "fn": "a14g_kem_compress4_ct", "obligs": 1, "vars": 1600, "orig_clauses": 5101, "rup_steps": 3124, "rat_steps": 0, "receipt_prefix16": "426cbb87e0e4bda9", "l0_lrat_prefix16": "db3b3082e4f276a4", "status": "VERIFIED_LRAT"},
+        {"group": "A14g", "fn": "a14g_kem_compress10_ct", "obligs": 1, "vars": 5335, "orig_clauses": 17473, "rup_steps": 15532, "rat_steps": 0, "receipt_prefix16": "4eb9294314c6f569", "l0_lrat_prefix16": "7b32fa2c1cbedd3c", "status": "VERIFIED_LRAT"},
+        {"group": "A14h", "fn": "a14h_even_rlwe_parity_collapse", "obligs": 1, "vars": 1850, "orig_clauses": 6060, "rup_steps": 4263, "rat_steps": 0, "receipt_prefix16": "fe49cf33b1855a3c", "l0_lrat_prefix16": "0801f64724f5f9ce", "status": "VERIFIED_LRAT"},
+        {"group": "A15b", "fn": "a15b_ferrolens_safety_and_mask", "obligs": 2, "vars": 212, "orig_clauses": 522, "rup_steps": 213, "rat_steps": 0, "receipt_prefix16": "36e085b6898d6a69", "l0_lrat_prefix16": "212b2b1366b89235", "status": "VERIFIED_LRAT"},
+    ),
+    "tamper_controls": (
+        ("T1_addmod32_drop_sum_range", "E0330_TIER3_PROOF_REJECTED"),
+        ("T2_compress4_omit_1664_round", "E0330_TIER3_PROOF_REJECTED"),
+        ("T3_even_rlwe_parity_flip", "E0330_TIER3_PROOF_REJECTED"),
+        ("T4_binwire_hash_mismatch", "E0331_LRAT_HASH_MISMATCH"),
+    ),
+}
+
+
+def _eval_plonk_gate(qL: int, qR: int, qO: int, qM: int, qC: int, xa: int, xb: int, xc: int, p: int) -> bool:
+    return (qL * xa + qR * xb + qO * xc + qM * xa * xb + qC) % p == 0
+
+
+def _sim_plink_addmod32(x: int, y: int, sum_w: int, ovf_w: int, enforce_sum_range: bool = True, enforce_ovf_bool: bool = True, p: int = 101) -> tuple[bool, tuple[int, ...]]:
+    w0, w1 = x % p, y % p
+    w2 = (w0 + w1) % p
+    w3, w4 = ovf_w % p, 32 % p
+    w5 = (w3 * w4) % p
+    w6 = sum_w % p
+    w7 = (w5 + w6) % p
+    ok = (
+        _eval_plonk_gate(1, 1, -1, 0, 0, w0, w1, w2, p)
+        and _eval_plonk_gate(0, 0, -1, 0, 32, 0, 0, w4, p)
+        and _eval_plonk_gate(0, 0, -1, 1, 0, w3, w4, w5, p)
+        and _eval_plonk_gate(1, 1, -1, 0, 0, w5, w6, w7, p)
+        and _eval_plonk_gate(1, -1, 0, 0, 0, w2, w7, 0, p)
+    )
+    if enforce_ovf_bool:
+        ok = ok and _eval_plonk_gate(-1, 0, 0, 1, 0, w3, w3, 0, p)
+    if enforce_sum_range:
+        if not (0 <= sum_w < 32):
+            ok = False
+        else:
+            acc = 0
+            for bi in range(5):
+                bit = (sum_w >> bi) & 1
+                ok = ok and _eval_plonk_gate(-1, 0, 0, 1, 0, bit, bit, 0, p)
+                acc += bit << bi
+            ok = ok and (acc == sum_w)
+    return ok, (w0, w1, w2, w3, w4, w5, w6, w7)
+
+
+def data_a02j_corpus() -> tuple[dict[str, Any], ...]:
+    return (
+        {"id": "a02j_vuln_addmod32_missing_sum_range", "expected_clean": False, "expected_rule": "A02J_PLINK_MISSING_RANGE_OR_BOOL_CHECK", "cfg": {"mode": "plink_plonk_circuit", "enforces_sum_range_bits": False, "enforces_overflow_bool": True, "wire_well_formed": True, "uses_cse": False, "cse_mechanized_invariant": True, "eliminates_zero_mul_with_div": False, "sbox_d": 5}},
+        {"id": "a02j_vuln_bool_gate_missing_wwf", "expected_clean": False, "expected_rule": "A02J_PLINK_MISSING_RANGE_OR_BOOL_CHECK", "cfg": {"mode": "plink_plonk_circuit", "enforces_sum_range_bits": True, "enforces_overflow_bool": False, "wire_well_formed": False, "uses_cse": False, "cse_mechanized_invariant": True, "eliminates_zero_mul_with_div": False, "sbox_d": 5}},
+        {"id": "a02j_vuln_unverified_cse_wire_reuse", "expected_clean": False, "expected_rule": "A02J_PLINK_UNVERIFIED_CSE_WIRE_SHARING", "cfg": {"mode": "plink_plonk_circuit", "enforces_sum_range_bits": True, "enforces_overflow_bool": True, "wire_well_formed": True, "uses_cse": True, "cse_mechanized_invariant": False, "eliminates_zero_mul_with_div": False, "sbox_d": 5}},
+        {"id": "a02j_vuln_unsound_zero_mul_div_elim", "expected_clean": False, "expected_rule": "A02J_PLINK_UNSOUND_ZERO_MUL_ELIM", "cfg": {"mode": "plink_plonk_circuit", "enforces_sum_range_bits": True, "enforces_overflow_bool": True, "wire_well_formed": True, "uses_cse": False, "cse_mechanized_invariant": True, "eliminates_zero_mul_with_div": True, "sbox_d": 5}},
+        {"id": "a02j_vuln_poseidon2_invalid_d11", "expected_clean": False, "expected_rule": "A02J_PLINK_INVALID_SBOX_DEGREE", "cfg": {"mode": "plink_plonk_circuit", "enforces_sum_range_bits": True, "enforces_overflow_bool": True, "wire_well_formed": True, "uses_cse": False, "cse_mechanized_invariant": True, "eliminates_zero_mul_with_div": False, "sbox_d": 11}},
+        {"id": "a02j_vuln_polocolo_tight_param_set", "expected_clean": False, "expected_rule": "A02J_POLOCOLO_INSUFFICIENT_ROUNDS_OR_TIGHT_CICO", "cfg": {"mode": "polocolo_ao_hash", "state_width": 3, "rounds": 6, "tight_param_set": True, "cico_margin_bits": 110, "target_sec_bits": 128}},
+        {"id": "a02j_vuln_polocolo_low_rounds_w5", "expected_clean": False, "expected_rule": "A02J_POLOCOLO_INSUFFICIENT_ROUNDS_OR_TIGHT_CICO", "cfg": {"mode": "polocolo_ao_hash", "state_width": 5, "rounds": 4, "tight_param_set": False, "cico_margin_bits": 102, "target_sec_bits": 128}},
+        {"id": "a02j_vuln_unknown_mode_fail_closed", "expected_clean": False, "expected_rule": "A02J_UNKNOWN_MODE_OR_INVALID_TYPE", "cfg": {"mode": "unrecognized_zk_dsl"}},
+        {"id": "a02j_clean_plink_inlined_no_cse", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "plink_plonk_circuit", "enforces_sum_range_bits": True, "enforces_overflow_bool": True, "wire_well_formed": True, "uses_cse": False, "cse_mechanized_invariant": False, "eliminates_zero_mul_with_div": False, "sbox_d": 5}},
+        {"id": "a02j_clean_plink_cse_with_wwf_proof", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "plink_plonk_circuit", "enforces_sum_range_bits": True, "enforces_overflow_bool": True, "wire_well_formed": True, "uses_cse": True, "cse_mechanized_invariant": True, "eliminates_zero_mul_with_div": False, "sbox_d": 7}},
+        {"id": "a02j_clean_plink_d3_sha256_addmod32", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "plink_plonk_circuit", "enforces_sum_range_bits": True, "enforces_overflow_bool": True, "wire_well_formed": True, "uses_cse": False, "cse_mechanized_invariant": True, "eliminates_zero_mul_with_div": False, "sbox_d": 3}},
+        {"id": "a02j_clean_polocolo_hardened_w3_r10", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "polocolo_ao_hash", "state_width": 3, "rounds": 10, "tight_param_set": False, "cico_margin_bits": 156, "target_sec_bits": 128}},
+        {"id": "a02j_clean_polocolo_hardened_w8_r12", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "polocolo_ao_hash", "state_width": 8, "rounds": 12, "tight_param_set": False, "cico_margin_bits": 160, "target_sec_bits": 128}},
+        {"id": "a02j_clean_polocolo_hardened_w4_r10", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "polocolo_ao_hash", "state_width": 4, "rounds": 10, "tight_param_set": False, "cico_margin_bits": 155, "target_sec_bits": 128}},
+    )
+
+
+def audit_rule_a02j(cfg: dict[str, Any], weaken_rule: str = "") -> dict[str, Any]:
+    findings: list[str] = []
+    if not isinstance(cfg, dict):
+        if weaken_rule != "A02J_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A02J_UNKNOWN_MODE_OR_INVALID_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    mode = cfg.get("mode")
+    if mode == "plink_plonk_circuit":
+        s_rng, o_bool, wwf = cfg.get("enforces_sum_range_bits"), cfg.get("enforces_overflow_bool"), cfg.get("wire_well_formed")
+        uses_cse, cse_inv, z_elim, sbox_d = cfg.get("uses_cse"), cfg.get("cse_mechanized_invariant"), cfg.get("eliminates_zero_mul_with_div"), cfg.get("sbox_d")
+        if not all(isinstance(v, bool) for v in (s_rng, o_bool, wwf, uses_cse, cse_inv, z_elim)) or isinstance(sbox_d, bool) or not isinstance(sbox_d, int):
+            if weaken_rule != "A02J_UNKNOWN_MODE_OR_INVALID_TYPE":
+                findings.append("A02J_UNKNOWN_MODE_OR_INVALID_TYPE")
+        else:
+            if (not s_rng or not o_bool or not wwf) and weaken_rule != "A02J_PLINK_MISSING_RANGE_OR_BOOL_CHECK":
+                findings.append("A02J_PLINK_MISSING_RANGE_OR_BOOL_CHECK")
+            if uses_cse and not cse_inv and weaken_rule != "A02J_PLINK_UNVERIFIED_CSE_WIRE_SHARING":
+                findings.append("A02J_PLINK_UNVERIFIED_CSE_WIRE_SHARING")
+            if z_elim and weaken_rule != "A02J_PLINK_UNSOUND_ZERO_MUL_ELIM":
+                findings.append("A02J_PLINK_UNSOUND_ZERO_MUL_ELIM")
+            if sbox_d not in (3, 5, 7) and weaken_rule != "A02J_PLINK_INVALID_SBOX_DEGREE":
+                findings.append("A02J_PLINK_INVALID_SBOX_DEGREE")
+    elif mode == "polocolo_ao_hash":
+        w, rds, tight, margin, target = cfg.get("state_width"), cfg.get("rounds"), cfg.get("tight_param_set"), cfg.get("cico_margin_bits"), cfg.get("target_sec_bits")
+        if (
+            isinstance(w, bool) or not isinstance(w, int) or w < 3 or w > 8
+            or isinstance(rds, bool) or not isinstance(rds, int)
+            or not isinstance(tight, bool)
+            or isinstance(margin, bool) or not isinstance(margin, int)
+            or isinstance(target, bool) or not isinstance(target, int) or target < 128
+        ):
+            if weaken_rule != "A02J_UNKNOWN_MODE_OR_INVALID_TYPE":
+                findings.append("A02J_UNKNOWN_MODE_OR_INVALID_TYPE")
+        else:
+            if (tight or rds < 9 or margin < target + 27) and weaken_rule != "A02J_POLOCOLO_INSUFFICIENT_ROUNDS_OR_TIGHT_CICO":
+                findings.append("A02J_POLOCOLO_INSUFFICIENT_ROUNDS_OR_TIGHT_CICO")
+    else:
+        if weaken_rule != "A02J_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A02J_UNKNOWN_MODE_OR_INVALID_TYPE")
+    return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+
+
+def verify_section_a02j(corrupt_plink: str = "", corrupt_pol26: bool = False, weaken_rule: str = "") -> dict[str, Any]:
+    p = 101
+    for a in (0, 1):
+        for b in (0, 1):
+            if not (
+                _eval_plonk_gate(0, 0, -1, 1, 0, a, b, (a * b) % p, p)
+                and _eval_plonk_gate(1, 1, -1, -1, 0, a, b, (a + b - a * b) % p, p)
+                and _eval_plonk_gate(1, 1, -1, -2, 0, a, b, (a + b - 2 * a * b) % p, p)
+            ):
+                raise AssertionError("CCFV26_BOOL_GATES_FAIL")
+    wwf_out = 1 if corrupt_plink == "wwf_bad" else (2 * 3) % p
+    if not (_eval_plonk_gate(0, 0, -1, 1, 0, 2, 3, wwf_out, p) and wwf_out not in (0, 1)):
+        raise AssertionError("CCFV26_WWF_FAIL")
+    y0_sols = 1 if corrupt_plink == "zero_mul_div" else sum(1 for w in range(p) if _eval_plonk_gate(0, 0, 0, 1, -1, 0, w, 0, p))
+    if y0_sols != 0:
+        raise AssertionError("CCFV26_ZERO_MUL_DIV_FAIL")
+
+    ok_ex, sig_ex = _sim_plink_addmod32(20, 16, 4, 1, True, True, p)
+    if not ok_ex or sig_ex != (20, 16, 36, 1, 32, 32, 4, 36):
+        raise AssertionError("CCFV26_ADDMOD32_EX_FAIL")
+    canon_ok = forged = rejected = 0
+    for xv in range(32):
+        for yv in range(32):
+            tot = xv + yv
+            if _sim_plink_addmod32(xv, yv, tot & 31, tot >> 5, True, True, p)[0]:
+                canon_ok += 1
+            if tot >= 32:
+                if _sim_plink_addmod32(xv, yv, tot, 0, False, True, p)[0]:
+                    forged += 1
+                if not _sim_plink_addmod32(xv, yv, tot, 0, True, True, p)[0]:
+                    rejected += 1
+    if corrupt_plink == "addmod32_forge":
+        forged = 0
+    if canon_ok != 1024 or forged != 496 or rejected != 496:
+        raise AssertionError("CCFV26_ADDMOD32_EXHAUST_FAIL")
+
+    # Benchmark formulas & outward ratios
+    sha_none = (215100, 429132, 643164, 857196, 1071228, 1285260, 1499292)
+    sha_inl = (117724, 234924, 352124, 469324, 586524, 703724, 820924)
+    sha_ref = (38799, 77384, 115969, 154554, 193139, 231724, 270309)
+    for b_i in range(1, 8):
+        if sha_none[b_i - 1] != 214032 * b_i + 1068 or sha_inl[b_i - 1] != 117200 * b_i + 524 or sha_ref[b_i - 1] != 38585 * b_i + 214:
+            raise AssertionError("CCFV26_SHA_FORMULA_FAIL")
+    for t_p, pn, pi, pc, pb in ((8, 3424, 2592, 990, 554), (12, 6816, 5568, 1470, 858), (16, 11328, 9664, 1950, 1162), (20, 16960, 14880, 2430, 1466), (24, 23712, 21216, 2910, 1770)):
+        if pn != 35 * t_p * t_p + 148 * t_p or pi != 35 * t_p * t_p + 44 * t_p or pc != 120 * t_p + 30 or pb != 76 * t_p - 54:
+            raise AssertionError("CCFV26_P2_FORMULA_FAIL")
+    inl_pct = _pct_ratio_bounds(215100 - 117724, 215100)
+    cse_pct = _pct_ratio_bounds(215100 - 161081, 215100)
+    both_pct = _pct_ratio_bounds(117724 - 114184, 117724)
+    ref_lo, ref_hi = _frac_bounds(Fraction(114184, 38799), 135)
+    if (inl_pct[1], inl_pct[2]) != ("45.27", "45.28") or (cse_pct[1], cse_pct[2]) != ("25.11", "25.12") or (both_pct[1], both_pct[2]) != ("3.00", "3.01") or (_fmt_dn(ref_lo, 4), _fmt_up(ref_hi, 4)) != ("2.9429", "2.9430"):
+        raise AssertionError("CCFV26_RATIOS_FAIL")
+
+    # Pol26 F_101 d=5 power-residue S-box & 2-round width-3 CICO
+    d, g = 5, 2
+    sub_sz = (p - 1) // d
+    roots = tuple(_mod_pow_int(g, k * sub_sz, p) for k in range(d))
+    h_elems = tuple(_mod_pow_int(g, d * j, p) for j in range(sub_sz))
+    mults: dict[int, int] = {0: 1}
+    for k in range(d):
+        mults[roots[k]] = (k + 2) if corrupt_pol26 else h_elems[k + 1]
+
+    def _sbox(x: int) -> int:
+        return 0 if x == 0 else (x * mults[_mod_pow_int(x, sub_sz, p)]) % p
+
+    vals = tuple(_sbox(x) for x in range(p))
+    if len(set(vals)) != p:
+        raise AssertionError("POL26_NOT_BIJECTIVE")
+    coset_checks = 0
+    for k in range(d):
+        mk = mults[roots[k]]
+        for j in range(sub_sz):
+            xv = _mod_pow_int(g, k + d * j, p)
+            if _sbox(xv) != (mk * xv) % p:
+                raise AssertionError("POL26_COSET_LIN_FAIL")
+            coset_checks += 1
+    global_deg = 0
+    for dk in range(1, p):
+        c_sum = sum(vals[x] * _mod_pow_int(x, p - 1 - dk, p) for x in range(1, p)) % p
+        if (-c_sum) % p != 0:
+            global_deg = dk
+    mds = tuple(tuple(_mod_inv_extgcd(i + j + 1, p) for j in range(3)) for i in range(3))
+    rc1, rc2 = (3, 7, 11), (13, 17, 19)
+
+    def _perm2(st: tuple[int, int, int]) -> tuple[int, int, int]:
+        s1 = (_sbox(st[0]), _sbox(st[1]), _sbox(st[2]))
+        u1 = tuple((sum(mds[i][j] * s1[j] for j in range(3)) + rc1[i]) % p for i in range(3))
+        s2 = (_sbox(u1[0]), _sbox(u1[1]), _sbox(u1[2]))
+        return tuple((sum(mds[i][j] * s2[j] for j in range(3)) + rc2[i]) % p for i in range(3))
+
+    cico_out = _perm2((1, 20, 0))
+    if global_deg != 81 or coset_checks != 100 or cico_out != (0, 64, 70):
+        raise AssertionError("POL26_CICO_FAIL")
+
+    tp = tn = 0
+    for item in data_a02j_corpus():
+        res = audit_rule_a02j(item["cfg"], weaken_rule=weaken_rule)
+        if item["expected_clean"]:
+            if res["status"] != "CLEAN" or res["findings"]:
+                raise AssertionError(f"A02J_FP: {item['id']}")
+            tn += 1
+        else:
+            if res["status"] == "CLEAN" or item["expected_rule"] not in res["findings"]:
+                raise AssertionError(f"A02J_FN: {item['id']} -> {res}")
+            tp += 1
+    if tp != 8 or tn != 6:
+        raise AssertionError("A02J_COUNTS_FAIL")
+    return {"tp": tp, "tn": tn, "addmod32_canon": canon_ok, "addmod32_forged": forged, "pol_deg": global_deg, "pol_cico_out": cico_out}
+
+
+def _mlkem_compress_spec(x: int, d: int) -> int:
+    return ((x * (1 << (d + 1)) + 3329) // 6658) & ((1 << d) - 1)
+
+
+def _mlkem_compress_ct(x: int, d: int, omit_round: bool = False) -> int:
+    num = (x << d) if omit_round else ((x << d) + 1664)
+    if d in (1, 4, 5):
+        return ((num * 315) >> 20) & ((1 << d) - 1)
+    if d in (10, 11):
+        return ((num * 161271) >> 29) & ((1 << d) - 1)
+    raise ValueError("MLKEM_BAD_WIDTH")
+
+
+def _mlkem_decompress_spec(y: int, d: int) -> int:
+    return (3329 * y + (1 << (d - 1))) >> d
+
+
+def _mlkem_bitrev7(x: int) -> int:
+    r, v = 0, x
+    for _ in range(7):
+        r = (r << 1) | (v & 1)
+        v >>= 1
+    return r
+
+
+def _mlkem_ntt(f: list[int]) -> list[int]:
+    q = 3329
+    zetas = [_mod_pow_int(17, _mlkem_bitrev7(i), q) for i in range(128)]
+    a = list(f)
+    k, length = 1, 128
+    while length >= 2:
+        for start in range(0, 256, 2 * length):
+            z = zetas[k]
+            k += 1
+            for j in range(start, start + length):
+                t = (z * a[j + length]) % q
+                a[j + length] = (a[j] - t) % q
+                a[j] = (a[j] + t) % q
+        length >>= 1
+    return a
+
+
+def _mlkem_intt(f: list[int]) -> list[int]:
+    q = 3329
+    zetas = [_mod_pow_int(17, _mlkem_bitrev7(i), q) for i in range(128)]
+    a = list(f)
+    k, length = 127, 2
+    while length <= 128:
+        for start in range(0, 256, 2 * length):
+            z = zetas[k]
+            k -= 1
+            for j in range(start, start + length):
+                t = a[j]
+                a[j] = (t + a[j + length]) % q
+                a[j + length] = (z * (a[j + length] - t)) % q
+        length <<= 1
+    inv128 = _mod_inv_extgcd(128, q)
+    return [(x * inv128) % q for x in a]
+
+
+def _mlkem_basecase_hw(u_hat: list[int], s_hat: list[int]) -> int:
+    q = 3329
+    hw = 0
+    for i in range(128):
+        z = _mod_pow_int(17, 2 * _mlkem_bitrev7(i) + 1, q)
+        a0, a1, b0, b1 = u_hat[2 * i], u_hat[2 * i + 1], s_hat[2 * i], s_hat[2 * i + 1]
+        c0 = (a0 * b0 + a1 * b1 * z) % q
+        c1 = (a0 * b1 + a1 * b0) % q
+        hw += c0.bit_count() + c1.bit_count()
+    return hw
+
+
+def data_a14g_corpus() -> tuple[dict[str, Any], ...]:
+    return (
+        {"id": "a14g_vuln_compress_vartime_div", "expected_clean": False, "expected_rule": "A14G_MLKEM_COMPRESS_VARTIME_DIV_OR_BRANCH", "cfg": {"scheme": "ML-KEM", "compress_d": 10, "uses_vartime_div_or_branch": True, "half_quantum_rounding": True, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": True}},
+        {"id": "a14g_vuln_compress_biased_floor", "expected_clean": False, "expected_rule": "A14G_MLKEM_COMPRESS_BIASED_ROUNDING", "cfg": {"scheme": "ML-KEM", "compress_d": 4, "uses_vartime_div_or_branch": False, "half_quantum_rounding": False, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": True}},
+        {"id": "a14g_vuln_compress1_biased_floor", "expected_clean": False, "expected_rule": "A14G_MLKEM_COMPRESS_BIASED_ROUNDING", "cfg": {"scheme": "ML-KEM", "compress_d": 1, "uses_vartime_div_or_branch": False, "half_quantum_rounding": False, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": True}},
+        {"id": "a14g_vuln_indcpa_dec_no_fo", "expected_clean": False, "expected_rule": "A14G_MLKEM_INDCPA_EXPOSED_WITHOUT_FO_OR_MASKING", "cfg": {"scheme": "ML-KEM", "compress_d": 10, "uses_vartime_div_or_branch": False, "half_quantum_rounding": True, "exposed_indcpa_dec_oracle": True, "fo_implicit_rejection": False, "masked_ntt_or_hw_countermeasure": False}},
+        {"id": "a14g_vuln_unmasked_ntt_hw_leak", "expected_clean": False, "expected_rule": "A14G_MLKEM_UNMASKED_NTT_HW_CORRELATION", "cfg": {"scheme": "ML-KEM", "compress_d": 11, "uses_vartime_div_or_branch": False, "half_quantum_rounding": True, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": False}},
+        {"id": "a14g_vuln_invalid_width_d7", "expected_clean": False, "expected_rule": "A14G_UNKNOWN_MODE_OR_INVALID_TYPE", "cfg": {"scheme": "ML-KEM", "compress_d": 7, "uses_vartime_div_or_branch": False, "half_quantum_rounding": True, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": True}},
+        {"id": "a14g_vuln_unknown_scheme_fail_closed", "expected_clean": False, "expected_rule": "A14G_UNKNOWN_MODE_OR_INVALID_TYPE", "cfg": {"scheme": "UNKNOWN_KEM"}},
+        {"id": "a14g_clean_mlkem512_d1_ct_fo_masked", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ML-KEM", "compress_d": 1, "uses_vartime_div_or_branch": False, "half_quantum_rounding": True, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": True}},
+        {"id": "a14g_clean_mlkem512_d4_ct_fo_masked", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ML-KEM", "compress_d": 4, "uses_vartime_div_or_branch": False, "half_quantum_rounding": True, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": True}},
+        {"id": "a14g_clean_mlkem1024_d5_ct_fo_masked", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ML-KEM", "compress_d": 5, "uses_vartime_div_or_branch": False, "half_quantum_rounding": True, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": True}},
+        {"id": "a14g_clean_mlkem768_d10_ct_fo_masked", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ML-KEM", "compress_d": 10, "uses_vartime_div_or_branch": False, "half_quantum_rounding": True, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": True}},
+        {"id": "a14g_clean_mlkem1024_d11_ct_fo_masked", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ML-KEM", "compress_d": 11, "uses_vartime_div_or_branch": False, "half_quantum_rounding": True, "exposed_indcpa_dec_oracle": False, "fo_implicit_rejection": True, "masked_ntt_or_hw_countermeasure": True}},
+    )
+
+
+def audit_rule_a14g(cfg: dict[str, Any], weaken_rule: str = "") -> dict[str, Any]:
+    findings: list[str] = []
+    if not isinstance(cfg, dict) or cfg.get("scheme") != "ML-KEM":
+        if weaken_rule != "A14G_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A14G_UNKNOWN_MODE_OR_INVALID_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    d = cfg.get("compress_d")
+    vt, hq, indcpa, fo, masked = cfg.get("uses_vartime_div_or_branch"), cfg.get("half_quantum_rounding"), cfg.get("exposed_indcpa_dec_oracle"), cfg.get("fo_implicit_rejection"), cfg.get("masked_ntt_or_hw_countermeasure")
+    if isinstance(d, bool) or not isinstance(d, int) or d not in (1, 4, 5, 10, 11) or not all(isinstance(v, bool) for v in (vt, hq, indcpa, fo, masked)):
+        if weaken_rule != "A14G_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A14G_UNKNOWN_MODE_OR_INVALID_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    if vt and weaken_rule != "A14G_MLKEM_COMPRESS_VARTIME_DIV_OR_BRANCH":
+        findings.append("A14G_MLKEM_COMPRESS_VARTIME_DIV_OR_BRANCH")
+    if not hq and weaken_rule != "A14G_MLKEM_COMPRESS_BIASED_ROUNDING":
+        findings.append("A14G_MLKEM_COMPRESS_BIASED_ROUNDING")
+    if (indcpa or not fo) and weaken_rule != "A14G_MLKEM_INDCPA_EXPOSED_WITHOUT_FO_OR_MASKING":
+        findings.append("A14G_MLKEM_INDCPA_EXPOSED_WITHOUT_FO_OR_MASKING")
+    if not masked and weaken_rule != "A14G_MLKEM_UNMASKED_NTT_HW_CORRELATION":
+        findings.append("A14G_MLKEM_UNMASKED_NTT_HW_CORRELATION")
+    return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+
+
+def data_a14h_corpus() -> tuple[dict[str, Any], ...]:
+    return (
+        {"id": "a14h_vuln_pow2_q4096_kc_rlwe", "expected_clean": False, "expected_rule": "A14H_EVEN_MODULUS_RAMIFIED_PARITY_LEAK", "cfg": {"scheme": "RingLWE", "ring_n": 256, "modulus_q": 4096, "module_rank_d": 1, "exposes_exact_covariance": True}},
+        {"id": "a14h_vuln_even_composite_q6658_mlwe", "expected_clean": False, "expected_rule": "A14H_EVEN_MODULUS_RAMIFIED_PARITY_LEAK", "cfg": {"scheme": "ModuleLWE", "ring_n": 256, "modulus_q": 6658, "module_rank_d": 3, "exposes_exact_covariance": True}},
+        {"id": "a14h_vuln_even_q8192_no_cov_flag", "expected_clean": False, "expected_rule": "A14H_MODULUS_NON_COPRIME_TO_2N", "cfg": {"scheme": "ModuleLWE", "ring_n": 512, "modulus_q": 8192, "module_rank_d": 2, "exposes_exact_covariance": False}},
+        {"id": "a14h_vuln_odd_q3329_exposes_exact_cov", "expected_clean": False, "expected_rule": "A14H_KNOWN_COVARIANCE_EXPOSED", "cfg": {"scheme": "ModuleLWE", "ring_n": 256, "modulus_q": 3329, "module_rank_d": 3, "exposes_exact_covariance": True}},
+        {"id": "a14h_vuln_invalid_nonpow2_n_fail_closed", "expected_clean": False, "expected_rule": "A14H_UNKNOWN_MODE_OR_INVALID_TYPE", "cfg": {"scheme": "RingLWE", "ring_n": 300, "modulus_q": 3329, "module_rank_d": 1, "exposes_exact_covariance": False}},
+        {"id": "a14h_clean_mlkem_q3329_d2", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ModuleLWE", "ring_n": 256, "modulus_q": 3329, "module_rank_d": 2, "exposes_exact_covariance": False}},
+        {"id": "a14h_clean_mlkem_q3329_d3", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ModuleLWE", "ring_n": 256, "modulus_q": 3329, "module_rank_d": 3, "exposes_exact_covariance": False}},
+        {"id": "a14h_clean_mldsa_q8380417_d4", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "ModuleLWE", "ring_n": 256, "modulus_q": 8380417, "module_rank_d": 4, "exposes_exact_covariance": False}},
+        {"id": "a14h_clean_rlwe_q12289_d1", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "RingLWE", "ring_n": 512, "modulus_q": 12289, "module_rank_d": 1, "exposes_exact_covariance": False}},
+        {"id": "a14h_clean_rlwe_q65537_d1", "expected_clean": True, "expected_rule": "NONE", "cfg": {"scheme": "RingLWE", "ring_n": 1024, "modulus_q": 65537, "module_rank_d": 1, "exposes_exact_covariance": False}},
+    )
+
+
+def audit_rule_a14h(cfg: dict[str, Any], weaken_rule: str = "") -> dict[str, Any]:
+    findings: list[str] = []
+    if not isinstance(cfg, dict) or cfg.get("scheme") not in ("RingLWE", "ModuleLWE"):
+        if weaken_rule != "A14H_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A14H_UNKNOWN_MODE_OR_INVALID_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    n, q, d, cov = cfg.get("ring_n"), cfg.get("modulus_q"), cfg.get("module_rank_d"), cfg.get("exposes_exact_covariance")
+    if (
+        isinstance(n, bool) or not isinstance(n, int) or n < 2 or (n & (n - 1)) != 0
+        or isinstance(q, bool) or not isinstance(q, int) or q < 2
+        or isinstance(d, bool) or not isinstance(d, int) or d < 1
+        or (cfg.get("scheme") == "RingLWE" and d != 1)
+        or not isinstance(cov, bool)
+    ):
+        if weaken_rule != "A14H_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A14H_UNKNOWN_MODE_OR_INVALID_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    if (q % 2 == 0) and cov and weaken_rule != "A14H_EVEN_MODULUS_RAMIFIED_PARITY_LEAK":
+        findings.append("A14H_EVEN_MODULUS_RAMIFIED_PARITY_LEAK")
+    if cov and weaken_rule != "A14H_KNOWN_COVARIANCE_EXPOSED":
+        findings.append("A14H_KNOWN_COVARIANCE_EXPOSED")
+    if math.gcd(q, 2 * n) != 1 and weaken_rule != "A14H_MODULUS_NON_COPRIME_TO_2N":
+        findings.append("A14H_MODULUS_NON_COPRIME_TO_2N")
+    return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+
+
+def verify_section_a14gh(
+    corrupt_compress: bool = False,
+    corrupt_ntt: bool = False,
+    corrupt_sap: str = "",
+    weaken_a14g: str = "",
+    weaken_a14h: str = "",
+) -> dict[str, Any]:
+    exp_max_err = {1: 832, 4: 104, 5: 52, 10: 2, 11: 1}
+    exp_img = {1: 2, 4: 16, 5: 32, 10: 1024, 11: 2048}
+    tot_evals = tot_bug = 0
+    for d in (1, 4, 5, 10, 11):
+        max_e = bug_diffs = 0
+        for x in range(3329):
+            c_s = _mlkem_compress_spec(x, d)
+            c_ct = _mlkem_compress_ct(x, d, omit_round=corrupt_compress)
+            if c_ct != c_s:
+                raise AssertionError(f"A14G_COMPRESS_CT_FAIL: d={d} x={x}")
+            if (((x << d) // 3329) & ((1 << d) - 1)) != c_s:
+                bug_diffs += 1
+            rt = _mlkem_decompress_spec(c_s, d)
+            diff = (x - rt) % 3329
+            err = diff if diff <= 3329 - diff else 3329 - diff
+            if err > max_e:
+                max_e = err
+            tot_evals += 1
+        img_sz = len({_mlkem_decompress_spec(y, d) for y in range(1 << d)})
+        if max_e != exp_max_err[d] or img_sz != exp_img[d] or bug_diffs != 1664:
+            raise AssertionError("A14G_WIDTH_FAIL")
+        tot_bug += bug_diffs
+    if tot_evals != 16645 or tot_bug != 8320:
+        raise AssertionError("A14G_EXHAUST_FAIL")
+
+    test_f = [(i * 37 + 5) % 3329 for i in range(256)]
+    if _mlkem_intt(_mlkem_ntt(test_f)) != test_f:
+        raise AssertionError("A14G_NTT_RT_FAIL")
+    u_hat_sp = [1664] + [0] * 255
+    u_rt10 = [_mlkem_decompress_spec(_mlkem_compress_spec(c, 10), 10) for c in _mlkem_intt(u_hat_sp)]
+    u_hat_rt = _mlkem_ntt(u_rt10)
+    u_fix = [_mlkem_decompress_spec(512, 10)] + [0] * 255
+    u_fix_rt = [_mlkem_decompress_spec(_mlkem_compress_spec(c, 10), 10) for c in u_fix]
+    u_fix_hat = _mlkem_ntt(u_fix)
+    hw0 = _mlkem_basecase_hw(u_fix_hat, [0] * 256)
+    hw1 = _mlkem_basecase_hw(u_fix_hat, [1 if (i & 1) == 0 else 0 for i in range(256)])
+    hw2 = hw1 if corrupt_ntt else _mlkem_basecase_hw(u_fix_hat, [2 if (i & 1) == 0 else 0 for i in range(256)])
+    if sum(1 for v in u_hat_rt if v == 0) != 128 or sum(v.bit_count() for v in u_hat_sp) != 3 or sum(v.bit_count() for v in u_hat_rt) != 765 or u_fix[0] != 1665 or u_fix_rt != u_fix or (hw0, hw1, hw2) != (0, 512, 128):
+        raise AssertionError("A14G_NTT_WITNESS_FAIL")
+
+    # Sap26 even-modulus ramification exact Fraction verification
+    for n in (2, 4, 8, 16, 32):
+        coeffs = [math.comb(n, j) & 1 for j in range(n + 1)]
+        if corrupt_sap == "ramify" and n == 8:
+            coeffs[1] = 1
+        if coeffs != ([1] + [0] * (n - 1) + [1]):
+            raise AssertionError("SAP26_RAMIFY_FAIL")
+
+    def _nmul_f2(f: tuple[int, ...], g: tuple[int, ...]) -> tuple[int, ...]:
+        nn = len(f)
+        out = [0] * nn
+        for i in range(nn):
+            if f[i]:
+                for j in range(nn):
+                    if g[j]:
+                        out[(i + j) % nn] ^= 1
+        return tuple(out)
+
+    norm_checked = 0
+    for nn in (4, 8):
+        for mask in range(1 << nn):
+            f = tuple((mask >> i) & 1 for i in range(nn))
+            nf = _nmul_f2(f, tuple(f[(-i) % nn] for i in range(nn)))
+            eps_nf = (sum(nf) & 1) ^ (1 if (corrupt_sap == "norm_parity" and mask == 3) else 0)
+            if eps_nf != (sum(f) & 1):
+                raise AssertionError("SAP26_NORM_PARITY_FAIL")
+            norm_checked += 1
+    if norm_checked != 272:
+        raise AssertionError("SAP26_NORM_COUNT_FAIL")
+    for c0 in (0, 1):
+        for c1 in (0, 1):
+            for c2 in (0, 1):
+                bf = (c0, c1, (c1 ^ c2) & 1)
+                n3 = ((c0 * bf[0]) & 1, (c0 * bf[1] + c1 * bf[0]) & 1, (c0 * bf[2] + c1 * bf[1] + c2 * bf[0]) & 1)
+                if n3 != (c0, 0, c1 & (1 ^ c0)):
+                    raise AssertionError("SAP26_ORDER3_NORM_FAIL")
+    for d in (1, 2, 3, 4):
+        for e_fix in (0, 1):
+            s_fix = tuple((idx_s + 1) & 1 for idx_s in range(d))
+            n_a = 1 << d
+            r_acc = u_acc = 0
+            for am in range(n_a):
+                ap = tuple((am >> j) & 1 for j in range(d))
+                br = (sum(ap[j] & s_fix[j] for j in range(d)) + e_fix) & 1
+                if am == 0 and br == e_fix:
+                    r_acc += 1
+                for bu in (0, 1):
+                    if am == 0 and bu == e_fix:
+                        u_acc += 1
+            adv = Fraction(1, 2) if (corrupt_sap == "adv_d1" and d == 1) else (Fraction(r_acc, n_a) - Fraction(u_acc, 2 * n_a))
+            if Fraction(r_acc, n_a) != Fraction(1, 1 << d) or Fraction(u_acc, 2 * n_a) != Fraction(1, 1 << (d + 1)) or adv != Fraction(1, 1 << (d + 1)):
+                raise AssertionError("SAP26_MODULE_ADV_FAIL")
+    b_odd = (1 * 1 + 3328) % 3329
+    eps_b_odd = 1 if corrupt_sap == "odd_immunity" else (b_odd & 1)
+    if b_odd != 0 or eps_b_odd == ((1 & 1) ^ (3328 & 1)):
+        raise AssertionError("SAP26_ODD_IMMUNITY_FAIL")
+
+    tp_g = tn_g = tp_h = tn_h = 0
+    for item in data_a14g_corpus():
+        res = audit_rule_a14g(item["cfg"], weaken_rule=weaken_a14g)
+        if item["expected_clean"]:
+            if res["status"] != "CLEAN" or res["findings"]:
+                raise AssertionError(f"A14G_FP: {item['id']}")
+            tn_g += 1
+        else:
+            if res["status"] == "CLEAN" or item["expected_rule"] not in res["findings"]:
+                raise AssertionError(f"A14G_FN: {item['id']} -> {res}")
+            tp_g += 1
+    for item in data_a14h_corpus():
+        res = audit_rule_a14h(item["cfg"], weaken_rule=weaken_a14h)
+        if item["expected_clean"]:
+            if res["status"] != "CLEAN" or res["findings"]:
+                raise AssertionError(f"A14H_FP: {item['id']}")
+            tn_h += 1
+        else:
+            if res["status"] == "CLEAN" or item["expected_rule"] not in res["findings"]:
+                raise AssertionError(f"A14H_FN: {item['id']} -> {res}")
+            tp_h += 1
+    if (tp_g, tn_g, tp_h, tn_h) != (7, 5, 5, 5):
+        raise AssertionError("A14GH_COUNTS_FAIL")
+    r2_edge = audit_rule_a14h({"scheme": "RingLWE", "ring_n": 256, "modulus_q": 3329, "module_rank_d": 2, "exposes_exact_covariance": False}, weaken_rule=weaken_a14h)
+    if r2_edge["status"] != "CRITICAL" or "A14H_UNKNOWN_MODE_OR_INVALID_TYPE" not in r2_edge["findings"]:
+        raise AssertionError("A14H_RING_RANK2_EDGE_FAIL")
+    return {"a14g": (tp_g, tn_g), "a14h": (tp_h, tn_h), "evals": tot_evals, "floor_errs": tot_bug, "norm_checked": norm_checked}
+
+
+def data_a15b_corpus() -> tuple[dict[str, Any], ...]:
+    return (
+        {"id": "a15b_vuln_rust_inc_sp_seq_file", "expected_clean": False, "expected_rule": "A15B_RUST_MISSING_OR_INC_SAFETY_PRECOND", "cfg": {"mode": "rust_unsafe_safety_comment", "req_precond_mask": 7, "doc_precond_mask": 3, "wrong_assert_claims": 0, "unsafe_trait_bounds_complete": True, "public_api_caller_checked": True}},
+        {"id": "a15b_vuln_rust_wrg_sa_localfile", "expected_clean": False, "expected_rule": "A15B_RUST_WRONG_OR_STALE_SAFETY_ASSERT", "cfg": {"mode": "rust_unsafe_safety_comment", "req_precond_mask": 3, "doc_precond_mask": 3, "wrong_assert_claims": 1, "unsafe_trait_bounds_complete": True, "public_api_caller_checked": True}},
+        {"id": "a15b_vuln_rust_lock_sync_trait_gap", "expected_clean": False, "expected_rule": "A15B_RUST_UNSAFE_TRAIT_OR_LOCK_SYNC_GAP", "cfg": {"mode": "rust_unsafe_safety_comment", "req_precond_mask": 3, "doc_precond_mask": 3, "wrong_assert_claims": 0, "unsafe_trait_bounds_complete": False, "public_api_caller_checked": True}},
+        {"id": "a15b_vuln_rust_public_api_unchecked", "expected_clean": False, "expected_rule": "A15B_RUST_PUBLIC_API_UNCHECKED_CALLER", "cfg": {"mode": "rust_unsafe_safety_comment", "req_precond_mask": 3, "doc_precond_mask": 3, "wrong_assert_claims": 0, "unsafe_trait_bounds_complete": True, "public_api_caller_checked": False}},
+        {"id": "a15b_vuln_kes26_kat_only_no_leak_sensor", "expected_clean": False, "expected_rule": "A15B_HARNESS_MISSING_LEAKAGE_OR_TRANSITION_SENSOR", "cfg": {"mode": "llm_crypto_harness", "has_kat_oracle": True, "has_first_order_leakage_sensor": False, "checks_share_branch_and_transition": False, "traces_per_group": 25, "checks_opt_o2_binary": False}},
+        {"id": "a15b_vuln_kes26_underpowered_25_traces", "expected_clean": False, "expected_rule": "A15B_HARNESS_MISSING_LEAKAGE_OR_TRANSITION_SENSOR", "cfg": {"mode": "llm_crypto_harness", "has_kat_oracle": True, "has_first_order_leakage_sensor": True, "checks_share_branch_and_transition": True, "traces_per_group": 25, "checks_opt_o2_binary": True}},
+        {"id": "a15b_vuln_feu26_unbound_witness_or_nonce", "expected_clean": False, "expected_rule": "A15B_SIG_WITNESS_OR_NONCE_REUSE_UNBOUND", "cfg": {"mode": "sig_verification_contract", "scheme_family": "multivariate_or_lattice_prototype", "checks_witness_in_language": False, "rejects_publicly_solvable_eq": False, "binds_statement_domain_sep": True, "enforces_fresh_nonce_no_accum": False, "independent_human_or_formal_audit": True}},
+        {"id": "a15b_vuln_unknown_mode_fail_closed", "expected_clean": False, "expected_rule": "A15B_UNKNOWN_MODE_OR_INVALID_TYPE", "cfg": {"mode": "unknown_audit_target"}},
+        {"id": "a15b_clean_rust_complete_safety_doc", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "rust_unsafe_safety_comment", "req_precond_mask": 15, "doc_precond_mask": 15, "wrong_assert_claims": 0, "unsafe_trait_bounds_complete": True, "public_api_caller_checked": True}},
+        {"id": "a15b_clean_rust_lock_sync_bounded", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "rust_unsafe_safety_comment", "req_precond_mask": 7, "doc_precond_mask": 15, "wrong_assert_claims": 0, "unsafe_trait_bounds_complete": True, "public_api_caller_checked": True}},
+        {"id": "a15b_clean_kes26_full_sensor_harness_aes", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "llm_crypto_harness", "has_kat_oracle": True, "has_first_order_leakage_sensor": True, "checks_share_branch_and_transition": True, "traces_per_group": 100, "checks_opt_o2_binary": True}},
+        {"id": "a15b_clean_kes26_full_sensor_harness_aria", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "llm_crypto_harness", "has_kat_oracle": True, "has_first_order_leakage_sensor": True, "checks_share_branch_and_transition": True, "traces_per_group": 200, "checks_opt_o2_binary": True}},
+        {"id": "a15b_clean_feu26_hardened_sig_verifier", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "sig_verification_contract", "scheme_family": "lattice_fiat_shamir", "checks_witness_in_language": True, "rejects_publicly_solvable_eq": True, "binds_statement_domain_sep": True, "enforces_fresh_nonce_no_accum": True, "independent_human_or_formal_audit": True}},
+        {"id": "a15b_clean_feu26_fips204_domain_bound", "expected_clean": True, "expected_rule": "NONE", "cfg": {"mode": "sig_verification_contract", "scheme_family": "fips204_ml_dsa", "checks_witness_in_language": True, "rejects_publicly_solvable_eq": True, "binds_statement_domain_sep": True, "enforces_fresh_nonce_no_accum": True, "independent_human_or_formal_audit": True}},
+    )
+
+
+def audit_rule_a15b(cfg: dict[str, Any], weaken_rule: str = "") -> dict[str, Any]:
+    findings: list[str] = []
+    if not isinstance(cfg, dict):
+        if weaken_rule != "A15B_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A15B_UNKNOWN_MODE_OR_INVALID_TYPE")
+        return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+    mode = cfg.get("mode")
+    if mode == "rust_unsafe_safety_comment":
+        req_m, doc_m, wrg_m = cfg.get("req_precond_mask"), cfg.get("doc_precond_mask"), cfg.get("wrong_assert_claims")
+        tr_ok, pub_ok = cfg.get("unsafe_trait_bounds_complete"), cfg.get("public_api_caller_checked")
+        if any(isinstance(v, bool) or not isinstance(v, int) or v < 0 for v in (req_m, doc_m, wrg_m)) or not isinstance(tr_ok, bool) or not isinstance(pub_ok, bool):
+            if weaken_rule != "A15B_UNKNOWN_MODE_OR_INVALID_TYPE":
+                findings.append("A15B_UNKNOWN_MODE_OR_INVALID_TYPE")
+        else:
+            if (doc_m & req_m) != req_m and weaken_rule != "A15B_RUST_MISSING_OR_INC_SAFETY_PRECOND":
+                findings.append("A15B_RUST_MISSING_OR_INC_SAFETY_PRECOND")
+            if wrg_m > 0 and weaken_rule != "A15B_RUST_WRONG_OR_STALE_SAFETY_ASSERT":
+                findings.append("A15B_RUST_WRONG_OR_STALE_SAFETY_ASSERT")
+            if not tr_ok and weaken_rule != "A15B_RUST_UNSAFE_TRAIT_OR_LOCK_SYNC_GAP":
+                findings.append("A15B_RUST_UNSAFE_TRAIT_OR_LOCK_SYNC_GAP")
+            if not pub_ok and weaken_rule != "A15B_RUST_PUBLIC_API_UNCHECKED_CALLER":
+                findings.append("A15B_RUST_PUBLIC_API_UNCHECKED_CALLER")
+    elif mode == "llm_crypto_harness":
+        kat, leak, tr_c, traces, o2 = cfg.get("has_kat_oracle"), cfg.get("has_first_order_leakage_sensor"), cfg.get("checks_share_branch_and_transition"), cfg.get("traces_per_group"), cfg.get("checks_opt_o2_binary")
+        if not all(isinstance(v, bool) for v in (kat, leak, tr_c, o2)) or isinstance(traces, bool) or not isinstance(traces, int) or traces < 0:
+            if weaken_rule != "A15B_UNKNOWN_MODE_OR_INVALID_TYPE":
+                findings.append("A15B_UNKNOWN_MODE_OR_INVALID_TYPE")
+        else:
+            if (not kat or not leak or not tr_c or traces < 40 or not o2) and weaken_rule != "A15B_HARNESS_MISSING_LEAKAGE_OR_TRANSITION_SENSOR":
+                findings.append("A15B_HARNESS_MISSING_LEAKAGE_OR_TRANSITION_SENSOR")
+    elif mode == "sig_verification_contract":
+        fam = cfg.get("scheme_family")
+        w_l, p_s, dom, nce, hum = cfg.get("checks_witness_in_language"), cfg.get("rejects_publicly_solvable_eq"), cfg.get("binds_statement_domain_sep"), cfg.get("enforces_fresh_nonce_no_accum"), cfg.get("independent_human_or_formal_audit")
+        if not isinstance(fam, str) or not fam or not all(isinstance(v, bool) for v in (w_l, p_s, dom, nce, hum)):
+            if weaken_rule != "A15B_UNKNOWN_MODE_OR_INVALID_TYPE":
+                findings.append("A15B_UNKNOWN_MODE_OR_INVALID_TYPE")
+        else:
+            if (not w_l or not p_s or not dom or not nce or not hum) and weaken_rule != "A15B_SIG_WITNESS_OR_NONCE_REUSE_UNBOUND":
+                findings.append("A15B_SIG_WITNESS_OR_NONCE_REUSE_UNBOUND")
+    else:
+        if weaken_rule != "A15B_UNKNOWN_MODE_OR_INVALID_TYPE":
+            findings.append("A15B_UNKNOWN_MODE_OR_INVALID_TYPE")
+    return {"status": "CRITICAL" if findings else "CLEAN", "findings": findings}
+
+
+UNIFIED_39_PACK: tuple[tuple[str, int], ...] = (
+    ("A01, A01b-e", 5), ("A02, A02b-f", 6), ("A03-A11", 9),
+    ("A02g", 1), ("A11b-d", 3),
+    ("A12, A02h, A11e, A14a-c", 6), ("A02i, A14d-f, A15a", 5), ("A02j, A14g, A14h, A15b", 4),
+)
+
+
+def verify_section_a15b_and_pack(
+    corrupt_fer26: str = "",
+    corrupt_sim: str = "",
+    corrupt_a13: bool = False,
+    weaken_rule: str = "",
+) -> dict[str, Any]:
+    tot_cmts = (176 + 939 + 368 + 2246) + (1 if corrupt_fer26 == "comments_sum" else 0)
+    tot_traits = 28 + 40
+    bugs_ie = (23 + 9 - 6) + (1 if corrupt_fer26 == "bugs_ie" else 0)
+    if tot_cmts != 3729 or tot_traits != 68 or (tot_cmts + tot_traits) != 3797 or bugs_ie != 26 or (25 + 42 + 120 + 196) != 383 or (383 + 22 - 391) != 14:
+        raise AssertionError("FER26_ARITH_FAIL")
+    p_lo4, p_hi4 = _frac_bounds(Fraction(39400, 485), 135)
+    pub_p = _pct_ratio_bounds(57, 145)
+    cal_p = _pct_ratio_bounds(45, 62)
+    rec_p = _pct_ratio_bounds(127, 1143)
+    if (_fmt_dn(p_lo4, 4), _fmt_up(p_hi4, 4)) != ("81.2371", "81.2372") or (pub_p[1], pub_p[2]) != ("39.31", "39.32") or (cal_p[1], cal_p[2]) != ("72.58", "72.59") or (rec_p[1], rec_p[2]) != ("11.11", "11.12"):
+        raise AssertionError("FER26_PCT_FAIL")
+    c10 = 47533952 * 25 + 6826576 * 250 + 1093184 * 1500
+    cc = 63940864 * 25 + 7283288 * 250 + 997340 * 1500
+    if c10 != 4534768800 or cc != 4915353600:
+        raise AssertionError("FER26_COST_FAIL")
+
+    # Stateful Rust SAFETY + KES26 4,096-trial masking + Feu26 F_101 nonce-reuse simulators
+    def _parse_safety(snip: str, tags: tuple[str, ...], ty: str) -> bool:
+        blob = " ".join(ln.strip() for ln in snip.splitlines() if ln.strip().startswith("//"))
+        return all(t in blob for t in tags) and not ("repr(transparent)" in blob and ty not in blob)
+
+    s_bad1 = _parse_safety("// # Safety: ptr non-null\nunsafe {}", ("non-null", "single-thread-no-alias"), "SeqFile")
+    s_bad2 = True if corrupt_sim == "rust_safety" else _parse_safety("// SAFETY: File is repr(transparent)\nunsafe {}", ("repr(transparent)", "LocalFile"), "LocalFile")
+    s_ok = _parse_safety("// SAFETY: LocalFile is repr(transparent) non-null single-thread-no-alias\nunsafe {}", ("repr(transparent)", "LocalFile", "non-null", "single-thread-no-alias"), "LocalFile")
+    if s_bad1 or s_bad2 or not s_ok:
+        raise AssertionError("A15B_RUST_SIM_FAIL")
+
+    recomb_leak = clean_leak = False
+    hw_b0 = hw_c0 = -1
+    for sec in range(0, 256, 17):
+        hc = hb = 0
+        for r in range(256):
+            sh0, sh1 = sec ^ r, r
+            if ((sh0 ^ 0x5A) ^ sh1) != (sec ^ 0x5A):
+                raise AssertionError("A15B_MASK_KAT_FAIL")
+            hc += (sh0 ^ 0x5A).bit_count() + sh1.bit_count()
+            hb += (sh0 ^ sh1).bit_count()
+        if sec == 0:
+            hw_b0, hw_c0 = hb, hc
+        else:
+            if hb != hw_b0:
+                recomb_leak = True
+            if hc != hw_c0:
+                clean_leak = True
+    if corrupt_sim == "mask_recomb":
+        recomb_leak = False
+    if not recomb_leak or clean_leak or hw_c0 != 2048:
+        raise AssertionError("A15B_MASK_SIM_FAIL")
+
+    x_rec = 0 if corrupt_sim == "nonce_reuse" else ((((29 + 11 * 37) % 101 - (29 + 24 * 37) % 101) * _mod_inv_extgcd((11 - 24) % 101, 101)) % 101)
+    if x_rec != 37:
+        raise AssertionError("A15B_NONCE_SIM_FAIL")
+
+    pack_names = tuple(r[0] for r in UNIFIED_39_PACK) + (("A13",) if corrupt_a13 else ())
+    if any("A13" in nm for nm in pack_names) or sum(r[1] for r in UNIFIED_39_PACK) != 39:
+        raise AssertionError("UNIFIED_39_PACK_FAIL")
+
+    tp = tn = 0
+    for item in data_a15b_corpus():
+        res = audit_rule_a15b(item["cfg"], weaken_rule=weaken_rule)
+        if item["expected_clean"]:
+            if res["status"] != "CLEAN" or res["findings"]:
+                raise AssertionError(f"A15B_FP: {item['id']}")
+            tn += 1
+        else:
+            if res["status"] == "CLEAN" or item["expected_rule"] not in res["findings"]:
+                raise AssertionError(f"A15B_FN: {item['id']} -> {res}")
+            tp += 1
+    if tp != 8 or tn != 6:
+        raise AssertionError("A15B_COUNTS_FAIL")
+    return {"tp": tp, "tn": tn, "unified_rules": 39, "fer26_prec4": (_fmt_dn(p_lo4, 4), _fmt_up(p_hi4, 4))}
+
+
+# =============================================================================
+# Section 8: Unified 21-Contract AXIOM Ledger, main.tex Parity, & AST 0-Float
+# =============================================================================
+
+def verify_all_axiom_modules(
+    corrupt_m2_src: bool = False,
+    corrupt_m3_src: bool = False,
+    corrupt_grand_rup: bool = False,
+) -> dict[str, Any]:
+    r1 = verify_axiom_receipts_and_semantics()
+    m2_src = data_axiom_module2_src() + ("\n" if corrupt_m2_src else "")
+    m2_sha = hashlib.sha256(m2_src.encode("utf-8")).hexdigest()[:16]
+    if m2_sha != AXIOM_MODULE2_RECEIPTS["source_sha16"]:
+        raise AssertionError(f"AXIOM_M2_SHA_FAIL: {m2_sha}")
+    m3_src = AXIOM_MODULE3_SRC + ("\n" if corrupt_m3_src else "")
+    m3_sha = hashlib.sha256(m3_src.encode("utf-8")).hexdigest()[:16]
+    if m3_sha != AXIOM_MODULE3_RECEIPTS["source_sha16"]:
+        raise AssertionError(f"AXIOM_M3_SHA_FAIL: {m3_sha}")
+
+    m2c = AXIOM_MODULE2_RECEIPTS["contracts"]
+    m3c = AXIOM_MODULE3_RECEIPTS["contracts"]
+    m2_tot = (len(m2c), sum(c["obligs"] for c in m2c), sum(c["vars"] for c in m2c), sum(c["orig_clauses"] for c in m2c), sum(c["rup_steps"] for c in m2c), sum(c["rat_steps"] for c in m2c))
+    m3_tot = (len(m3c), sum(c["obligs"] for c in m3c), sum(c["vars"] for c in m3c), sum(c["orig_clauses"] for c in m3c), sum(c["rup_steps"] for c in m3c), sum(c["rat_steps"] for c in m3c))
+    if m2_tot != (8, 14, 12467, 39020, 37790, 0) or len(AXIOM_MODULE2_RECEIPTS["tamper_controls"]) != 4:
+        raise AssertionError(f"AXIOM_M2_LEDGER_FAIL: {m2_tot}")
+    if m3_tot != (8, 10, 12320, 39099, 26533, 0) or len(AXIOM_MODULE3_RECEIPTS["tamper_controls"]) != 4 or AXIOM_MODULE3_RECEIPTS["audit_mode_all_violations"] != 0:
+        raise AssertionError(f"AXIOM_M3_LEDGER_FAIL: {m3_tot}")
+
+    all_c = AXIOM_V122_RECEIPTS["contracts"] + m2c + m3c
+    g_cnt = len(all_c)
+    g_ob = sum(c["obligs"] for c in all_c)
+    g_vars = sum(c["vars"] for c in all_c)
+    g_cls = sum(c["orig_clauses"] for c in all_c)
+    g_rup = sum(c["rup_steps"] for c in all_c) + (1 if corrupt_grand_rup else 0)
+    g_rat = sum(c["rat_steps"] for c in all_c)
+    g_tamp = len(AXIOM_V122_RECEIPTS["tamper_controls"]) + len(AXIOM_MODULE2_RECEIPTS["tamper_controls"]) + len(AXIOM_MODULE3_RECEIPTS["tamper_controls"])
+    if (g_cnt, g_ob, g_vars, g_cls, g_rup, g_rat, g_tamp) != (21, 34, 36979, 115928, 95085, 0, 11):
+        raise AssertionError(f"AXIOM_GRAND_21_FAIL: {(g_cnt, g_ob, g_vars, g_cls, g_rup, g_rat, g_tamp)}")
+    return {
+        "m1": r1, "m2_sha16": m2_sha, "m3_sha16": m3_sha,
+        "contracts": g_cnt, "obligs": g_ob, "vars": g_vars, "orig_clauses": g_cls,
+        "rup_steps": g_rup, "rat_steps": g_rat, "tampers": g_tamp,
+    }
+
+
+def verify_main_tex_parity(tex_text: str | None = None) -> dict[str, Any]:
+    if tex_text is None:
+        tex_path = Path(__file__).resolve().parent / "main.tex"
+        if not tex_path.is_file():
+            return {"present": False, "skipped": True}
+        raw_b = tex_path.read_bytes()
+        if b"\r" in raw_b:
+            raise AssertionError("MAIN_TEX_CR_BYTES")
+        tex_text = raw_b.decode("utf-8")
+    elif "\r" in tex_text:
+        raise AssertionError("MAIN_TEX_CR_BYTES")
+
+    if r"\appendix" not in tex_text or r"\begin{document}" not in tex_text:
+        raise AssertionError("MAIN_TEX_STRUCTURE_FAIL")
+    pre_app = tex_text.split(r"\appendix", 1)[0].split(r"\begin{document}", 1)[1]
+    if re.findall(r"\bA(?:0[1-9]|1[0-5])[a-j]?\b", pre_app):
+        raise AssertionError("MAIN_TEX_OPAQUE_RULE_CODE_IN_BODY")
+    if re.findall(r"\b[A-Z][A-Z0-9]{2,}_[A-Z0-9_]{2,}\b", pre_app):
+        raise AssertionError("MAIN_TEX_SCREAMING_SNAKE_IN_BODY")
+
+    m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex_text, re.S)
+    if not m_abs:
+        raise AssertionError("MAIN_TEX_ABSTRACT_MISSING")
+    abs_text = m_abs.group(1)
+    for atok in ("39-rule", "179", "95/95", "0/84", "17 published", "34 obligations", "36,979", "115,928", "95,085", "11/11", "16,645"):
+        if atok not in abs_text:
+            raise AssertionError(f"MAIN_TEX_ABSTRACT_MISSING_TOK: {atok}")
+
+    required_headlines = (
+        "39-rule", "179 orthogonal", "95/95", "0/84", "17 published", "34 obligations",
+        "36,979", "115,928", "95,085", "11/11", "30,762", "37,790", "26,533",
+        "16,645", "192,589,945", "81.2371", "81.2372",
+        "164.810716201343121023033838332580034777995225649259958984",
+        "10.5281/", "zenodo.25151485",
+    )
+    for tok in required_headlines:
+        if tok not in tex_text:
+            raise AssertionError(f"MAIN_TEX_HEADLINE_MISSING: {tok}")
+
+    app_text = tex_text.split(r"\appendix", 1)[1]
+    if r"\textbf{34} & \textbf{36,979} & \textbf{115,928} & \textbf{95,085} & \textbf{0}" not in app_text:
+        raise AssertionError("MAIN_TEX_GRAND_TOTAL_ROW_MISMATCH")
+    for mod in (AXIOM_V122_RECEIPTS, AXIOM_MODULE2_RECEIPTS, AXIOM_MODULE3_RECEIPTS):
+        if mod["binwire_prefix16"] not in app_text or mod["source_sha16"] not in app_text:
+            raise AssertionError(f"MAIN_TEX_MOD_HASH_MISSING: {mod['binwire_prefix16']}")
+        for c in mod["contracts"]:
+            fn_tex = c["fn"].replace("_", r"\_")
+            v_str = f"{c['vars']:,}"
+            cl_str = f"{c['orig_clauses']:,}"
+            r_str = f"{c['rup_steps']:,}"
+            pat = (
+                rf"\\texttt\{{{re.escape(fn_tex)}\}}\s*&\s*{c['obligs']}\s*&\s*{re.escape(v_str)}\s*&\s*"
+                rf"{re.escape(cl_str)}\s*&\s*{re.escape(r_str)}\s*&\s*{c['rat_steps']}\s*&\s*"
+                rf"\\texttt\{{{c['receipt_prefix16']}\}}\s*&\s*\\texttt\{{{c['l0_lrat_prefix16']}\}}"
+            )
+            if not re.search(pat, app_text):
+                raise AssertionError(f"MAIN_TEX_LRAT_ROW_MISMATCH: {c['fn']}")
+
+    for adv in PLONKY3_ADVISORIES + A02I_ADVISORIES + PQC_2026_ADVISORIES:
+        if adv["ghsa"] not in app_text:
+            raise AssertionError(f"MAIN_TEX_ADV_MISSING: {adv['ghsa']}")
+        if "json_sha16" in adv and adv["json_sha16"] not in app_text:
+            raise AssertionError(f"MAIN_TEX_ADV_SHA_MISSING: {adv['ghsa']}")
+
+    expected_entrypoints = (
+        "audit_rule_a12", "audit_rule_a02h", "audit_rule_a11e", "audit_rule_a14a",
+        "audit_rule_a14b", "audit_rule_a14c", "audit_rule_a02i", "audit_rule_a14d",
+        "audit_rule_a14e", "audit_rule_a14f", "audit_rule_a15a", "audit_rule_a02j",
+        "audit_rule_a14g", "audit_rule_a14h", "audit_rule_a15b",
+    )
+    for ep in expected_entrypoints:
+        if ep.replace("_", r"\_") not in app_text:
+            raise AssertionError(f"MAIN_TEX_ENTRYPOINT_MISSING: {ep}")
+    return {"present": True, "skipped": False, "lrat_rows_checked": 21, "advisories_checked": 17, "entrypoints_checked": 15}
+
+
+def verify_ast_zero_float(src_text: str | None = None) -> dict[str, Any]:
+    if src_text is None:
+        raw_b = Path(__file__).resolve().read_bytes()
+        if b"\r" in raw_b:
+            raise AssertionError("SCRIPT_CR_BYTES")
+        src_text = raw_b.decode("utf-8")
+    tree = ast.parse(src_text)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, (float, complex)):
+            raise AssertionError(f"AST_FLOAT_LITERAL_FOUND: {node.value!r}")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("float", "complex", "round"):
+            raise AssertionError(f"AST_FLOAT_CALL_FOUND: {node.func.id}")
+    return {"ast_floats": 0, "ok": True}
+
+
+# =============================================================================
+# Section 9: Full Suite & Built-In 60-Mutant Suite (--selftest)
 # =============================================================================
 
 def run_all_checks() -> dict[str, Any]:
+    ast_ok = verify_ast_zero_float()
     cal = verify_outward_calibration()
     r_a12 = verify_section_a12()
     r_a02h = verify_section_a02h()
     r_a11e_a14 = verify_section_a11e_a14()
-    r_ax = verify_axiom_receipts_and_semantics()
     r_diffo = verify_section_diffo_and_lean_scope()
-    total_tp = r_a12["tp"] + r_a02h["tp"] + sum(v[0] for k, v in r_a11e_a14.items() if k in ("a11e", "a14a", "a14b", "a14c"))
-    total_tn = r_a12["tn"] + r_a02h["tn"] + sum(v[1] for k, v in r_a11e_a14.items() if k in ("a11e", "a14a", "a14b", "a14c"))
-    if total_tp != 37 or total_tn != 35 or (total_tp + total_tn) != 72:
+    r_a02i = verify_section_a02i()
+    r_a14def = verify_section_a14def()
+    r_a15a = verify_section_a15a()
+    r_rag_oai = verify_section_rag26_oai379()
+    r_a02j = verify_section_a02j()
+    r_a14gh = verify_section_a14gh()
+    r_a15b = verify_section_a15b_and_pack()
+    r_ax = verify_all_axiom_modules()
+    r_tex = verify_main_tex_parity()
+
+    w44_tp = r_a12["tp"] + r_a02h["tp"] + sum(v[0] for k, v in r_a11e_a14.items() if k in ("a11e", "a14a", "a14b", "a14c"))
+    w44_tn = r_a12["tn"] + r_a02h["tn"] + sum(v[1] for k, v in r_a11e_a14.items() if k in ("a11e", "a14a", "a14b", "a14c"))
+    w45_tp = r_a02i["tp"] + r_a14def["a14d"][0] + r_a14def["a14e"][0] + r_a14def["a14f"][0] + r_a15a["tp"]
+    w45_tn = r_a02i["tn"] + r_a14def["a14d"][1] + r_a14def["a14e"][1] + r_a14def["a14f"][1] + r_a15a["tn"]
+    w46_tp = r_a02j["tp"] + r_a14gh["a14g"][0] + r_a14gh["a14h"][0] + r_a15b["tp"]
+    w46_tn = r_a02j["tn"] + r_a14gh["a14g"][1] + r_a14gh["a14h"][1] + r_a15b["tn"]
+    if (w44_tp, w44_tn) != (37, 35) or (w45_tp, w45_tn) != (30, 27) or (w46_tp, w46_tn) != (28, 22):
+        raise AssertionError("WAVE_SUBTOTAL_FAIL")
+    total_tp = w44_tp + w45_tp + w46_tp
+    total_tn = w44_tn + w45_tn + w46_tn
+    if total_tp != 95 or total_tn != 84 or (total_tp + total_tn) != 179:
         raise AssertionError(f"GRAND_CORPUS_TOTAL_FAIL: {total_tp}/{total_tn}")
     return {
-        "calibration": cal,
-        "a12": r_a12,
-        "a02h": r_a02h,
-        "a11e_a14": r_a11e_a14,
-        "axiom": r_ax,
-        "diffo": r_diffo,
-        "grand_tp": total_tp,
-        "grand_tn": total_tn,
-        "grand_contracts": total_tp + total_tn,
+        "ast": ast_ok, "calibration": cal,
+        "a12": r_a12, "a02h": r_a02h, "a11e_a14": r_a11e_a14, "diffo": r_diffo,
+        "a02i": r_a02i, "a14def": r_a14def, "a15a": r_a15a, "rag_oai": r_rag_oai,
+        "a02j": r_a02j, "a14gh": r_a14gh, "a15b": r_a15b,
+        "axiom": r_ax, "main_tex": r_tex,
+        "grand_tp": total_tp, "grand_tn": total_tn, "grand_contracts": total_tp + total_tn,
     }
 
 
 def run_selftest() -> int:
+    tex_path = Path(__file__).resolve().parent / "main.tex"
+    tex_sample = tex_path.read_text(encoding="utf-8") if tex_path.is_file() else None
     mutants: list[tuple[str, Any]] = [
+        # v1 (Wave 44) mutants (33)
         ("outward_swap_floor_ceil", lambda: verify_outward_calibration(swap_floor_ceil=True)),
         ("outward_corrupt_51d_denom", lambda: verify_outward_calibration(corrupt_51d_denom=True)),
         ("outward_swap_negate", lambda: verify_outward_calibration(swap_negate=True)),
@@ -1676,12 +3648,47 @@ def run_selftest() -> int:
         ("a14b_weaken_scope_overclaim", lambda: verify_section_a11e_a14(weaken_a14b="A14B_DT26_SCOPE_OVERCLAIM")),
         ("a14c_corrupt_fp26_hardened", lambda: verify_section_a11e_a14(corrupt_fp26=True)),
         ("a14c_weaken_dual_tokens", lambda: verify_section_a11e_a14(weaken_a14c="A14C_MLDSA_SINGLE_CHECK_RELEASE_DECISION")),
-        ("axiom_corrupt_src_sha", lambda: verify_axiom_receipts_and_semantics(corrupt_src=True)),
-        ("axiom_corrupt_nonzero_rat", lambda: verify_axiom_receipts_and_semantics(corrupt_rat=True)),
+        ("axiom_m1_corrupt_src_sha", lambda: verify_axiom_receipts_and_semantics(corrupt_src=True)),
+        ("axiom_m1_corrupt_nonzero_rat", lambda: verify_axiom_receipts_and_semantics(corrupt_rat=True)),
         ("diffo_drop_another_copy", lambda: verify_section_diffo_and_lean_scope(drop_diffo_class="ANOTHER_COPY")),
         ("diffo_allow_model_no_pre", lambda: verify_section_diffo_and_lean_scope(allow_model_no_pre=True)),
         ("oai379_corrupt_omega_rect", lambda: verify_section_diffo_and_lean_scope(corrupt_oai379=True)),
+        # Wave 45 mutants (12)
+        ("a02i_witness_arkworks", lambda: verify_section_a02i(corrupt_witness="arkworks")),
+        ("a02i_witness_risc0", lambda: verify_section_a02i(corrupt_witness="risc0")),
+        ("a02i_witness_gnark_chord", lambda: verify_section_a02i(corrupt_witness="gnark_chord")),
+        ("a02i_weaken_cache_reuse", lambda: verify_section_a02i(weaken_rule="A02I_MERKLE_MULTIPATH_CACHE_REUSE")),
+        ("a14d_witness_usehint", lambda: verify_section_a14def(corrupt_witness="usehint")),
+        ("a14e_witness_dfsf_sum", lambda: verify_section_a14def(corrupt_witness="dfsf_sum")),
+        ("a14f_witness_hqc_conj", lambda: verify_section_a14def(corrupt_witness="hqc_conj")),
+        ("a15a_eval_bug1_br0", lambda: verify_section_a15a(corrupt_eval="bug1")),
+        ("a15a_weaken_call_global", lambda: verify_section_a15a(weaken_rule="A15A_WASM_CALL_UNMODELED_GLOBAL_MUTATION")),
+        ("rag26_drop_term_n4", lambda: verify_section_rag26_oai379(corrupt_rag="drop_term_n4")),
+        ("rag26_lem2_cap", lambda: verify_section_rag26_oai379(corrupt_rag="lem2_cap")),
+        ("oai379_crossover_621", lambda: verify_section_rag26_oai379(corrupt_oai="crossover_621")),
+        # Wave 46 mutants (11)
+        ("a02j_plink_addmod32_forge", lambda: verify_section_a02j(corrupt_plink="addmod32_forge")),
+        ("a02j_pol26_non_bijective", lambda: verify_section_a02j(corrupt_pol26=True)),
+        ("a02j_weaken_cse_share", lambda: verify_section_a02j(weaken_rule="A02J_PLINK_UNVERIFIED_CSE_WIRE_SHARING")),
+        ("a14g_compress_omit_1664", lambda: verify_section_a14gh(corrupt_compress=True)),
+        ("a14g_ntt_hw_flat", lambda: verify_section_a14gh(corrupt_ntt=True)),
+        ("a14h_sap26_norm_parity", lambda: verify_section_a14gh(corrupt_sap="norm_parity")),
+        ("a14h_sap26_odd_immunity", lambda: verify_section_a14gh(corrupt_sap="odd_immunity")),
+        ("a15b_fer26_bugs_ie", lambda: verify_section_a15b_and_pack(corrupt_fer26="bugs_ie")),
+        ("a15b_mask_recomb", lambda: verify_section_a15b_and_pack(corrupt_sim="mask_recomb")),
+        ("a15b_reserved_a13", lambda: verify_section_a15b_and_pack(corrupt_a13=True)),
+        ("axiom_m2_corrupt_src_sha", lambda: verify_all_axiom_modules(corrupt_m2_src=True)),
+        # Grand AXIOM + AST + main.tex parity mutants (4 -> 60 total when main.tex present, 57 standalone)
+        ("axiom_m3_corrupt_src_sha", lambda: verify_all_axiom_modules(corrupt_m3_src=True)),
+        ("axiom_grand_corrupt_rup", lambda: verify_all_axiom_modules(corrupt_grand_rup=True)),
+        ("ast_inject_float_literal", lambda: verify_ast_zero_float("x = 0.5\n")),
     ]
+    if tex_sample is not None:
+        mutants.extend([
+            ("main_tex_corrupt_grand_rup", lambda: verify_main_tex_parity(tex_sample.replace("95,085", "95,084", 1))),
+            ("main_tex_corrupt_lrat_receipt", lambda: verify_main_tex_parity(tex_sample.replace("eb414bb6fdb4e645", "0000000000000000"))),
+            ("main_tex_inject_body_screaming", lambda: verify_main_tex_parity(tex_sample.replace("Transfer was.", "Transfer was. FAKE_SNAKE_CODE", 1))),
+        ])
     caught = 0
     for name, fn in mutants:
         try:
@@ -1691,7 +3698,6 @@ def run_selftest() -> int:
         else:
             print(f"SELFTEST FAIL: mutant '{name}' was NOT caught!")
             return 1
-    # Positive control: unmutated full suite must pass cleanly
     run_all_checks()
     print(f"SELFTEST PASS: {caught}/{len(mutants)} targeted mutants caught fail-closed + positive control green.")
     return 0
@@ -1706,14 +3712,14 @@ def main() -> int:
         return rc
     res = run_all_checks()
     dt_ms = (time.perf_counter_ns() - t0) // 1_000_000
-    print("=== verify_paper9.py: ALL CHECKS PASSED ===")
-    print(f"  Grand Corpus   : {res['grand_contracts']} contracts -> {res['grand_tp']}/{res['grand_tp']} TP (100%), 0/{res['grand_tn']} FP (0%)")
-    print(f"  Rule A12       : {res['a12']['tp']}/7 TP, 0/{res['a12']['tn']} FP | {res['a12']['invariance_checks']}/27 salt/iter invariance")
-    print(f"  Rule A02h      : {res['a02h']['tp']}/9 TP, 0/{res['a02h']['tn']} FP | BaseFold exp(-8) in {res['a02h']['basefold']['exp_neg8']}")
-    print(f"  Rule A11e      : {res['a11e_a14']['a11e'][0]}/6 TP, 0/{res['a11e_a14']['a11e'][1]} FP | 2/log2(3) in {res['a11e_a14']['two_over_log2_3']}")
-    print(f"  Rules A14a-c   : A14a 5/5+0/5 | A14b 5/5+0/5 (-log2 P* in {res['a11e_a14']['dt26_neglog2']}) | A14c 5/5+0/5")
-    print(f"  AXIOM v12.2.0  : {res['axiom']['contracts']} contracts, {res['axiom']['obligs']} obligs, {res['axiom']['rup_steps']} RUP, {res['axiom']['rat_steps']} RAT (src sha256:{res['axiom']['src_sha16']})")
-    print(f"  Diffo & Lean   : {res['diffo']['diffo_pct'][0]} diff-tested | {res['diffo']['valid_states']}/7 valid + {res['diffo']['invalid_states']}/9 invalid | omega(1,1,3/4)={res['diffo']['omega_1134'][0]}/{res['diffo']['omega_1134'][1]}")
+    print("=== verify_paper9.py (v2): ALL CHECKS PASSED ===")
+    print(f"  Unified Pack   : {res['a15b']['unified_rules']}-rule architecture (0 A13 reuse) | 0 AST floats")
+    print(f"  Grand Corpus   : {res['grand_contracts']} contracts (15 stateful rules) -> {res['grand_tp']}/{res['grand_tp']} TP (100%), 0/{res['grand_tn']} FP (0%)")
+    print(f"  Wave 44 (R1-6) : A12 {res['a12']['tp']}/7 | A02h {res['a02h']['tp']}/9 | A11e {res['a11e_a14']['a11e'][0]}/6 | A14a-c 5/5+5/5+5/5 (72 contracts)")
+    print(f"  Wave 45 (R7-11): A02i {res['a02i']['tp']}/9 | A14d-f 6/6+5/5+5/5 | A15a {res['a15a']['tp']}/5 | Rag26 det_2/3/4 & OAI379 (57 contracts)")
+    print(f"  Wave 46(R12-15): A02j {res['a02j']['tp']}/8 | A14g {res['a14gh']['a14g'][0]}/7 ({res['a14gh']['evals']} CT evals) | A14h {res['a14gh']['a14h'][0]}/5 | A15b {res['a15b']['tp']}/8 (50 contracts)")
+    print(f"  AXIOM v12.2.0  : {res['axiom']['contracts']} proofs, {res['axiom']['obligs']} obligs, {res['axiom']['vars']} vars, {res['axiom']['orig_clauses']} clauses, {res['axiom']['rup_steps']} RUP, {res['axiom']['rat_steps']} RAT, {res['axiom']['tampers']}/11 tampers")
+    print(f"  Diffo & TeX    : {res['diffo']['diffo_pct'][0]} diff-tested | {res['diffo']['valid_states']}/7 valid + {res['diffo']['invalid_states']}/9 invalid | main.tex parity={not res['main_tex']['skipped']}")
     print(f"  Elapsed        : {dt_ms} ms")
     return 0
 

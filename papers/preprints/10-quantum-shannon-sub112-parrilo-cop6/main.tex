@@ -1,0 +1,738 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Breaking the 112-Vertex Barrier for Entanglement-Assisted Shannon Capacity, Constructive Strongly Regular Separators, and a Genuinely Six-Dimensional Non-Horn Matrix in int K6(2) \ K6(1)},
+  pdfauthor={Houssem Aguentil},
+  pdfkeywords={entanglement-assisted Shannon capacity, Lovasz theta function, Schrijver theta prime, strongly regular graphs, generalized quadrangles, Schatten norms, copositive matrices, Parrilo hierarchy, bound entanglement}
+}
+
+\emergencystretch=1.5em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\circm}{\operatorname{circ}}
+\newcommand{\srg}{\mathrm{srg}}
+\newcommand{\GQ}{\mathrm{GQ}}
+\newcommand{\GH}{\mathrm{GH}}
+\newcommand{\COP}{\mathrm{COP}}
+\newcommand{\SPN}{\mathrm{SPN}}
+\newcommand{\CP}{\mathrm{CP}}
+\newcommand{\Mom}{\mathrm{Mom}}
+\newcommand{\intK}{\operatorname{int}\mathcal{K}}
+\newcommand{\Kcone}{\mathcal{K}}
+\newcommand{\Ssym}{\mathcal{S}}
+
+\title[Sub-$112$ Quantum Shannon Capacity and Genuine 6D Copositive Separators]{Breaking the $112$-Vertex Barrier for Entanglement-Assisted\\ Shannon Capacity, Constructive Strongly Regular\\ Separators, and a Genuinely Six-Dimensional\\ Non-Horn Matrix in \texorpdfstring{$\mathrm{int}\,\mathcal{K}_6^{(2)} \setminus \mathcal{K}_6^{(1)}$}{int K\_6\textasciicircum(2) \textbackslash\ K\_6\textasciicircum(1)}}
+
+\author{Houssem Aguentil}
+\address{Impius-Lab, Algiers, Algeria}
+\email{2aghous94@gmail.com}
+\date{December 2026}
+
+\subjclass[2020]{Primary 81P45, 05E30, 90C22; Secondary 05C50, 51E12, 14P10}
+\keywords{Entanglement-assisted Shannon capacity, Lov\'{a}sz theta function, Schrijver theta prime, strongly regular graphs, generalized quadrangles, Schatten-$p$ norms, copositive matrices, Parrilo sum-of-squares hierarchy, PPT bound entanglement}
+
+\begin{document}
+
+\begin{abstract}
+Li recently resolved a longstanding open problem in quantum information theory by introducing a multiplicative upper bound $O(G)$ on the entanglement-assisted Shannon capacity $\Theta^*(G)$ and proving $O(G) < \vartheta(G)$ on two strongly regular graphs, the elliptic quadric $Q^-(5,3)$ on $112$ vertices and the McLaughlin graph on $275$ vertices. We first prove by strict concavity and exhaustive parameter enumeration across all $201$ feasible tuples with $v \le 120$ that $v = 112$ is the exact minimum vertex count for scalar separation among primitive strongly regular graphs, while explicitly constructing all eight separating primitive strongly regular graphs with $v \le 319$, including the $243$-vertex dual ternary Golay graph where $O \le 32 < 45 = \vartheta$ holds as an exact integer inequality. Deleting any three vertices from $Q^-(5,3)$ produces four pairwise non-isomorphic $109$-vertex graphs satisfying $O(H_{109}) \le 27.186932 < 2971/109 \le \vartheta'(H_{109}) \le \vartheta(H_{109})$, beating both the Lov\'{a}sz and Schrijver numbers strictly below $v = 112$. We further prove that scalar fitting matrices separate finite generalized quadrangles $\GQ(s,t)$ if and only if $(s,t) = (q,q^2)$ with $q \ge 3$, rule out all higher-rank classical polar graphs, establish a generalized Schatten-$p$ fitting theorem yielding $O_2(\mathrm{McLaughlin}) \le 43.102485 < 55$, and certify a non-SRG separation on the $819$-vertex generalized hexagon $\GH(2,8)$. Finally, applying exact rational congruence testing and affine sum-of-squares repair to Parrilo's copositive hierarchy, we resolve the six-dimensional separation $\intK_6^{(2)} \setminus \Kcone_6^{(1)}$ via an explicit non-Horn matrix $N_6$ whose six $5 \times 5$ principal submatrices all lie in $\SPN_5$, accompanied by a pure-integer $56$-moment dual witness and a $36 \times 36$ PPT bound-entangled Dicke state undetectable at level one.
+\end{abstract}
+
+\maketitle
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+For an undirected graph $G = (V, E)$ with independence number $\alpha(G)$, the Shannon capacity $\Theta(G) := \lim_{n \to \infty} \alpha(G^{\boxtimes n})^{1/n}$ measures the asymptotic zero-error classical communication rate of a channel with confusability graph $G$. Lov\'{a}sz~\cite{Lovasz79} introduced the semidefinite bound $\vartheta(G)$ and proved $\Theta(G) \le \vartheta(G)$. Shortly thereafter, Haemers~\cite{Haemers79} constructed graphs whose rank bound $\mathcal{H}_f(G)$ is strictly smaller than $\vartheta(G)$, and Schrijver~\cite{Schrijver79} strengthened Lov\'{a}sz's primal program by imposing entrywise nonnegativity to define $\vartheta'(G) \le \vartheta(G)$.
+
+In quantum information theory, pre-shared entanglement between sender and receiver can strictly increase the one-shot zero-error independence number $\alpha^*(G) > \alpha(G)$~\cite{CLMW10}. Nevertheless, Beigi~\cite{Beigi10} and Duan, Severini, and Winter~\cite{DSW13} proved that Lov\'{a}sz's bound still dominates the entanglement-assisted Shannon capacity: $\Theta^*(G) := \lim_{n \to \infty} \alpha^*(G^{\boxtimes n})^{1/n} \le \vartheta(G)$. Whether $\Theta^*(G) < \vartheta(G)$ can ever occur remained open for fifteen years, even as recent work mapped out a continuum of R\'{e}nyi invariants in the entanglement-assisted spectrum~\cite{MD26}.
+
+Li~\cite{Li26q} settled this problem by introducing a submultiplicative operator-space invariant $O(G)$ (together with a Schatten-$p$ family $O_p(G)$ for $1 \le p < \infty$) satisfying $\Theta^*(G) \le O(G)$ and showing $O(G) < \vartheta(G)$ for the $112$-vertex collinearity graph of the elliptic quadric $Q^-(5,3)$ and the $275$-vertex McLaughlin graph~\cite[Theorem~10]{Li26q}. (Li's manuscript also contains a note added citing concurrent work by Erald Cala; we make no priority claim regarding that external release and compare strictly against the $v = 112$ and $v = 275$ graphs established in~\cite{Li26q}.)
+
+A closely related set of exact semidefinite certification tools governs Parrilo's sum-of-squares (SOS) hierarchy $\Kcone_n^{(0)} \subseteq \Kcone_n^{(1)} \subseteq \cdots \subseteq \COP_n$ inside the cone of $n \times n$ copositive matrices~\cite{Parrilo00,dKP02}. For $n \le 4$, Diananda and Hall--Newman~\cite{HN63} showed $\COP_n = \SPN_n = \Kcone_n^{(0)}$. At $n = 5$, extreme rays were classified by Hildebrand~\cite{Hildebrand12}, and Laurent and Vargas~\cite{LV22} proved that finite convergence of the hierarchy hinges on positive diagonal scalings of the Horn matrix $H_5$. Recently, Shen and Zhong~\cite{SZ26} gave exact rational SOS and dual-moment certificates separating $\Kcone_5^{(1)} \subsetneq \Kcone_5^{(2)} \subsetneq \Kcone_5^{(3)} \subsetneq \Kcone_5^{(4)}$ using exact symmetric-pivoting congruence testing and minimum-Frobenius affine SOS repair; parallel work has linked copositive and Schrijver bounds to graph parameters and tensor rank~\cite{Bronder26,LiuYuan26}. By the correspondence of Tura, Aloy, Quesada, Sanpera, and Lewenstein~\cite{TAQSL18}, strict separators in $\Kcone_n^{(r+1)} \setminus \Kcone_n^{(r)}$ directly produce PPT bound-entangled bipartite diagonal symmetric (Dicke) states in $\C^n \otimes \C^n$ undetectable by all level-$r$ entanglement witnesses.
+
+In this paper we bring exact rational congruence certification and pure-integer algebraic combinatorics to bear on both problems. First, we sharpen the minimum vertex count for $O(G) < \vartheta(G)$ from $112$ to $109$ (simultaneously beating Schrijver's $\vartheta'$), complete the constructive strongly regular atlas below $320$ vertices, classify all generalized quadrangles and classical polar spaces under scalar fitting matrices, and establish a tight Schatten-$p$ fitting bound that cuts $O_2(\mathrm{McLaughlin})$ by more than $22.5\times$. Second, we resolve the six-dimensional separation $\intK_6^{(2)} \setminus \Kcone_6^{(1)}$ with an explicit non-Horn matrix whose six $5 \times 5$ principal submatrices all lie in $\SPN_5$, certifying zero five-dimensional shadow.
+
+\subsection{Main Results}\label{subsec:main-results}
+
+All numerical inequalities in the statements below are certified via exact rational arithmetic and $135$-digit outward-rounded interval enclosures.
+
+\begin{theorem}[Minimum SRG threshold, constructive sub-$320$ atlas, and $109$-vertex separators]\label{thm:sub112}
+Let $O(G)$ denote Li's entanglement-assisted capacity bound~\cite{Li26q}.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For any primitive strongly regular graph $G = \srg(v, k, \lambda, \mu)$ with eigenvalues $k > r > 0 > s$ and multiplicities $(1, f, g)$, the scalar fitting bound $B_1(I + \alpha A)$ is minimized over $\alpha \in \R$ at $\alpha \in \{-1/k, -1/r, -1/s\}$, and $\alpha = -1/r$ is the unique parameter capable of achieving $B_1 < \vartheta(G)$. Conference graphs never separate ($B_1 > v/2 > \sqrt{v} = \vartheta$ for all $v \ge 5$).
+  \item Among all $201$ feasible primitive SRG parameter tuples with $v \le 120$ ($176$ integral and $25$ conference), $Q^-(5,3) = \srg(112, 30, 2, 10)$ is the unique and exact minimum-vertex separator; the closest miss below $v = 112$ is the Higman--Sims graph $\srg(100, 22, 0, 6)$, which exceeds $\vartheta = 80/3$ by $[2.79, 2.80]\%$. For $v \le 1000$, exactly $60$ feasible primitive SRG parameter tuples separate under scalar fitting matrices: all $8$ tuples with $v \le 319$ admit explicit integer adjacency constructions (Table~\ref{tab:srg8}), including the $243$-vertex Delsarte dual $\mathrm{BvLS}_{243} = \srg(243, 110, 37, 60)$ where $O(\mathrm{BvLS}_{243}) \le 32 < 45 = \vartheta$ is an exact integer, and Conway's graph $\mathrm{Co}_3 = \srg(276, 140, 58, 84)$.
+  \item For every $3$-vertex subset $S \subset V(Q^-(5,3))$ spanning $e(S) \in \{0, 1, 2, 3\}$ edges, the induced $109$-vertex subgraph $H_{109} = Q^-(5,3) - S$ satisfies
+  \begin{equation}\label{eq:h109-sep}
+    \Theta^*(H_{109}) \;\le\; O(H_{109}) \;\le\; O\bigl(Q^-(5,3)\bigr) \;\le\; 27.186932 \;<\; \frac{8919 - 2e(S)}{327} \;\le\; \vartheta'(H_{109}) \;\le\; \vartheta(H_{109}).
+  \end{equation}
+  The four edge-count classes $\{I_3, K_2 + K_1, P_3, K_3\}$ produce four pairwise non-isomorphic $109$-vertex graphs separating $O$ strictly from both $\vartheta'$ and $\vartheta$. Uniform principal restriction stops sharply at $v = 108$, where the Schrijver floor drops to $730/27 \in [27.037037, 27.037038] < 27.186931$.
+\end{enumerate}
+\end{theorem}
+
+Next we classify all finite generalized quadrangles and classical polar spaces under scalar fitting matrices, and exhibit a non-SRG association-scheme separation.
+
+\begin{theorem}[Generalized quadrangles, higher-rank polar barriers, and $\GH(2,8)$]\label{thm:gq-polar}
+The following classification holds for scalar and Bose--Mesner fitting matrices:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Let $G$ be the collinearity graph of a finite generalized quadrangle $\GQ(s, t)$ with $s, t \ge 2$. The scalar fitting matrix $F = I - A/(s-1)$ satisfies $B_1(F) < \vartheta(G) = st + 1$ if and only if $(s, t) = (q, q^2)$ with $q \ge 3$. Consequently, separation holds uniformly for classical $Q^-(5,q)$ and all non-classical Kantor, Payne--Thas, flock, and Tits generalized quadrangles of order $(q, q^2)$ ($q \ge 3$), whereas the families $H(4,q^2)$, $H(3,q^2)$, $W(q)$, $AS(q)$, and $Q^-(5,2) = \overline{\textnormal{Schl\"{a}fli}}$ all fail to separate.
+  \item Every classical polar graph of Witt index (rank) $m \ge 3$ over $\F_q$ ($q \ge 2$) across all five classical families ($Q^+$, $Q/W$, $Q^-$, $H(2m-1)$, $H(2m)$) fails to separate under scalar fitting matrices.
+  \item In the $3$-class association scheme of the $819$-vertex generalized hexagon $\GH(2, 8)$ (arising from ${}^3D_4(2)$), the graph $G = \GH(2, 8)_{\{1, 3\}}$ with edge relations $\{1, 3\}$ and fitting matrix $F = I - A_1 - \frac{1}{2}A_3$ satisfies
+  \begin{equation}\label{eq:gh28-sep}
+    O(G) \;\le\; 35 + \frac{4}{3}\sqrt{26} \;\in\; [41.798692,\, 41.798693] \;<\; 49 \;=\; \vartheta'(G) \;=\; \vartheta(G).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Turning to the Schatten-$p$ family $O_p(G)$ introduced in~\cite[Theorem~19]{Li26q}, we optimize the exponent split of Hermitian fitting matrices directly at arbitrary $p \in [1, \infty)$.
+
+\begin{theorem}[Generalized Schatten-$p$ fitting bound]\label{thm:schatten-op}
+Let $F$ be any Hermitian fitting matrix for $G$ (that is, $F_{gg} = 1$ for all $g \in V(G)$ and $F_{gh} = 0$ for all distinct non-adjacent vertices $g \not\sim h$), with polar decomposition $F = |F|(P_+ - P_-)$. For every $1 \le p < \infty$ and $\alpha \in (0, 1/2)$,
+\begin{equation}\label{eq:op-general-alpha}
+  O_p(G) \;\le\; \Bigl(\max_{g \in V(G)} \bigl(|F|^{2\alpha}\bigr)_{gg}\Bigr)^p \Tr\bigl(|F|^{p(1 - 2\alpha)}\bigr).
+\end{equation}
+Setting the exponent-balancing value $2\alpha = p/(p + 1)$ (uniquely optimal whenever $|F|^{2\alpha}$ has constant diagonal and $|F|$ is not a scalar on its support) yields
+\begin{equation}\label{eq:op-balanced}
+  O_p(G) \;\le\; B_p(F) \;:=\; \Bigl(\max_{g \in V(G)} \bigl(|F|^{p/(p+1)}\bigr)_{gg}\Bigr)^p \Tr\bigl(|F|^{p/(p+1)}\bigr).
+\end{equation}
+Suppose further that all spectral eigenprojectors of $F$ have constant diagonal.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item If $F \succeq 0$, then $B_p(F) = \exp\bigl(H_{p/(p+1)}(F/v)\bigr)$ decreases monotonically with $p$ from $\rk(F)$ ($p \to 0^+$) to the von Neumann entropy exponential $\exp(S(F/v)) \ge v/\|F\|_\infty \ge v/\vartheta(\overline{G})$, which equals $\vartheta(G)$ whenever $\vartheta(G)\vartheta(\overline{G}) = v$ and satisfies $v/\|F\|_\infty \ge \vartheta_H(G) \ge \vartheta(G)$ for any scalar $F = I + cA \succeq 0$ on a walk-regular graph.
+  \item If $F \not\succeq 0$, then $p \mapsto \ln B_p(F)$ is strictly convex on $(0, \infty)$ and diverges as $\Theta\bigl((\Tr(|F|)/v)^p\bigr)$. Whenever $B_1(F) < \vartheta(G)$, there is a unique crossing $p_*(G) \in (1, \infty)$ with $B_{p_*}(F) = \vartheta(G)$.
+  \item At $p = 2$, \eqref{eq:op-balanced} certifies $O_2(\mathrm{McLaughlin}) \le [43.102484, 43.102485] < 55 = \vartheta(\mathrm{McLaughlin})$ (sharpening the $O(G)^2 \in [973.168586, 973.168587]$ bound of~\cite[Lemma~17]{Li26q} by more than $22.5\times$) and $O_2(\mathrm{Witt}_{23}) \le [44.974702, 44.974703] < 143/3 = \vartheta(\mathrm{Witt}_{23})$.
+\end{enumerate}
+\end{theorem}
+
+Finally, we lift and transcend the five-dimensional copositive hierarchy separations of~\cite{SZ26} in dimension six.
+
+\begin{theorem}[Lifting obstructions and genuine six-dimensional separation of $\Kcone_6^{(2)} \setminus \Kcone_6^{(1)}$]\label{thm:cop6}
+In Parrilo's copositive hierarchy for $n \ge 5$, the following hold:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Let $E = [I_5 \mid e_5] \in \{0, 1\}^{5 \times 6}$ duplicate the fifth coordinate. Then $E^\top M E \in \Kcone_6^{(r)}$ if and only if $M \in \Kcone_5^{(r)}$ for every integer $r \ge 0$. Combining this equivalence with~\cite{SZ26} proves the strict chain $\Kcone_n^{(1)} \subsetneq \Kcone_n^{(2)} \subsetneq \Kcone_n^{(3)} \subsetneq \Kcone_n^{(4)}$ for every $n \ge 6$.
+  \item Naive positive diagonal bordering $M \mapsto \diag(M, 1)$ does not preserve $\Kcone^{(1)}$: although $100 H_5 \in \Kcone_5^{(1)}$, an explicit $\Z_5$-invariant strictly positive definite dual moment witness of rank $56/56$ achieves exact pairing $-1436/25 < 0$ on $\diag(H_5, 1/100)$, proving $\diag(100 H_5, 1) \notin \Kcone_6^{(1)}$. Nevertheless, the irreducible Horn-lift $M_6 = \diag(M_0, 1) + \frac{1}{300}J_6$ (with $M_0 = D^* H_5 D^*$, $D^* = \diag(\frac{1}{4}, 4, 1, 1, 1)$) lies in $\intK_6^{(2)} \setminus \Kcone_6^{(1)}$.
+  \item Let $T_6(4/5) := \circm\bigl(1, -\frac{4}{5}, \frac{7}{25}, \frac{44}{125}, \frac{7}{25}, -\frac{4}{5}\bigr)$, $D_6 := \diag\bigl(\frac{1}{4}, 4, 1, 1, 1, 1\bigr)$, and
+  \begin{equation}\label{eq:N6-def}
+    N_6 \;:=\; D_6\, T_6\!\left(\tfrac{4}{5}\right) D_6 \;+\; \frac{1}{500} J_6.
+  \end{equation}
+  Then $T_6(4/5) \in \COP_6 \setminus \SPN_6$, and all six $5 \times 5$ principal submatrices of both $T_6(4/5)$ and $N_6$ lie in $\SPN_5 = \Kcone_5^{(0)}$. Yet $N_6 \in \intK_6^{(2)} \setminus \Kcone_6^{(1)}$, certified by an exact full-rank $126/126$ rational parity-block SOS Gram matrix (common denominator $56{,}610{,}000$) and a pure-integer $56/56$ strictly positive definite dual moment vector $y_{N_6}$ (maximum entry $1{,}000{,}000$) with exact pairing $\langle y_{N_6}, c_1(N_6) \rangle = -866787/2000 < 0$.
+  \item Contracting $y_{N_6}$ produces a pure-integer $6 \times 6$ doubly nonnegative matrix $X_{N_6}$ ($\rk = 6$, minimum entry $10$, $\langle X_{N_6}, N_6 \rangle = -866787/2000$) defining an explicit $36 \times 36$ bipartite diagonal symmetric state $\rho(X_{N_6})$ on $\C^6 \otimes \C^6$ of rank $21/36$ whose partial transpose is strictly positive definite (rank $36/36$). The state $\rho(X_{N_6})$ is PPT bound entangled and strictly detected by $N_6 \in \intK_6^{(2)}$, yet undetectable by every first-level witness in $\Kcone_6^{(1)}$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Organization and Certification Methodology}\label{subsec:org}
+
+Section~\ref{sec:sub112} proves Theorem~\ref{thm:sub112}, including the concavity minimizer lemma, the exhaustive $v \le 120$ and $v \le 1000$ SRG enumerations, the explicit integer constructions of all eight sub-$320$ separating SRGs, and the $109$-vertex deletions of $Q^-(5,3)$. Section~\ref{sec:gq-polar} proves Theorem~\ref{thm:gq-polar} on generalized quadrangles, classical polar spaces, and $\GH(2,8)$. Section~\ref{sec:schatten-op} proves Theorem~\ref{thm:schatten-op} and audits a $16$-graph post-Petersen benchmark. Section~\ref{sec:cop6} reviews exact rational SOS and dual certification, summarizes our independent verification of~\cite{SZ26} in dimension five, and proves Theorem~\ref{thm:cop6}. Section~\ref{sec:remarks} closes with open problems and a brief note on the companion verification script. Appendices~\ref{app:co3} and~\ref{app:cop6-witnesses} record the explicit switching cliques for $\mathrm{Co}_3$ and the exact integer dual and Dicke-state witnesses for $\COP_6$.
+
+Throughout this work, matrix positive semidefiniteness is certified exclusively in exact rational arithmetic via symmetric-pivoting Schur-complement congruence~\cite[Lemma~F.1]{SZ26} (requiring no floating-point eigensolvers). All irrational algebraic quantities are enclosed in outward-rounded $135$-digit decimal intervals computed from integer square roots, cube roots, power series with explicit tail bounds, and Machin's formula for $\pi$.
+
+% ===========================================================================
+\section{Minimum SRG Threshold, Sub-\texorpdfstring{$320$}{320} Atlas, and \texorpdfstring{$109$}{109}-Vertex Separators}\label{sec:sub112}
+% ===========================================================================
+
+For a graph $G = (V, E)$ on $v = |V|$ vertices with adjacency matrix $A$ and complement adjacency matrix $\overline{A} = J - I - A$, the Lov\'{a}sz theta number admits the primal semidefinite formulation
+\[
+  \vartheta(G) \;=\; \max\bigl\{ \Tr(J Y) : Y \succeq 0,\; \Tr(Y) = 1,\; Y_{ij} = 0 \text{ for } \{i,j\} \in E \bigr\},
+\]
+and Schrijver's refinement $\vartheta'(G)$ adds the constraint $Y \ge 0$ entrywise~\cite{Lovasz79,Schrijver79}. On a $k$-regular graph with smallest adjacency eigenvalue $\lambda_{\min} < 0$, Hoffman's ratio bound is $\vartheta_H(G) := -v\lambda_{\min}/(k - \lambda_{\min}) \ge \vartheta(G)$, with equality on every strongly regular graph~\cite{Lovasz79,BVM22}.
+
+\subsection{Unique Scalar Minimizer and Exhaustive SRG Enumeration}\label{subsec:srg-enum}
+
+For a Hermitian fitting matrix $F$ ($F_{gg} = 1$, $F_{gh} = 0$ for distinct non-adjacent $g, h$), Li~\cite[Proposition~9]{Li26q} showed $O(G) \le B_1(F) := \bigl(\max_g (|F|^{1/2})_{gg}\bigr) \Tr(|F|^{1/2})$. On any primitive strongly regular graph $G = \srg(v, k, \lambda, \mu)$ with distinct eigenvalues $k > r > 0 > s$ and multiplicities $(1, f, g)$, every scalar fitting matrix has the form $F(\alpha) = I + \alpha A$ ($\alpha \in \R$) with constant diagonal on $|F(\alpha)|^{1/2}$, so
+\begin{equation}\label{eq:srg-b1}
+  B_1\bigl(F(\alpha)\bigr) \;=\; \frac{1}{v}\Bigl(\sqrt{|1 + \alpha k|} + f\sqrt{|1 + \alpha r|} + g\sqrt{|1 + \alpha s|}\Bigr)^2.
+\end{equation}
+
+\begin{lemma}[Strict concavity and unique scalar minimizer]\label{lem:concavity-srg}
+Let $G = \srg(v, k, \lambda, \mu)$ be a primitive strongly regular graph with eigenvalues $k > r > 0 > s$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item The function $\alpha \mapsto B_1(F(\alpha))$ achieves its global minimum on $\R$ at one of the three eigenvalue zeros $\alpha \in \{-1/r, -1/k, -1/s\}$.
+  \item Both $\alpha = -1/k$ and $\alpha = -1/s$ yield $F(\alpha) \succeq 0$ and satisfy $B_1(F(\alpha)) > \vartheta(G)$. Thus $\alpha = -1/r$ is the unique scalar parameter capable of beating $\vartheta(G)$.
+  \item No conference graph ($v = 4t + 1$, $k = 2t$, $\lambda = t - 1$, $\mu = t$, $v \ge 5$) separates under scalar fitting matrices; in fact $B_1(F(-1/r)) > v/2 > \sqrt{v} = \vartheta(G)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $h(\alpha) := \sqrt{|1 + \alpha k|} + f\sqrt{|1 + \alpha r|} + g\sqrt{|1 + \alpha s|}$, so $B_1(F(\alpha)) = h(\alpha)^2 / v$. The three breakpoints $-1/r < -1/k < 0 < -1/s$ divide $\R$ into four intervals on each of which every affine factor $1 + \alpha \lambda_i$ maintains constant sign. Because $u \mapsto \sqrt{|u|}$ is strictly concave on $(-\infty, 0)$ and on $(0, \infty)$, $h$ is strictly concave on each closed subinterval between consecutive breakpoints, while $h(\alpha) \sim (\sqrt{k} + f\sqrt{r} + g\sqrt{|s|})\sqrt{|\alpha|} \to +\infty$ as $|\alpha| \to \infty$. A continuous function that is strictly concave on each segment of a finite partition and diverges at $\pm\infty$ attains its global minimum exclusively at a breakpoint, proving~(i).
+
+For~(ii), at $\alpha = -1/k$ and $\alpha = -1/s$, all eigenvalues of $F(\alpha)$ are nonnegative, so $F(\alpha) \succeq 0$. By Theorem~\ref{thm:schatten-op}(i) (proved independently below via the R\'{e}nyi entropy inequality without invoking this lemma), any constant-diagonal PSD scalar fitting matrix $F = I + \alpha A \succeq 0$ on a $k$-regular walk-regular graph satisfies $B_1(F) \ge \exp(S(F/v)) \ge v/\|F\|_\infty \ge \vartheta_H(G) = \vartheta(G)$, with strict inequality because $F(\alpha)$ has two distinct positive eigenvalues on a primitive SRG.
+
+For~(iii), a conference graph on $v \ge 5$ vertices has $f = g = (v-1)/2$, $r = (\sqrt{v}-1)/2$, $s = -(\sqrt{v}+1)/2$, and $\vartheta(G) = \sqrt{v}$. At $\alpha = -1/r$, we have $(r - s)/r = 2\sqrt{v}/(\sqrt{v} - 1)$. Dropping the trivial-eigenspace term in~\eqref{eq:srg-b1} yields
+\[
+  B_1\bigl(F(-1/r)\bigr) \;>\; \frac{g^2}{v}\cdot\frac{r - s}{r} \;=\; \frac{(v - 1)^2}{4v}\cdot\frac{2\sqrt{v}}{\sqrt{v} - 1} \;=\; \frac{(v - 1)(\sqrt{v} + 1)}{2\sqrt{v}}.
+\]
+Writing $x = \sqrt{v} \ge \sqrt{5}$, the difference $(x^2 - 1)(x + 1)/(2x) - x^2/2 = (x^2 - x - 1)/(2x)$ is strictly positive whenever $x > (1 + \sqrt{5})/2 \approx 1.618$. Hence $B_1(F(-1/r)) > v/2 > \sqrt{v} = \vartheta(G)$ for all $v \ge 5$.
+\end{proof}
+
+At $\alpha = -1/r$, the separation condition $B_1(F(-1/r)) < \vartheta(G) = -vs/(k - s)$ reduces to an exact integer inequality with zero rounding error:
+\begin{equation}\label{eq:srg-int-test}
+  R \;:=\; \frac{-v^2 s r}{k - s} - \bigl((k - r) + g^2(r - s)\bigr) \;>\; 0 \qquad\text{and}\qquad 4g^2(k - r)(r - s) \;<\; R^2.
+\end{equation}
+We enumerate all primitive SRG parameter tuples $(v, k, \lambda, \mu)$ satisfying the handshake identity $k(k - \lambda - 1) = \mu(v - k - 1)$, eigenvalue multiplicity integrality, the two Krein conditions, and the absolute bounds $v \le \min\bigl(f(f+3)/2,\, g(g+3)/2\bigr)$~\cite{BVM22}.
+
+\begin{proposition}[Exhaustive $v \le 120$ minimality and $v \le 1000$ catalog]\label{prop:v120-v1000}
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For $5 \le v \le 120$, there are exactly $201$ feasible primitive SRG parameter tuples: $176$ integral tuples and $25$ conference tuples. Exactly one tuple satisfies~\eqref{eq:srg-int-test}, namely $Q^-(5,3) = \srg(112, 30, 2, 10)$. The closest miss below $v = 112$ is the Higman--Sims graph $\srg(100, 22, 0, 6)$ ($\vartheta = 80/3$), whose scalar bound $B_1 \in [27.411269, 27.411270]$ exceeds $\vartheta$ by $[2.79, 2.80]\%$.
+  \item For $5 \le v \le 1000$, exactly $60$ feasible primitive SRG parameter tuples satisfy~\eqref{eq:srg-int-test}: the $8$ tuples with $v \le 319$ listed in Table~\ref{tab:srg8}, plus $52$ parameter-feasible tuples in $320 \le v \le 1000$, beginning with $\srg(320, 99, 18, 36)$. Not all higher tuples are realizable: for example, $\srg(324, 57, 0, 12)$ passes all Krein and absolute bounds yet is known not to exist~\cite{BVM22}, whereas $\srg(325, 68, 3, 17)$ is realized by $Q^-(5,4)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For each $v \in \{5, \dots, 1000\}$ and $k \in \{2, \dots, v - 2\}$, divisibility of $\mu(v - k - 1)$ by $k$ restricts $\mu$ to multiples of $k / \gcd(k, v - k - 1)$ in $[1, k - 1]$ with $0 \le \lambda = k - 1 - \mu(v - k - 1)/k < k$. Conference tuples are excluded analytically by Lemma~\ref{lem:concavity-srg}(iii) and tallied separately for $v \le 120$ (yielding $25$ tuples). On every integral tuple passing multiplicity integrality, Krein, and absolute bounds ($176$ tuples for $v \le 120$), exact rational evaluation of~\eqref{eq:srg-int-test} isolates $(112, 30, 2, 10)$ uniquely for $v \le 120$ and exactly $60$ tuples for $v \le 1000$, split $8 + 52$ across $v = 319$.
+\end{proof}
+
+\subsection{Explicit Integer Constructions of All Eight Separating SRGs (\texorpdfstring{$v \le 319$}{v <= 319})}\label{subsec:srg8-atlas}
+
+Because parameter feasibility alone does not establish graph existence, we explicitly construct all eight separating primitive SRGs with $v \le 319$ (plus the Higman--Sims closest miss) as pure-integer adjacency bitmasks and verify the matrix equation $A^2 = kI + \lambda A + \mu(J - I - A)$ across every vertex pair. On every primitive SRG with $r > 0$, the matrix $Y^* := \frac{1}{v}\bigl(I + \frac{1}{r+1}\overline{A}\bigr)$ is entrywise nonnegative, satisfies $\Tr(Y^*) = 1$, and vanishes on edges. Its eigenvalues are $0$ on the $r$-eigenspace (where $\overline{A} = J - I - A$ acts as $-1 - r$), $\frac{r-s}{v(r+1)} > 0$ on the $s$-eigenspace, and $\frac{1}{v}\bigl(1 + \frac{v - 1 - k}{r + 1}\bigr) = \frac{-s}{k - s} > 0$ on $\mathbf{1}$ (using $k - \lambda - 1 = -(r+1)(s+1)$, $\mu = k + rs$, and $(k - r)(k - s) = \mu v$). Thus $Y^* \succeq 0$ with $\Tr(J Y^*) = -vs/(k - s) = \vartheta(G)$, proving $\vartheta'(G) = \vartheta(G)$ identically on all eight graphs.
+
+\begin{table}[t]
+\centering
+\caption{All eight separating primitive SRGs with $v \le 319$ (plus the Higman--Sims closest miss at $v = 100$). Every graph is explicitly constructed and $A^2$-verified in exact integer arithmetic. Here $\mathcal{H}_f^{\C} \le g + 1$ is Haemers' complex rank bound from $F = I - A/r$.}
+\label{tab:srg8}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Graph & $\srg(v, k, \lambda, \mu)$ & $(r^f, s^g)$ & $\vartheta = \vartheta'$ & $\mathcal{H}_f^{\C} \le$ & Scalar $O_1$ bracket & Construction \\
+\midrule
+$Q^-(5,3)$ & $(112, 30, 2, 10)$ & $(2^{90}, -10^{21})$ & $28$ & $22$ & $[27.186931, 27.186932]$ & $\mathrm{PG}(5,3)$ quadric~\cite{Li26q} \\
+$\mathrm{sub}\text{-}\mathrm{McL}$ & $(162, 56, 10, 24)$ & $(2^{140}, -16^{21})$ & $36$ & $22$ & $[28.708118, 28.708119]$ & $N_2(0)$ in McLaughlin \\
+$\mathrm{HoSi}_{175}$ & $(175, 72, 20, 36)$ & $(2^{153}, -18^{21})$ & $35$ & $22$ & $[29.889988, 29.889989]$ & $175$ edges of $\mathrm{HoSi}(50)$ \\
+$B_{176}$ & $(176, 70, 18, 34)$ & $(2^{154}, -18^{21})$ & $36$ & $22$ & $[29.650237, 29.650238]$ & $176$ heptads ($22 \notin B$) \\
+$\mathrm{BvLS}_{243}$ & $(243, 110, 37, 60)$ & $(2^{220}, -25^{22})$ & $45$ & $23$ & $32$ (exact integer) & Dual $[11,5,6]_3$ wt-$9$ \\
+$\mathrm{Witt}_{23}$ & $(253, 112, 36, 60)$ & $(2^{230}, -26^{22})$ & $143/3$ & $23$ & $[31.825891, 31.825892]$ & $253$ heptads $S(4,7,23)$ \\
+$\mathrm{McLaughlin}$ & $(275, 112, 30, 56)$ & $(2^{252}, -28^{22})$ & $55$ & $23$ & $[31.195650, 31.195651]$ & $22+77+176$~\cite{Li26q} \\
+$\mathrm{Co}_3$ & $(276, 140, 58, 84)$ & $(2^{252}, -28^{23})$ & $46$ & $24$ & $[34.361902, 34.361903]$ & $\mathrm{McL}+1$, $28$ $K_5$'s \\
+\midrule
+$\mathrm{Higman\text{-}Sims}$ & $(100, 22, 0, 6)$ & $(2^{77}, -8^{22})$ & $80/3$ & $23$ & $[27.411269, 27.411270]$ & Miss ($+[2.79, 2.80]\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We briefly record the six explicit constructions beyond the $Q^-(5,3)$ and McLaughlin baselines of~\cite{Li26q}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item From the extended binary Golay code $[24, 12, 8]_2$ (generated from quadratic non-residues modulo $11$), selecting the $253$ octads containing coordinate $23$ yields the $253$ heptads of the Steiner system $S(4, 7, 23)$. Joining heptads meeting in $1$ point produces $\mathrm{Witt}_{23} = \srg(253, 112, 36, 60)$. Restricting to the $176$ heptads avoiding coordinate $22$ produces $B_{176} = \srg(176, 70, 18, 34)$. Combining the $22$ points, the $77$ hexads, and the $176$ heptads constructs the McLaughlin graph $\srg(275, 112, 30, 56)$, and taking its second subconstituent $N_2(0)$ yields $\mathrm{sub}\text{-}\mathrm{McL} = \srg(162, 56, 10, 24)$. Using the $1 + 22 + 77$ incidence structure constructs the Higman--Sims graph $\srg(100, 22, 0, 6)$.
+  \item From the $50$-vertex Hoffman--Singleton graph $\srg(50, 7, 0, 1)$ (built on five pentagons and five pentagrams with $i \cdot j + k \bmod 5$ cross-edges), taking its $175$ edges as vertices and joining two disjoint edges when exactly one cross-edge connects them produces $\mathrm{HoSi}_{175} = \srg(175, 72, 20, 36)$.
+  \item Generating the $243$-word dual ternary Golay code $[11, 5, 6]_3$ by the five cyclic shifts of $(1, 0, 1, 2, 2, 2, 1, 0, 0, 0, 0) \in \F_3^{11}$ gives weight distribution $\{0: 1,\, 6: 132,\, 9: 110\}$. Its weight-$9$ Cayley graph is the Delsarte dual $\mathrm{BvLS}_{243} = \srg(243, 110, 37, 60)$ of the Berlekamp--van Lint--Seidel graph~\cite{BvLS73,BVM22}. Its fitting matrix $F = I - A/2$ has eigenvalues $(-54)^1, 0^{220}, (27/2)^{22}$, producing the exact rational-free integer separation
+  \begin{equation}\label{eq:bvls-exact32}
+    O(\mathrm{BvLS}_{243}) \;\le\; \frac{\bigl(\sqrt{54} + 22\sqrt{27/2}\bigr)^2}{243} \;=\; \frac{(6 + 66)^2 \cdot 3}{2 \cdot 243} \;=\; \frac{7776}{243} \;=\; 32 \;<\; 45 \;=\; \vartheta(\mathrm{BvLS}_{243}).
+  \end{equation}
+  \item Adding one isolated vertex to the McLaughlin graph and Seidel-switching on a union $S$ of $28$ pairwise disjoint $5$-cliques ($|S| = 140$; listed explicitly in Appendix~\ref{app:co3}) produces Conway's graph $\mathrm{Co}_3 = \srg(276, 140, 58, 84)$. Every vertex in $S$ has $58$ neighbors in $S$ and $54$ outside, while every vertex outside $S$ has $56$ neighbors in $S$, so switching turns the added vertex into a regular neighbor of all $140$ vertices of $S$ and yields $\srg(276, 140, 58, 84)$.
+\end{enumerate}
+
+For completeness, on the complement $\overline{M}$ of the McLaughlin graph, submultiplicativity $O(M) O(\overline{M}) \ge \alpha(M \boxtimes \overline{M}) \ge 275$ (the diagonal independent set) reproduces~\cite[Corollary~11]{Li26q}:
+\[
+  O(\overline{M}) \;\ge\; \frac{275}{O(M)} \;\ge\; \frac{1375}{133 + 4\sqrt{33}} \;\in\; [8.815331,\, 8.815332] \;>\; 5 \;=\; \vartheta(\overline{M}),
+\]
+confirming that $O$ and $\vartheta$ are incomparable across all graphs.
+
+\subsection{Record \texorpdfstring{$109$}{109}-Vertex Separators and the \texorpdfstring{$v = 108$}{v = 108} Barrier}\label{subsec:h109}
+
+We now prove Theorem~\ref{thm:sub112}(iii). Let $A_{112}$ and $\overline{A}_{112}$ be the adjacency and complement adjacency matrices of $Q^-(5,3) = \srg(112, 30, 2, 10)$, constructed explicitly as the $112$ isotropic projective points $\sum_{i=0}^5 x_i^2 = 0$ in $\mathrm{PG}(5,3)$ with orthogonality adjacency $\sum_{i=0}^5 x_i y_i = 0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sub112}(iii)]
+From the strongly regular relation $A_{112}^2 = 30 I_{112} + 2 A_{112} + 10(J_{112} - I_{112} - A_{112}) = 20 I_{112} - 8 A_{112} + 10 J_{112}$, we obtain the exact integer Gram identity
+\begin{equation}\label{eq:q53-gram}
+  (A_{112} - 2 I_{112})^2 + 2 J_{112} \;=\; 24 I_{112} - 12 A_{112} + 12 J_{112} \;=\; 12\bigl(3 I_{112} + \overline{A}_{112}\bigr).
+\end{equation}
+Both summands on the left are positive semidefinite, so $M_{112} := 3 I_{112} + \overline{A}_{112} \succeq 0$ with rank $112 - 90 = 22$. Now delete any $d$-vertex subset $S \subset V(Q^-(5,3))$ spanning $e(S)$ edges, leaving the induced subgraph $H = Q^-(5,3) - S$ on $n = 112 - d$ vertices. The principal submatrix $M_H := M_{112}[V(H), V(H)] = 3 I_n + \overline{A}_H$ remains positive semidefinite, is entrywise nonnegative, has constant diagonal $3$, and vanishes on every edge of $H$. Setting $Y_H := \frac{1}{3n} M_H$ yields a feasible point for Schrijver's primal program $\vartheta'(H)$.
+
+Because $Q^-(5,3)$ is $30$-regular with $1680$ edges, deleting $S$ removes $30d - e(S)$ edges, leaving $|E(H)| = 1680 - 30d + e(S)$. Summing all entries of $M_H$ gives
+\[
+  \Tr(J_n Y_H) \;=\; \frac{3n + n(n-1) - 2|E(H)|}{3n} \;=\; \frac{n^2 + 2n - 2(1680 - 30d + e(S))}{3n}.
+\]
+Setting $d = 3$ ($n = 109$) produces $n^2 + 2n = 12099$ and $2(1680 - 90 + e(S)) = 3180 + 2e(S)$, whence
+\[
+  \vartheta'(H_{109}) \;\ge\; \frac{8919 - 2e(S)}{327} \;\ge\; \frac{8913}{327} \;=\; \frac{2971}{109} \;\in\; [27.256880,\, 27.256881].
+\]
+On the other hand, restricting any operator representation of $Q^-(5,3)$ to $V(H_{109})$ preserves all non-adjacency conditions and leaves the operator Schatten norm unchanged, so $O(H_{109}) \le O(Q^-(5,3)) \le 27.186932 < 2971/109$. This establishes~\eqref{eq:h109-sep} for every $3$-vertex subset $S$. Since $|E(H_{109})| = 1590 + e(S)$ takes the four distinct values $1590, 1591, 1592, 1593$ as $S$ ranges over $\{I_3, K_2 + K_1, P_3, K_3\}$ (all four induced $3$-vertex configurations occur in $Q^-(5,3)$ because $\lambda = 2 > 0$ and $\mu = 10 > 0$), these four subgraphs are pairwise non-isomorphic.
+
+For $d = 4$ ($n = 108$), the same formula gives $\Tr(J_{108} Y_H) = (8760 - 2e(S))/324 \le 8760/324 = 730/27 \in [27.037037, 27.037038] < 27.186931$, which falls below $O(Q^-(5,3))$.
+\end{proof}
+
+Table~\ref{tab:h109} lists explicit witness vertex triples in our canonical $\mathrm{PG}(5,3)$ ordering, together with independent exact rational congruence PSD ranks ($\rk = 22/109$ on all four $H_{109}$ subgraphs and $\rk = 22/108$ on $H_{108}(I_4)$).
+
+\begin{table}[t]
+\centering
+\caption{Explicit $109$-vertex induced subgraphs of $Q^-(5,3)$ separating $O$ from both $\vartheta'$ and $\vartheta$, alongside the sharp $v = 108$ uniform-restriction barrier.}
+\label{tab:h109}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Subgraph & Deleted $S$ & Witness verts & $\rk(M_H)$ & Exact $\vartheta'$ floor & Verdict \\
+\midrule
+$H_{109}(I_3)$ & $I_3$ ($0$ edges) & $(0, 1, 2)$ & $22/109$ & $2973/109 \in [27.275229, 27.275230]$ & $O < \vartheta' \le \vartheta$ \\
+$H_{109}(K_2{+}K_1)$ & $K_2{+}K_1$ ($1$ edge) & $(0, 1, 4)$ & $22/109$ & $8917/327 \in [27.269113, 27.269114]$ & $O < \vartheta' \le \vartheta$ \\
+$H_{109}(P_3)$ & $P_3$ ($2$ edges) & $(0, 1, 8)$ & $22/109$ & $8915/327 \in [27.262996, 27.262997]$ & $O < \vartheta' \le \vartheta$ \\
+$H_{109}(K_3)$ & $K_3$ ($3$ edges) & $(0, 5, 9)$ & $22/109$ & $2971/109 \in [27.256880, 27.256881]$ & $O < \vartheta' \le \vartheta$ \\
+\midrule
+$H_{108}(I_4)$ & $I_4$ ($0$ edges) & $(0, 1, 2, 3)$ & $22/108$ & $730/27 \in [27.037037, 27.037038]$ & Barrier ($< O$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Generalized Quadrangles, Polar Spaces, and \texorpdfstring{$\GH(2, 8)$}{GH(2, 8)}}\label{sec:gq-polar}
+% ===========================================================================
+
+The two smallest classical separators $Q^-(5,3)$ and $Q^-(5,4)$ are collinearity graphs of generalized quadrangles of order $(q, q^2)$. We now prove that this parameter relation is not accidental: among all finite generalized quadrangles and all higher-rank classical polar spaces, $(q, q^2)$ with $q \ge 3$ is the exact and exclusive locus of scalar $O < \vartheta$ separation.
+
+\begin{proof}[Proof of Theorem~\ref{thm:gq-polar}]
+\emph{Part~(i).} The collinearity graph $G$ of any finite generalized quadrangle $\GQ(s, t)$ ($s, t \ge 2$) is strongly regular with parameters $v = (s+1)(st+1)$, $k = s(t+1)$, $\lambda = s - 1$, $\mu = t + 1$, eigenvalues $r = s - 1$ and $s_{\mathrm{eig}} = -(t+1)$, multiplicity $g = s^2(st+1)/(s+t)$, and Lov\'{a}sz number $\vartheta(G) = -v s_{\mathrm{eig}}/(k - s_{\mathrm{eig}}) = st + 1$~\cite{PT09}. By Lemma~\ref{lem:concavity-srg}, the unique scalar candidate is $F = I - A/(s-1)$. Since $(k - r)/r = (st + 1)/(s - 1)$ and $(r - s_{\mathrm{eig}})/r = (s + t)/(s - 1)$, factoring $\sqrt{(st+1)/(s-1)}$ out of~\eqref{eq:srg-b1} gives
+\begin{equation}\label{eq:gq-b1}
+  B_1(F) \;=\; \frac{st + 1}{(s - 1)(s + 1)(st + 1)}\left(1 + s^2 \sqrt{\frac{st + 1}{s + t}}\right)^{\!2} \;=\; \frac{1}{s^2 - 1}\left(1 + s^2 \sqrt{\frac{st + 1}{s + t}}\right)^{\!2}.
+\end{equation}
+If $B_1(F) < \vartheta(G) = st + 1$, dropping the leading $1$ inside the parentheses forces
+\[
+  \frac{s^4}{s^2 - 1}\cdot\frac{st + 1}{s + t} \;<\; st + 1 \iff s + t \;>\; \frac{s^4}{s^2 - 1} \;=\; s^2 + 1 + \frac{1}{s^2 - 1}.
+\]
+Since $s + t$ is an integer and $0 < 1/(s^2 - 1) < 1$ for $s \ge 2$, this implies $s + t \ge s^2 + 2$. Write $s + t = s^2 + d$ with $d \in \Z$, so $d \ge 2$. By Higman's inequality~\cite{Higman71,PT09}, every finite $\GQ(s, t)$ with $s, t \ge 2$ satisfies $t \le s^2$, so $s + t \le s^2 + s$ and therefore $2 \le d \le s$.
+
+Now apply multiplicity integrality $(s + t) \mid s^2(st + 1)$. Modulo $s^2 + d$, we have $s^2 \equiv -d$ and $st + 1 = s(s^2 + d - s) + 1 \equiv -s^2 + 1 \equiv d + 1$, whence $s^2(st + 1) \equiv -d(d + 1) \pmod{s^2 + d}$. Thus $(s^2 + d) \mid d(d + 1)$. Because $2 \le d \le s$,
+\[
+  0 \;<\; d(d + 1) \;\le\; s(s + 1) \;=\; s^2 + s \;<\; 2(s^2 + d).
+\]
+The only positive multiple of $s^2 + d$ strictly below $2(s^2 + d)$ is $s^2 + d$ itself. Hence $d(d + 1) = s^2 + d$, which simplifies to $d^2 = s^2$, forcing $d = s$ and $t = s^2$.
+
+Conversely, suppose $(s, t) = (q, q^2)$. Substituting $t = q^2$ into~\eqref{eq:gq-b1} and simplifying $(q^3 + 1)/(q^2 + q) = (q^2 - q + 1)/q$, the inequality $B_1(F) < q^3 + 1$ expands to
+\[
+  2\sqrt{q^3(q^2 - q + 1)} \;<\; q^4 - 2q^3 + q^2 - 2.
+\]
+At $q = 2$, the right side equals $2 < 4\sqrt{6}$, so $\GQ(2, 4) = Q^-(5,2) = \overline{\textnormal{Schl\"{a}fli}}$ fails (indeed $B_1 = (25 + 8\sqrt{6})/3 \in [11.599319, 11.599320] > 9$). For every $q \ge 3$, we have
+\[
+  (q^4 - 2q^3 + q^2 - 2) - (q^3 + q) \;=\; q^3(q - 3) + (q - 2)(q + 1) \;\ge\; 4 \;>\; 0,
+\]
+and squaring the strictly smaller quantity $q^3 + q$ gives the polynomial identity
+\[
+  (q^3 + q)^2 - 4q^3(q^2 - q + 1) \;=\; q^2(q - 1)^4 \;>\; 0.
+\]
+Thus $B_1(F) < q^3 + 1 = \vartheta$ holds for every $\GQ(q, q^2)$ with $q \ge 3$, independently of whether the quadrangle is classical ($Q^-(5, q)$) or non-classical (Kantor, Payne--Thas, flock, or Tits families~\cite{PT09}). An exhaustive integer check over $2 \le s \le 60$, $2 \le t \le s^2$ ($2481$ parameter-feasible pairs) confirms $58/58$ hits at $(q, q^2)$ for $q = 3, \dots, 60$ and zero other hits.
+
+\emph{Part~(ii).} A classical polar space of Witt index $m \ge 2$ over $\F_q$ with parameter $e \in \{0, 1/2, 1, 3/2, 2\}$ (corresponding to $Q^+(2m-1, q)$, $H(2m-1, q)$, $Q(2m, q)$ or $W(2m-1, q)$, $H(2m, q)$, and $Q^-(2m+1, q)$, where $q = q_0^2$ in the two Hermitian families) has collinearity graph $\srg(v, k, \lambda, \mu)$ with~\cite{BVM22}
+\begin{align*}
+  v &\;=\; \frac{(q^m - 1)(q^{m-1+e} + 1)}{q - 1}, &
+  r &\;=\; q^{m-1} - 1, &
+  s &\;=\; -(q^{m-2+e} + 1), \\
+  g &\;=\; \frac{q^2(q^{m-1} - 1)(q^{m-1+e} + 1)}{(q - 1)(q + q^e)}, &
+  \vartheta &\;=\; q^{m-1+e} + 1, &
+  r - s &\;=\; q^{m-2}(q + q^e).
+\end{align*}
+Dropping the trivial-eigenspace term in~\eqref{eq:srg-b1} and simplifying yields the exact identity
+\[
+  \frac{B_1(I - A/r)}{\vartheta} \;>\; \frac{g^2(r - s)}{v r \vartheta} \;=\; \frac{q^{m+2}(q^{m-1} - 1)}{(q - 1)(q^m - 1)(q + q^e)}.
+\]
+Because $e \le 2$, we have $q + q^e \le q(q + 1)$, so $(q - 1)(q + q^e) \le q(q^2 - 1)$ and therefore
+\[
+  \frac{B_1(I - A/r)}{\vartheta} \;>\; \frac{q^{m+1}(q^{m-1} - 1)}{(q^2 - 1)(q^m - 1)}.
+\]
+The numerator minus the denominator equals $q^m(q^m - q^2 - q + 1) + (q^2 - 1)$. For all $m \ge 3$ and $q \ge 2$, $q^m - q^2 - q + 1 \ge q^3 - q^2 - q + 1 = (q - 1)^2(q + 1) \ge 3 > 0$, so $B_1(I - A/r) > \vartheta$ unconditionally.
+
+\emph{Part~(iii).} The collinearity graph of the generalized hexagon $\GH(2, 8)$ (arising from ${}^3D_4(2)$) is a $3$-class distance-regular association scheme on $v = 819$ vertices with intersection array $\{18, 16, 16;\, 1, 1, 9\}$, subconstituent valencies $(k_0, k_1, k_2, k_3) = (1, 18, 288, 512)$, adjacency eigenvalues $(18, 5, -3, -9)$, and Biggs multiplicities $(m_0, m_1, m_2, m_3) = (1, 324, 468, 26)$~\cite{BCN89}. Solving the three-term recurrence yields the exact first eigenmatrix
+\[
+  P \;=\; \begin{pmatrix}
+    1 & 18 & 288 & 512 \\
+    1 & 5 & 2 & -8 \\
+    1 & -3 & -6 & 8 \\
+    1 & -9 & 72 & -64
+  \end{pmatrix}.
+\]
+Take $G = \GH(2, 8)_{\{1, 3\}}$ with edge relations $\{1, 3\}$ and unique non-edge relation $\{2\}$. In Delsarte's linear program on the Bose--Mesner algebra, $\vartheta(G) = \max\{1 + x_2 : 1 + (P_{j,2}/k_2) x_2 \ge 0 \text{ for } 0 \le j \le 3\}$. Only $P_{2,2} = -6$ is negative, giving the unique nonnegative optimum $x_2 = 288/6 = 48$ and hence $\vartheta'(G) = \vartheta(G) = 49$. Now choose the Bose--Mesner fitting matrix $F = I + y_1 A_1 + y_3 A_3$ vanishing on both large eigenspaces ($j = 1, 2$): solving $1 + 5y_1 - 8y_3 = 0$ and $1 - 3y_1 + 8y_3 = 0$ uniquely fixes $y_1 = -1$ and $y_3 = -1/2$. The eigenvalues of $F = I - A_1 - \frac{1}{2}A_3$ are $(-273)^1, 0^{324}, 0^{468}, 42^{26}$. Since $F$ lies in the Bose--Mesner algebra, $|F|^{1/2}$ has constant diagonal, giving
+\begin{align*}
+  O(G) &\;\le\; \frac{\bigl(\sqrt{273} + 26\sqrt{42}\bigr)^2}{819} \;=\; \frac{28665 + 1092\sqrt{26}}{819} \\
+  &\;=\; 35 + \frac{4}{3}\sqrt{26} \;\in\; [41.798692,\, 41.798693] \;<\; 49,
+\end{align*}
+where $273 \cdot 42 = 21^2 \cdot 26$, $28665 = 35 \cdot 819$, and $1092/819 = 4/3$. This completes the proof.
+\end{proof}
+
+Table~\ref{tab:gq-polar} summarizes the geometric classification established by Theorem~\ref{thm:gq-polar}.
+
+\begin{table}[t]
+\centering
+\caption{Scalar fitting separation across generalized quadrangles, classical polar spaces, and the $3$-class generalized hexagon $\GH(2,8)$.}
+\label{tab:gq-polar}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Geometry / Scheme & Vertices $v$ & $\vartheta$ & Scalar $O_1$ outcome & Algebraic scope \\
+\midrule
+$\GQ(q, q^2)$, $Q^-(5, q)$ & $(q+1)(q^3+1)$ & $q^3 + 1$ & $O < \vartheta$ ($q \ge 3$) & $58/58$ hits ($s \le 60$) \\
+$\GQ(q, q^2)$, non-classical & $(q+1)(q^3+1)$ & $q^3 + 1$ & $O < \vartheta$ ($q \ge 3$) & Kantor, Payne--Thas, flock, Tits \\
+$\GQ(2, 4) = \overline{\textnormal{Schl\"{a}fli}}$ & $27$ & $9$ & $[11.599319, 11.599320]$ & $\mathcal{H}_f^{\C} \le 7 < 9 < O_1$ \\
+$H(4,q^2), H(3,q^2), W, AS$ & $(s+1)(st+1)$ & $st + 1$ & Barrier ($\forall q \ge 2$) & Blocked by $(s^2+d) \mid d(d+1)$ \\
+Polar spaces ($m \ge 3$) & Rank $m \ge 3$ & $q^{m-1+e}+1$ & Barrier ($\forall m \ge 3$) & All $5$ classical families \\
+$\GH(2, 8)_{\{1, 3\}}$ (${}^3D_4(2)$) & $819$ & $49$ & $[41.798692, 41.798693]$ & Non-SRG $F = I - A_1 - A_3/2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Generalized Schatten-\texorpdfstring{$p$}{p} Fitting Bound and Post-Petersen Audit}\label{sec:schatten-op}
+% ===========================================================================
+
+In~\cite[Theorem~19]{Li26q}, Li defined the Schatten-$p$ capacity bounds $O_p(G)$ ($1 \le p < \infty$) as the infimum of $\|X\|_p^p = \Tr(|X|^p)$ over finite-dimensional Hilbert spaces $\mathcal{H}$, orthogonal projections $\{Q_g\}_{g \in V(G)}$ on $\mathcal{H}$, and operators $X$ on $\mathcal{H}$ satisfying $Q_g X Q_g = Q_g$ for all $g \in V(G)$ and $Q_g X Q_h = 0$ whenever $g \neq h$ and $\{g, h\} \notin E(G)$ (with $O_1(G) = O(G)$). Directly applying the Schatten norm monotonicity $\|X\|_2^2 \le \|X\|_1^2$ yields $O_2(G) \le O(G)^2$~\cite[Lemma~17]{Li26q}, which gives only $O_2(\mathrm{McLaughlin}) \le 973.17$. Re-optimizing the factorization exponent of $F$ directly for $p$ yields an exponential sharpening.
+
+\subsection{Proof of the Generalized Schatten-\texorpdfstring{$p$}{p} Fitting Theorem}\label{subsec:op-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:schatten-op}]
+Let $F = |F|(P_+ - P_-)$ be the polar decomposition of a Hermitian fitting matrix $F$ on $\C^V$, and fix $\alpha \in (0, 1/2)$. For each $g \in V(G)$, set $|u_g\rangle := |F|^\alpha |g\rangle$ and $d_g := \|u_g\|^2 = (|F|^{2\alpha})_{gg}$. Because $F_{gg} = 1 \neq 0$, we have $d_g > 0$ for every $g$. Set $d_{\max} := \max_{g \in V(G)} d_g$ and $M := |F|^{1 - 2\alpha}(P_+ - P_-)$, so that $F = |F|^\alpha M |F|^\alpha$ and $\langle u_g | M | u_h \rangle = F_{gh}$.
+
+To accommodate non-constant diagonals ($d_g < d_{\max}$) with exact equality $Q_g X Q_g = Q_g$, embed $\C^V$ into $\mathcal{H} := \C^V \oplus \C^V$ and define unit vectors
+\[
+  |\widehat{v}_g\rangle \;:=\; \frac{1}{\sqrt{d_{\max}}} |u_g\rangle \;\oplus\; \sqrt{1 - \frac{d_g}{d_{\max}}}\, |e_g\rangle, \qquad Q_g \;:=\; |\widehat{v}_g\rangle\langle \widehat{v}_g|,
+\]
+along with the dilated Hermitian operator $X := (d_{\max} M) \oplus 0$. Each $Q_g$ is a rank-$1$ orthogonal projection, and for every pair $g, h \in V(G)$,
+\[
+  Q_g X Q_h \;=\; \langle \widehat{v}_g | X | \widehat{v}_h \rangle\, |\widehat{v}_g\rangle\langle \widehat{v}_h| \;=\; \frac{d_{\max}}{d_{\max}} \langle u_g | M | u_h \rangle\, |\widehat{v}_g\rangle\langle \widehat{v}_h| \;=\; F_{gh}\, |\widehat{v}_g\rangle\langle \widehat{v}_h|.
+\]
+Thus $Q_g X Q_g = Q_g$ for all $g \in V(G)$, and $Q_g X Q_h = 0$ for all distinct non-adjacent $g, h$. Computing the Schatten-$p$ norm gives
+\[
+  O_p(G) \;\le\; \|X\|_p^p \;=\; d_{\max}^p \Tr(|M|^p) \;=\; \Bigl(\max_{g \in V(G)} \bigl(|F|^{2\alpha}\bigr)_{gg}\Bigr)^p \Tr\bigl(|F|^{p(1 - 2\alpha)}\bigr),
+\]
+proving~\eqref{eq:op-general-alpha}. Substituting $2\alpha = p/(p + 1)$ yields~\eqref{eq:op-balanced}.
+
+Assume now that all spectral eigenprojectors of $F$ have constant diagonal, so $(|F|^\beta)_{gg} = \frac{1}{v}\Tr(|F|^\beta)$ for every $\beta > 0$. Writing $\beta = 2\alpha \in (0, 1)$ and letting $|\mu_1|, \dots, |\mu_m| > 0$ be the nonzero singular values of $F$ (with multiplicity), \eqref{eq:op-general-alpha} reads $B_p(F; \alpha) = v^{-p}\bigl(\sum_i |\mu_i|^\beta\bigr)^p \bigl(\sum_i |\mu_i|^{p(1 - \beta)}\bigr)$. Since $\beta \cdot \frac{p}{p+1} + p(1 - \beta) \cdot \frac{1}{p+1} = \frac{p}{p+1}$ identically, H\"{o}lder's inequality with conjugate exponents $\frac{p+1}{p}$ and $p + 1$ gives
+\[
+  \sum_{i=1}^m |\mu_i|^{\frac{p}{p+1}} \;\le\; \Bigl(\sum_{i=1}^m |\mu_i|^{\beta}\Bigr)^{\frac{p}{p+1}} \Bigl(\sum_{i=1}^m |\mu_i|^{p(1 - \beta)}\Bigr)^{\frac{1}{p+1}}.
+\]
+Raising both sides to the $(p + 1)$-st power and dividing by $v^p$ proves $B_p(F) \le B_p(F; \alpha)$, with strict inequality unless $|\mu_i|^\beta$ and $|\mu_i|^{p(1-\beta)}$ are proportional. Whenever $|F|$ is not a scalar multiple of a projection, $2\alpha = p/(p + 1)$ is the unique global minimizer.
+
+Set $q := p/(p + 1) \in (0, 1)$ and $\nu_i := |\mu_i| / v$. Since $q(p + 1) - p = 0$, we have the identity
+\begin{equation}\label{eq:bp-renyi}
+  B_p(F) \;=\; \Bigl(\sum_{i=1}^m \nu_i^q\Bigr)^{p+1} \;=\; \Bigl(\sum_{i=1}^m \nu_i^q\Bigr)^{\frac{1}{1-q}}.
+\end{equation}
+
+\emph{Proof of~(i).} When $F \succeq 0$, we have $\sum_{i=1}^m \nu_i = \frac{1}{v}\Tr(F) = 1$, so $\rho := F/v$ is a density matrix and $B_p(F) = \exp(H_q(\rho))$ is the exponential of the quantum R\'{e}nyi entropy of order $q = p/(p+1)$. As $p$ increases on $(0, \infty)$, $q$ increases on $(0, 1)$, so $B_p(F)$ decreases monotonically from $\rk(F)$ ($p \to 0^+$) to $\exp(S(\rho))$ ($p \to \infty$), where $S(\rho) = -\sum_i \nu_i \ln \nu_i$. Since $-\ln \nu_i \ge -\ln \|\rho\|_\infty$ for every $i$, we have $\exp(S(\rho)) \ge 1/\|\rho\|_\infty = v/\|F\|_\infty$. To bound $\|F\|_\infty$ above by $\vartheta(\overline{G})$, let $u \in \C^V$ be a unit eigenvector of $F \succeq 0$ with $F u = \|F\|_\infty u$, and form $Y := \diag(\overline{u})\, F\, \diag(u)$. Then $Y \succeq 0$, $\Tr(Y) = \sum_g |u_g|^2 F_{gg} = \|u\|^2 = 1$, and $Y_{gh} = 0$ on every edge of $\overline{G}$ (non-edge of $G$), so $\|F\|_\infty = u^\dagger F u = \Tr(J Y) \le \vartheta(\overline{G})$. Thus $v/\|F\|_\infty \ge v/\vartheta(\overline{G})$, which equals $\vartheta(G)$ whenever $\vartheta(G)\vartheta(\overline{G}) = v$. Finally, for scalar $F = I + cA \succeq 0$ on a $k$-regular walk-regular graph with minimum eigenvalue $\lambda_{\min} < 0$, positive semidefiniteness forces $c \in [-1/k, -1/\lambda_{\min}]$. Since $|\lambda_{\min}| \le k$, we have $\|F\|_\infty = \max(1 + ck, 1 + c\lambda_{\min}) \le 1 - k/\lambda_{\min}$ across the entire interval, so $v/\|F\|_\infty \ge -v\lambda_{\min}/(k - \lambda_{\min}) = \vartheta_H(G) \ge \vartheta(G)$.
+
+\emph{Proof of~(ii).} Set $S_q := \sum_{i=1}^m \nu_i^q$ and let $\mathbb{E}_q$ and $\Var_q$ denote expectation and variance under the tilted distribution $w_i(q) = \nu_i^q / S_q$. Differentiating $\ln B_p(F) = (p + 1)\ln S_q$ twice using $dq/dp = (p+1)^{-2}$ gives
+\[
+  \frac{d}{dp}\ln B_p(F) \;=\; \ln S_q + \frac{1}{p + 1}\mathbb{E}_q[\ln \nu], \qquad
+  \frac{d^2}{dp^2}\ln B_p(F) \;=\; \frac{1}{(p + 1)^3}\Var_q(\ln \nu) \;>\; 0
+\]
+whenever the nonzero singular values are not all equal. Because $F \not\succeq 0$ implies $T := \sum_i \nu_i = \frac{1}{v}\Tr(|F|) > \frac{1}{v}\Tr(F) = 1$, expanding around $q \to 1^-$ gives $\ln B_p(F) = (p+1)\ln T + S(\nu/T) + o(1)$, so $B_p(F) = \Theta(T^p) \to +\infty$. Strict convexity of $\ln B_p(F)$ on $(0, \infty)$ together with $B_1(F) < \vartheta(G)$ and $B_p(F) \to +\infty$ guarantees a unique root $p_*(G) \in (1, \infty)$ of $B_p(F) = \vartheta(G)$.
+
+\emph{Proof of~(iii).} Evaluating~\eqref{eq:op-balanced} at $p = 2$ on the McLaughlin graph ($F = I - A/2$, eigenvalues $(-55)^1, 0^{252}, 15^{22}$) and $\mathrm{Witt}_{23}$ ($F = I - A/2$, eigenvalues $(-55)^1, 0^{230}, 14^{22}$) via outward $135$-digit cube roots yields
+\begin{align*}
+  O_2(\mathrm{McLaughlin}) &\;\le\; \frac{\bigl(55^{2/3} + 22 \cdot 15^{2/3}\bigr)^3}{275^2} \;\in\; [43.102484,\, 43.102485] \;<\; 55, \\
+  O_2(\mathrm{Witt}_{23}) &\;\le\; \frac{\bigl(55^{2/3} + 22 \cdot 14^{2/3}\bigr)^3}{253^2} \;\in\; [44.974702,\, 44.974703] \;<\; \frac{143}{3}.
+\end{align*}
+By contrast, $O_1(\mathrm{McLaughlin})^2 \in [973.168586, 973.168587]$, whose ratio to $43.102485$ exceeds $22.5$.
+\end{proof}
+
+Table~\ref{tab:op-srg8} collects the outward-certified $O_1$, $O_2$, and crossing-exponent $p_*(G)$ intervals across all eight constructed sub-$320$ separating SRGs.
+
+\begin{table}[t]
+\centering
+\caption{Outward-certified scalar $O_1$, $O_2$, and unique separation-threshold $p_*(G)$ intervals across all eight constructed primitive SRGs with $v \le 319$.}
+\label{tab:op-srg8}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+SRG & $\vartheta = \vartheta'$ & Scalar $O_1$ bracket & Scalar $O_2$ bracket & $O_2 < \vartheta$? & Certified $p_*(G)$ \\
+\midrule
+$Q^-(5,3)$ & $28$ & $[27.186931, 27.186932]$ & $[33.832808, 33.832809]$ & No & $[1.1357, 1.1358]$ \\
+$\mathrm{sub}\text{-}\mathrm{McL}$ & $36$ & $[28.708118, 28.708119]$ & $[37.946098, 37.946099]$ & No & $[1.8128, 1.8129]$ \\
+$\mathrm{HoSi}_{175}$ & $35$ & $[29.889988, 29.889989]$ & $[41.331714, 41.331715]$ & No & $[1.4902, 1.4903]$ \\
+$B_{176}$ & $36$ & $[29.650237, 29.650238]$ & $[40.631725, 40.631726]$ & No & $[1.6187, 1.6188]$ \\
+$\mathrm{BvLS}_{243}$ & $45$ & $[31.999999, 32.000001]$ & $[45.499643, 45.499644]$ & No & $[1.9690, 1.9691]$ \\
+$\mathrm{Witt}_{23}$ & $143/3$ & $[31.825891, 31.825892]$ & $[44.974702, 44.974703]$ & Yes & $[2.1657, 2.1658]$ \\
+$\mathrm{McLaughlin}$ & $55$ & $[31.195650, 31.195651]$ & $[43.102484, 43.102485]$ & Yes & $[2.7411, 2.7412]$ \\
+$\mathrm{Co}_3$ & $46$ & $[34.361902, 34.361903]$ & $[50.524377, 50.524378]$ & No & $[1.7595, 1.7596]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Post-Petersen \texorpdfstring{$16$}{16}-Graph Scalar Benchmark}\label{subsec:bench16}
+
+To map how far small structured graphs lie from scalar separation, we audit $16$ benchmark graphs motivated by recent copositive and spectral graph-capacity studies~\cite{Bronder26,LiuYuan26}: $12$ classical post-Petersen test graphs (the rook graph $K_4 \mathbin{\square} K_4$, Shrikhande, $\overline{\mathrm{Petersen}}$, Chv\'{a}tal, $\mathrm{Prism}(C_7)$, $\overline{C_7}$, $\overline{C_{11}}$, $C_{11}(1,3)$, $\mathrm{Paley}_{13}$, $C_{13}(1,5)$, the icosahedron, and the generalized Petersen graph $\mathrm{GP}(6,2)$) together with four classic SRGs (Petersen, Clebsch, $\overline{\textnormal{Schl\"{a}fli}}$, and Schl\"{a}fli).
+
+Every entry in Table~\ref{tab:bench16} is certified without floating-point eigensolvers: independence numbers $\alpha(G)$ via exact bitmask branch-and-bound; spectra of the icosahedron, Chv\'{a}tal, and $\mathrm{GP}(6,2)$ via exact integer minimal polynomials and Vandermonde trace verification; diagonals of $|F|^{p/(p+1)}$ on the two non-vertex-transitive graphs (Chv\'{a}tal and $\mathrm{GP}(6,2)$) via exact Lagrange spectral projectors; and circulant eigenvalues via outward-rounded Machin expansions for $\cos(k\pi/n)$.
+
+\begin{table}[t]
+\centering
+\caption{Exact outward-certified scalar $O_1$ and $O_2$ audit across $16$ post-Petersen and classic strongly regular graphs, evaluated at the $O_1$-minimizing eigenvalue zero $\lambda_*$. Here $\rk_{\mathrm{sc}} := \min_\alpha \rk(I + \alpha A)$. None of the $16$ graphs separates under scalar fitting matrices.}
+\label{tab:bench16}
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Graph & $v$ & $k$ & $\alpha$ & $\vartheta$ or $\vartheta_H$ & $\rk_{\mathrm{sc}}$ & Scalar $O_1$ & Scalar $O_2$ \\
+\midrule
+$K_4 \mathbin{\square} K_4$ & $16$ & $6$ & $4$ & $4$ & $7$ & $[6.871320, 6.871321]$ & $[6.824944, 6.824945]$ \\
+$\mathrm{Shrikhande}$ & $16$ & $6$ & $4$ & $4$ & $7$ & $[6.871320, 6.871321]$ & $[6.824944, 6.824945]$ \\
+$\overline{\mathrm{Petersen}}$ & $10$ & $6$ & $2$ & $5/2$ & $5$ & $[4.759591, 4.759592]$ & $[4.675279, 4.675280]$ \\
+$\textnormal{Chv\'{a}tal}$ & $12$ & $4$ & $4$ & $\le 36/7$ ($\vartheta_H$) & $8$ & $[9.516457, 9.516458]$ & $[9.343013, 9.343014]$ \\
+$\mathrm{Prism}(C_7)$ & $14$ & $3$ & $6$ & $\le [6.761039, 6.761040]$ & $12$ & $[11.422034, 11.422035]$ & $[11.246672, 11.246673]$ \\
+$\overline{C_7}$ & $7$ & $4$ & $2$ & $1{+}\sec(\pi/7)$ & $5$ & $[4.694730, 4.694731]$ & $[4.595606, 4.595607]$ \\
+$\overline{C_{11}}$ & $11$ & $8$ & $2$ & $1{+}\sec(\pi/11)$ & $9$ & $[7.803462, 7.803463]$ & $[7.437640, 7.437641]$ \\
+$C_{11}(1,3)$ & $11$ & $4$ & $4$ & $\le [4.913157, 4.913158]$ & $9$ & $[8.719768, 8.719769]$ & $[8.628880, 8.628881]$ \\
+$\mathrm{Paley}_{13}$ & $13$ & $6$ & $3$ & $\sqrt{13}$ & $7$ & $[6.806477, 6.806478]$ & $[6.736258, 6.736259]$ \\
+$C_{13}(1,5)$ & $13$ & $4$ & $4$ & $\le [5.181736, 5.181737]$ & $9$ & $[8.833553, 8.833554]$ & $[8.775945, 8.775946]$ \\
+$\mathrm{Icosahedron}$ & $12$ & $5$ & $3$ & $3(\sqrt{5}-1)$ & $7$ & $[7.936553, 7.936554]$ & $[7.627763, 7.627764]$ \\
+$\mathrm{GP}(6,2)$ & $12$ & $3$ & $4$ & $\le 9\sqrt{5}-15$ ($\vartheta_H$) & $10$ & $[8.916883, 8.916884]$ & $[8.923650, 8.923651]$ \\
+$\mathrm{Petersen}$ & $10$ & $3$ & $4$ & $4$ & $5$ & $[5.936491, 5.936492]$ & $[5.914071, 5.914072]$ \\
+$\mathrm{Clebsch}$ & $16$ & $5$ & $5$ & $6$ & $6$ & $9$ (exact) & $27/2$ (exact) \\
+$\overline{\textnormal{Schl\"{a}fli}}$ & $27$ & $10$ & $6$ & $9$ & $7$ & $[11.599319, 11.599320]$ & $[19.292707, 19.292708]$ \\
+$\textnormal{Schl\"{a}fli}$ & $27$ & $16$ & $3$ & $3$ & $7$ & $[6.642734, 6.642735]$ & $[6.512722, 6.512723]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three instructive phenomena emerge from Table~\ref{tab:bench16}. First, on the Clebsch graph $\srg(16, 5, 0, 2)$, the indefinite fitting matrix $F = I - A$ ($\lambda_* = 1$) gives exact rational bounds $O_1 \le 9$ and $O_2 \le 27/2$, whereas the PSD fitting matrix $F_{\mathrm{PSD}} = I + A/3$ ($\lambda = -3$) achieves a strictly tighter $O_2 \in [10.804274, 10.804275] < 27/2$, cleanly illustrating the monotone R\'{e}nyi descent toward $\exp(S(F_{\mathrm{PSD}}/16)) = 6 \cdot 2^{5/6} > 6 = \vartheta$. Second, on the distance-regular icosahedron (intersection array $\{5, 2, 1;\, 1, 2, 5\}$), the Delsarte linear program gives $\vartheta = 3(\sqrt{5} - 1) \in [3.708203, 3.708204]$ with negative weight $x_3 = (\sqrt{5} - 3)/2 < 0$, whereas imposing $x_2, x_3 \ge 0$ tightens Schrijver's bound to $\vartheta' = 1 + \sqrt{5} \in [3.236067, 3.236068]$. Third, $\overline{\textnormal{Schl\"{a}fli}}$ already satisfies Haemers' bound $\mathcal{H}_f^{\C} \le 7 < 9 = \vartheta$, yet scalar $O_1 \in [11.599319, 11.599320] > 9$, demonstrating a genuine gap between rank-based classical bounds and scalar quantum operator bounds.
+
+% ===========================================================================
+\section{Exact Rational Certification of \texorpdfstring{$\COP_5$}{COP\_5} and Genuine Six-Dimensional Separation of \texorpdfstring{$\Kcone_6^{(2)} \setminus \Kcone_6^{(1)}$}{K\_6\^{}(2) \textbackslash\ K\_6\^{}(1)}}\label{sec:cop6}
+% ===========================================================================
+
+Let $\Ssym^n$ denote the space of real symmetric $n \times n$ matrices, and let $\COP_n := \{M \in \Ssym^n : x^\top M x \ge 0 \text{ for all } x \in \R_{\ge 0}^n\}$ be the copositive cone. Parrilo~\cite{Parrilo00} introduced the nested hierarchy of semidefinite-representable inner approximations
+\[
+  \Kcone_n^{(r)} \;:=\; \Bigl\{ M \in \Ssym^n : p_{M, r}(x) := \Bigl(\sum_{i=1}^n x_i^2\Bigr)^{\!r} \sum_{i,j=1}^n M_{ij} x_i^2 x_j^2 \;\text{ is a sum of squares in } \R[x_1, \dots, x_n] \Bigr\}
+\]
+for $r = 0, 1, 2, \dots$, where $\Kcone_n^{(0)} = \SPN_n := \Ssym_+^n + \mathcal{N}_n$ is the sum of positive semidefinite and entrywise nonnegative matrices. Because $p_{M, r}(x)$ is invariant under all sign flips $x_i \mapsto -x_i$, averaging any SOS Gram representation over $\{\pm 1\}^n$ decouples the $\binom{n + r + 1}{r + 2}$-dimensional monomial basis into parity blocks indexed by $\pi \in \{0, 1\}^n$~\cite{SZ26}. Dually, a linear functional $y$ on even degree-$(2r + 4)$ monomials certifies $M \notin \Kcone_n^{(r)}$ whenever every parity block of its moment matrix $\Mom_r(y)$ is positive semidefinite and $\langle y, c_r(M) \rangle < 0$, where $c_r(M)$ is the coefficient vector of $p_{M, r}$.
+
+\subsection{Independent Exact Verification of Five-Dimensional Certificates}\label{subsec:cop5-audit}
+
+Using exact rational symmetric-pivoting congruence testing~\cite[Lemma~F.1]{SZ26} and minimum-Frobenius rational affine repair~\cite[Proposition~12.3]{SZ26}, we independently re-verified all core $\COP_5$ theorems of Shen and Zhong~\cite{SZ26}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Laurent--Vargas screening} (\cite{LV22}; \cite[Theorem~2.3]{SZ26}): evaluating the five cyclic inequalities $d_{i-1}d_i + d_i d_{i+1} \ge d_{i-1}d_{i+1}$ confirms that $D^* = \diag(\frac{1}{4}, 4, 1, 1, 1)$, $D' = \diag(\frac{1}{16}, 64, 1, 1, 1)$, and $D'' = \diag(\frac{1}{12}, 48, 1, 1, 1)$ violate $\Kcone_5^{(1)}$, while positive controls $(1,1,1,1,1)$ and $(\frac{1}{2},1,1,1,1)$ pass.
+  \item \emph{First separation $M^* \in \intK_5^{(2)} \setminus \Kcone_5^{(1)}$} (\cite[Theorem~3.1]{SZ26}): for $M^* = D^* H_5 D^* + \frac{1}{300}J_5$, we independently reconstructed a full-rank $70/70$ rational parity-block SOS Gram ($16$ blocks, $275$ rounded upper-triangular integers repaired to exact polynomial equality with common denominator $56{,}610{,}000$, distinct from the archived $33{,}966{,}000$ denominator in~\cite{SZ26}) and re-verified the $35$-entry rational dual ($q = 24$, $\rk = 35/35$, exact pairing $-18919/28800 < 0$), the exact boundary threshold $\eps^* = -(-9981109/384)/(23392633/3) = 9981109/2994257024 \in [0.003333, 0.003334]$ (\cite[Theorem~7.1]{SZ26}), and the $5 \times 5$ PPT bound-entangled Dicke state $X$ ($\rk = 5/5$, minimum entry $3207$, $\langle X, M^* \rangle = -18919/28800$, \cite[Corollary~14.1]{SZ26}).
+  \item \emph{Higher levels and non-Horn orbits} (\cite[Theorems~4.1, 9.2, and~10.2]{SZ26}): we verified the $70/70$ dual for $M' = D' H_5 D' + \frac{1}{800}J_5$ ($q = 12$, pairing $-10139181/25600 < 0$), the exact coefficient threshold formula $\eps_r^{\mathcal{C}}(D H_5 D) = (16 - r)/(r + 2)$ for $D = \diag(\frac{1}{8}, 8, 1, 1, 1)$ across all $1 \le r \le 8$, and the $35/35$ dual for the non-Horn $5 \times 5$ matrix $M_T$ ($q = 12$, pairing $-69223/108000 < 0$).
+\end{enumerate}
+
+\subsection{Coordinate-Duplication Lifting and Refutation of Diagonal Bordering}\label{subsec:lifts}
+
+We first prove Theorem~\ref{thm:cop6}(i)--(ii), establishing both a lossless lifting map across all hierarchy levels and a counterexample showing that naive positive diagonal bordering fails already at level one.
+
+\begin{proof}[Proof of Theorem~\ref{thm:cop6}(i)--(ii)]
+\emph{Part~(i).} Let $E = [I_5 \mid e_5] \in \{0, 1\}^{5 \times 6}$. Because $(E^\top M E)_{ij} = M_{\min(i,5), \min(j,5)}$, the polynomial $p_{E^\top M E, r}(x_1, \dots, x_6)$ equals $p_{M, r}(y_1, \dots, y_5)$ under the substitution $y_i = x_i$ ($1 \le i \le 4$) and $y_5^2 \mapsto x_5^2 + x_6^2$.
+
+Suppose $M \in \Kcone_5^{(r)}$. Averaging an SOS decomposition of $p_{M, r}(y)$ under the reflection $y_5 \mapsto -y_5$ separates every square into a term even in $y_5$ and a term odd in $y_5$:
+\[
+  p_{M, r}(y) \;=\; \sum_{a} g_a(y_1, \dots, y_4, y_5^2)^2 \;+\; \sum_{b} y_5^2\, h_b(y_1, \dots, y_4, y_5^2)^2.
+\]
+Substituting $y_5^2 \mapsto x_5^2 + x_6^2$ maps each $g_a^2$ to $g_a(x_1, \dots, x_4, x_5^2 + x_6^2)^2$ and each $y_5^2 h_b^2$ to
+\[
+  \bigl(x_5\, h_b(x_1, \dots, x_4, x_5^2 + x_6^2)\bigr)^2 \;+\; \bigl(x_6\, h_b(x_1, \dots, x_4, x_5^2 + x_6^2)\bigr)^2,
+\]
+which is again a sum of squares in $\R[x_1, \dots, x_6]$. Hence $E^\top M E \in \Kcone_6^{(r)}$. Conversely, specializing $x_6 = 0$ maps any SOS decomposition of $p_{E^\top M E, r}$ to an SOS decomposition of $p_{M, r}$, giving $E^\top M E \in \Kcone_6^{(r)} \implies M \in \Kcone_5^{(r)}$. Applying this equivalence to the strict five-dimensional separators of~\cite{SZ26} proves $\Kcone_6^{(1)} \subsetneq \Kcone_6^{(2)} \subsetneq \Kcone_6^{(3)} \subsetneq \Kcone_6^{(4)}$, and iterating the duplication map extends the strict chain to every $n \ge 6$.
+
+\emph{Part~(ii).} Although $\diag(M, 1) \in \COP_6 \iff M \in \COP_5$ and $\diag(M, 1) \in \SPN_6 \iff M \in \SPN_5$, the same invariance fails at level $r = 1$. Consider $100 H_5 \in \Kcone_5^{(1)}$~\cite{Parrilo00}, and rescale $\diag(100 H_5, 1)$ by $1/100$ to $\widetilde{H}_6 := \diag(H_5, 1/100)$. Define a $\Z_5$-invariant even degree-$6$ moment functional $y_{\mathrm{cex}}$ on the $56$ even degree-$6$ monomials in six variables by assigning the $10$ positive integers
+\[
+  (a_0, a_1, a_2, b_1, b_2, u_0, u_1, u_2, v_0, w_0) \;=\; (617, 73, 377, 1, 118, 593, 29, 377, 857, 7971)
+\]
+to the $10$ cyclic orbits of degree-$6$ monomials (tabulated explicitly in Appendix~\ref{app:cop6-witnesses}). Exact rational congruence testing verifies $\Mom_1(y_{\mathrm{cex}}) \succ 0$ of full rank $56/56$ across all $26$ parity blocks, while exact pairing evaluates to $\langle y_{\mathrm{cex}}, c_1(\widetilde{H}_6) \rangle = -1436/25 < 0$. Hence $\diag(100 H_5, 1) \notin \Kcone_6^{(1)}$.
+
+Because diagonal bordering cannot be lifted automatically, we certify the irreducible Horn-lift $M_6 = \diag(D^* H_5 D^*, 1) + \frac{1}{300}J_6$ directly: affine SOS repair on $31$ parity blocks ($561$ rounded upper-triangular integers, common denominator $56{,}610{,}000$) yields a full-rank $126/126$ rational Gram proving $M_6 \in \intK_6^{(2)}$, while adding a Gaussian moment perturbation $(1/10000)\prod_{t=1}^6 (2\alpha_t - 1)!!$ to the zero-padded $5$-variable dual of $M^*$ produces a full-rank $56/56$ strictly positive definite dual with pairing $-135239/225000 < 0$ (and a $6 \times 6$ rational Dicke state $X_{M_6}$ of rank $6/6$ and minimum entry $1/1000$).
+\end{proof}
+
+\subsection{Genuinely Six-Dimensional Non-Horn Separation via \texorpdfstring{$N_6$}{N\_6}}\label{subsec:N6}
+
+Every matrix lifted from $\COP_5$ (whether via $E^\top M E$ or $M_6$) retains a non-$\SPN_5$ principal $5 \times 5$ submatrix. We now construct a genuinely six-dimensional non-Horn separator $N_6 \in \intK_6^{(2)} \setminus \Kcone_6^{(1)}$ with zero five-dimensional shadow: every $5 \times 5$ principal submatrix drops all the way into $\SPN_5 = \Kcone_5^{(0)}$.
+
+Let $\theta := \arccos(4/5)$ be the acute Pythagorean angle ($\cos\theta = 4/5$, $\sin\theta = 3/5$), so that
+\[
+  -\cos\theta = -\frac{4}{5}, \qquad \cos 2\theta = \frac{7}{25}, \qquad -\cos 3\theta = \frac{44}{125}, \qquad \cos 4\theta = -\frac{527}{625}.
+\]
+Define the rational circulant matrix $T_6(4/5) := \circm\bigl(1, -\frac{4}{5}, \frac{7}{25}, \frac{44}{125}, \frac{7}{25}, -\frac{4}{5}\bigr)$.
+
+\begin{proposition}[Zero $5 \times 5$ shadow and non-$\SPN_6$ copositivity of $T_6(4/5)$]\label{prop:t6-spn5}
+The matrix $T_6(4/5)$ satisfies:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item $T_6(4/5) \in \COP_6 \setminus \SPN_6$;
+  \item every $5 \times 5$ principal submatrix $T_6(4/5)[\text{drop } j]$ ($0 \le j \le 5$) lies in $\SPN_5 = \Kcone_5^{(0)}$, admitting the explicit rank-$2$ PSD plus nonnegative decomposition
+  \begin{equation}\label{eq:t6-5x5-spn5}
+    T_6\!\left(\tfrac{4}{5}\right)[\text{drop } j] \;=\; P_5 \;+\; \frac{702}{625}(E_{04} + E_{40}), \qquad \rk(P_5) = 2,
+  \end{equation}
+  when the five remaining indices are ordered cyclically starting at $(j + 1) \bmod 6$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(ii).} Define the $2 \times 5$ rational matrix $V$ whose $a$-th column ($a \in \{0, 1, 2, 3, 4\}$) is $\bigl((-1)^a \cos(a\theta),\, (-1)^a \sin(a\theta)\bigr)^\top$. Because $\cos\theta = 4/5$ and $\sin\theta = 3/5$, every entry of $V$ is rational, and the rank-$2$ Gram matrix $P_5 := V^\top V \succeq 0$ has entries $(P_5)_{ab} = (-1)^{a-b}\cos\bigl((a - b)\theta\bigr)$. Comparing $P_5$ entry-by-entry against the cyclically ordered principal submatrix $S_5 := T_6(4/5)[\text{drop } j]$ shows exact agreement for every pair with $|a - b| \in \{0, 1, 2, 3\}$. For the sole remaining pair $\{a, b\} = \{0, 4\}$, the cyclic distance in $\Z_6$ is $2$, so $(S_5)_{04} = \cos 2\theta = 7/25 = 175/625$, whereas $(P_5)_{04} = \cos 4\theta = -527/625$. Their difference is
+\[
+  (S_5)_{04} - (P_5)_{04} \;=\; \frac{175}{625} - \left(-\frac{527}{625}\right) \;=\; \frac{702}{625} \;>\; 0,
+\]
+establishing~\eqref{eq:t6-5x5-spn5} for all six values of $j$.
+
+\emph{Part~(i).} To certify $T_6(4/5) \in \COP_6$, we apply the exact Cottle--Habetler--Lemke face criterion~\cite{CHL70} across all $2^6 - 1 = 63$ nonempty subsets $I \subseteq \{0, \dots, 5\}$. Solving the exact rational Karush--Kuhn--Tucker system on each face shows that $57$ faces are nonsingular, with global minimum $0$ attained exclusively on the six consecutive triples $\{j, j+1, j+2\} \pmod 6$ at the positive vector $(5/18, 4/9, 5/18)$ (spanning the $1$-dimensional kernel of $P_5[\{0,1,2\}]$). The remaining $6$ faces are the six consecutive $4$-tuples, each of which is a principal submatrix of $P_5$ and therefore positive semidefinite of exact rank $2/4$. Thus $x^\top T_6(4/5) x \ge 0$ for all $x \in \R_{\ge 0}^6$.
+
+Finally, $T_6(4/5)$ has exact circulant eigenvalues $\bigl(\frac{39}{125},\, -\frac{54}{125},\, -\frac{54}{125},\, \frac{234}{125},\, \frac{234}{125},\, \frac{351}{125}\bigr)$. Consider the nonnegative symmetric circulant $X := \circm(42, 30, 10, 1, 10, 30)$, whose eigenvalues are $123, 61, 61, 3, 3, 1$ (strictly positive definite, $\rk = 6/6$). Its Frobenius inner product with $T_6(4/5)$ is
+\[
+  \langle X, T_6(4/5) \rangle \;=\; 6\left(42 - 60 \cdot \frac{4}{5} + 20 \cdot \frac{7}{25} + \frac{44}{125}\right) \;=\; 6\left(-6 + \frac{744}{125}\right) \;=\; -\frac{36}{125} \;<\; 0.
+\]
+Since $X \in \Ssym_+^6 \cap \mathcal{N}_6 = \SPN_6^*$, this proves $T_6(4/5) \notin \SPN_6$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cop6}(iii)--(iv)]
+Recall $N_6 = D_6 T_6(4/5) D_6 + \frac{1}{500} J_6$ with $D_6 = \diag(\frac{1}{4}, 4, 1, 1, 1, 1)$. For each $j \in \{0, \dots, 5\}$, multiplying~\eqref{eq:t6-5x5-spn5} on both sides by the corresponding diagonal submatrix $D_{\mathrm{sub}} > 0$ and adding $\frac{1}{500} J_5$ gives
+\[
+  N_6[\text{drop } j] \;=\; D_{\mathrm{sub}} P_5 D_{\mathrm{sub}} \;+\; \left(\frac{702}{625} D_{\mathrm{sub}}(E_{04} + E_{40}) D_{\mathrm{sub}} + \frac{1}{500} J_5\right) \;\in\; \operatorname{int}\SPN_5 \;\subset\; \Kcone_5^{(0)}.
+\]
+Thus every $5 \times 5$ principal submatrix of $N_6$ lies strictly inside $\SPN_5$.
+
+To certify $N_6 \in \intK_6^{(2)}$, we expand $p_{N_6, 2}(x)$ into exact rationals over the $\binom{9}{4} = 126$ degree-$4$ monomials partitioned into $31$ parity blocks ($561$ upper-triangular entries). Starting from a $10^{-3}$-rounded integer Gram table and applying exact rational minimum-Frobenius affine repair~\cite[Proposition~12.3]{SZ26} matches every coefficient of $p_{N_6, 2}(x)$ identically over $\Q$ with common denominator $56{,}610{,}000$. Exact symmetric-pivoting congruence testing~\cite[Lemma~F.1]{SZ26} certifies all $31$ blocks strictly positive definite, totaling full rank $126/126$. Because $Q \succ 0$ on the entire $126$-dimensional space, $N_6$ lies in the interior $\intK_6^{(2)}$.
+
+To certify $N_6 \notin \Kcone_6^{(1)}$, take the $56$-entry pure-integer vector $y_{N_6}$ (with $\min = 1$, $\max = 1{,}000{,}000$) tabulated in Appendix~\ref{app:cop6-witnesses}. Exact congruence testing certifies every one of the $26$ parity blocks of $\Mom_1(y_{N_6})$ strictly positive definite, totaling full rank $56/56$, while exact rational evaluation yields
+\[
+  \langle y_{N_6}, c_1(N_6) \rangle \;=\; -\frac{866787}{2000} \;<\; 0.
+\]
+Hence $N_6 \in \intK_6^{(2)} \setminus \Kcone_6^{(1)}$, proving~(iii).
+
+For~(iv), contract $y_{N_6}$ to the symmetric $6 \times 6$ integer matrix $X_{N_6}$ with entries
+\[
+  (X_{N_6})_{ij} \;:=\; \sum_{k=0}^5 y_{N_6}\bigl(2e_i + 2e_j + 2e_k\bigr) \qquad (0 \le i, j \le 5),
+\]
+displayed explicitly in Appendix~\ref{app:cop6-witnesses}. Exact congruence testing verifies $X_{N_6} \succ 0$ ($\rk = 6/6$) with all entries positive integers ($\min_{i,j} (X_{N_6})_{ij} = 10$), and by linearity $\langle X_{N_6}, M \rangle = \langle y_{N_6}, c_1(M) \rangle$ for every $M \in \Ssym^6$. In particular, $\langle X_{N_6}, N_6 \rangle = -866787/2000 < 0$, whereas $\langle X_{N_6}, M \rangle \ge 0$ for every $M \in \Kcone_6^{(1)}$.
+
+Following~\cite{TAQSL18} and~\cite[Section~14]{SZ26}, define the unnormalized $36 \times 36$ bipartite diagonal symmetric state on $\C^6 \otimes \C^6$ by
+\[
+  \rho(X_{N_6}) \;:=\; \sum_{i=0}^5 (X_{N_6})_{ii}\, |ii\rangle\langle ii| \;+\; \sum_{0 \le i < j \le 5} 2(X_{N_6})_{ij}\, |\psi_{ij}^+\rangle\langle \psi_{ij}^+|, \qquad |\psi_{ij}^+\rangle := \frac{|ij\rangle + |ji\rangle}{\sqrt{2}},
+\]
+with $\Tr\rho(X_{N_6}) = \sum_{i,j} (X_{N_6})_{ij} = 4{,}049{,}651$. Because every $(X_{N_6})_{ij} \ge 10 > 0$, $\rho(X_{N_6})$ is positive semidefinite of exact rank $6 + \binom{6}{2} = 21$. Its partial transpose decomposes orthogonally as $\rho(X_{N_6})^\Gamma \cong X_{N_6} \oplus \bigoplus_{0 \le i < j \le 5} (X_{N_6})_{ij} I_2$, which is strictly positive definite of full rank $6 + 30 = 36$ (independently confirmed on the literal $36 \times 36$ matrix by exact rational congruence). By~\cite{TAQSL18}, $\rho(X_{N_6})$ is separable if and only if $X_{N_6} \in \CP_6 = \COP_6^*$. Since $N_6 \in \COP_6$ satisfies $\langle X_{N_6}, N_6 \rangle < 0$, the state $\rho(X_{N_6})$ is PPT bound entangled, detected by $N_6 \in \intK_6^{(2)}$ and invisible to all first-level witnesses in $\Kcone_6^{(1)}$.
+\end{proof}
+
+Table~\ref{tab:cop-summary} collects the exact $\COP_5$ and $\COP_6$ certificates established and verified in this section.
+
+\begin{table}[t]
+\centering
+\caption{Summary of exact rational SOS and dual-moment certificates in $\COP_5$ and $\COP_6$.}
+\label{tab:cop-summary}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Matrix ($n$) & Separation & SOS Gram & Dual moment & Structural property \\
+\midrule
+$M^*$~\cite{SZ26} ($5$) & $\Kcone_5^{(2)} \setminus \Kcone_5^{(1)}$ & $70/70$ ($56.61\text{M}$) & $35/35$ ($-18919/28800$) & $5{\times}5$ Dicke ($\min = 3207$) \\
+$M'$~\cite{SZ26} ($5$) & $\Kcone_5^{(3)} \setminus \Kcone_5^{(2)}$ & Dual audited & $70/70$ ($-10139181/25600$) & $\eps^* \in [0.003333, 0.003334]$ \\
+$M_T$~\cite{SZ26} ($5$) & $\Kcone_5^{(2)} \setminus \Kcone_5^{(1)}$ & Dual audited & $35/35$ ($-69223/108000$) & Non-Horn $T(9/10)$ orbit \\
+$\diag(H_5, \frac{1}{100})$ ($6$) & $\notin \Kcone_6^{(1)}$ & Refutes lift & $56/56$ ($-1436/25$) & $100 H_5 \in \Kcone_5^{(1)}$ \\
+$M_6$ ($6$) & $\intK_6^{(2)} \setminus \Kcone_6^{(1)}$ & $126/126$ ($56.61\text{M}$) & $56/56$ ($-135239/225000$) & $6{\times}6$ Dicke ($\min = \frac{1}{1000}$) \\
+$T_6(4/5)$ ($6$) & $\COP_6 \setminus \SPN_6$ & $63$-face CHL & $6/6$ ($-36/125$) & All $6$ sub-$5{\times}5$ in $\SPN_5$ \\
+$N_6$ ($6$) & $\intK_6^{(2)} \setminus \Kcone_6^{(1)}$ & $126/126$ ($56.61\text{M}$) & $56/56$ ($-866787/2000$) & No $5{\times}5$ shadow; $36{\times}36$ PPT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Concluding Remarks}\label{sec:remarks}
+% ===========================================================================
+
+Three natural problems remain open. First, Theorem~\ref{thm:sub112}(iii) leaves open whether non-uniform SDP weighting on $Q^-(5,3) - S$ (beyond the uniform restriction $Y_H = \frac{1}{3n}M_H$) or non-SRG association schemes can push $O(G) < \vartheta(G)$ below $109$ vertices, and in particular what the true minimum vertex count is over all graphs. Second, while Theorem~\ref{thm:schatten-op} separates $O_2 < \vartheta$ on the McLaughlin and $\mathrm{Witt}_{23}$ graphs, optimizing over non-scalar Bose--Mesner fitting matrices in higher-class schemes may yield stronger $O_p$ separations for $p > 2$. Third, Theorem~\ref{thm:cop6}(iii) exhibits a genuinely six-dimensional non-Horn matrix in $\intK_6^{(2)} \setminus \Kcone_6^{(1)}$ with zero $5 \times 5$ shadow; constructing an analogous shadow-free six-dimensional separator in $\intK_6^{(3)} \setminus \Kcone_6^{(2)}$ (for instance by rescaling Pythagorean circulants at steeper diagonal ratios) remains open.
+
+A standalone, zero-dependency Python~3.12 verification script (\texttt{verify\_paper10.py}) accompanies this manuscript in the public preprint archive \url{https://github.com/Impius-Lab/omega-2-preprints}. Using only the Python standard library with exact rational and $135$-digit outward-rounded decimal arithmetic (zero floating-point literals), it independently reconstructs and certifies the $201$-tuple $v \le 120$ SRG census, all eight sub-$320$ separating SRGs, all four $109$-vertex deletions of $Q^-(5,3)$, the generalized quadrangle, polar-space, and $\GH(2,8)$ theorems, the Schatten-$p$ bounds and $16$-graph benchmark, and every $\COP_5$ and $\COP_6$ Gram, dual-moment, and $36 \times 36$ Dicke-state certificate in this paper.
+
+% ===========================================================================
+\appendix
+\section{Explicit Switching Cliques for \texorpdfstring{$\mathrm{Co}_3$}{Co\_3}}\label{app:co3}
+% ===========================================================================
+
+In the canonical McLaughlin vertex indexing ($0, \dots, 21$ for points, $22, \dots, 98$ for hexads, and $99, \dots, 274$ for the $176$ heptads avoiding point $22$, ordered by the extended binary Golay generator matrix described in Section~\ref{subsec:srg8-atlas}), Table~\ref{tab:co3-cliques} lists the $28$ pairwise disjoint $5$-cliques whose $140$-vertex union $S$ Seidel-switches $\mathrm{McLaughlin} + K_1$ into Conway's graph $\mathrm{Co}_3 = \srg(276, 140, 58, 84)$.
+
+\begin{table}[htb]
+\centering
+\caption{The $28$ pairwise disjoint $5$-cliques in the McLaughlin graph ($\mathrm{McL}$) generating $\mathrm{Co}_3 = \srg(276, 140, 58, 84)$ via Seidel switching.}
+\label{tab:co3-cliques}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+$c_{00}$--$c_{06}$ & $c_{07}$--$c_{13}$ & $c_{14}$--$c_{20}$ & $c_{21}$--$c_{27}$ \\
+\midrule
+$(79, 114, 122, 240, 271)$ & $(48, 121, 176, 194, 239)$ & $(28, 115, 124, 174, 259)$ & $(78, 137, 159, 225, 266)$ \\
+$(7, 65, 84, 181, 234)$ & $(18, 22, 93, 116, 257)$ & $(6, 27, 97, 146, 262)$ & $(50, 162, 171, 192, 221)$ \\
+$(4, 25, 58, 131, 151)$ & $(43, 150, 172, 184, 226)$ & $(37, 148, 169, 180, 227)$ & $(2, 36, 89, 132, 233)$ \\
+$(45, 143, 153, 200, 236)$ & $(12, 30, 39, 228, 235)$ & $(92, 125, 175, 250, 267)$ & $(71, 138, 168, 179, 269)$ \\
+$(3, 49, 81, 130, 241)$ & $(13, 55, 85, 182, 273)$ & $(19, 32, 90, 160, 223)$ & $(17, 69, 88, 190, 246)$ \\
+$(11, 60, 64, 158, 199)$ & $(77, 177, 198, 212, 224)$ & $(57, 104, 164, 205, 253)$ & $(33, 112, 128, 202, 249)$ \\
+$(35, 111, 166, 185, 244)$ & $(41, 105, 113, 216, 245)$ & $(63, 100, 144, 209, 265)$ & $(8, 23, 91, 110, 247)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Exact Integer Dual Certificates and Dicke Matrix for \texorpdfstring{$\COP_6$}{COP\_6}}\label{app:cop6-witnesses}
+% ===========================================================================
+
+For the diagonal-bordering refutation in Theorem~\ref{thm:cop6}(ii), the $\Z_5$-invariant strictly positive definite dual $y_{\mathrm{cex}}$ assigns the following positive integers to the $10$ orbits of even degree-$6$ monomials $x^{2\alpha}$ ($\sum_{t=0}^5 \alpha_t = 3$):
+\begin{itemize}[leftmargin=1.8em]
+  \item single-variable: $y(x_i^6) = 617$ ($0 \le i \le 4$), $y(x_5^6) = 7971$;
+  \item two-variable with $x_5$: $y(x_i^4 x_5^2) = 593$, $y(x_i^2 x_5^4) = 857$ ($0 \le i \le 4$);
+  \item two-variable without $x_5$: $y(x_i^4 x_j^2) = 73$ for $d_{\Z_5}(i, j) = 1$, and $377$ for $d_{\Z_5}(i, j) = 2$;
+  \item three-variable with $x_5$: $y(x_i^2 x_j^2 x_5^2) = 29$ for $d_{\Z_5}(i, j) = 1$, and $377$ for $d_{\Z_5}(i, j) = 2$;
+  \item three-variable without $x_5$: $y(x_i^2 x_j^2 x_k^2) = 1$ on consecutive triples $\{t, t+1, t+2\} \bmod 5$, and $118$ on non-consecutive triples.
+\end{itemize}
+
+For the genuinely six-dimensional non-Horn separator $N_6 = D_6 T_6(4/5) D_6 + \frac{1}{500} J_6$ in Theorem~\ref{thm:cop6}(iii), Table~\ref{tab:yn6} records all $56$ integer coordinates of the strictly positive definite dual $y_{N_6}$, ordered lexicographically by the exponent tuples $2\alpha = (2\alpha_0, \dots, 2\alpha_5)$ with $\sum_{t=0}^5 \alpha_t = 3$ (starting at $(0,0,0,0,0,6)$ and ending at $(6,0,0,0,0,0)$).
+
+\begin{table}[htb]
+\centering
+\caption{The $56$ pure-integer coordinates of the strictly positive definite dual moment vector $y_{N_6}$ certifying $N_6 \notin \Kcone_6^{(1)}$ in lexicographic exponent order, achieving exact pairing $-866787/2000$.}
+\label{tab:yn6}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Indices & $+0$ & $+1$ & $+2$ & $+3$ & $+4$ & $+5$ & $+6$ & $+7$ \\
+\midrule
+$y_{00..07}$ & $29807$ & $30359$ & $37767$ & $54909$ & $13488$ & $19975$ & $32333$ & $12641$ \\
+$y_{08..15}$ & $21976$ & $24797$ & $151$ & $634$ & $3037$ & $1213$ & $4180$ & $19858$ \\
+$y_{16..23}$ & $1167$ & $2210$ & $30094$ & $54431$ & $598$ & $1$ & $3$ & $1$ \\
+$y_{24..31}$ & $1$ & $2854$ & $154$ & $1$ & $5009$ & $10188$ & $167$ & $1$ \\
+$y_{32..39}$ & $899$ & $2174$ & $556$ & $53125$ & $32308$ & $26946$ & $6854$ & $11940$ \\
+$y_{40..47}$ & $15114$ & $780$ & $11$ & $13796$ & $34114$ & $3965$ & $3$ & $2084$ \\
+$y_{48..55}$ & $10161$ & $4002$ & $173709$ & $62966$ & $9628$ & $83928$ & $50078$ & $1000000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Contracting $y_{N_6}$ via $(X_{N_6})_{ij} = \sum_{k=0}^5 y_{N_6}(2e_i + 2e_j + 2e_k)$ produces the explicit strictly positive definite integer Dicke matrix of Theorem~\ref{thm:cop6}(iv):
+\[
+  X_{N_6} \;=\;
+  \begin{pmatrix}
+    1380309 & 70293 & 142790 & 59416 & 134174 & 270741 \\
+    70293 & 7799 & 27687 & 10848 & 10 & 4886 \\
+    142790 & 27687 & 132204 & 74150 & 10073 & 4099 \\
+    59416 & 10848 & 74150 & 97240 & 90405 & 54172 \\
+    134174 & 10 & 10073 & 90405 & 154995 & 121044 \\
+    270741 & 4886 & 4099 & 54172 & 121044 & 127528
+  \end{pmatrix}.
+\]
+Its exact Frobenius pairing with $N_6$ is $-866787/2000$, its minimum entry is $(X_{N_6})_{14} = (X_{N_6})_{41} = 10$, and its associated $36 \times 36$ diagonal symmetric state $\rho(X_{N_6})$ has trace $4{,}049{,}651$, PSD rank $21/36$, and strictly positive definite partial transpose of rank $36/36$. The complete $561$-entry rounded upper-triangular SOS Gram tables for $M_6$ and $N_6$ (and the $275$-entry independent table for $M^*$), together with the deterministic affine repair routine, are archived inside the companion script \texttt{verify\_paper10.py}.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

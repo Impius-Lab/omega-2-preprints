@@ -1,27 +1,35 @@
-# Paper 9 — Closing the Formal-Model-to-Implementation Transfer Gap: Fail-Closed Audit Rules and Bit-Vector LRAT Certificates for KDF, STARK, FHE, and PQC Specifications
+# Paper 9 (Version 2) — Closing the Formal-Model-to-Implementation Transfer Gap: A 39-Rule Fail-Closed Audit Architecture and Bit-Vector LRAT Certificates for Cryptographic, Zero-Knowledge, and Post-Quantum Systems
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25151485.svg)](https://doi.org/10.5281/zenodo.25151485)
 
 **Author:** Houssem Aguentil (Impius-Lab, Algiers, Algeria — `2aghous94@gmail.com`)
 **Classification:** Cryptographic Engineering / Formal Verification (`IACR ePrint`, `cs.CR`)
+**Version:** December 2026 (Version 2)
 
 ## Summary
 
-This paper establishes a six-rule fail-closed defensive audit architecture backed by five RUP-only bit-vector LRAT proofs (`AXIOM v12.2.0`), outward-rounded arbitrary-precision interval arithmetic (`Decimal(135)`, zero floating-point operations), and an exhaustive formalization-transfer mapping across KDF, STARK, FHE, and PQC specifications:
+Version 2 upgrades Paper 9 to a unified **39-rule** fail-closed defensive audit architecture (`20` built-in compiler-level rules + `4` protocol extensions + `15` newly evaluated stateful transfer-gap rules, zero reuse of reserved `A13`) backed by **21 RUP-only bit-vector LRAT proofs** (`AXIOM v12.2.0`), outward-rounded arbitrary-precision decimal interval arithmetic (`Decimal(135)`, zero floating-point operations), and an exhaustive formalization-transfer mapping:
 
-- **Six-Rule Fail-Closed Corpus (`72` Contracts):** Executable rules **Rule 1 (KDF Key-Preprocessing Guard, `A12`)**, **Rule 2 (STARK Challenger and FRI Guard, `A02h`)**, **Rule 3 (CKKS Reaction-Oracle Guard, `A11e`)**, **Rule 4 (ML-KEM Canonical Modulus Guard, `A14a`)**, **Rule 5 (ML-KEM Failure-Rate Scope Guard, `A14b`)**, and **Rule 6 (ML-DSA Masked Release Guard, `A14c`)** achieve **`37/37` true positives (`100%` recall)** and **`0/35` false positives (`0%` false-positive rate)**.
-- **Bit-Vector LRAT Certificates (`30,762` RUP Steps, `0` RAT):** Five `AXIOM v12.2.0` (`Tier3BvLratZeroTrust`, `cadical_lrat`, `binwire:59575ea4b8b49c12`) proofs certify `Plonky3` `CVE-2026-46654` (`reduce_32` partial-chunk aliasing, `split_32` upper-33-bit collapse mod Mersenne-31, BN254 `62`-bit truncation; `29,208` RUP steps) and `FIPS 203` Sec. 7.2 `[0, 3328]` canonical modulus enforcement (`1,554` RUP steps) across `10` obligations (`12,192` vars, `37,809` original clauses, `0` SMT calls, `3/3` tamper controls rejected via `E0330`/`E0331`).
-- **`BaseFoldIOP.lean` Transfer-Gap Theorem:** Exact rational and outward `Decimal(135)` replay of DeepMind's Apache-2.0 `PaperLib` `BaseFoldIOP.lean` (`HEAD 6fbdced1be1cb115`) certifies $`e^{-8} \in [0.00033546, 0.00033547] < 0.001`$, shows 31-bit BabyBear ($`[0.004166, 0.004167]`$) and M31 ($`[0.003906, 0.003907]`$) base fields mandate quartic extensions $`\mathbb{F}_{p^4}`$, and proves why ideal `PMF.uniformOfFintype` interactive IOPs leave all `7` Rule 2 Fiat-Shamir defects unruled in deployed `Plonky3` / `TinyLRAT` stacks.
-- **Outward FHE/PQC Bounds & `Diffo` Transfer Mapping:** Certifies $`2 / \log_2 3 \in [1.261859, 1.261860] < 2`$ for `CKKS` `CoeffsToSlots` reaction oracles, verifies the exact `7,735`/`7,785`-digit reduced `ML-KEM-768` rational $`P_* = N_* / D_*`$ ($`\mathrm{SHA\text{-}256}`$ prefix `46bcd82e73b61b2d`: `164.81` passes, `164.82` fails, $`-\log_2 P_* \in [164.810716, 164.810717]`$), pins `ML-DSA-44` cross-ISA hardened dual-token masked release (`164 / 524,485` checked vs. `0 / 528,861` hardened), verifies all `16` truth-table states of `Diffo`'s `5` Lean transfer-failure classes, and archives the `PaperLib` and `openai/math` Family `379` (`HEAD 0a7d702ba75db81b`) primary-source scope ledger in Appendix B.
+- **15 Evaluated Stateful Audit Rules (`179` Contracts, `95/95` TP = `100%`, `0/84` FP = `0%`):**
+  - *Rules 1–6 (`72` contracts: `37/37` TP, `0/35` FP):* KDF Key-Preprocessing (`A12`, `Bro26` PBKDF2/`scrypt`/HKDF), STARK Challenger & FRI (`A02h`, `Plonky3` + `BaseFoldIOP.lean`), CKKS Reaction-Oracle (`A11e`, `BCKL26` `CoeffsToSlots`), ML-KEM Canonical Modulus (`A14a`, `FIPS 203` Sec. 7.2), ML-KEM Failure-Rate Scope (`A14b`, `DT26` exact rational), and ML-DSA Masked Release (`A14c`, `FP26` cross-ISA dual-token release).
+  - *Rules 7–11 (`57` contracts: `30/30` TP, `0/27` FP):* Cross-Ecosystem zkVM & Merkle Guard (`A02i`, `8` published 2026 advisories across `arkworks`, `SP1`, `RISC Zero`, `OpenVM`, `gnark`), ML-DSA Hint/Decompose (`A14d`, `RustCrypto` + `ZLC26` ILWE), SLH-DSA & Dual-Oracle PQC (`A14e`, `liboqs` + `DFSF26` `PQCImplement-Bench`), ML-KEM Hardware FO & HQC GFNI (`A14f`, `RMD26` + `JPK+26` $0\mathrm{x}11\mathrm{d} \leftrightarrow 0\mathrm{x}11\mathrm{b}$), and WebAssembly Abstract-Interpreter Soundness (`A15a`, `Wil26` *Proteus*).
+  - *Rules 12–15 (`50` contracts: `28/28` TP, `0/22` FP):* ZK Compiler-Pass & CICO Guard (`A02j`, `CCFV26` *PLINK* `addMod32` `1,024` canonical vs. `496` unguarded forgeries + `Pol26` *Polocolo* $\mathbb{F}_{101}$ CICO witness), ML-KEM Hertzbleed Constant-Time Compression (`A14g`, `YLL+26`, exhaustive `16,645/16,645` Barrett CT evaluations + `256`-coeff NTT barrier), Even-Modulus RLWE Ramification (`A14h`, `Sap26`, exact $2^{-(d+1)}$ parity distinguisher vs. $q = 3329$ immunity), and Rust Memory-Audit & LLM-Crypto Boundaries (`A15b`, `Fer26` *FerroLens* + `KES26` + `Feu26`).
+- **21 RUP-Only Bit-Vector LRAT Certificates (`95,085` RUP Steps, `0` RAT, `0` SMT):** Three independently hash-bound `AXIOM v12.2.0` (`Tier3BvLratZeroTrust`, `cadical_lrat`, `axiom-bv-lrat-tcb+axiom-lrat-tcb`) modules (`5 + 8 + 8 = 21` contracts, `34` obligations, `36,979` variables, `115,928` original clauses, `95,085` RUP steps, `0` RAT, `0` SMT, `11/11` tamper rejections via `E0330`/`E0331`), spanning `18` cryptographic/systems boundary contracts plus `3` binary-determinant benchmark contracts ($\det_2, \det_3, \det_4$ from `Rag26`).
+- **Exact Outward Bounds & Transfer Mapping:** Certifies $e^{-8} \in [0.00033546, 0.00033547] < 0.001$ for DeepMind's `BaseFoldIOP.lean`, $2 / \log_2 3 \in [1.261859, 1.261860] < 2$ for CKKS reaction oracles, the `7,735`/`7,785`-digit reduced ML-KEM-768 rational $P_* = N_* / D_*$ ($-\log_2 P_* \in [164.810716, 164.810717]$, `164.81` passes / `164.82` fails), `FerroLens` precision $394/485 \in [81.2371, 81.2372]\%$, exact integer crossovers for `openai/math` Family 379, and all `16` truth-table states of `Diffo`'s `5` Lean transfer-failure classes.
 
-## Files
+## Files & Digests
 
-- `main.tex` & `references.bib` — self-contained 19-page manuscript source (Sections 1–7 main cryptographic body + Appendices A–B compatibility, test-vector, LRAT receipt, and primary-source ledgers; zero external macros, pure LF).
-- `defensive_crypto_zk_transfer_audit.pdf` — compiled PDF (`Tectonic`, `0` warnings, `0` overfull/underfull boxes).
-- `arxiv_paper9.tar.gz` — clean deterministic submission tarball (`main.tex`, `main.bbl`, `references.bib`).
-- `verify_paper9.py` — standalone MIT-licensed zero-dependency Python 3.12+ verifier reproducing all `6` audit rules (`72` contracts), `Bro26` `hashlib` PBKDF2/`scrypt` vectors (`27/27` invariance), all `7` `Plonky3` mathematical witnesses, `BaseFoldIOP.lean` exact replay, outward `Decimal(135)` bounds for `BCKL26` and `DT26`'s embedded rational $`P_*`$, `FP26` Phase-3 totals, all `5` `AXIOM v12.2.0` LRAT receipt hashes, the `16`-state `Diffo` partition, `openai/math` Family `379` rectangular exponents, and a `33`-mutant `--selftest` suite.
+| File | Bytes | SHA-256 | Description |
+| :--- | ---: | :--- | :--- |
+| `main.tex` | `122,763` | `a36b69b40efda4d7c1f3a3d260d76614c8c6337d87aac6531be35e8ed60ff516` | Self-contained 28-page v2 manuscript source (Sections 1–8 + Appendices A–B; `13/13` prose-lint gates green, pure LF) |
+| `references.bib` | `16,095` | `e953bb51e23c442879462811d1c3ae65870c7f78e72fe185725bb48839de11a1` | Complete 45-entry BibTeX bibliography (`alpha.bst`, pure ASCII/LF) |
+| `defensive_crypto_zk_transfer_audit.pdf` | `312,240` | `28ec4b767f8c3113c42fbdb2becf8c73902cbcd79bf9830d24e9127030f19cae` | Compiled 28-page PDF (`Tectonic`, `0` errors, `0` warnings, `0` overfull/underfull boxes) |
+| `arxiv_paper9.tar.gz` | `51,832` | `a0369e395b97aebf4f22d86416f6c085f6c1020d81be1937f2f97d379cae69f2` | Deterministic USTAR/gzip (`mtime=0`) submission archive containing `main.bbl`, `main.tex`, `references.bib` |
+| `verify_paper9.py` | `225,125` | `c3da130bd0f5280dd09c21858cb2ce38cdbd8c2a34ea5831ce28e19399c0a2d4` | Standalone MIT-licensed zero-dependency Python 3.12+ verifier (`0` AST floats, all `15` rules / `179` contracts, `21` LRAT receipt ledgers, `main.tex` parity, `62`-mutant `--selftest`) |
 
 ## Verification
 
 ```bash
-python3 verify_paper9.py
-python3 verify_paper9.py --selftest
+python3 -B -W error verify_paper9.py
+python3 -B -W error verify_paper9.py --selftest
 ```

@@ -10,9 +10,9 @@
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
 \hypersetup{
-  pdftitle={Closing the Formal-Model-to-Implementation Transfer Gap: Fail-Closed Audit Rules and Bit-Vector LRAT Certificates for KDF, STARK, FHE, and PQC Specifications},
+  pdftitle={Closing the Formal-Model-to-Implementation Transfer Gap: A 39-Rule Fail-Closed Audit Architecture and Bit-Vector LRAT Certificates for Cryptographic, Zero-Knowledge, and Post-Quantum Systems},
   pdfauthor={Houssem Aguentil},
-  pdfkeywords={cryptographic auditing, formalization transfer gap, LRAT, Plonky3, PBKDF2, CKKS, FIPS 203, ML-KEM, ML-DSA}
+  pdfkeywords={cryptographic auditing, formalization transfer gap, LRAT, Plonky3, zkVM, PLINK, PBKDF2, CKKS, FIPS 203, ML-KEM, ML-DSA, SLH-DSA, HQC, WebAssembly, Rust}
 }
 
 \emergencystretch=1.5em
@@ -67,7 +67,7 @@
 \newcommand{\scrypt}{\mathrm{scrypt}}
 \newcommand{\Prb}{\Pr}
 
-\title{\textbf{Closing the Formal-Model-to-Implementation Transfer Gap: Fail-Closed Audit Rules and Bit-Vector LRAT Certificates for KDF, STARK, FHE, and PQC Specifications}}
+\title{\textbf{Closing the Formal-Model-to-Implementation Transfer Gap: A 39-Rule Fail-Closed Audit Architecture and Bit-Vector LRAT Certificates for Cryptographic, Zero-Knowledge, and Post-Quantum Systems}}
 
 \author{
   Houssem Aguentil\\
@@ -75,52 +75,54 @@
   \small \texttt{2aghous94@gmail.com}
 }
 
-\date{December 2026}
+\date{December 2026 (Version 2)}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-Formal proofs over idealized cryptographic models routinely fail to catch concrete boundary defects in deployed code. Recent differential audits of public Lean formalizations found that only 20 of 279 repositories execute their formal models alongside reference implementations on shared inputs, exposing 148 bugs across 19 of 34 audited projects. We design and verify a six-rule fail-closed defensive audit architecture covering password key derivation, STARK Fiat-Shamir challengers, approximate homomorphic encryption deployments, and post-quantum lattice specifications. Evaluated across 72 orthogonal deployment contracts, the six executable rules achieve 37/37 true positives (100\% recall) and 0/35 false positives (0\% false-positive rate). Five core arithmetic and bit-packing boundary properties are machine-checked by AXIOM~v12.2.0 using RUP-only bit-vector LRAT proofs totaling 10 obligations, 12,192 variables, 37,809 original clauses, and 30,762 RUP steps with zero RAT steps and zero SMT solver calls, alongside 3/3 fail-closed tamper rejections. We prove a Transfer-Gap Theorem contrasting Google DeepMind's Lean~4 formalization of BaseFold interactive oracle proofs against all five official Plonky3 security advisories, establish outward-rounded arbitrary-precision bounds for CKKS reaction-oracle entropy ($2 / \log_2 3 \in [1.261859, 1.261860]$) and the exact ML-KEM-768 rational decryption-failure bound ($P_* \le 2^{-164.8107\ldots}$), and map all five Lean transfer-failure classes onto deterministic verification defenses.
+Formal proofs over idealized cryptographic models routinely miss concrete boundary defects in deployed code. Differential audits of public Lean formalizations found that only 20 of 279 repositories execute their formal models alongside reference implementations on shared inputs, exposing 148 bugs across 19 of 34 audited projects. We develop and verify a unified 39-rule fail-closed defensive audit architecture spanning password key derivation, zero-knowledge STARK and zkVM stacks, approximate homomorphic encryption, post-quantum cryptography, WebAssembly abstract interpreters, and Rust memory-safety boundaries. Across 15 newly evaluated stateful audit rules tested on 179 orthogonal deployment contracts, the suite achieves 95/95 true positives (100\% recall) and 0/84 false positives (0\% false-positive rate). We anchor the rules in 17 published security advisories (14 disclosed in 2026 across six proving ecosystems and two post-quantum libraries) and machine-check 21 bit-vector arithmetic, range, compiler, and ramification properties in AXIOM~v12.2.0 via RUP-only LRAT proofs totaling 34 obligations, 36,979 variables, 115,928 original clauses, and 95,085 RUP steps with zero RAT steps, zero SMT solver calls, and 11/11 fail-closed tamper rejections. We prove a Transfer-Gap Theorem for DeepMind's Lean~4 BaseFold formalization, establish outward-rounded arbitrary-precision bounds for CKKS reaction oracles and exact ML-KEM-768 rational failure rates, verify all 16,645 constant-time ML-KEM compression evaluations and even-modulus RLWE ramification laws, and map all five Lean transfer-failure classes onto deterministic verification defenses.
 \end{abstract}
 
-\noindent\textbf{Keywords:} formalization transfer gap, cryptographic auditing, fail-closed contracts, LRAT certification, PBKDF2, Plonky3, BaseFold, CKKS, ML-KEM, ML-DSA.
+\noindent\textbf{Keywords:} formalization transfer gap, cryptographic auditing, fail-closed contracts, LRAT certification, Plonky3, zkVM, PLINK, PBKDF2, CKKS, ML-KEM, ML-DSA, SLH-DSA, HQC, Proteus, FerroLens.
 
 % ===========================================================================
 \section{Introduction}\label{sec:intro}
 % ===========================================================================
 
-Cryptographic assurance increasingly rests on two separate tracks that rarely meet at the byte boundary. On the theoretical side, interactive proof assistants such as Lean~4 now verify deep algebraic coding theorems and interactive oracle proof (IOP) soundness bounds at repository scale~\cite{PaperLib26}. On the engineering side, production libraries pack finite-field elements into 32-bit or 64-bit machine words, truncate polynomial digests, omit length checks on decoded byte arrays, and expose deployment-level error channels. Between these two layers sits the formal-model-to-implementation transfer gap.
+Cryptographic assurance increasingly rests on two separate tracks that rarely meet at the byte boundary. On the theoretical side, interactive proof assistants such as Lean~4 now verify deep algebraic coding theorems, interactive oracle proof (IOP) soundness bounds, and compiler passes at repository scale~\cite{PaperLib26,Wil26,CCFV26}. On the engineering side, production libraries pack finite-field elements into 32-bit or 64-bit machine words, cache inner Merkle hashes, omit range constraints during circuit compilation, perform variable-time divisions in post-quantum decoders, and expose deployment-level error channels. Between these two layers sits the formal-model-to-implementation transfer gap.
 
-A systematic study by He, Zhao, and Chen (Diffo~\cite{HZC26}) quantifies how wide this gap has become. Screening 486 candidate projects down to 279 public Lean software-formalization repositories, they found that only 20 of 279 (7.16\%--7.17\%, plus 8 via saved test vectors) run the original implementation and its executable Lean model together on shared inputs. Auditing 34 repositories uncovered 148 distinct bugs across 19 projects: 138 defects in the formal models and 10 defects in 6 original implementations, with 144 reported, 37 fixed, and 6 further confirmed. On 10 Vero synthesis benchmarks, automated provers discharged 499/499 specifications cleanly. Theorem proving itself was not the bottleneck. Transfer was.
+A systematic study by He, Zhao, and Chen (Diffo~\cite{HZC26}) quantifies how wide this gap has become. Screening 486 candidate projects down to 279 public Lean software-formalization repositories, they found that only 20 of 279 (7.16\%--7.17\%, plus 8 via saved test vectors) execute the original implementation alongside its formal Lean model on shared inputs. Auditing 34 repositories uncovered 148 distinct bugs across 19 projects: 138 defects in formal models and 10 defects in 6 original implementations, with 144 reported, 37 fixed, and 6 further confirmed. On 10 Vero synthesis benchmarks, automated provers discharged 499/499 specifications cleanly. Theorem proving itself was not the bottleneck. Transfer was.
 
-Concrete failures across four cryptographic domains exhibit the exact same boundary pattern. In password-based key derivation, neither RFC~8018~\cite{RFC8018} nor NIST SP~800-132~\cite{NIST800132} documents that PBKDF2 inherits HMAC key collisions across every salt and iteration count, nor that \texttt{scrypt}~\cite{RFC7914} inherits them verbatim~\cite{Bro26}. In zero-knowledge STARK stacks, all five official Plonky3 advisories~\cite{Plonky3Adv} (including \texttt{CVE-2026-46654}) arise from word packing, digest truncation, sponge padding, and proof-shape validation that lie outside interactive IOP theorems such as \texttt{BaseFoldIOP.lean}~\cite{ZCF24,PaperLib26}. In approximate homomorphic encryption, public CKKS \texttt{CoeffsToSlots} rotation keys paired with a 1-bit client validity reaction recover ternary secrets within $2 / \log_2 3 < 2$ of the entropy floor without breaking RLWE~\cite{CKKS17,BCKL26}. Finally, standardized post-quantum schemes (FIPS~203~\cite{FIPS203} and FIPS~204~\cite{FIPS204}) depend critically on canonical $[0, 3328]$ modulus enforcement, disclosed ROM/CBD decryption-failure bounds~\cite{DT26}, and hardened dual-token masked signature release~\cite{FP26}.
+Concrete failures across six deployment domains exhibit the same structural pattern. First, in password-based key derivation, neither RFC~8018~\cite{RFC8018} nor NIST SP~800-132~\cite{NIST800132} warns that PBKDF2 inherits HMAC key collisions across every salt and iteration count, nor that \texttt{scrypt}~\cite{RFC7914} inherits them verbatim~\cite{Bro26}. Second, in zero-knowledge STARK, zkVM, and SNARK stacks, 13 published advisories across Plonky3~\cite{Plonky3Adv}, \texttt{arkworks}, \texttt{SP1}, \texttt{RISC~Zero}, \texttt{OpenVM}, and \texttt{gnark}~\cite{ZkVMAdv26}, together with unmechanized common-subexpression elimination in PLINK~\cite{CCFV26} and algebraic-hash CICO reductions in Polocolo~\cite{Pol26}, stem from boundary omissions outside idealized interactive IOP models such as \texttt{BaseFoldIOP.lean}~\cite{ZCF24,PaperLib26}. Third, in approximate homomorphic encryption, public CKKS \texttt{CoeffsToSlots} rotation keys paired with a 1-bit validity reaction recover ternary secrets within $2 / \log_2 3 < 2$ of the entropy floor without breaking RLWE~\cite{CKKS17,BCKL26}. Fourth, standardized post-quantum schemes (FIPS~203~\cite{FIPS203}, FIPS~204~\cite{FIPS204}, FIPS~205~\cite{FIPS205}) and HQC~\cite{JPK26} depend on canonical modulus checks, exact rational failure-rate bounds~\cite{DT26}, hardened signature release~\cite{FP26}, exact \texttt{UseHint} boundary comparisons, constant-time division-free compression~\cite{PQCAdv26,YLL26}, hardware glitch isolation~\cite{RMD26}, and odd moduli avoiding ramified parity collapse~\cite{Sap26}. Finally, static verifiers and unsafe systems bindings exhibit parallel transfer defects in WebAssembly control-flow graphs~\cite{Wil26}, Rust-for-Linux safety comments~\cite{Fer26}, and LLM-authored cryptographic code harnesses~\cite{DFSF26,KES26,Feu26}.
 
 \subsection{Contributions and Defensive Scope}
 
-This paper constructs a unified, strictly defensive audit architecture pairing executable fail-closed contract checks with machine-checked bit-vector LRAT proofs~\cite{CHHKS17} and outward-rounded interval arithmetic. Every theorem, witness, and boundary check is purely mathematical and defensive. No offensive exploit code or attack harnesses appear anywhere in this work.
+This paper builds a unified 39-rule, strictly defensive audit architecture pairing executable fail-closed contract checks with machine-checked bit-vector LRAT proofs~\cite{CHHKS17} and outward-rounded interval arithmetic. Every theorem, witness, simulator, and boundary check is purely mathematical and defensive. No offensive exploit code or live attack harnesses appear anywhere in this work.
 
 \begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
-  \item \emph{Six-rule fail-closed audit suite (72 contracts, 37/37 TP, 0/35 FP).} We formalize six deterministic rules spanning KDF key preprocessing (Rule~1), STARK challengers and FRI verification (Rule~2), CKKS reaction oracles (Rule~3), ML-KEM canonical modulus enforcement (Rule~4), ML-KEM failure-rate scope (Rule~5), and ML-DSA masked signature release (Rule~6). Evaluated across 72 orthogonal deployment contracts, every rule rejects malformed types, boolean-as-integer confusion, and unrecognized modes by default, scoring 100\% recall and 0\% false positives.
-  \item \emph{Five RUP-only bit-vector LRAT certificates (30,762 RUP steps, 0 RAT).} Under \texttt{AXIOM~v12.2.0} in zero-trust bit-vector LRAT mode, we certify three bit-packing non-injectivity theorems for \texttt{CVE-2026-46654} and two canonical range theorems for FIPS~203 Section~7.2 across 10 obligations with zero SMT calls and 3/3 tamper rejections.
-  \item \emph{Formal Transfer-Gap Theorem for \texttt{BaseFoldIOP.lean} vs.\ Plonky3 and TinyLRAT.} Replaying Google DeepMind's \texttt{BaseFoldIOP.lean}~\cite{PaperLib26} over BabyBear and Mersenne-31 confirms that 31-bit base fields force quartic extensions $\F_{p^4}$, while proving why uniform abstract interactive challenge models leave all seven Rule~2 Fiat-Shamir defects unruled in deployed STARK stacks including TinyLRAT~\cite{Katz26}.
-  \item \emph{Outward-rounded FHE/PQC bounds and exhaustive transfer-taxonomy mapping.} Without binary floating-point arithmetic, we certify $2 / \log_2 3 \in [1.261859, 1.261860]$ for CKKS~\cite{BCKL26} and verify the exact 7,735/7,785-digit reduced rational $P_*$ of Duriez and Tommasini~\cite{DT26} at $164.8$, $164.81$, and $164.82$. We verify all 16 truth-table states of Diffo's five failure classes~\cite{HZC26} and map each class to an explicit architectural countermeasure.
+  \item \emph{Unified 39-rule defensive architecture and 15 evaluated stateful rules (179 contracts, 95/95 TP, 0/84 FP).} Building on 20 core built-in verifier families and 4 prior protocol extensions, we formalize and evaluate 15 stateful fail-closed rules (Rules~1--15) covering KDF key preprocessing, Plonky3 STARK challengers, cross-ecosystem zkVM/Merkle advisories, ZK compiler passes and algebraic hashes, CKKS reaction oracles, eight post-quantum specification/hardware/ramification boundaries, WebAssembly abstract interpreters, and Rust/LLM-crypto verification boundaries. Across 179 orthogonal deployment contracts, all 15 rules reject malformed types, boolean-as-integer confusion, and unrecognized modes by default, achieving 100\% recall (95/95) and 0\% false positives (0/84).
+  \item \emph{Twenty-one RUP-only bit-vector LRAT certificates (95,085 RUP steps, 0 RAT, 0 SMT).} Under \texttt{AXIOM~v12.2.0} in zero-trust bit-vector LRAT mode, we machine-check 18 cryptographic and systems boundary contracts (spanning Plonky3, RISC~Zero, OpenVM, \texttt{arkworks}, PLINK, FIPS~203 canonical decoding and constant-time compression, FIPS~204 \texttt{UseHint}, even-modulus RLWE parity collapse, Proteus branch stack heights, and Rust safety/masking invariants) plus 3 binary-determinant benchmark contracts in Appendix~\ref{app:primary-ledger}. Across all 34 proof obligations, verification checks 36,979 variables, 115,928 original clauses, and 95,085 RUP steps with zero RAT steps, zero SMT calls, and 11/11 fail-closed tamper rejections.
+  \item \emph{Cross-ecosystem advisory witnesses, Transfer-Gap Theorem, and exact PQC/FHE proofs.} We pin 17 published security advisories (14 from 2026) via constructive algebraic witnesses, prove a Formal Transfer-Gap Theorem contrasting DeepMind's \texttt{BaseFoldIOP.lean}~\cite{PaperLib26} against deployed STARK stacks including TinyLRAT~\cite{Katz26}, certify outward arbitrary-precision bounds for CKKS~\cite{BCKL26} and the 7,735/7,785-digit ML-KEM-768 rational $P_*$~\cite{DT26}, exhaustively verify all 16,645 constant-time Barrett compression evaluations for FIPS~203~\cite{YLL26}, and prove even-modulus RLWE ramification collapse alongside odd-modulus immunity~\cite{Sap26}.
+  \item \emph{Primary-source audits of compiler, analyzer, and AI-crypto boundaries plus exhaustive transfer mapping.} We independently verify PLINK's optimization mechanization gap~\cite{CCFV26}, Proteus's two WebAssembly CFG counterexamples~\cite{Wil26}, PQCImplement-Bench's disjoint PR-versus-ACVP defect coverage~\cite{DFSF26}, and FerroLens's Rust-for-Linux taxonomy and precision bounds~\cite{Fer26}, while proving the 16-state truth-table partition of Diffo's five failure classes~\cite{HZC26} and mapping every class to explicit defenses.
 \end{enumerate}
 
-\subsection{Related Work}
+\subsection{Related Work and Verification-Tier Transparency}
 
-Formal verification in cryptography has progressed rapidly on interactive protocol models and mechanized proof artifacts. Google DeepMind's \texttt{PaperLib}~\cite{PaperLib26} formalizes the interactive BaseFold polynomial commitment protocol~\cite{ZCF24} alongside algebraic-geometry coding constructions in Lean~4. Meanwhile, differential auditing tools such as Diffo~\cite{HZC26} show that formal models routinely drift from production libraries whenever theorem preconditions, alternative code copies, or unmodeled serialization layers intervene. On the SAT-certification axis, LRAT~\cite{CHHKS17} enables small, independently checkable refutation proofs, and systems such as TinyLRAT~\cite{Katz26} compress those receipts inside Plonky3 STARKs; that stacking makes Plonky3's Fiat-Shamir layer~\cite{Plonky3Adv} directly security-critical for proof checking itself.
+Formal verification in cryptography has progressed rapidly across interactive protocols, zero-knowledge compilers, and program analyzers. Google DeepMind's \texttt{PaperLib}~\cite{PaperLib26} formalizes interactive BaseFold~\cite{ZCF24} and algebraic-geometry towers~\cite{GS96} in Lean~4. PLINK~\cite{CCFV26} uses Liquid Haskell to verify PLONK constraint generation, while Proteus~\cite{Wil26} proves a WebAssembly interval analyzer sound against its own control-flow graph in Lean~4. Meanwhile, Diffo~\cite{HZC26} and FerroLens~\cite{Fer26} show that formal models and safety annotations routinely diverge from production binaries whenever preconditions, compiler passes, or serialization layers go unchecked. On the proof-certification side, LRAT~\cite{CHHKS17} enables minimal independently checkable SAT proofs, and systems such as TinyLRAT~\cite{Katz26} wrap LRAT checks inside Plonky3 STARKs, making Fiat-Shamir packing bugs~\cite{Plonky3Adv} directly security-critical for proof checking itself.
 
-Our work bridges these strands with domain-specific vulnerability analyses across four deployed primitives: Broz's analysis of HMAC key-preprocessing collisions in PBKDF2 and \texttt{scrypt}~\cite{Bro26} relative to~\cite{RFC8018,RFC7914,NIST800132}; reaction-oracle secret recovery against CKKS~\cite{CKKS17,BCKL26} alongside verifiable homomorphic inference defenses~\cite{CCV26b}; and post-quantum implementation boundaries for FIPS~203~\cite{FIPS203,DT26} and FIPS~204~\cite{FIPS204,FP26}. Rather than treating these six boundaries as isolated patches, we unify them under one fail-closed contract model backed by RUP-only bit-vector LRAT certificates and outward-rounded decimal intervals.
+Our audit rules unify vulnerability findings across six concrete domains: Broz's HMAC key-collision analysis~\cite{Bro26} relative to~\cite{RFC8018,RFC7914,NIST800132}; cross-ecosystem zkVM/Merkle advisories~\cite{Plonky3Adv,ZkVMAdv26} and Polocolo algebraic cryptanalysis~\cite{Pol26}; CKKS reaction oracles~\cite{CKKS17,BCKL26} paired with verifiable homomorphic inference~\cite{CCV26b}; post-quantum implementation, leakage, hardware, and ramification analyses~\cite{FIPS203,FIPS204,FIPS205,DT26,FP26,PQCAdv26,DFSF26,ZLC26,RMD26,JPK26,YLL26,Sap26}; and LLM-assisted cryptographic verification harnesses~\cite{KES26,Feu26}.
 
-Section~\ref{sec:arch} defines our contract model, interval engine, and LRAT verification kernel. Sections~\ref{sec:rule1}--\ref{sec:rules3-6} establish Rules~1--6. Section~\ref{sec:diffo} proves the exhaustive Diffo mapping and explains scope-boundary auditing. Section~\ref{sec:conclusion} concludes. To keep the main exposition focused on cryptography and proofs, Appendix~\ref{app:compat-lrat} collects the legacy rule-ID compatibility map, diagnostic codes, hexadecimal KDF test vectors, and verbatim LRAT contract receipts, while Appendix~\ref{app:primary-ledger} records the primary-source archive digests and Lean corpus scope inventory.
+To maintain full methodological transparency, we distinguish two primary-source acquisition tiers. Thirteen papers~\cite{Bro26,BCKL26,DT26,FP26,HZC26,DFSF26,ZLC26,RMD26,JPK26,Wil26,Rag26,CCFV26,Fer26} and all 17 GitHub Security Advisories~\cite{Plonky3Adv,ZkVMAdv26,PQCAdv26} were audited directly from full LaTeX source archives or canonical API JSON snapshots. Five recent IACR ePrint preprints~\cite{Pol26,YLL26,Sap26,KES26,Feu26} were audited from their published metadata abstracts paired with independent first-principles mathematical proofs, exhaustive integer verifications, bit-vector LRAT certificates, and stateful simulators. Exact source provenance and acquisition modes are archived in Appendix~\ref{app:primary-ledger}.
+
+Section~\ref{sec:arch} formalizes our unified 39-rule architecture, outward interval engine, and 21-proof LRAT kernel. Section~\ref{sec:kdf-zk} develops Rules~1, 2, 7, and~12 (KDF, STARKs, zkVMs, and ZK compilers). Section~\ref{sec:ckks} treats Rule~3 (CKKS reaction oracles). Section~\ref{sec:pqc} develops Rules~4--6, 8--10, 13, and~14 across post-quantum cryptography. Section~\ref{sec:systems} establishes Rules~11 and~15 (WebAssembly analyzers, Rust safety comments, and LLM-crypto harnesses). Section~\ref{sec:diffo} proves the exhaustive Diffo mapping, and Section~\ref{sec:conclusion} concludes. Appendix~\ref{app:compat-lrat} collects the 39-rule legacy compatibility map, diagnostic codes, all 17 raw advisory records, KDF test vectors, and the complete 21-contract LRAT receipt ledger. Appendix~\ref{app:primary-ledger} archives primary-source digests, public Lean scope boundaries, Ragel's binary-determinant LRAT benchmark~\cite{Rag26,HGJ24,KM21}, and exact finite-size gate crossovers for \texttt{openai/math} Family~379~\cite{OpenAIMath26}.
 
 % ===========================================================================
-\section{Fail-Closed Audit Architecture and Verification Primitives}\label{sec:arch}
+\section{Unified 39-Rule Fail-Closed Architecture and Verification Primitives}\label{sec:arch}
 % ===========================================================================
 
-A recurring failure mode in static configuration checkers is silent pass-through: an unrecognized mode string, missing boolean flag, or typo in an algorithm name falls into a default branch and returns clean. We rule out silent pass-through by construction.
+Static configuration checkers fail silently whenever an unrecognized mode string, missing flag, or mistyped algorithm name falls into a default branch and returns clean. We eliminate silent pass-through by definition.
 
 \begin{definition}[Fail-closed audit rule]\label{def:fail-closed}
 Let $\mathcal{C}$ be the space of JSON-like deployment contract mappings and $\mathcal{F}_r$ a finite nonempty set of diagnostic finding codes for rule $r$, containing a dedicated malformed-input code $\bot_r \in \mathcal{F}_r$. An executable rule $A_r : \mathcal{C} \to \{\mathsf{clean}, \mathsf{critical}\} \times 2^{\mathcal{F}_r}$ is \emph{fail-closed} if:
@@ -131,48 +133,72 @@ Let $\mathcal{C}$ be the space of JSON-like deployment contract mappings and $\m
 \end{enumerate}
 \end{definition}
 
-Because Python treats \texttt{bool} as a subclass of \texttt{int} (\texttt{isinstance(True, int)} evaluates to true), every numeric check in our rules explicitly rejects booleans before comparing bounds. That single guard stops a misconfigured boolean flag from posing as a 1-byte key length or a 1-bit field width.
+Because Python treats \texttt{bool} as a subclass of \texttt{int}, every numeric boundary check explicitly rejects booleans before comparing integers. That guard prevents a misconfigured boolean flag from posing as a 1-byte key length, a 1-bit field width, or a trace count.
 
-\subsection{Outward-Rounded Interval Arithmetic}
-
-Binary floating-point logarithms and exponentials introduce silent rounding drift near sharp thresholds such as $P_* \le 2^{-164.81}$ or $e^{-8} < 10^{-3}$. We eliminate binary floating-point evaluation entirely. All real-valued bounds run in pure arbitrary-precision decimal arithmetic (135 digits of working precision) inside scoped local contexts, switching directed rounding explicitly between downward rounding (for lower bounds) and upward rounding (for upper bounds).
-
-Two elementary enclosures cover every transcendental inequality in this paper. For $\ln x$ on $[1, 2]$, setting $t = (x - 1)/(x + 1) \in [0, 1/3]$ yields the positive-term series $\ln x = 2 \sum_{k=0}^{\infty} t^{2k+1}/(2k+1)$. Truncating at $k = 154$ under downward rounding gives a certified lower bound; adding the geometric tail bound $2 \cdot t^{311} / (311 (1 - t^2))$ under upward rounding gives a certified upper bound accurate to over 130 decimal digits. For $e^{-m}$ ($m \in \Z_{\ge 0}$), summing $\sum_{k=0}^{110} 1/k!$ with upper remainder $2 / 111!$ brackets $e \in [e_{\mathrm{lo}}, e_{\mathrm{hi}}]$; repeated squaring brackets $e^m \in [r_{\mathrm{lo}}, r_{\mathrm{hi}}]$, and reciprocal inversion gives $e^{-m} \in [1 / r_{\mathrm{hi}}, 1 / r_{\mathrm{lo}}]$. Whenever a theorem compares a reduced rational $N / D$ against $2^{-a/b}$, we bypass logarithms altogether and check the exact integer inequality $N^b \cdot 2^a \le D^b$. No log-slip is possible.
-
-\subsection{Bit-Vector LRAT Proof Kernel}
-
-Static contracts check configuration invariants; bit-vector LRAT proofs check arithmetic semantics across all machine-word inputs simultaneously. We encode five core 64-bit arithmetic and bit-packing contracts in \texttt{AXIOM~v12.2.0} under its zero-trust bit-vector LRAT verification mode. Each contract lowers its precondition and postcondition obligations into bit-blasted CNF, invokes \texttt{CaDiCaL} to emit a plain-text LRAT proof~\cite{CHHKS17}, and checks the proof independently via a minimal Rust RUP proof checker with zero SMT solver calls and zero RAT steps. Every verified module is bound by a cryptographic binary-wire hash and per-contract receipt digests (recorded in Appendix~\ref{app:axiom-ledger}). Tampering with a postcondition triggers immediate proof rejection; altering the expected module hash triggers immediate hash-mismatch rejection.
+Our full defensive architecture organizes 39 non-overlapping audit rules into three tiers without reusing any legacy reserved namespace. The base tier comprises 20 built-in compiler-level verifier rules covering zero-knowledge relation determinism and MDS matrix rank (5 rules), polynomial and IOPP soundness over prime, binary, and cyclotomic fields (6 rules), and general protocol invariants spanning ERC-4626 vaults, differential checks, CRT bounds, Fiat-Shamir transcripts, multi-limb arithmetic, specification bindings, and multi-party computation (9 rules). The intermediate tier adds 4 protocol extensions covering algebraic-geometry tower IOPPs~\cite{GS96} (1 rule) and verifiable homomorphic encryption precursors (3 rules). The top tier consists of the 15 newly evaluated stateful transfer-gap rules (Rules~1--15) formalized in this paper and summarized in Table~\ref{tab:master-overview}. The complete 39-rule compatibility table appears in Appendix~\ref{app:rule-map}.
 
 \begin{table}[t]
 \centering
-\caption{Master overview of the six-rule fail-closed defensive audit architecture across 72 orthogonal deployment contracts. All six rules achieve 100\% true-positive recall (37/37) and 0\% false positives (0/35). Legacy script IDs appear in Appendix~\ref{app:rule-map}.}\label{tab:master-overview}
+\caption{Master overview of the 15 newly evaluated fail-closed stateful audit rules (within our unified 39-rule architecture) across 179 orthogonal deployment contracts. All 15 rules achieve 100\% recall (95/95 TP) and 0\% false positives (0/84 FP). Legacy rule IDs and per-contract LRAT receipts appear in Appendix~\ref{app:compat-lrat}.}\label{tab:master-overview}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.52in}>{\raggedright\arraybackslash}p{1.15in}>{\raggedright\arraybackslash}p{1.62in}lcc@{}}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.38in}>{\raggedright\arraybackslash}p{1.06in}>{\raggedright\arraybackslash}p{1.35in}lcc@{}}
 \toprule
 Audit Rule & Grounding Source & Defensive Scope & Sub-Checks / LRAT & TP & FP \\
 \midrule
-Rule~1: KDF Key-Preprocessing & Broz~\cite{Bro26} & PBKDF2, \texttt{scrypt}, HKDF collisions & 6 checks & 7/7 & 0/7 \\[2pt]
-Rule~2: STARK Challenger \& FRI & Plonky3~\cite{Plonky3Adv}, \cite{PaperLib26} & Challenger packing, sponge, FRI, PCS & 7 checks + 3 LRAT & 9/9 & 0/7 \\[2pt]
-Rule~3: CKKS Reaction-Oracle & Bian et al.~\cite{BCKL26}, \cite{CCV26b} & CKKS \texttt{CoeffsToSlots} 1-bit reaction & 4 checks & 6/6 & 0/6 \\[2pt]
-Rule~4: ML-KEM Canonical Modulus & FIPS~203 Sec.~7.2~\cite{FIPS203} & Canonical $[0, 3328]$ modulus check & 4 checks + 2 LRAT & 5/5 & 0/5 \\[2pt]
-Rule~5: ML-KEM Failure-Rate Scope & Duriez--Tommasini~\cite{DT26} & ML-KEM-768 rational $P_*$ \& scope & 3 checks & 5/5 & 0/5 \\[2pt]
-Rule~6: ML-DSA Masked Release & Feretzakis--Papaspyridis~\cite{FP26} & ML-DSA-44 dual-token release & 4 checks & 5/5 & 0/5 \\
+Rule~1: KDF Key-Preprocessing & Broz~\cite{Bro26} & PBKDF2, \texttt{scrypt}, HKDF collisions & 6 checks & 7/7 & 0/7 \\[1.5pt]
+Rule~2: STARK Challenger \& FRI & Plonky3~\cite{Plonky3Adv}, \cite{PaperLib26} & Packing, sponge, FRI, PCS bounds & 7 checks + 3 LRAT & 9/9 & 0/7 \\[1.5pt]
+Rule~3: CKKS Reaction-Oracle & Bian et al.~\cite{BCKL26}, \cite{CCV26b} & CKKS \texttt{CoeffsToSlots} 1-bit reaction & 4 checks & 6/6 & 0/6 \\[1.5pt]
+Rule~4: ML-KEM Canonical Modulus & FIPS~203 Sec.~7.2~\cite{FIPS203} & Canonical $[0, 3328]$ decoding & 4 checks + 2 LRAT & 5/5 & 0/5 \\[1.5pt]
+Rule~5: ML-KEM Failure-Rate Scope & Duriez--Tommasini~\cite{DT26} & ML-KEM-768 rational $P_*$ \& scope & 3 checks & 5/5 & 0/5 \\[1.5pt]
+Rule~6: ML-DSA Masked Release & Feretzakis--Papaspyridis~\cite{FP26} & ML-DSA-44 dual-token release & 4 checks & 5/5 & 0/5 \\[1.5pt]
+Rule~7: Cross-Ecosystem zkVM Guard & 8 Advisories~\cite{ZkVMAdv26} & Merkle cache, tensor, IOP/BN254, GLV & 6 checks + 3 LRAT & 9/9 & 0/7 \\[1.5pt]
+Rule~8: ML-DSA Hint \& Decompose & RustCrypto~\cite{PQCAdv26}, \cite{ZLC26} & \texttt{UseHint}, strict hints, CT, ILWE & 4 checks + 1 LRAT & 6/6 & 0/5 \\[1.5pt]
+Rule~9: SLH-DSA \& Dual-Oracle PQC & liboqs~\cite{PQCAdv26}, \cite{DFSF26} & Pre-$h_{\mathrm{msg}}$ length, PR+ACVP gate & 4 checks & 5/5 & 0/5 \\[1.5pt]
+Rule~10: ML-KEM FO \& HQC GFNI & Ranney~\cite{RMD26}, Jang~\cite{JPK26} & FPGA FO glitching, HQC $0\mathrm{x}11\mathrm{d}$ & 3 checks & 5/5 & 0/5 \\[1.5pt]
+Rule~11: Wasm Interpreter Soundness & Proteus~\cite{Wil26} & Wasm \texttt{br~0} unwind, call globals & 4 checks + 1 LRAT & 5/5 & 0/5 \\[1.5pt]
+Rule~12: ZK Compiler \& CICO Guard & PLINK~\cite{CCFV26}, \cite{Pol26} & PLONK range/CSE, Polocolo CICO & 5 checks + 3 LRAT & 8/8 & 0/6 \\[1.5pt]
+Rule~13: ML-KEM Hertzbleed CT & Yu et al.~\cite{YLL26}, \cite{FIPS203} & Barrett CT \texttt{Compress}$_d$, FO, NTT & 4 checks + 3 LRAT & 7/7 & 0/5 \\[1.5pt]
+Rule~14: Even-Modulus RLWE Guard & Sapalidis~\cite{Sap26} & Ramified parity collapse, odd $q$ & 3 checks + 1 LRAT & 5/5 & 0/5 \\[1.5pt]
+Rule~15: Rust Safety \& LLM-Crypto & FerroLens~\cite{Fer26}, \cite{KES26,Feu26} & \texttt{SAFETY} comments, sensors, nonces & 6 checks + 1 LRAT & 8/8 & 0/6 \\
 \midrule
-\textbf{Total} & \textbf{6 domains} & \textbf{72 orthogonal contracts} & \textbf{28 checks + 5 LRAT} & \textbf{37/37} & \textbf{0/35} \\
+\textbf{Total (15 Stateful Rules)} & \textbf{17 advisories + 20 works} & \textbf{179 orthogonal contracts} & \textbf{67 checks + 18 LRAT*} & \textbf{95/95} & \textbf{0/84} \\
 \bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{\tiny *Plus 3 binary-determinant benchmark LRAT contracts in Appendix~\ref{app:ragel-bench}, bringing the verified machine-checked total to 21 BV-LRAT proofs (95,085 RUP steps).}
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:master-overview} summarizes the six rules and their corpus scores. Each rule is analyzed in detail in Sections~\ref{sec:rule1}--\ref{sec:rules3-6}.
+\subsection{Outward-Rounded Interval Arithmetic}
+
+Binary floating-point logarithms and exponentials introduce silent rounding drift near sharp security thresholds such as $P_* \le 2^{-164.81}$, $e^{-8} < 10^{-3}$, or truncated precision figures. We eliminate binary floating-point evaluation entirely. All real-valued bounds run in pure arbitrary-precision decimal arithmetic (135 digits of working precision) inside scoped local contexts, switching directed rounding explicitly between downward rounding (for lower bounds) and upward rounding (for upper bounds).
+
+Two elementary enclosures cover every transcendental inequality in this paper. For $\ln x$ on $[1, 2]$, setting $t = (x - 1)/(x + 1) \in [0, 1/3]$ yields the positive-term series $\ln x = 2 \sum_{k=0}^{\infty} t^{2k+1}/(2k+1)$. Truncating at $k = 154$ under downward rounding yields a certified lower bound; adding the geometric tail bound $2 \cdot t^{311} / (311 (1 - t^2))$ under upward rounding yields a certified upper bound accurate to over 130 decimal digits. For $e^{-m}$ ($m \in \Z_{\ge 0}$), summing $\sum_{k=0}^{110} 1/k!$ with upper remainder $2 / 111!$ brackets $e \in [e_{\mathrm{lo}}, e_{\mathrm{hi}}]$; repeated squaring brackets $e^m \in [r_{\mathrm{lo}}, r_{\mathrm{hi}}]$, and reciprocal inversion gives $e^{-m} \in [1 / r_{\mathrm{hi}}, 1 / r_{\mathrm{lo}}]$. Whenever a theorem compares a reduced rational $N / D$ against $2^{-a/b}$, we bypass logarithms completely and check the exact integer inequality $N^b \cdot 2^a \le D^b$. No log-slip is possible.
+
+\subsection{Bit-Vector LRAT Proof Kernel}
+
+Static contracts enforce configuration invariants; bit-vector LRAT proofs quantify universally over every machine-word input satisfying explicit preconditions.
+
+\begin{theorem}[Zero-RAT bit-vector LRAT certification across 21 contracts]\label{thm:axiom-lrat}
+Twenty-one bit-vector verification contracts organized into three independently hash-bound modules (18 cryptographic and systems audit contracts backing Rules~2, 4, 7, 8, 11, 12, 13, 14, and~15, plus 3 binary-determinant benchmark contracts in Appendix~\ref{app:ragel-bench}) are machine-checked under \texttt{AXIOM~v12.2.0} in zero-trust bit-vector LRAT mode using \texttt{CaDiCaL} and an independent minimal Rust RUP proof checker. Across all 34 proof obligations, verification checks 36,979 variables, 115,928 original clauses, and 95,085 RUP additions with zero RAT steps and zero SMT solver calls:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Module~1 (5 contracts, 10 obligations, 30,762 RUP steps):} three 64-bit challenger bit-packing contracts for Rule~2 (29,208 RUP steps across 3 obligations) and two 12-bit canonical modulus contracts for Rule~4 (1,554 RUP steps across 7 obligations), paired with 3/3 fail-closed tamper rejections.
+  \item \emph{Module~2 (8 contracts, 14 obligations, 37,790 RUP steps):} three zkVM/Merkle canonicality and cache contracts for Rule~7 (2,991 RUP steps across 8 obligations), one ML-DSA \texttt{UseHint} boundary contract for Rule~8 (4,871 RUP steps), one WebAssembly branch stack-height contract for Rule~11 (2,830 RUP steps), and three 16-bit binary-determinant benchmark contracts for $\det_2$, $\det_3$, and $\det_4$ (27,098 RUP steps; Appendix~\ref{app:ragel-bench}), paired with 4/4 fail-closed tamper rejections.
+  \item \emph{Module~3 (8 contracts, 10 obligations, 26,533 RUP steps):} three PLINK range, inlining, and boolean-gate contracts for Rule~12 (1,693 RUP steps across 4 obligations), three division-free constant-time ML-KEM compression contracts for Rule~13 (20,364 RUP steps across 3 obligations), one 12-bit even-modulus RLWE parity-collapse contract for Rule~14 (4,263 RUP steps), and one Rust safety-precondition and Boolean-masking contract for Rule~15 (213 RUP steps across 2 obligations), paired with 4/4 fail-closed tamper rejections.
+\end{enumerate}
+Every tamper control (8 mutated postconditions and 3 corrupted module hashes, 11/11 total) is rejected immediately by the proof checker or hash gate. Complete per-contract receipt digests and representative listings are archived in Appendix~\ref{app:axiom-ledger}.
+\end{theorem}
+
+Proof sizes track bit-blasted arithmetic complexity directly. Simple bit-mask checks such as 32-bit partial-chunk aliasing (322 RUP steps) or Rust safety-mask validation (213 RUP steps) discharge rapidly. By contrast, proving full 64-bit multiplication folds in Mersenne-31 (27,553 RUP steps) or 10-bit Barrett compression over all 3,329 ML-KEM residues (15,532 RUP steps) expands into tens of thousands of clauses. Even the largest proofs check in milliseconds without trusting an SMT solver.
 
 % ===========================================================================
-\section{Rule 1 (KDF Key-Preprocessing Guard): PBKDF2, \texttt{scrypt}, and HKDF}\label{sec:rule1}
+\section{KDF Preprocessing and Zero-Knowledge Verification Boundaries (Rules 1, 2, 7, 12)}\label{sec:kdf-zk}
 % ===========================================================================
 
-Password-based key derivation functions are frequently repurposed as key-verification digests on binary secrets such as disk-encryption volume keys. When a verifier treats distinct byte strings as equivalent secrets, key-slot reencryption and integrity checks break silently.
+Key derivation functions and zero-knowledge proof systems share an acute sensitivity to representation boundaries. An unpadded key, an unvalidated tensor dimension, a non-canonical field limb, or an unverified compiler optimization pass collapses cryptographic soundness while leaving abstract protocol theorems untouched.
 
-Let $H : \{0, 1\}^* \to \{0, 1\}^{8L}$ be an iterated cryptographic hash function with input block size $B$ bytes and output length $L$ bytes. HMAC preprocesses an arbitrary-length key $P \in \{0, 1\}^{8|P|}$ into a fixed $B$-byte key $P_0$:
+\subsection{Rule 1 (KDF Key-Preprocessing Guard): PBKDF2, \texttt{scrypt}, and HKDF}\label{sec:rule1}
+
+Password-based key derivation functions are frequently repurposed as key-verification digests on binary secrets such as disk-encryption volume keys. Let $H : \{0, 1\}^* \to \{0, 1\}^{8L}$ be an iterated cryptographic hash function with input block size $B$ bytes and output length $L$ bytes. HMAC preprocesses an arbitrary-length key $P \in \{0, 1\}^{8|P|}$ into a fixed $B$-byte key $P_0$:
 \begin{equation}\label{eq:hmac-prep}
   P_0 \;=\;
   \begin{cases}
@@ -182,7 +208,7 @@ Let $H : \{0, 1\}^* \to \{0, 1\}^{8L}$ be an iterated cryptographic hash functio
 \end{equation}
 Standard hash functions span nine $(B, L)$ pairs audited in Broz~\cite{Bro26}: SHA-1 $(64, 20)$, SHA-224 $(64, 28)$, SHA-256 $(64, 32)$, SHA-384 $(128, 48)$, SHA-512 $(128, 64)$, SHA3-224 $(144, 28)$, SHA3-256 $(136, 32)$, SHA3-384 $(104, 48)$, and SHA3-512 $(72, 64)$.
 
-\begin{proposition}[Salt- and iteration-independent KDF key equivalence~\cite{Bro26}]\label{prop:a12-equiv}
+\begin{proposition}[Salt- and iteration-independent KDF key equivalence~\cite{Bro26}]\label{prop:kdf-equiv}
 Let $H$ have block size $B$ and digest size $L < B$. Suppose two inputs $P, P' \in (\{0, 1\}^8)^*$ satisfy $P_0 = P'_0$ under~\eqref{eq:hmac-prep}. Then for every salt $S$, iteration count $C \ge 1$, output length $k \ge 1$, and \texttt{scrypt} work parameters $(N, r, p)$:
 \[
   \PBKDF\text{-}\HMAC\text{-}H(P, S, C, k) \;=\; \PBKDF\text{-}\HMAC\text{-}H(P', S, C, k),
@@ -193,115 +219,39 @@ and when $H = \mathrm{SHA\text{-}256}$ ($B = 64$),
 \]
 In particular,~\eqref{eq:hmac-prep} induces two disjoint primitive equivalence classes:
 \begin{enumerate}[label=(\alph*),leftmargin=2.2em]
-  \item \emph{Zero-padding collisions:} for $|P| \le B$ and every $1 \le z \le B - |P|$, $P' = P \mathbin{\|} \mathtt{0x00}^z$ satisfies $P'_0 = P_0$, whereas appending $z = B + 1 - |P|$ zero bytes crosses the length threshold and produces a distinct pre-processed key $H(P \mathbin{\|} \mathtt{0x00}^{B + 1 - |P|}) \mathbin{\|} 0^{B - L}$.
+  \item \emph{Zero-padding collisions:} for $|P| \le B$ and every $1 \le z \le B - |P|$, $P' = P \mathbin{\|} \mathtt{0x00}^z$ satisfies $P'_0 = P_0$, whereas appending $z = B + 1 - |P|$ zero bytes crosses the block threshold and diverges.
   \item \emph{Long-key hash aliasing:} for $|P| > B$, $P$ collides identically with $H(P)$ and with $H(P) \mathbin{\|} \mathtt{0x00}^z$ for every $1 \le z \le B - L$.
 \end{enumerate}
 For a uniformly random non-empty binary key $P$ with $1 \le |P| \le B$, the probability that $P$ ends in a zero byte (and hence collides with its truncated prefix) is exactly $1/256$.
 \end{proposition}
 
 \begin{proof}
-In RFC~8018~\cite{RFC8018}, each PBKDF2 output block $T_i = U_1 \oplus U_2 \oplus \dots \oplus U_C$ computes $U_1 = \HMAC_H(P, S \mathbin{\|} \mathrm{INT}(i))$ and $U_j = \HMAC_H(P, U_{j-1})$ for $2 \le j \le C$. The input $P$ enters solely as the HMAC key, which maps immediately to $P_0$ via~\eqref{eq:hmac-prep}. Hence $P_0 = P'_0$ forces identical outputs for every $(S, C, k)$. For \texttt{scrypt}~\cite{RFC7914}, the password $P$ is consumed exclusively by its outer $\PBKDF\text{-}\HMAC\text{-}\mathrm{SHA256}$ calls (with $C = 1$); the inner $\mathrm{ROMix}$ core depends only on salt-derived blocks. Classes~(a) and~(b) follow from the two branches of~\eqref{eq:hmac-prep}. Finally, a uniformly random byte string of length $m \ge 1$ has final byte \texttt{0x00} with exact probability $1/256$, independent of $m \le B$.
+In RFC~8018~\cite{RFC8018}, each PBKDF2 output block $T_i = U_1 \oplus \dots \oplus U_C$ computes $U_1 = \HMAC_H(P, S \mathbin{\|} \mathrm{INT}(i))$ and $U_j = \HMAC_H(P, U_{j-1})$ for $2 \le j \le C$. Because $P$ enters solely as the HMAC key, $P_0 = P'_0$ forces identical outputs for every $(S, C, k)$. For \texttt{scrypt}~\cite{RFC7914}, the password $P$ is consumed exclusively by its outer $\PBKDF\text{-}\HMAC\text{-}\mathrm{SHA256}$ calls ($C = 1$); the inner $\mathrm{ROMix}$ core depends only on salt-derived blocks. Classes~(a) and~(b) follow directly from~\eqref{eq:hmac-prep}, and a uniformly random byte string ends in \texttt{0x00} with exact probability $1/256$.
 \end{proof}
 
-Neither RFC~8018~\cite{RFC8018} nor NIST SP~800-132~\cite{NIST800132} warns implementers of Proposition~\ref{prop:a12-equiv}. The gap matters in practice. In disk-encryption headers such as LUKS, a PBKDF2 digest verifies whether a candidate volume key matches the stored master key. If length equality is omitted during verification or reencryption, a zero-padded or pre-hashed candidate key passes the digest check despite representing a different byte sequence. Following~\cite{Bro26}, \texttt{cryptsetup} 2.8.7 made volume-key length verification unconditional.
+Neither RFC~8018~\cite{RFC8018} nor NIST SP~800-132~\cite{NIST800132} documents Proposition~\ref{prop:kdf-equiv}. Following~\cite{Bro26}, \texttt{cryptsetup}~2.8.7 made volume-key length verification unconditional. We reproduce the OpenSSL test vectors of~\cite{Bro26} bit-for-bit using Python \texttt{hashlib} ($C = 1000$ for PBKDF2-HMAC-SHA256; $N = 16384, r = 8, p = 1$ for \texttt{scrypt}; full hexadecimal keys appear in Appendix~\ref{app:kdf-vectors}). Appending 1 through 56 zero bytes to \texttt{password} yields identical keys; the 57th zero byte crosses $B = 64$ and diverges immediately. Across SHA-1, SHA-256, and SHA-512, three salts, and $C \in \{1, 7, 100\}$, all 27 invariance trials confirm both collision classes and the $B + 1$ separation boundary.
 
-We reproduce the OpenSSL test vectors of~\cite{Bro26} bit-for-bit using Python \texttt{hashlib} ($C = 1000$ for PBKDF2-HMAC-SHA256; $N = 16384, r = 8, p = 1$ for \texttt{scrypt}; full hexadecimal keys in Table~\ref{tab:a12-vectors}, Appendix~\ref{app:kdf-vectors}). Appending $1$ through $56$ zero bytes to \texttt{password} reaches block length $B = 64$ and yields bit-identical keys under both PBKDF2-HMAC-SHA256 and \texttt{scrypt}. Appending a 57th zero byte (length $65$) crosses the block threshold and diverges immediately. Likewise, a 65-byte input (\texttt{a} repeated 65 times) collides bit-for-bit with its SHA-256 digest and with that digest padded by 32 zero bytes. Across three hash families (SHA-1 with $B = 64, L = 20$; SHA-256 with $B = 64, L = 32$; SHA-512 with $B = 128, L = 64$), three salts (including the empty salt), and three iteration counts ($C \in \{1, 7, 100\}$), all 27 invariance trials confirm both collision classes and the $B + 1$ separation boundary.
+Rule~1 enforces six fail-closed sub-checks: zero-padding collisions on variable-length verifiers, long-key hash aliasing when $\max |P| > B$ or unbounded, inherited \texttt{scrypt} collisions, LUKS volume-key digest checks lacking unconditional length equality, variable-length \texttt{HKDF-Extract} domain-binding salts, and unknown algorithms or invalid numeric types. Across 14 orthogonal contracts plus three tightened edge guards (non-SHA-256 \texttt{scrypt}, boolean HKDF salt length, and volume-key mode override), Rule~1 scores 7/7 true positives and 0/7 false positives.
 
-\subsection{Fail-Closed Guard Design and 14-Contract Evaluation}
+\subsection{Rule 2 (STARK Challenger and FRI Guard) and the \texttt{BaseFoldIOP} Transfer Gap}\label{sec:rule2}
 
-Rule~1 (KDF Key-Preprocessing Guard) inspects KDF deployment contracts across six fail-closed sub-checks (mapped to exact diagnostic codes in Appendix~\ref{app:rule-map}). First, it flags unmitigated variable-length verifier inputs with $\min |P| \le B$ for zero-padding collisions and inputs with unbounded length or $\max |P| > B$ for long-key hash aliasing. Second, it flags variable-length \texttt{scrypt} verifiers lacking length enforcement or pre-hashing. Third, it rejects disk-encryption volume-key digest modes that omit unconditional key-length checks (matching pre-\texttt{cryptsetup} 2.8.7 behavior). Fourth, it guards \texttt{HKDF-Extract} when a variable-length salt acts as a domain-binding HMAC key. Finally, any unrecognized KDF or hash algorithm, non-SHA-256 \texttt{scrypt} configuration, or non-positive or boolean length parameter fails closed immediately.
-
-Accepted mitigations are verified positively: unconditional fixed input length (as deployed in \texttt{cryptsetup} 2.8.7), fixed-length pre-hashing with digest length $\le B$, length-prefixed framing satisfying $\max |P| + \text{prefix} \le B$, switching to \texttt{argon2id}, fixed-length HKDF salts, or non-verifier human-password derivation (except when volume-key digest mode is enabled, which overrides). Across 14 orthogonal contracts (7 vulnerable, 7 clean), plus three tightened edge checks (non-SHA-256 \texttt{scrypt}, boolean HKDF salt length, and volume-key mode override), Rule~1 scores 7/7 true positives and 0/7 false positives.
-
-% ===========================================================================
-\section{Rule 2 (STARK Challenger and FRI Guard), BV-LRAT Proofs, and the \texttt{BaseFoldIOP} Transfer Gap}\label{sec:rule2}
-% ===========================================================================
-
-Zero-knowledge STARK libraries translate interactive polynomial commitment schemes into non-interactive proofs via Fiat-Shamir sponges and field-packing challengers. While the underlying interactive protocols enjoy clean algebraic proofs, implementation-layer packing bugs can collapse transcript binding completely.
-
-\subsection{All Five Official Plonky3 Advisories and Constructive Witnesses}
-
-Auditing the complete official \texttt{Plonky3/Plonky3} GitHub Security Advisory feed captures all five advisories published between January~2025 and May~2026~\cite{Plonky3Adv} (exact snapshot digests and patch commit hashes are archived in Appendix~\ref{app:primary-ledger}). Table~\ref{tab:p3-advisories} maps each advisory to its affected crate, patch boundary, and executable Rule~2 sub-checks.
-
-\begin{table}[htbp]
-\centering
-\caption{All five official \texttt{Plonky3/Plonky3} security advisories~\cite{Plonky3Adv} mapped onto seven executable fail-closed checks of Rule~2 (STARK Challenger and FRI Guard). Exact commit hashes and diagnostic codes appear in Appendices~\ref{app:rule-map} and~\ref{app:primary-ledger}.}\label{tab:p3-advisories}
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}llllll@{}}
-\toprule
-GHSA ID & CVE & Published & Sev. & Crate / Patch & Rule~2 Sub-Check(s) \\
-\midrule
-\texttt{GHSA-vj64-rjf3-w3v7} & \texttt{CVE-2026-46654} & 2026-05-15 & high & \texttt{p3-challenger} (\texttt{0.4.3; 0.5.3}) & Partial-chunk aliasing, \\
- & & & & & Non-injective squeeze reduction, \\
- & & & & & Digest high-bit truncation \\
-\texttt{GHSA-3g92-f9ch-qjcm} & None & 2026-04-16 & low & \texttt{p3-symmetric} ($\ge \texttt{0.6}$, \texttt{Pad10}) & Unpadded variable-length sponge \\
-\texttt{GHSA-f69f-5fx9-w9r9} & None & 2025-06-03 & high & \texttt{p3-fri} (Jun~2025 patch) & Missing FRI final-degree check \\
-\texttt{GHSA-m23j-cj9m-ppg9} & None & 2025-03-28 & high & \texttt{p3-fri} (Mar~2025 patch) & Missing FRI proof-shape checks \\
-\texttt{GHSA-vrmm-4mm5-38vm} & None & 2025-01-27 & high & \texttt{p3-pcs}/\texttt{uni-stark} (Jan~2025) & Unbound opened evaluations \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-We construct pure algebraic witnesses confirming every one of the seven Rule~2 failure classes:
+Zero-knowledge STARK libraries turn interactive polynomial commitment schemes into non-interactive proofs via Fiat-Shamir sponges and field-packing challengers. Auditing all five official \texttt{Plonky3/Plonky3} security advisories published between January~2025 and May~2026~\cite{Plonky3Adv} (full advisory IDs and patch commits appear in Appendix~\ref{app:advisory-ledger}) isolates seven concrete failure classes, each confirmed by an algebraic witness:
 \begin{enumerate}[label=(\roman*),leftmargin=2.2em]
-  \item \emph{\texttt{reduce\_32} partial-chunk aliasing (\texttt{CVE-2026-46654}).} Packing little-endian 32-bit chunks via $\mathrm{reduce\_32}(v_0, \dots, v_{m-1}) = \sum_{j=0}^{m-1} v_j 2^{32j}$ without recording chunk length maps distinct transcripts to identical words: $\mathrm{reduce\_32}([123456789]) = \mathrm{reduce\_32}([123456789, 0, 0]) = 123456789$.
-  \item \emph{\texttt{split\_32} non-injective squeeze reduction (\texttt{CVE-2026-46654}).} Reducing a 64-bit squeezed word modulo a 31-bit prime collapses all upper 33 bits into the same field residue. Over BabyBear ($p_{\mathrm{BB}} = 2^{31} - 2^{27} + 1 = 2{,}013{,}265{,}921$), $a = 42$ and $a + 3 p_{\mathrm{BB}}$ differ in bit~31 and above yet agree modulo $p_{\mathrm{BB}}$. Over Mersenne-31 ($p_{\mathrm{M31}} = 2^{31} - 1 = 2{,}147{,}483{,}647$), $a = 77$ and $a + 5 p_{\mathrm{M31}}$ collide identically.
-  \item \emph{BN254 digest high-bit truncation (\texttt{CVE-2026-46654}).} Computing the limb count via integer floor division $\lfloor \mathrm{PF::bits()} / 64 \rfloor$ on a 254-bit BN254 scalar yields $\lfloor 254 / 64 \rfloor = 3$ limbs (192~bits), silently discarding the top $254 - 192 = 62$ bits.
-  \item \emph{\texttt{PaddingFreeSponge} variable-length collision (\texttt{GHSA-3g92-f9ch-qjcm}).} Consider a width-8, rate-4 overwrite sponge over $\F_{p_{\mathrm{M31}}}$. Let $s = (s_0, \dots, s_7)$ be the state after absorbing an 8-element prefix $M_8$. Absorbing $M_9 = M_8 \mathbin{\|} [99]$ overwrites only $s_0 \leftarrow 99$, leaving $(s_1, s_2, s_3)$ unchanged. Thus $M_{12} = M_8 \mathbin{\|} [99, s_1, s_2, s_3]$ enters the final permutation with the exact same state and produces an identical digest. Switching to \texttt{Pad10Sponge} (appending a \texttt{10*} delimiter on partial blocks and adding a capacity domain tag on full-block termination) separates $M_9$ and $M_{12}$ immediately.
-  \item \emph{FRI final-polynomial degree overflow (\texttt{GHSA-f69f-5fx9-w9r9}).} Omitting the degree bound check on the terminal FRI polynomial allows a prover to supply $P(x) = 1 + 2x + 3x^2 + 4x^3 + 5x^4$ where degree $\le 3$ is claimed. Evaluating at $x \in \{0, 1, 2, 3, 4\}$ over $\F_{p_{\mathrm{M31}}}$ exposes a nonzero fourth finite difference $\Delta^4 P \equiv 24 \cdot 5 = 120 \pmod{p_{\mathrm{M31}}}$.
-  \item \emph{FRI proof-shape truncation (\texttt{GHSA-m23j-cj9m-ppg9}).} Calling \texttt{zip(commits, openings)} when $|\texttt{commits}| = 3$ and $|\texttt{openings}| = 1$ checks only one round and silently skips the remaining two.
-  \item \emph{Unbound opened values (\texttt{GHSA-vrmm-4mm5-38vm}, CVSS~8.6).} Deriving the verifier challenge $\zeta$ solely from the commitment root without observing opened evaluations leaves $\zeta$ invariant when an opened value changes from $1001$ to $2002$. Observing opened values before squeezing breaks the collision.
+  \item \emph{\texttt{reduce\_32} partial-chunk aliasing (\texttt{CVE-2026-46654}).} Packing little-endian 32-bit chunks without length tagging satisfies $\mathrm{reduce\_32}([123456789]) = \mathrm{reduce\_32}([123456789, 0, 0])$. Certified universally via a 322-RUP bit-vector LRAT proof.
+  \item \emph{\texttt{split\_32} non-injective squeeze reduction (\texttt{CVE-2026-46654}).} Reducing a 64-bit word modulo a 31-bit prime collapses the upper 33 bits: over BabyBear ($p_{\mathrm{BB}} = 2^{31} - 2^{27} + 1 = 2{,}013{,}265{,}921$), $42$ and $42 + 3 p_{\mathrm{BB}}$ collide; over Mersenne-31 ($p_{\mathrm{M31}} = 2^{31} - 1 = 2{,}147{,}483{,}647$), $77$ and $77 + 5 p_{\mathrm{M31}}$ collide. Certified universally for all $r < p_{\mathrm{M31}}$ and $2 \le k \le 255$ via a 27,553-RUP bit-vector LRAT proof.
+  \item \emph{BN254 digest high-bit truncation (\texttt{CVE-2026-46654}).} Integer floor division $\lfloor 254 / 64 \rfloor = 3$ keeps 192~bits and silently discards the top 62~bits. Certified via a 1,333-RUP bit-vector LRAT proof.
+  \item \emph{\texttt{PaddingFreeSponge} variable-length collision.} In a width-8, rate-4 overwrite sponge over $\F_{p_{\mathrm{M31}}}$, absorbing $M_9 = M_8 \mathbin{\|} [99]$ leaves rate slots $(s_1, s_2, s_3)$ untouched, colliding identically with $M_{12} = M_8 \mathbin{\|} [99, s_1, s_2, s_3]$. Switching to \texttt{Pad10Sponge} separates them immediately.
+  \item \emph{FRI final-polynomial degree overflow.} Supplying $P(x) = 1 + 2x + 3x^2 + 4x^3 + 5x^4$ under a claimed degree $\le 3$ leaves a nonzero fourth finite difference $\Delta^4 P \equiv 120 \pmod{p_{\mathrm{M31}}}$.
+  \item \emph{FRI proof-shape truncation.} Zipping 3 commitments against 1 opening silently drops two rounds.
+  \item \emph{Unbound opened values.} Squeezing a challenge solely from the commitment root leaves it unchanged when an opened evaluation shifts from $1001$ to $2002$.
 \end{enumerate}
+Rule~2 enforces all seven sub-checks plus fail-closed mode validation across 16 orthogonal contracts (plus two duplex-challenger edge tests), scoring 9/9 true positives and 0/7 false positives.
 
-Rule~2 (STARK Challenger and FRI Guard) enforces all seven sub-checks plus fail-closed unknown-mode validation across 16 orthogonal contracts (9 vulnerable and 7 clean: patched \texttt{MultiField32Challenger}, \texttt{DuplexChallenger} over BabyBear and M31 quartic extensions, 64-bit Goldilocks, fixed-length \texttt{PaddingFreeSponge}, BN254 $8 \times 32$-bit limbs, and BLS12-381 $4 \times 64$-bit limbs), plus two edge checks ensuring \texttt{DuplexChallenger} still flags squeeze collapse and digest truncation. It scores 9/9 true positives and 0/7 false positives.
-
-\subsection{Machine-Checked Bit-Vector LRAT Proofs via AXIOM~v12.2.0}
-
-Unit tests check isolated witnesses. Bit-vector LRAT proofs quantify universally over every 64-bit input satisfying the stated preconditions.
-
-\begin{theorem}[Zero-RAT bit-vector LRAT certification]\label{thm:axiom-lrat}
-Five 64-bit bit-vector verification contracts (three challenger bit-packing theorems for Rule~2 and two FIPS~203 canonical-modulus theorems for Rule~4, listed verbatim with cryptographic receipt digests in Appendix~\ref{app:axiom-ledger}) are machine-checked under \texttt{AXIOM~v12.2.0} in zero-trust bit-vector LRAT mode using \texttt{CaDiCaL} and an independent minimal Rust RUP proof checker. Across all 10 proof obligations, verification checks 12,192 variables, 37,809 original clauses, and 30,762 RUP additions (29,208 for Rule~2 and 1,554 for Rule~4) with zero RAT steps and zero SMT solver calls (Table~\ref{tab:axiom-summary}). Three fail-closed tamper controls fail as required: relaxing the canonical bound from $c < 3329$ to $c < 3330$ is rejected by the proof checker, asserting false injectivity on 32-bit partial-chunk packing is rejected by the proof checker, and passing a corrupted module-hash digest triggers a fail-closed hash-mismatch rejection.
-\end{theorem}
-
-\begin{table}[t]
-\centering
-\caption{Summary of the five \texttt{AXIOM~v12.2.0} bit-vector LRAT certificates established in Theorem~\ref{thm:axiom-lrat}. Zero RAT steps and zero SMT solver calls occur across all 10 proof obligations. Per-contract receipt hashes and verbatim contracts appear in Appendix~\ref{app:axiom-ledger}.}\label{tab:axiom-summary}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrrrrr@{}}
-\toprule
-Audit Rule & Verified 64-Bit Bit-Vector Property & Obl. & Vars & Clauses & RUP & RAT \\
-\midrule
-Rule~2 & Partial-chunk aliasing: $(y \ll 32) \mid x = x \iff y = 0$ & 1 & 258 & 517 & 322 & 0 \\
-Rule~2 & Mersenne-31 fold collapse for $r < p_{\mathrm{M31}},\; 2 \le k \le 255$ & 1 & 9,047 & 30,110 & 27,553 & 0 \\
-Rule~2 & BN254 limb floor $\lfloor 254 / 64 \rfloor = 3$ drops top 62 bits & 1 & 1,406 & 3,749 & 1,333 & 0 \\
-\midrule
-Rule~4 & FIPS~203 canonical acceptance on $[0, 3328]$ (12-bit mask) & 4 & 740 & 1,714 & 799 & 0 \\
-Rule~4 & FIPS~203 non-canonical rejection on $[3329, 4095]$ (767 values) & 3 & 741 & 1,719 & 755 & 0 \\
-\midrule
-\textbf{Total} & \textbf{5 contracts (3/3 fail-closed tamper rejections)} & \textbf{10} & \textbf{12,192} & \textbf{37,809} & \textbf{30,762} & \textbf{0} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Notice the proof-size contrast in Table~\ref{tab:axiom-summary}. Proving bit-level aliasing for partial 32-bit chunk packing takes only 322 RUP steps. By contrast, proving that the two-stage Mersenne-31 fold collapses $r + k p_{\mathrm{M31}}$ onto $r$ for every $r < 2^{31} - 1$ and every $k \in \{2, \dots, 255\}$ with nonzero upper bits requires 27,553 RUP steps across 9,047 variables and 30,110 clauses because the bit-blaster encodes a full 64-bit multiplier. Yet the entire suite checks in milliseconds without trusting an SMT solver.
-
-\subsection{Replay of DeepMind \texttt{BaseFoldIOP.lean} and the Transfer-Gap Theorem}
-
-To measure how far machine-checked interactive soundness proofs reach into production STARK verifiers, we inspect the Apache-2.0 repository \path{google-deepmind/formal-papers}~\cite{PaperLib26} (exact commit and module digests appear in Appendix~\ref{app:primary-ledger}). Its Lean~4 module \texttt{BaseFoldIOP.lean} (1,497 lines, 33 declarations, located under \path{PaperLib/InformationTheory/Coding/}) formalizes the interactive BaseFold protocol~\cite{ZCF24}.
-
-For message-length parameter $\mu \ge 0$, inverse rate $c \ge 8$, codeword length $n = c 2^\mu$, proximity parameter $\gamma$ satisfying $4\gamma \le \delta$, and $q$ query rounds over a finite field $\F$, \texttt{baseFold\_soundness} establishes the single-vector soundness error
+To measure how far mechanized interactive proofs reach into production STARK verifiers, we replay Google DeepMind's Lean~4 module \texttt{BaseFoldIOP.lean}~\cite{PaperLib26} (1,497 lines, 33 declarations; pinned in Appendix~\ref{app:primary-ledger}), which formalizes interactive BaseFold~\cite{ZCF24}. For message-length parameter $\mu \ge 0$, inverse rate $c \ge 8$, codeword length $n = c 2^\mu$, proximity $\gamma$ with $4\gamma \le \delta$, and $q$ query rounds over $\F$, \texttt{baseFold\_soundness} proves
 \begin{equation}\label{eq:basefold-single}
   \varepsilon_{\mathrm{single}}(\mu, c, \gamma, q, \F) \;\le\; \frac{3\mu + \lfloor \gamma c 2^\mu \rfloor}{|\F|} + e^{-q\gamma},
 \end{equation}
-and the batched theorem proves $(3\mu + 2\lfloor \gamma c 2^\mu \rfloor + 1) / |\F| + e^{-q\gamma}$. At $\delta = 3/4$, $\gamma = 1/8$, and $q = 64$, \texttt{baseFold\_soundness\_three\_fourths} specializes~\eqref{eq:basefold-single} to
-\begin{equation}\label{eq:basefold-34}
-  \varepsilon_{3/4}(\mu, c, \F) \;\le\; \frac{2\mu + c 2^\mu}{|\F|} + \frac{1}{1000},
-\end{equation}
-and $(2\mu + 2 c 2^\mu + 2) / |\F| + 1/1000$ in the batched case.
-
-We replay these inequalities directly in exact integer and outward 135-digit decimal arithmetic. First, the exponential query bound satisfies $e^{-64/8} = e^{-8} \in [0.00033546, 0.00033547] < 0.001$, and raising the query budget to $q = 800$ certifies $e^{-100} < 2^{-144}$. Second, exact integer evaluation over all $\mu \in \{0, \dots, 32\}$ and $c \in \{8, 12, 16, 32\}$ verifies both specialization inequalities $3\mu + \lfloor c 2^\mu / 8 \rfloor \le 2\mu + c 2^\mu$ and $3\mu + 2\lfloor c 2^\mu / 8 \rfloor + 1 \le 2\mu + 2 c 2^\mu + 2$. Third, concrete instantiation at $\mu = 20, c = 8$ ($n = 8{,}388{,}608$, single general numerator $1{,}048{,}636$, specialized numerator $8{,}388{,}648$, batched general numerator $2{,}097{,}213$, batched specialized numerator $16{,}777{,}258$) yields Table~\ref{tab:basefold-eval}.
+and specializes at $\delta = 3/4, \gamma = 1/8, q = 64$ to $(2\mu + c 2^\mu)/|\F| + 1/1000$ (with batched numerator $2\mu + 2 c 2^\mu + 2$). Outward 135-digit decimal evaluation verifies $e^{-8} \in [0.00033546, 0.00033547] < 0.001$ and $e^{-100} < 2^{-144}$ at $q = 800$. Exact integer checks across all $\mu \in \{0, \dots, 32\}$ and $c \in \{8, 12, 16, 32\}$ confirm both specialization inequalities. Table~\ref{tab:basefold-eval} evaluates the concrete case $\mu = 20, c = 8$ ($n = 8{,}388{,}608$, specialized numerator $8{,}388{,}648$): 31-bit base fields exceed $0.0039$, forcing quartic extensions $\F_{p^4}$.
 
 \begin{table}[t]
 \centering
@@ -320,31 +270,68 @@ M31 $\F_{p^4}$ & $p^4$ (124~b) & $< 10^{-30}$ & $q = 800: e^{-100} < 2^{-144}$ &
 \end{tabular}
 \end{table}
 
-Over 31-bit base fields, the field term exceeds $0.0039$ even for a modest $2^{20}$-degree polynomial, forcing production STARKs to sample verifier challenges from quartic extensions $\F_{p^4}$ (124~bits, driving the field term below $10^{-30}$). That observation leads directly to our main structural theorem for STARK verification stacks.
-
-\begin{theorem}[Formal Transfer-Gap Theorem for \texttt{BaseFoldIOP.lean} vs.\ Plonky3]\label{thm:transfer-gap}
-In \path{PaperLib/InformationTheory/Coding/BaseFoldIOP.lean}~\cite{PaperLib26} (pinned in Appendix~\ref{app:primary-ledger}), verifier challenges are modeled strictly as ideal interactive draws from uniform discrete probability distributions over the abstract finite field $\F$. The formalization contains zero definitions or theorems modeling Fiat-Shamir sponge absorption, multi-field limb packing (\texttt{reduce\_32} or \texttt{split\_32}), digest truncation ($\lfloor \mathrm{PF::bits()} / 64 \rfloor$), sponge domain padding, FRI terminal degree checks, proof-shape length checks, or opened-value transcript observation. Consequently, all seven defect classes of Rule~2 (STARK Challenger and FRI Guard) lie strictly outside the formal trust boundary of \texttt{BaseFoldIOP.lean}, corresponding to the \emph{No Theorem} and \emph{Leaves Input Out} failure classes of Diffo~\cite{HZC26}.
+\begin{theorem}[Transfer-Gap Theorem for \texttt{BaseFoldIOP.lean}]\label{thm:transfer-gap}
+In \texttt{BaseFoldIOP.lean}~\cite{PaperLib26}, verifier challenges are modeled strictly as ideal interactive draws from uniform discrete probability distributions over the abstract finite field $\F$. The formalization contains zero definitions or theorems modeling Fiat-Shamir sponge absorption, multi-field limb packing, digest truncation, sponge domain padding, FRI terminal degree checks, proof-shape length checks, or opened-value transcript observation. Consequently, all seven defect classes of Rule~2 lie strictly outside the formal trust boundary of \texttt{BaseFoldIOP.lean}, instantiating the \emph{No Theorem} and \emph{Leaves Input Out} failure classes of Diffo~\cite{HZC26}.
 \end{theorem}
 
 \begin{proof}
-Inspecting all 33 declarations of \texttt{BaseFoldIOP.lean} confirms that verifier randomness enters exclusively through uniform discrete probability mass functions over abstract finite-field types (the exact Lean~4 identifier is recorded in Appendix~\ref{app:primary-ledger}). Replacing ideal interactive challenges with a concrete Rust challenger that aliases partial chunks (\texttt{reduce\_32}), collapses upper 33 bits (\texttt{split\_32}), drops 62 high bits of a BN254 digest, omits \texttt{10*} padding on variable-length sponge inputs, skips final-polynomial degree validation, silently truncates round lists via \texttt{zip}, or leaves opened values unobserved leaves every interactive hypothesis of \texttt{baseFold\_soundness} intact while breaking non-interactive soundness in the deployed binary.
+Inspecting all 33 declarations of \texttt{BaseFoldIOP.lean} confirms that verifier randomness enters solely through uniform probability mass functions over abstract finite-field types (exact Lean identifier in Appendix~\ref{app:primary-ledger}). Substituting any concrete Rust challenger exhibiting one of the seven Rule~2 defects leaves every interactive hypothesis of \texttt{baseFold\_soundness} intact while violating non-interactive soundness in the deployed verifier.
 \end{proof}
 
 \begin{remark}[Hardening STARK-verified LRAT stacks]
-Recent proof-compression systems such as TinyLRAT~\cite{Katz26} verify SAT refutations inside a Plonky3 STARK so that downstream checkers inspect a succinct STARK receipt instead of gigabytes of plain-text LRAT clauses. Theorem~\ref{thm:transfer-gap} shows that an interactive IOP theorem alone does not protect TinyLRAT against challenger or proof-shape bugs. Production deployments must pair interactive soundness proofs with static Rule~2 contract audits and bit-vector LRAT verification of word-packing primitives.
+Proof-compression systems such as TinyLRAT~\cite{Katz26} verify SAT refutations inside a Plonky3 STARK so downstream checkers inspect a succinct STARK proof rather than raw LRAT clauses. Theorem~\ref{thm:transfer-gap} shows that an interactive IOP theorem alone does not shield TinyLRAT from challenger or proof-shape bugs. Production deployments must pair interactive soundness theorems with Rule~2 contract audits and bit-vector LRAT verification of word-packing primitives.
 \end{remark}
 
+\subsection{Rule 7 (Cross-Ecosystem zkVM and Merkle Advisory Guard)}\label{sec:rule7}
+
+Plonky3 is not an isolated case. Auditing all published 2026 security advisories across five additional Tier-1 Rust and Go proving repositories~\cite{ZkVMAdv26} (\texttt{arkworks-rs/crypto-primitives}, \texttt{succinctlabs/sp1}, \texttt{risc0/risc0}, \texttt{openvm-org/openvm}, and \texttt{Consensys/gnark}; four peer repositories checked had zero published advisories) yields eight distinct advisories spanning six recurring transfer-gap mechanisms (exact advisory IDs, ranges, and digests appear in Appendix~\ref{app:advisory-ledger}):
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Merkle multi-path inner-hash cache reuse (\texttt{arkworks}).} In a 4-leaf SHA-256 Merkle tree, caching the verified root after opening leaf~0 and reusing the cached node without checking $\text{derived} = \text{cached}$ silently accepts a mismatched leaf~2. Enforcing equality on every cache hit rejects immediately; a 266-RUP bit-vector LRAT proof certifies this cache invariant across all 64-bit hashes.
+  \item \emph{Proof-tensor length and jagged PCS row-count decoupling (\texttt{SP1}, \texttt{CVE-2026-40323}).} Deserializing a declared $(2, 3)$ tensor (product $6$) backed by a 4-element buffer diverges across verifier stages until storage length equals the dimension product. Similarly, decoupling commitment-side $(16, 16)$ and evaluation-side $(16, 32)$ trace row counts in recursive jagged polynomial commitments requires explicit cross-stage equality binding.
+  \item \emph{Non-canonical BabyBear IOP limb recomposition (\texttt{RISC~Zero}).} Because BabyBear satisfies $2^{31} - p_{\mathrm{BB}} = 134{,}217{,}727$, exactly $134{,}217{,}727$ canonical field elements $r \in [0, 134{,}217{,}726]$ admit a second 31-bit representation $r + p_{\mathrm{BB}} < 2^{31}$ with identical residue modulo $p_{\mathrm{BB}}$ yet altered 16-bit halves: $r = 42$ decomposes as $(42, 0)$, whereas $42 + p_{\mathrm{BB}} = 2{,}013{,}265{,}963$ decomposes as $(43, 30{,}720)$. A 2,275-RUP bit-vector LRAT proof certifies subtraction-based canonicality over all 31-bit words.
+  \item \emph{BN254 scalar canonicality (\texttt{CVE-2026-62335}) and below-leaf AIR expansion (\texttt{CVE-2026-62333}, \texttt{OpenVM}).} Any 256-bit commitment $x + r_{\mathrm{BN254}} < 2^{256}$ (where the top 64-bit limb of $r_{\mathrm{BN254}}$ is $3{,}486{,}998{,}266{,}802{,}970{,}665$) aliases $x \pmod{r_{\mathrm{BN254}}}$ unless rejected at the wrapper boundary, certified via a 450-RUP bit-vector LRAT proof. Inside \texttt{MemoryMerkleAir}, requiring a multiplicative inverse $\mathrm{parent\_height} \cdot \mathrm{inv} = 1$ whenever expansion is active eliminates fabricated $\mathrm{parent\_height} = 0$ subtrees.
+  \item \emph{Emulated GLV off-curve hints, incomplete chords, and subgroup offsets (\texttt{gnark}).} On the miniature short-Weierstrass curve $E(\F_{31}) : y^2 = x^3 + 7$ of exact order $21 = 3 \cdot 7$ (six nonzero $G_1$ points of order~7 with GLV endomorphism $(5x, y) = [4]P$ and cofactor-3 offset $T_0 = (0, 10)$), the off-curve witness $Q = (1, 1)$ leaves nonzero curve residue $24 \pmod{31}$. At a point doubling $U = U$, the incomplete chord equation $\lambda(x_1 - x_2) = y_1 - y_2$ leaves all $31/31$ slopes $\lambda \in \F_{31}$ unconstrained. Shifting by $[c]T_0$ ($c \in \{1, 2\}$) keeps $G + [c]T_0$ nonzero and outside $G_1$ for every $G \in G_1$, mirroring \texttt{gnark}~v0.16.5's order-3 BLS12-381 and order-127 BW6-761 offset defenses.
+\end{enumerate}
+
+The three Rule~7 bit-vector LRAT contracts total 8 obligations, 2,563 variables, 7,602 clauses, and 2,991 RUP steps with zero RAT steps. Evaluated across 16 orthogonal contracts (9 vulnerable and 7 patched configurations across all five repositories), Rule~7 achieves 9/9 true positives and 0/7 false positives.
+
+\subsection{Rule 12 (ZK Compiler-Pass and Algebraic-Hash CICO Guard)}\label{sec:rule12}
+
+Transfer gaps also arise inside verified circuit compilers and arithmetization-oriented hash instantiations. We audit PLINK~\cite{CCFV26}, a Liquid Haskell compiler for PLONK zkSNARKs (roughly 1,500 lines of compiler code and 4,500 lines of deep proofs), directly from its full LaTeX source archive (22 \texttt{.tex} files, 2,573 lines).
+
+Three concrete boundary findings emerge. First, PLINK implements two optimization passes with asymmetric assurance: \emph{inlining with constant folding} is mechanized (explicitly ruling out $(x / y) \cdot 0 \to 0$ because compiling $x / y$ emits $y \cdot w - 1 = 0$, which has zero solutions over $\F_{101}$ at $y = 0$), whereas \emph{common subexpression elimination (CSE)} is \emph{unmechanized} (proved for variable pointers only, leaving general wire-sharing passes outside the mechanized proof). Its proof-effort appendix retains five unresolved \texttt{?} entries across three rows, and its security evaluation records a Poseidon2 reference-validator defect admitting S-box degree $d = 11$ outside $\{3, 5, 7\}$. Second, our stateful simulator of all 20 PLINK compilation rules (15 constraint-emitting gates plus 5 structural pass-throughs) over $\F_{101}$ verifies \texttt{AND}, \texttt{OR}, and \texttt{XOR} on $\{0, 1\}^2$, confirms non-boolean pointer leakage ($a = 2, b = 3 \implies \mathrm{AND}(a, b) = 6 \notin \{0, 1\}$ when wire well-formedness is omitted), and executes the 8-wire \texttt{addMod32} circuit ($x = 20, y = 16 \implies \sigma = (20, 16, 36, 1, 32, 32, 4, 36)$). Enforcing 5-bit $\mathrm{sum} < 32$ and boolean $\mathrm{overflow} \in \{0, 1\}$ certifies all $1{,}024/1{,}024$ input pairs $(x, y) \in [0, 31]^2$ uniquely. Dropping the $\mathrm{sum} < 32$ range check allows all $496$ overflowing pairs ($x + y \ge 32$) to forge $(\mathrm{overflow} = 0, \mathrm{sum} = x + y)$. Third, exact integer laws verify every PLINK benchmark curve (Table~\ref{tab:plink-bench}), quantifying why CSE delivers massive linear reductions on Poseidon2 ($35t^2 + 148t \to 120t + 30$) despite remaining unmechanized.
+
+\begin{table}[t]
+\centering
+\caption{Exact integer constraint-count laws verified against all PLINK~\cite{CCFV26} benchmark curves across SHA-256 ($b \in \{1, \dots, 7\}$ blocks) and Poseidon2 ($t \in \{4, \dots, 24\}$ state widths), highlighting the performance pull of unmechanized CSE.}\label{tab:plink-bench}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.42in}l>{\raggedright\arraybackslash}p{1.90in}>{\raggedright\arraybackslash}p{2.05in}@{}}
+\toprule
+Benchmark Family & Pass & Exact Integer Formula / Series & Audited Endpoints / Outward Ratio \\
+\midrule
+Poseidon2 $M_{\mathcal{E}} \cdot x$ ($t = 4..20$) & None / Inlining & $(22, 164, 324, 536, 800)$ / $(22, 148, 300, 504, 760)$ & Quadratic growth across $t \in \{4, 8, 12, 16, 20\}$ \\
+Poseidon2 $M_{\mathcal{E}} \cdot x$ ($t = 4..20$) & CSE / Both & $8$ ($t=4$); $4t + 1$ / $4t - 4$ ($t \ge 8$) & CSE $(8, 33, 49, 65, 81)$; Both $(8, 28, 44, 60, 76)$ \\
+SHA-256 ($b = 1..7$ blocks) & None & $214{,}032 b + 1{,}068$ & $b = 1$: $215{,}100$; $b = 7$: $1{,}499{,}292$ \\
+SHA-256 ($b = 1..7$ blocks) & CSE / Inlining & $161{,}081..1{,}120{,}655$ / $117{,}200 b + 524$ & $b = 1$ red.: $[25.11, 25.12]\%$ / $[45.27, 45.28]\%$ \\
+SHA-256 ($b = 1..7$ blocks) & Both vs.\ Ref & $114{,}184..795{,}257$ vs.\ $38{,}585 b + 214$ & Both/Inl $[3.00, 3.01]\%$; Both/Ref $[2.9429, 2.9430]\times$ \\
+Poseidon2 perm ($t = 8..24$) & None / Inlining & $35t^2 + 148t$ / $35t^2 + 44t$ & $t = 8$: $3{,}424$ / $2{,}592$; $t = 24$: $23{,}712$ / $21{,}216$ \\
+Poseidon2 perm ($t = 8..24$) & CSE / Both & $120t + 30$ / $76t - 54$ & $t = 8$: $990$ / $554$; $t = 24$: $2{,}910$ / $1{,}770$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Alongside compiler passes, Rule~12 audits arithmetization-oriented hash parameters against algebraic CICO cryptanalysis. Metadata-only analysis of Xu et al.~\cite{Pol26} reports that CICO complexity on the power-residue hash Polocolo drops by $9.53$ to $26.67$ bits across state widths $3$ through $8$, pushing all four tight parameter sets below 128-bit security (with 2-round CICO across all six widths over the 255-bit BLS12-381 scalar field, plus 3-round zero-IV and 4-round SFS collisions in width~3). To verify the underlying algebraic mechanism from first principles, we construct an exact $\F_{101}$ ($d = 5 \mid 100$) power-residue S-box $S(x) = m_k x$ with multipliers drawn from the subgroup $H = (\F_{101}^*)^5$. Exhaustive evaluation certifies 101/101 bijectivity and high global univariate Lagrange degree $81 = 100 - 20 + 1$, yet exact degree-1 linearity across all 100 nonzero coset elements ($5 \times 20$). That coset linearity immediately yields an explicit 2-round width-3 Cauchy-MDS CICO solution $(1, 20, 0) \mapsto (0, 64, 70)$.
+
+Three live bit-vector LRAT contracts back Rule~12 (4 obligations, 1,637 variables, 4,580 clauses, 1,693 RUP steps, zero RAT), proving canonical \texttt{addMod32} uniqueness (707 RUP), sound inlining with nonzero division guards (319 RUP), and boolean PLONK gate equivalence (667 RUP). Across 14 orthogonal contracts (8 vulnerable, 6 clean), Rule~12 scores 8/8 true positives and 0/6 false positives.
+
 % ===========================================================================
-\section{Rule 3 (CKKS Reaction-Oracle Guard) and Rules 4--6 (NIST PQC Boundaries)}\label{sec:rules3-6}
+\section{Approximate Homomorphic Encryption Reaction Oracles (Rule 3)}\label{sec:ckks}
 % ===========================================================================
 
-The same transfer gap appears when approximate homomorphic encryption schemes and standardized post-quantum lattice primitives meet concrete deployment protocols and embedded toolchains.
+Cheon--Kim--Kim--Song (CKKS)~\cite{CKKS17} is IND-CPA secure under Ring-LWE, yet real deployments frequently expose public bootstrapping or \texttt{CoeffsToSlots} rotation keys alongside an application-level validity reaction (such as an error response when a decrypted client logit leaves its expected range). Bian, Choe, Kim, and Lee~\cite{BCKL26} show in \texttt{Lattigo~6.2.0} across $\log_2 N \in \{12, 14, 16\}$ that combining public \texttt{CoeffsToSlots} rotation keys with a single externally observable validity bit recovers a uniform ternary secret $s \in \{-1, 0, 1\}^N$ using at most $2N$ freshly re-randomized queries, and recovers a sparse secret of Hamming weight $h$ in $O(h \log_2(N / h))$ queries. Because every query is freshly re-randomized, duplicate-ciphertext log detectors fail completely.
 
-\subsection{Rule 3: CKKS Reaction-Oracle Guard}
-
-Cheon--Kim--Kim--Song (CKKS)~\cite{CKKS17} is IND-CPA secure under Ring-LWE, yet real deployments often expose public bootstrapping or \texttt{CoeffsToSlots} rotation keys alongside an application-level validity reaction (such as an error response when a decrypted client logit leaves its expected range). Bian, Choe, Kim, and Lee~\cite{BCKL26} show in \texttt{Lattigo~6.2.0} across $\log_2 N \in \{12, 14, 16\}$ that combining public \texttt{CoeffsToSlots} rotation keys with a single externally observable validity bit recovers a uniform ternary secret $s \in \{-1, 0, 1\}^N$ using at most $2N$ freshly re-randomized queries, and recovers a sparse secret of Hamming weight $h$ in $O(h \log_2(N / h))$ queries. Because every query is freshly re-randomized, duplicate-ciphertext log detectors fail to stop it.
-
-\begin{proposition}[Outward-rounded CKKS reaction-oracle entropy bounds]\label{prop:a11e-entropy}
+\begin{proposition}[Outward-rounded CKKS reaction-oracle entropy bounds]\label{prop:ckks-entropy}
 For a uniform ternary secret $s \in \{-1, 0, 1\}^N$, the Shannon entropy is $N \log_2 3$ bits, giving an oracle-only query lower bound of $\lceil N \log_2 3 \rceil$ binary reactions. Outward-rounded 135-digit decimal interval arithmetic certifies:
 \[
   \log_2 3 \in [1.584962, 1.584963], \quad
@@ -355,46 +342,48 @@ Thus the deterministic $2N$-query recovery procedure of~\cite{BCKL26} sits stric
 \end{proposition}
 
 \begin{proof}
-Write $\ln 3 = \ln 2 + \ln(3/2)$, evaluating both terms on $[1, 2]$ via the Section~\ref{sec:arch} series at 135-digit precision. Dividing the resulting interval by $[\ln 2_{\mathrm{lo}}, \ln 2_{\mathrm{hi}}]$ under opposite directed rounding modes produces $[\log_2 3_{\mathrm{lo}}, \log_2 3_{\mathrm{hi}}] \subset (1.584962, 1.584963)$. Dividing $2$ and $5/3$ by this enclosure under outward rounding yields the stated intervals. Both inequalities hold with over 125 digits of spare precision.
+Write $\ln 3 = \ln 2 + \ln(3/2)$, evaluating both terms on $[1, 2]$ via the Section~\ref{sec:arch} series at 135-digit precision. Dividing by $[\ln 2_{\mathrm{lo}}, \ln 2_{\mathrm{hi}}]$ under opposite directed rounding modes gives $[\log_2 3_{\mathrm{lo}}, \log_2 3_{\mathrm{hi}}] \subset (1.584962, 1.584963)$. Dividing $2$ and $5/3$ by this enclosure under outward rounding yields both intervals with over 125 digits of spare precision.
 \end{proof}
 
-Rule~3 (CKKS Reaction-Oracle Guard) extends verifiable-CKKS deployment checks compatible with Cascudo et al.~\cite{CCV26b} through four fail-closed sub-checks (mapped to diagnostic codes in Appendix~\ref{app:rule-map}). First, it flags public \texttt{CoeffsToSlots} rotation keys paired with externally observable validity reactions when neither verifiable FHE integrity nor standardized constant responses are enforced. Second, for rate-limited deployments, it rejects any per-key cap meeting or exceeding $h$ or $N$, as well as any reliance on duplicate-ciphertext logging bypassed by query re-randomization. Third, it rejects unverified decryption pipelines where a client-side logit range check leaks a reaction bit. Fourth, it rejects unknown integrity modes and verifiable-PIOP configurations missing dropped-prime side checks or rational-remainder bounds. Rule~3 accepts verifiable homomorphic integrity (PIOP inference proofs~\cite{CCV26b}, VCCA-authenticated ciphertexts, or client-side MAC authentication), standardized constant responses, private-only \texttt{CoeffsToSlots} keys, and strict sub-threshold per-key budgets ($\text{cap} < \min(h, N)$ without duplicate-log reliance). Across 12 orthogonal contracts (6 vulnerable, 6 clean) plus a PIOP side-check edge test, Rule~3 scores 6/6 true positives and 0/6 false positives.
+Rule~3 (CKKS Reaction-Oracle Guard) extends verifiable-CKKS deployment checks compatible with Cascudo et al.~\cite{CCV26b} through four fail-closed sub-checks. It flags public \texttt{CoeffsToSlots} rotation keys paired with observable validity reactions lacking verifiable FHE integrity or standardized constant responses; rejects rate limits meeting or exceeding $h$ or $N$ or relying on duplicate-ciphertext logging; rejects unverified client-side logit range leaks; and rejects unknown integrity modes or verifiable-PIOP deployments missing dropped-prime side checks or rational-remainder bounds. Across 12 orthogonal contracts (6 vulnerable, 6 clean), Rule~3 scores 6/6 true positives and 0/6 false positives.
 
-\subsection{Rule 4: ML-KEM Canonical Modulus Guard}
+% ===========================================================================
+\section{Post-Quantum Specification, Hardware, and Algebraic Boundaries (Rules 4--6, 8--10, 13--14)}\label{sec:pqc}
+% ===========================================================================
 
-FIPS~203~\cite{FIPS203} specifies ML-KEM over modulus $q = 3329$ and encodes encapsulation keys as packed 12-bit integers via $\mathrm{ByteDecode}_{12}$. Because 12 bits represent $2^{12} = 4{,}096$ values while $\Z_q$ has only $3{,}329$ canonical residues, Section~7.2 mandates an explicit encapsulation-key modulus check rejecting every decoded coefficient $c \ge 3329$.
+Standardized post-quantum algorithms (FIPS~203~\cite{FIPS203}, FIPS~204~\cite{FIPS204}, FIPS~205~\cite{FIPS205}) and code-based candidates such as HQC~\cite{JPK26} introduce dense arithmetic, side-channel, and algebraic boundary surfaces. Eight of our fifteen stateful rules isolate distinct post-quantum transfer gaps.
 
-Exhaustive enumeration over all $4{,}096$ decoded 12-bit integers confirms exact partition into $3{,}329$ canonical residues $[0, 3328]$ and $767$ non-canonical values $[3329, 4095]$. Silently reducing modulo $3329$ instead of rejecting aliases $[3329, 4095]$ bijectively onto $[0, 766]$, breaking encapsulation-key uniqueness and creating key-malleability discrepancies across implementations.
+\subsection{Rule 4 (ML-KEM Canonical Modulus Guard)}\label{sec:rule4}
 
-Two live \texttt{AXIOM~v12.2.0} bit-vector LRAT proofs in Theorem~\ref{thm:axiom-lrat} and Table~\ref{tab:axiom-summary} (canonical acceptance with 4 obligations and 799 RUP steps; non-canonical rejection with 3 obligations and 755 RUP steps; subtotal 7 obligations, 1,481 variables, 3,433 clauses, 1,554 RUP steps, 0 RAT) verify this exact boundary over all masked 64-bit inputs. Mutating the bound by one ($c < 3330$) is rejected immediately by the proof checker. Rule~4 (ML-KEM Canonical Modulus Guard) enforces parameter-set membership (\texttt{ML-KEM-512}, \texttt{768}, \texttt{1024}), $q = 3329$, 12-bit decoding, rejection of $c \ge q$, prohibition of silent reduction, and exact $[0, 3328]$ bounds. Across 10 orthogonal contracts (5 vulnerable, 5 clean), it scores 5/5 true positives and 0/5 false positives.
+FIPS~203~\cite{FIPS203} specifies ML-KEM over prime modulus $q = 3329$ and encodes encapsulation keys via 12-bit packing ($\mathrm{ByteDecode}_{12}$). Because 12 bits represent $4{,}096$ values while $\Z_q$ has only $3{,}329$ canonical residues, Section~7.2 mandates rejecting every decoded coefficient $c \ge 3329$. Exhaustive enumeration over all $4{,}096$ integers confirms the exact partition into $3{,}329$ canonical residues $[0, 3328]$ and $767$ non-canonical values $[3329, 4095]$; silent modular reduction aliases $[3329, 4095]$ bijectively onto $[0, 766]$. Two live bit-vector LRAT proofs (7 obligations, 1,481 variables, 3,433 clauses, 1,554 RUP steps, zero RAT) certify canonical acceptance and non-canonical rejection across all masked 64-bit inputs, while mutating $3329 \to 3330$ triggers immediate proof rejection. Across 10 contracts, Rule~4 scores 5/5 true positives and 0/5 false positives.
 
-\subsection{Rule 5: ML-KEM Failure-Rate Scope Guard}
+\subsection{Rule 5 (ML-KEM Failure-Rate Scope Guard)}\label{sec:rule5}
 
-Standard heuristic estimates of ML-KEM-768's decryption failure rate (DFR) assume independence across polynomial coordinates. Duriez and Tommasini~\cite{DT26} establish a dependency-aware upper bound $\Prb[K' \neq K] \le P_*$ under the ROM/CBD abstraction, distributing $P_* = N_* / D_*$ as an exact reduced rational fraction: $N_*$ has 7,735 decimal digits (25,695 bits), $D_*$ has 7,785 decimal digits (25,860 bits), and $\gcd(N_*, D_*) = 1$ (the canonical fraction digest is archived in Appendix~\ref{app:primary-ledger}).
+Standard heuristic estimates of ML-KEM-768's decryption failure rate (DFR) assume coordinate independence. Duriez and Tommasini~\cite{DT26} prove a dependency-aware upper bound $\Prb[K' \neq K] \le P_*$ under the ROM/CBD abstraction, distributing $P_* = N_* / D_*$ as an exact reduced rational fraction: $N_*$ has 7,735 decimal digits (25,695 bits), $D_*$ has 7,785 decimal digits (25,860 bits), and $\gcd(N_*, D_*) = 1$.
 
-\begin{proposition}[Exact integer DFR thresholds and 54-digit outward bracket]\label{prop:a14b-rational}
+\begin{proposition}[Exact integer DFR thresholds and 54-digit outward bracket]\label{prop:dt26-rational}
 Let $P_* = N_* / D_*$ be the reduced ML-KEM-768 rational upper bound of~\cite{DT26}. Exact integer arithmetic certifies:
 \begin{align*}
   N_*^5 \cdot 2^{824} &\;\le\; D_*^5 && (\text{certifying } P_* \le 2^{-164.8}), \\
   N_*^{100} \cdot 2^{16481} &\;\le\; D_*^{100} && (\text{certifying } P_* \le 2^{-164.81}), \\
   N_*^{50} \cdot 2^{8241} &\;>\; D_*^{50} && (\text{refuting } P_* \le 2^{-164.82}).
 \end{align*}
-Outward-rounded 135-digit decimal evaluation of $-\log_2 P_* = 164 + \log_2(D_* / (N_* 2^{164}))$ brackets $-\log_2 P_* \in [164.810716, 164.810717]$, reproducing all 54 fractional digits identically at both endpoints:
+Outward-rounded 135-digit decimal evaluation of $-\log_2 P_* = 164 + \log_2(D_* / (N_* 2^{164}))$ brackets $-\log_2 P_* \in [164.810716, 164.810717]$, matching identically through 54 fractional digits:
 \[
   -\log_2 P_* \;=\; 164.810716201343121023033838332580034777995225649259958984\ldots,
 \]
-with exact excess margin above $164.81$ lying in $[0.0007162013, 0.0007162014]$ bits.
+with excess margin above $164.81$ lying in $[0.0007162013, 0.0007162014]$ bits.
 \end{proposition}
 
 \begin{proof}
-Since $P_* \le 2^{-a/b}$ holds if and only if $N_*^b \cdot 2^a \le D_*^b$ for positive integers $a, b$, writing $164.8 = 824/5$, $164.81 = 16481/100$, and $164.82 = 8241/50$ reduces all three decisions to exact big-integer multiplication and comparison. For the decimal expansion, compute $q_{\mathrm{int}} = \lfloor D_* \cdot 10^{140} / (N_* \cdot 2^{164}) \rfloor$; then $z = D_* / (N_* \cdot 2^{164}) \in [q_{\mathrm{int}} 10^{-140}, (q_{\mathrm{int}} + 1) 10^{-140}] \subset [1, 2]$. Applying the outward logarithm enclosure of Section~\ref{sec:arch} and dividing by $[\ln 2_{\mathrm{lo}}, \ln 2_{\mathrm{hi}}]$ produces matching lower and upper floors through 54 decimal places.
+Since $P_* \le 2^{-a/b} \iff N_*^b \cdot 2^a \le D_*^b$ for positive integers $a, b$, writing $164.8 = 824/5$, $164.81 = 16481/100$, and $164.82 = 8241/50$ reduces all three thresholds to exact big-integer arithmetic. For the decimal expansion, setting $q_{\mathrm{int}} = \lfloor D_* \cdot 10^{140} / (N_* \cdot 2^{164}) \rfloor$ places $z = D_* / (N_* \cdot 2^{164}) \in [q_{\mathrm{int}} 10^{-140}, (q_{\mathrm{int}} + 1) 10^{-140}] \subset [1, 2]$, and applying Section~\ref{sec:arch}'s outward logarithm enclosure matches both endpoints through 54 fractional digits.
 \end{proof}
 
-Precision is only half of the audit requirement; model scope is the other half. The theorem of~\cite{DT26} proves an upper bound under the ROM/CBD abstraction rather than equivalence to fixed-SHAKE instantiation, exact DFR equality, adaptive $\delta$-correctness, or a new IND-CCA proof. It also relies on asymmetric per-bit decryption noise safe regions: $[-832, 832]$ for message bit~0 versus $[-832, 831]$ for message bit~1. Rule~5 (ML-KEM Failure-Rate Scope Guard) verifies exact rational exponent validity against $(N_*, D_*)$, rejects every scope overclaim, and checks both endpoints of the bit-0 and bit-1 safe regions. Across 10 contracts (5 vulnerable, 5 clean) plus a lower-endpoint safe-region edge test (\texttt{-833}), it scores 5/5 true positives and 0/5 false positives.
+Rule~5 pairs exact rational verification against $(N_*, D_*)$ with strict scope discipline: it rejects any overclaim equating the ROM/CBD bound to fixed-SHAKE instantiation, exact DFR equality, adaptive $\delta$-correctness, or a new IND-CCA proof, and verifies both endpoints of the asymmetric safe noise intervals ($[-832, 832]$ for message bit~0 versus $[-832, 831]$ for bit~1). Across 10 contracts, Rule~5 scores 5/5 true positives and 0/5 false positives.
 
-\subsection{Rule 6: ML-DSA Masked Release Guard}
+\subsection{Rule 6 (ML-DSA Masked Release Guard)}\label{sec:rule6}
 
-In embedded FIPS~204~\cite{FIPS204} implementations of ML-DSA-44, rejection sampling must never expose candidate signatures that fail norm bounds, because a rejected signature leaks linear equations on the secret key $s_1$. Feretzakis and Papaspyridis~\cite{FP26} evaluate fault-resilient publication mechanisms exhaustively across four embedded builds (RISC-V \texttt{RV32IMC} and ARM \texttt{Cortex-M3}, each compiled under \texttt{-O2} and \texttt{-Os}).
+In embedded FIPS~204~\cite{FIPS204} ML-DSA-44 signers, exposing a rejected candidate signature leaks linear equations on the secret key $s_1$. Feretzakis and Papaspyridis~\cite{FP26} audit single-instruction fault resilience exhaustively across four builds (\texttt{RV32IMC} and \texttt{Cortex-M3}, under \texttt{-O2} and \texttt{-Os}), summarized in Table~\ref{tab:fp26-mldsa}. Direct caller-buffer writes (\texttt{W1}), in-place SHAKE XOR masking (\texttt{W6e}, where five single-skip faults expose 768 of 1,024 secret coefficients), and single-branch checks (\texttt{W5 checked}: $154$ leaky plus $10$ invalid = $164$ exposures in $524{,}485$ trials) all leak.
 
 \begin{table}[t]
 \centering
@@ -415,97 +404,222 @@ ISA & Flag & \texttt{W5 checked} Trials & Checked L / I & \texttt{W5 hardened} T
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:fp26-mldsa} summarizes their cross-ISA results. Writing directly to the caller's buffer (\texttt{W1}) or masking in-place with SHAKE XOR (\texttt{W6e}, where five single-skip counterexamples cancel the XOR mask and expose 768 of 1,024 secret $s_1$ coefficients) leaves candidate bytes reachable prior to final verification. Even gating release behind a single conditional branch (\texttt{W5 checked}) still produces $154$ leaky plus $10$ invalid ($164$ total) exposures across $524{,}485$ exhaustive single-instruction fault trials.
+The hardened design (\texttt{W5 hardened}) combines a private staging buffer, dual independent forward and backward verification tokens, doubly AND-masked release copies, and a fixed sentinel length $L = 99$ (versus the valid 2,420-byte signature length) on rejection. It achieves 0 exposures in $528{,}861$ exhaustive trials plus 0 in $2{,}399$ library sample trials at $+0.035$--$0.066$ percentage points overhead ($+2{,}893$--$5{,}369$ instructions, $\le 16$ bytes stack growth). Rule~6 enforces all four invariants plus post-build disassembly re-verification for the target ISA and compiler flag, scoring 5/5 true positives and 0/5 false positives across 10 contracts.
 
-The hardened release design (\texttt{W5 hardened}) enforces four structural defenses simultaneously: (i)~a private staging buffer keeping the caller's output buffer untouched prior to release; (ii)~dual independent forward and backward verification evidence tokens ($t_1, t_2$); (iii)~a doubly AND-masked release copy computing \texttt{cand[i] \& m1 \& m2}; and (iv)~writing a fixed sentinel length $L = 99$ (versus the valid 2,420-byte ML-DSA-44 signature length) on rejection. Across all four builds, \texttt{W5 hardened} yields 0 exposures in $528{,}861$ exhaustive trials plus 0 in $2{,}399$ library sample trials, at an overhead of only $+0.035$--$0.066$ percentage points ($+2{,}893$--$5{,}369$ instructions and at most 16~bytes peak stack growth).
+\subsection{Rules 8--10 (ML-DSA Hint/Decompose, SLH-DSA Dual-Oracle, and Hardware FO / HQC Guards)}\label{sec:rules8-10}
 
-Because compiler optimization flags alter branch lowering and register reuse across toolchains, our benign defensive Rule~6 (ML-DSA Masked Release Guard) checks all four structural publication invariants together with a mandatory post-build disassembly re-verification flag for the exact target ISA and compiler flag. Across 10 orthogonal contracts (5 vulnerable, 5 clean, including ML-DSA-65) plus an inconsistent publication-mode edge guard, Rule~6 scores 5/5 true positives and 0/5 false positives.
+Four published 2026 PQC library advisories~\cite{PQCAdv26} (three in \texttt{RustCrypto} \texttt{ml-dsa} and one in \texttt{liboqs} \texttt{SLH-DSA}; full identifiers in Appendix~\ref{app:advisory-ledger}) and four primary LaTeX audits~\cite{DFSF26,ZLC26,RMD26,JPK26} motivate Rules~8, 9, and~10.
+
+\emph{Rule~8 (ML-DSA Hint, Decompose, and Nonce-Leakage Guard).} In FIPS~204 Algorithm~40 (\texttt{UseHint}), when the low-order residue satisfies $r_0 = 0$, a set hint $h = 1$ must return $(r_1 - 1) \bmod m$ (where $m = 44$ for ML-DSA-44 with $\gamma_2 = 95{,}232$, and $m = 16$ for ML-DSA-65/87 with $\gamma_2 = 261{,}888$). Using the non-strict branch $r_0 \ge 0$ instead returns $(r_1 + 1) \bmod m$, introducing an exact $+2 \pmod m$ error at all $44 + 16 = 60$ boundary points $r = k \cdot 2\gamma_2$. A 4,871-RUP bit-vector LRAT proof certifies this exact discrepancy universally across all $(h, r_1, r_0, m)$. Rule~8 further catches non-strict duplicate hint indices such as $[3, 3, 7]$ (\texttt{CVE-2026-24850}), variable-time hardware division in \texttt{Decompose} (\texttt{CVE-2026-22705}, verified against a branchless Barrett-multiplier \texttt{Decompose} across all boundary probes), and signing-nonce leakage amplified by belief propagation in Zhang et al.~\cite{ZLC26} (reducing ML-DSA FS-ILWE sample complexity $15.4\times$--$64.9\times$ noise-free and $10.5\times$--$73.9\times$ noisy versus ordinary least squares, and up to $7.6\times$ versus hill-climbing). Across 11 contracts, Rule~8 scores 6/6 true positives and 0/5 false positives.
+
+\emph{Rule~9 (SLH-DSA Length and Dual-Oracle PQC Conformance Guard).} In \texttt{liboqs} (\texttt{slhdsa-c} prior to~0.17.0), checking signature length after invoking $h_{\mathrm{msg}}$ allowed an 8-byte signature to trigger an out-of-bounds read against randomizer length $n \in \{16, 24, 32\}$ bytes~\cite{FIPS205,PQCAdv26}. Auditing Dip et al.'s \texttt{PQCImplement-Bench}~\cite{DFSF26} (15 tasks across 14 pull requests, 9 repositories, and 7 languages) confirms that repository pull-request regression suites ($10{,}991$ graded $+ 279$ skipped $= 11{,}270$ targets) and NIST ACVP conformance vectors ($2{,}175$ ML-KEM $+ 10{,}680$ ML-DSA $+ 2{,}496$ SLH-DSA $= 15{,}351$ cases: $10{,}230$ original $+ 5{,}121$ added) catch \emph{disjoint} bug classes. On \texttt{liboqs-2175}, a candidate passes $4{,}908/4{,}908$ PR tests while passing only $668/1{,}248$ ($[53.52, 53.53]\%$) ACVP vectors; conversely, \texttt{OpenSSL-26715-b} passes $435/435$ ACVP vectors while failing $0/7$ PR tests. Across the three benchmarked agents, PR correctness and ACVP conformance track sharply differently (\texttt{GPT-6.1-Sol}: $93.7\%$ PR / $100.0\%$ ACVP at \$1.54 and 49 steps; \texttt{Kimi K3.1 Pro}: $52.4\%$ / $55.8\%$; \texttt{GLM-5.3-FlashX}: $0.0\%$ / $6.7\%$; statement-only ablation drops \texttt{GPT-6.1-Sol} to $29.0\%$ ACVP with 20 build and 4 test failures). Rule~9 therefore mandates pre-$h_{\mathrm{msg}}$ length guards together with simultaneous PR, ACVP, and interface-spec oracles, scoring 5/5 true positives and 0/5 false positives across 10 contracts.
+
+\emph{Rule~10 (ML-KEM Hardware FO and HQC GFNI Guard).} Auditing Ranney et al.~\cite{RMD26} (8,000 traces per class, 80\% classification threshold) reveals a sharp hardware counterexample: unprotected FPGA ML-KEM verification leaks at $62.9\%$ (32-bit, SNR $0.95$), $99.1\%$ (128-bit, SNR $3.83$), and $100.0\%$ (512-bit, SNR $8.33$), compared to $94.8\%$ on a microcontroller (SNR $2.40$). Worse, parallel higher-order masked FPGA implementations reach $97.9\%$ (4-share: 14,353 LUTs) and $98.5\%$ (6-share: 18,565 LUTs), exceeding the microcontroller's $95.0\%$ baseline because parallel share-combining glitches defeat naive masking. In parallel, auditing Jang et al.~\cite{JPK26} across HQC-1/3/5 ($N \in \{17{,}669, 35{,}851, 57{,}637\}$; AVX-512+GFNI Reed-Solomon decoding drops cycles from $44{,}101 / 55{,}398 / 107{,}107$ to $4{,}904 / 5{,}246 / 9{,}654$) confirms that accelerating Reed-Solomon arithmetic over $\F_{2^8}(\mathtt{0x11d})$ via AES-basis GFNI instructions over $\F_{2^8}(\mathtt{0x11b})$ requires exact field-isomorphism conjugation. Exhaustive verification over all $256 \times 256 = 65{,}536$ byte pairs confirms all 8 roots of $\mathtt{0x11d}$ in $\F_{2^8}(\mathtt{0x11b})$ ($\mathtt{0x03}, \mathtt{0x05}, \mathtt{0x11}, \mathtt{0x1a}, \mathtt{0x4c}, \mathtt{0x5f}, \mathtt{0xe5}, \mathtt{0xfb}$) with $0/65{,}536$ conjugation errors, whereas omitting conjugation mismatches immediately (e.g., $2 \cdot \mathtt{0x80}$). Across 10 contracts, Rule~10 scores 5/5 true positives and 0/5 false positives.
+
+\subsection{Rule 13 (ML-KEM Hertzbleed and Constant-Time Compression Guard)}\label{sec:rule13}
+
+Metadata-only analysis of Yu et al.~\cite{YLL26} highlights a frequency side-channel threat against standardized ML-KEM \texttt{Indcpa.Dec}: constructing ciphertexts that remain sparse in the NTT domain yet survive coefficient compression enables pairwise thermal-drift cancellation that accelerates hint extraction by more than $4\times$ (while extending leakage past CCA-secure \texttt{ML-KEM.Decaps}'s Fujisaki--Okamoto re-encryption remains open).
+
+We verify both the constant-time compression arithmetic and the NTT compression-barrier physics from first principles. Over all $3{,}329$ canonical residues $x \in [0, 3328]$ and all five FIPS~203 widths $d \in \{1, 4, 5, 10, 11\}$ ($16{,}645$ evaluations total; Table~\ref{tab:mlkem-compress}), division-free constant-time Barrett compression
+\[
+  \mathrm{Compress}^{\mathrm{CT}}_d(x) \;=\; \Bigl\lfloor \frac{((x \ll d) + 1664) \cdot M}{2^S} \Bigr\rfloor \bmod 2^d
+\]
+with $(M, S) = (315, 20)$ for $d \in \{1, 4, 5\}$ and $(M, S) = (161{,}271, 29)$ for $d \in \{10, 11\}$ matches the FIPS~203 specification with $0/16{,}645$ errors. By contrast, naive floor division $\lfloor (x \cdot 2^d) / 3329 \rfloor$ fails on exactly $1{,}664$ residues per width ($8{,}320/16{,}645$ errors overall). Three live bit-vector LRAT contracts (20,364 RUP steps total, zero RAT) certify exact constant-time compression at $d = 1$ (1,708 RUP), $d = 4$ (3,124 RUP), and $d = 10$ (15,532 RUP), rejecting a tamper that omits the $+1664$ half-quantum rounding constant.
+
+\begin{table}[t]
+\centering
+\caption{Exhaustive verification of FIPS~203~\cite{FIPS203} \texttt{Compress}$_d$/\texttt{Decompress}$_d$ across all five widths and all 3,329 residues ($16{,}645$ evaluations), comparing division-free constant-time Barrett multipliers $(M, S)$ against biased floor division.}\label{tab:mlkem-compress}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.40in}rrr>{\raggedright\arraybackslash}p{2.18in}@{}}
+\toprule
+Width $d$ ($q = 3{,}329$) & Max Roundtrip Err. & Decompress Image & Floor Errors & Constant-Time Barrett $(M, S)$ \& LRAT \\
+\midrule
+$d = 1$ (message $m$) & 832 & 2 / 3,329 & 1,664 / 3,329 & $M = 315,\; S = 20$ (1,708 RUP, 0/3,329 err.) \\
+$d = 4$ ($v$, ML-KEM-512/768) & 104 & 16 / 3,329 & 1,664 / 3,329 & $M = 315,\; S = 20$ (3,124 RUP, 0/3,329 err.) \\
+$d = 5$ ($v$, ML-KEM-1024) & 52 & 32 / 3,329 & 1,664 / 3,329 & $M = 315,\; S = 20$ (0/3,329 exhaustive err.) \\
+$d = 10$ ($u$, ML-KEM-512/768) & 2 & 1,024 / 3,329 & 1,664 / 3,329 & $M = 161{,}271,\; S = 29$ (15,532 RUP, 0/3,329 err.) \\
+$d = 11$ ($u$, ML-KEM-1024) & 1 & 2,048 / 3,329 & 1,664 / 3,329 & $M = 161{,}271,\; S = 29$ (0/3,329 exhaustive err.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A stateful 256-coefficient FIPS~203 \texttt{NTT}/\texttt{INTT} simulator over $\Z_{3329}[X]/(X^{256} + 1)$ reproduces both halves of the compression-barrier phenomenon. A naive single-entry NTT vector $\hat{u}[0] = 1664$ (255 zeros, Hamming weight~3) degrades under $\mathrm{Compress}_{10} \to \mathrm{Decompress}_{10}$ to only 128 zeros with Hamming weight exploding from $3$ to $765$. Conversely, the compressible fixed-point vector $u_{\mathrm{fix}} = [1665, 0, \dots, 0]$ (since $1665 = \mathrm{Decompress}_{10}(512) \equiv 2^{-1} \pmod{3329}$) undergoes $0/256$ rounding distortion and produces basecase NTT multiplication Hamming weights of $0$ ($s = 0$), $512$ ($s = 1$), and $128$ ($s = 2$, a $4\times$ drop because $2 \cdot 1665 \equiv 1 \pmod{3329}$). Rule~13 enforces branchless Barrett compression, half-quantum rounding, FO implicit rejection, and masked NTT / Hamming-weight countermeasures across 12 contracts, scoring 7/7 true positives and 0/5 false positives.
+
+\subsection{Rule 14 (Even-Modulus RLWE Ramification Guard)}\label{sec:rule14}
+
+Metadata-only analysis of Sapalidis~\cite{Sap26} examines Known-Covariance Ring/Module-LWE at even moduli $q = 2m$, reporting decision-level advantages $2^{-(d+1)}$ (with higher-order values $11/32$, $21/32$, $13/32$, $4213/8192$ at $n \ge 8$, and $18305141/33554432$ at $n \ge 16$, witness counts divisible by~4, and affine extraction rank $\le n - 2$; strictly decision-level, not key recovery). We prove the exact algebraic mechanism and its odd-modulus boundary from first principles.
+
+\begin{proposition}[Ramified augmentation parity collapse and odd-modulus immunity]\label{prop:even-rlwe}
+Let $R_n = \Z[X]/(X^n + 1)$ with $n = 2^k$ ($k \ge 1$) and let $\varepsilon(f) = f(1) \bmod 2$ denote the augmentation parity map.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Over $\F_2$, the cyclotomic polynomial ramifies completely: $X^{2^k} + 1 \equiv (X + 1)^{2^k} \pmod 2$ (verified explicitly for $n \in \{2, 4, 8, 16, 32\}$).
+  \item For every $f \in \F_2[X]/(X^n + 1)$ and conjugate $\bar{f}(X) = f(X^{-1})$, the norm $N(f) = f \cdot \bar{f}$ satisfies $\varepsilon(N(f)) = \varepsilon(f)$ (verified exhaustively across all $16 + 256 = 272$ elements at $n \in \{4, 8\}$), and over the order-3 quotient $\F_2[u]/(u^3)$ ($u = X + 1$) satisfies $N_3(c_0 + c_1 u + c_2 u^2) = c_0 + c_1(1 \oplus c_0) u^2$.
+  \item For any even modulus $q = 2m$ and Module-LWE rank $d \in \{1, 2, 3, 4\}$, projecting $b = \sum_{j=1}^d a_j s_j + e \pmod q$ through $\varepsilon$ yields an exact distribution-free parity distinguisher with real acceptance $2^{-d}$, uniform acceptance $2^{-(d+1)}$, and advantage $2^{-(d+1)}$ ($1/4, 1/8, 1/16, 1/32$).
+  \item At odd FIPS~203 modulus $q = 3329$, the ring homomorphism into $\F_2$ fails: $a = 1, s = 1, e = 3328$ gives $b = (1 \cdot 1 + 3328) \bmod 3329 = 0$, where $\varepsilon(b) = 0 \neq 1 = (\varepsilon(a)\varepsilon(s) + \varepsilon(e)) \bmod 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In characteristic~2, Frobenius yields $(X + 1)^{2^k} = X^{2^k} + 1$, so evaluation at $X = 1$ factors as a ring homomorphism $\varepsilon : \Z_q[X]/(X^n + 1) \to \F_2$ whenever $2 \mid q$. Since $\varepsilon(\bar{f}) = \varepsilon(f)$ and $c^2 = c$ in $\F_2$, $\varepsilon(f \cdot \bar{f}) = \varepsilon(f)^2 = \varepsilon(f)$. Conditioning on $\varepsilon(a_1) = \dots = \varepsilon(a_d) = 0$ (probability $2^{-d}$) forces $\varepsilon(b) = \varepsilon(e) = \varepsilon(N(e))$ with probability~1 on real samples versus $1/2$ on uniform samples, giving exact advantage $2^{-d} - 2^{-(d+1)} = 2^{-(d+1)}$. Part~(iv) is verified by direct substitution modulo $3329$.
+\end{proof}
+
+A live 4,263-RUP bit-vector LRAT contract certifies the augmentation homomorphism and norm-parity collapse unconditionally across all $4{,}096$ states $(a, s, e) \in (\F_2[X]/(X^4 + 1))^3$. Rule~14 enforces $\gcd(q, 2n) = 1$, rejects even-modulus and known-covariance exposure, and validates power-of-two ring dimension and rank compatibility, scoring 5/5 true positives and 0/5 false positives across 10 contracts (plus a Ring-LWE rank-2 edge guard).
+
+% ===========================================================================
+\section{Abstract-Interpreter, Memory-Safety, and LLM-Crypto Boundaries (Rules 11 and 15)}\label{sec:systems}
+% ===========================================================================
+
+Cryptographic implementations depend on the soundness of surrounding compilers, runtime sandboxes, unsafe memory wrappers, and automated test harnesses. Rules~11 and~15 extend our fail-closed architecture to those system boundaries.
+
+\subsection{Rule 11 (WebAssembly Abstract-Interpreter Soundness Guard)}\label{sec:rule11}
+
+Abstract interpreters for WebAssembly often construct an intermediate control-flow graph (CFG) whose semantics is never proved equivalent to concrete bytecode execution. Auditing Ryan Williams's \emph{Proteus}~\cite{Wil26} directly from its LaTeX source archive (13 \texttt{.tex} files, 1,714 lines) pins 7,410 lines of Lean~4 proof across eight modules (\texttt{Builder} 982, \texttt{Relation} 268, \texttt{Transfer} 2,583, \texttt{Height} 196, \texttt{Control} 498, \texttt{Simulation} 1,422, \texttt{Calls} 890, and \texttt{Main} 571) covering 175 WebAssembly fragment instruction cases (Table~\ref{tab:proteus}). Across PolyBench/C, C libraries, and the WebAssembly specification suite, Proteus validates $192{,}589{,}945$ covered dynamic containment checks with zero failures, contrasted against $16/827$ failures across 6 uncovered sites outside the mechanized fragment.
+
+\begin{table}[t]
+\centering
+\caption{Audited \emph{Proteus}~\cite{Wil26} Lean~4 proof coverage and dynamic containment results across three WebAssembly workloads (7,410 proof LOC across 8 modules, 175 instruction cases, 0 covered failures).}\label{tab:proteus}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.05in}>{\raggedright\arraybackslash}p{1.45in}>{\raggedright\arraybackslash}p{1.15in}>{\raggedright\arraybackslash}p{1.28in}>{\raggedright\arraybackslash}p{1.22in}@{}}
+\toprule
+Workload & Modules / Functions & Instructions / Cov. & Local Facts / Uncovered & Containment Checks \\
+\midrule
+PolyBench/C & 120 mods / 7,386 fns & 84,461 (100.0\%) & 29,907,627 facts & 151,556,755 (0 fails) \\
+C Libraries & 8 mods / 615 fns & 11,211 (100.0\%) & 5,919,967 facts & 32,383,168 (0 fails) \\
+Wasm Spec Suite & 833 mods / 3,018 of 3,104 ($[97.22, 97.23]\%$) & 14,171 / 14,276 & Uncov.: 16/827 (6 sites) & 8,650,022 covered (0 fails) \\
+\midrule
+\textbf{Total Covered} & \textbf{7,410 Lean proof LOC (8 modules)} & \textbf{175 instr.\ cases} & \textbf{35,827,594 facts} & \textbf{192,589,945 (0 fails)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our pure-Python miniature WebAssembly evaluator reproduces both soundness bugs documented in~\cite{Wil26} verbatim:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Branch operand-discard aliasing (\texttt{br~0}).} On \texttt{i32.const 5; block (result=0) \{ i32.const 1; br 0 \}; local.set 0; local.get 0}, concrete WebAssembly semantics unwinds the label to block arity~0, discarding~1 so \texttt{local~0} receives~5. A legacy CFG connecting \texttt{i32.const 1} directly to the merge node certifies $\texttt{local~0} \in [1, 1]$ ($5 \notin [1, 1]$). Unwinding via the semantic CFG yields $[5, 5]$ ($5 \in [5, 5]$), and a legacy height guard rejects the discarding branch ($\mathrm{pushed} = 1 > \mathrm{arity} = 0$). A 2,830-RUP bit-vector LRAT proof certifies exact branch stack-height preservation across all $(\mathrm{pre\_h} < 64, \mathrm{arity} \le 4, \mathrm{pushed} < 64)$.
+  \item \emph{Unmodeled mutable global mutation across calls.} On \texttt{i32.const 0; global.set \$g; call \$set5; global.get \$g; local.set 0; local.get 0} (where \texttt{\$set5} sets \texttt{\$g = 5}), concrete execution yields~5, while an analyzer omitting globals from its call transfer falsely certifies $[0, 0]$. Widening mutable globals to $\top = [0, 2^{32} - 1]$ restores containment ($5 \in \top$).
+\end{enumerate}
+
+Rule~11 enforces branch stack-height preservation (or semantic-CFG unwinding), call-site global widening, proof of soundness against the analyzer's own CFG, and explicit fail-closed rejection of uncovered instructions. Across 10 contracts, Rule~11 scores 5/5 true positives and 0/5 false positives.
+
+\subsection{Rule 15 (Rust Memory-Audit and LLM-Crypto Boundary Guard)}\label{sec:rule15}
+
+Safe-versus-unsafe memory contracts in Rust kernels and LLM-generated cryptographic code share an identical verification blind spot: functional tests pass while unwritten safety preconditions, share recombinations, or nonce-reuse bugs slip through.
+
+First, auditing Govindasamy et al.'s \emph{FerroLens}~\cite{Fer26} directly from its LaTeX source archive (27 \texttt{.tex} files, 1,248 lines) verifies its complete 10-cell flaw taxonomy ($4$ comment types $\times 3$ flaw types minus $2$ impossible cells, since preconditions and invariants cannot be classified as wrong) across Linux \texttt{v6.15-rc6} (noting a literal \texttt{v16.5-rc6} printing typo in the original figure tables) and \texttt{v7.1-rc1}. FerroLens inspects $3{,}729$ safety comments ($1{,}115$ in \texttt{v6.15-rc6} plus $2{,}614$ in \texttt{v7.1-rc1}) and $68$ unsafe traits ($3{,}797$ items total), surfacing $391$ unique flawed comments, $26 = 23 + 9 - 6$ soundness bugs ($15$ reported, $14$ confirmed; $4$ correctness bugs), $57/145$ ($[39.31, 39.32]\%$) public-API missing preconditions, and $45/62$ ($[72.58, 72.59]\%$) caller precision ($20$ in-tree \texttt{v7.1-rc1} callers: 16 break missing preconditions versus 5 breaking documented ones). Our outward decimal check of overall precision $394/485$ yields $[81.2371, 81.2372]\%$, revealing that the paper's printed $81.23\%$ is truncated rather than rounded ($81.24\%$). On the $127/1{,}143$ ($[11.11, 11.12]\%$) recall sample, recall rises from $43.5\%$ (\texttt{GPT-5.4}) to $73.9\%$ (\texttt{GPT-6-Sol}), with audited \texttt{GPT-5.4} token costs of \$45.35 ($55{,}453{,}712$ tokens, exact $\$45.347688$) and \$49.15 ($72{,}221{,}492$ tokens, exact $\$49.153536$).
+
+Second, metadata-only analysis of Kim, Eum, and Seo~\cite{KES26} across 419 isolated LLM coding sessions (\texttt{AES}, \texttt{ARIA}, \texttt{SEED}) finds that all 45 KAT-only masked implementations pass 1,600 random-mask tests, yet 2 recombine secret shares and 2 branch on a share; exposing a readable leakage sensor eliminates first-draft defects ($0/45$ versus $3/45$ hidden), while 25 traces per group misses single-byte errors requiring at least 40 traces and \texttt{-O2} register transitions leak widely. Our stateful 4,096-trial Boolean-masking simulator ($16$ secrets $\times 256$ uniform masks) reproduces both outcomes: clean masked XOR preserves an invariant Hamming-weight sum of $2{,}048$ across every secret, whereas share recombination passes functional KATs while breaking Hamming-weight invariance immediately.
+
+Third, metadata-only analysis of Feussner~\cite{Feu26} reports 20 AI-generated cryptanalytic signature results across 5 families (including 16 Bittersweet signatures) with zero independent human technical verification. Rule~15 extracts four mandatory defensive invariants for signature verifiers: witness-in-language validation, rejection of publicly solvable verification equations, statement domain separation, and strict fresh-nonce isolation (confirmed constructively via an $\F_{101}$ Schnorr nonce-reuse witness recovering $x = 37$ from reused nonce $k = 29$). Backed by a 213-RUP bit-vector LRAT contract verifying safety-mask completeness and Boolean-share recovery, Rule~15 evaluates 14 contracts across Rust safety comments, LLM crypto harnesses, and signature contracts, achieving 8/8 true positives and 0/6 false positives.
 
 % ===========================================================================
 \section{Formalization-Transfer Taxonomy and Verification Mapping}\label{sec:diffo}
 % ===========================================================================
 
-The six rules in Sections~\ref{sec:rule1}--\ref{sec:rules3-6} are not isolated point patches. They instantiate a complete architectural response to the formalization transfer taxonomy proved in Lean by He, Zhao, and Chen (Diffo~\cite{HZC26}).
+The 15 stateful rules in Sections~\ref{sec:kdf-zk}--\ref{sec:systems} instantiate a unified response to the formalization transfer taxonomy proved in Lean by He, Zhao, and Chen (Diffo~\cite{HZC26}).
 
 \subsection{Exhaustive Truth-Table Verification of Diffo's Five Failure Classes}
 
-Let $f$ be an original reference implementation, $m$ its executable formal model, and $T$ the set of mechanized theorems proved about $m$ (or about auxiliary copies $m'_t$). Suppose differential testing finds an input $x$ with $f(x) \neq m(x)$. Define four boolean predicates at $x$: $E := (T = \emptyset)$, $O := (\exists t \in T,\; f(x) \text{ violates } t)$, $M := (\exists t \in T,\; m(x) \text{ violates } t)$ (possible only when $t$ was proved for a distinct copy $m'_t \neq m$), and $P := (\exists t \in T,\; \mathrm{pre}_t(x, m(x)))$. By Diffo Definition~2~\cite{HZC26}, $m(x)$ violates $t$ if and only if $\mathrm{pre}_t(x, m(x)) \land \neg \mathrm{post}_t(x, m(x))$, so $M \implies P$ always holds.
+Let $f$ be an original reference implementation, $m$ its executable formal model, and $T$ the set of mechanized theorems proved about $m$ (or auxiliary copies $m'_t$). Suppose differential testing finds an input $x$ with $f(x) \neq m(x)$. Define four boolean predicates at $x$: $E := (T = \emptyset)$, $O := (\exists t \in T,\; f(x) \text{ violates } t)$, $M := (\exists t \in T,\; m(x) \text{ violates } t)$, and $P := (\exists t \in T,\; \mathrm{pre}_t(x, m(x)))$. Because $m(x)$ violates $t$ if and only if $\mathrm{pre}_t(x, m(x)) \land \neg \mathrm{post}_t(x, m(x))$, $M \implies P$ always holds.
 
 \begin{proposition}[Exhaustive 16-state verification of the five transfer-failure classes]\label{prop:diffo-partition}
 Over all $2^4 = 16$ boolean assignments to $(E, O, M, P)$:
 \begin{enumerate}[label=(\roman*),leftmargin=2.2em]
   \item exactly $9$ states are logically impossible: $7$ states where $E = \mathrm{true}$ while $O \lor M \lor P = \mathrm{true}$, plus $2$ states where $M = \mathrm{true}$ and $P = \mathrm{false}$;
-  \item the remaining $7$ valid discrepancy states satisfy all four clauses of Diffo Proposition~2~\cite{HZC26} (every valid state has at least one reason; whenever two reasons overlap, \emph{False of Original} is present; when $\neg O \land \neg M$, the violated condition is Condition~3; and every class occurs as a sole reason);
-  \item applying the four-question priority decision order partitions all $7$ valid states cleanly into the five minimal classes with exact multiplicities: \emph{No Theorem} (1/7), \emph{False of Original} (3/7), \emph{Another Copy} (1/7), \emph{Leaves Input Out} (1/7), and \emph{Too Weak} (1/7).
+  \item the remaining $7$ valid discrepancy states satisfy all four clauses of Diffo Proposition~2~\cite{HZC26};
+  \item applying the four-question priority order partitions all $7$ valid states cleanly into five minimal classes with exact multiplicities: \emph{No Theorem} (1/7), \emph{False of Original} (3/7), \emph{Another Copy} (1/7), \emph{Leaves Input Out} (1/7), and \emph{Too Weak} (1/7).
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Enumerate all $16$ masks $b \in \{0, \dots, 15\}$. When $E = 1$, $T = \emptyset$ forces $O = M = P = 0$, eliminating 7 masks and assigning $(1, 0, 0, 0)$ uniquely to \emph{No Theorem}. When $E = 0$, the implication $M \implies P$ eliminates $(0, 0, 1, 0)$ and $(0, 1, 1, 0)$ (2 masks). Of the remaining 6 masks with $E = 0$: the three masks with $O = 1$ (namely $(0, 1, 0, 0)$, $(0, 1, 0, 1)$, $(0, 1, 1, 1)$) map to \emph{False of Original}; the sole mask with $O = 0, M = 1$ is $(0, 0, 1, 1)$, mapping to \emph{Another Copy}; $(0, 0, 0, 0)$ maps to \emph{Leaves Input Out}; and $(0, 0, 0, 1)$ maps to \emph{Too Weak}. Direct inspection confirms that each of the five classes appears as a unique sole reason on at least one valid mask, establishing minimality.
+Enumerate all $16$ masks $b \in \{0, \dots, 15\}$. Setting $E = 1$ forces $O = M = P = 0$, eliminating 7 masks and assigning $(1, 0, 0, 0)$ uniquely to \emph{No Theorem}. For $E = 0$, $M \implies P$ eliminates $(0, 0, 1, 0)$ and $(0, 1, 1, 0)$. Among the remaining 6 masks, the three masks with $O = 1$ map to \emph{False of Original}; $(0, 0, 1, 1)$ maps to \emph{Another Copy}; $(0, 0, 0, 0)$ maps to \emph{Leaves Input Out}; and $(0, 0, 0, 1)$ maps to \emph{Too Weak}. Every class occurs as a unique sole reason on at least one valid mask, proving minimality.
 \end{proof}
 
 \begin{table}[t]
 \centering
-\caption{Complete mapping of all five Lean-mechanized Diffo transfer-failure classes~\cite{HZC26} (Proposition~\ref{prop:diffo-partition}) onto deterministic defensive verification controls. Uppercase Diffo identifiers appear in Appendix~\ref{app:rule-map}.}\label{tab:diffo-mapping}
+\caption{Complete mapping of all five Lean-mechanized Diffo transfer-failure classes~\cite{HZC26} (Proposition~\ref{prop:diffo-partition}) onto our unified 39-rule defensive verification architecture.}\label{tab:diffo-mapping}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lccp{3.35in}@{}}
+\begin{tabular}{@{}lccp{3.45in}@{}}
 \toprule
-Transfer-Failure Class & Cond. & States & Defensive Architectural Countermeasure \\
+Transfer-Failure Class & Cond. & States & Unified 39-Rule Defensive Countermeasure \\
 \midrule
-\emph{No Theorem} & Cond.~3 & 1/7 & Executable contract registries + mutation-tested rule coverage \\
-\emph{False of Original} & Cond.~1 & 3/7 & Live BV-LRAT proof checking + external reference KAT replay \\
-\emph{Another Copy} & Cond.~2 & 1/7 & Cryptographic module-hash binding + verbatim source checks \\
-\emph{Leaves Input Out} & Cond.~3 & 1/7 & Exhaustive domain sweeps + Fiat-Shamir (Rule~2) \& PQC scope guards \\
-\emph{Too Weak} & Cond.~3 & 1/7 & Exact outward intervals + integer thresholds + mutation checks \\
+\emph{No Theorem} & Cond.~3 & 1/7 & Executable contract suites (Rules~1--15), PLINK CSE gate (Rule~12), dual PR+ACVP oracles (Rule~9) \\
+\emph{False of Original} & Cond.~1 & 3/7 & 21 live BV-LRAT proofs (95,085 RUP), KAT/advisory replay (Rules~1, 7, 8, 13) \\
+\emph{Another Copy} & Cond.~2 & 1/7 & Cryptographic module-hash binding, Proteus own-CFG soundness (Rule~11), Rust comment sync (Rule~15) \\
+\emph{Leaves Input Out} & Cond.~3 & 1/7 & Exhaustive 4,096/16,645 sweeps (Rules~4, 13), Fiat-Shamir \& zkVM checks (Rules~2, 7), uncovered Wasm reject (Rule~11) \\
+\emph{Too Weak} & Cond.~3 & 1/7 & 135-digit outward intervals, exact integer bounds (Rules~3, 5, 14), leakage sensors (Rules~6, 10, 15) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:diffo-mapping} maps each transfer-failure class directly to its corresponding architectural defense. Cryptographic hash binding of the compiled verification unit defeats \emph{Another Copy}: the verified proof cannot silently refer to a stale copy of the function. Exhaustive 4,096-value sweeps (Rule~4), Fiat-Shamir challenger checks (Rule~2), and ROM/CBD scope guards (Rule~5) defeat \emph{Leaves Input Out}. Exact integer threshold checks and outward-rounded 135-digit intervals defeat \emph{Too Weak}.
+Table~\ref{tab:diffo-mapping} connects every transfer-failure class to explicit countermeasures across our 39-rule architecture. Cryptographic hash binding of verified modules and proving analyzer soundness against the analyzer's own CFG (Rule~11) defeat \emph{Another Copy}. Exhaustive domain sweeps (Rules~4 and~13), Fiat-Shamir and zkVM canonicality guards (Rules~2 and~7), and fail-closed rejection of uncovered instructions (Rule~11) defeat \emph{Leaves Input Out}. Exact integer arithmetic, outward 135-digit decimal intervals, and side-channel leakage sensors (Rules~3, 5, 6, 10, 14, and~15) defeat \emph{Too Weak}.
 
 \subsection{Auditing Public Formal-Corpus Scope Boundaries}
 
-Because \emph{No Theorem} and \emph{Leaves Input Out} arise whenever downstream engineers overestimate what a mechanized repository proves, auditing the exact formalized-versus-unformalized boundary of public Lean~4 corpora is a necessary defensive step. In Appendix~\ref{app:primary-ledger}, we archive cryptographic source digests for every paper and advisory analyzed here, inventory three coding and cryptography modules in DeepMind's \texttt{PaperLib}~\cite{PaperLib26} (including \texttt{BaseFoldIOP.lean}), and provide a comparative scope audit of an external public Lean~4 complexity corpus showing the same distinction between mechanized asymptotic theorems and unformalized finite-size bounds.
+Because \emph{No Theorem} and \emph{Leaves Input Out} recur whenever engineers overestimate what a mechanized repository proves, auditing formalized-versus-unformalized scope boundaries is an essential complement to runtime rules. Appendix~\ref{app:primary-ledger} archives cryptographic digests for every primary source studied here, inventories three cryptography and coding modules in DeepMind's \texttt{PaperLib}~\cite{PaperLib26}, reports exact finite-size gate crossovers for \texttt{openai/math} Family~379~\cite{OpenAIMath26}, and documents our 3-contract binary-determinant LRAT stress benchmark~\cite{Rag26}.
 
 % ===========================================================================
 \section{Reproducibility and Concluding Remarks}\label{sec:conclusion}
 % ===========================================================================
 
-A self-contained, zero-dependency Python~3.12+ verification script \texttt{verify\_paper9.py} is archived at \url{https://github.com/Impius-Lab/omega-2-preprints}. Running the script (along with its built-in mutation-testing suite) executes without third-party packages or floating-point operations. It reproduces all six fail-closed audit rules across all 72 orthogonal contracts (37/37 true positives, 0/35 false positives), all \texttt{hashlib} PBKDF2 and \texttt{scrypt} collision vectors and 27/27 salt/iteration invariance checks (Appendix~\ref{app:kdf-vectors}), all seven Plonky3 algebraic witnesses, outward 135-digit calibration and bounds for \texttt{BaseFoldIOP.lean} (Table~\ref{tab:basefold-eval}) and CKKS (Proposition~\ref{prop:a11e-entropy}), the exhaustive 4,096-value FIPS~203 check, the embedded 7,735/7,785-digit reduced rational $P_*$ and exact integer boundaries of Proposition~\ref{prop:a14b-rational}, the ML-DSA-44 Phase-3 totals (Table~\ref{tab:fp26-mldsa}), the five \texttt{AXIOM~v12.2.0} bit-vector LRAT receipt summaries (Appendix~\ref{app:axiom-ledger}), the exhaustive 16-state Diffo truth-table partition (Proposition~\ref{prop:diffo-partition}), and the comparative Lean scope checks in Appendix~\ref{app:primary-ledger}.
+A self-contained, zero-dependency Python~3.12+ verification script \texttt{verify\_paper9.py} is archived at \url{https://github.com/Impius-Lab/omega-2-preprints} (concept DOI \texttt{10.5281/\allowbreak zenodo.25151485}). Running the script executes without third-party packages or floating-point operations. It reproduces all 15 fail-closed audit rules across all 179 orthogonal contracts (95/95 true positives, 0/84 false positives), all KDF collision vectors and 27/27 invariance checks, all 7 Plonky3 and 6 cross-ecosystem zkVM/Merkle algebraic witnesses, the stateful PLINK \texttt{addMod32} simulator (1,024 canonical versus 496 forged pairs) and Polocolo $\F_{101}$ CICO witness, \texttt{BaseFoldIOP.lean} exact replay, outward 135-digit intervals for CKKS and the embedded 7,735/7,785-digit rational $P_*$, exhaustive FIPS~203 canonical decoding (4,096 values) and constant-time compression (16,645 evaluations plus 256-coefficient NTT witnesses), ML-DSA \texttt{UseHint}/\texttt{Decompose} and HQC $0\mathrm{x}11\mathrm{d} \leftrightarrow 0\mathrm{x}11\mathrm{b}$ ($0/65{,}536$ errors), even-modulus RLWE ramification proofs, Proteus's miniature WebAssembly evaluator, FerroLens's Rust safety and Boolean-masking simulators, all 21 \texttt{AXIOM~v12.2.0} BV-LRAT receipt ledgers (95,085 RUP steps, 0 RAT), the 16-state Diffo partition, Appendix~\ref{app:primary-ledger}'s scope benchmarks, manuscript headline-number parity, and a built-in mutation-testing suite.
 
-Closing the formal-model-to-implementation transfer gap requires treating abstract proofs and concrete implementations as coupled verification targets. Interactive Lean~4 proofs establish asymptotic and algebraic soundness cleanly, yet real cryptographic failures cluster at byte boundaries: HMAC key preprocessing, 32-to-64-bit challenger packing, 1-bit deployment reactions, non-canonical 12-bit encodings, floating-point log-slip, and single-branch signature release. Pairing fail-closed static contract rules with RUP-only bit-vector LRAT certificates and exact outward interval arithmetic catches all six defect families before deployment.
+Closing the formal-model-to-implementation transfer gap requires treating abstract proofs and deployed code as coupled verification targets. Mechanized theorems over idealized fields, circuits, and control-flow graphs establish essential mathematical foundations, yet production vulnerabilities cluster at concrete boundaries: HMAC preprocessing, 32-to-64-bit challenger packing, Merkle caches, non-canonical field limbs, unmechanized CSE passes, 1-bit FHE reactions, biased PQC compression, even-modulus ramification, hardware share glitches, discarding bytecode branches, and stale Rust safety comments. Pairing our unified 39-rule fail-closed contract architecture with RUP-only bit-vector LRAT certificates and exact outward interval arithmetic catches all 15 defect families deterministically before deployment.
 
-Three concrete engineering directions remain open. First, integrating Rules~1--6 directly into compiler-level static analyzers (such as future \texttt{AXIOM} audit passes) will shift these checks from post-hoc review to build-time gates. Second, connecting interactive Lean~4 IOP modules like \texttt{BaseFoldIOP.lean} to executable Rust Fiat-Shamir sponges via differential bit-vector contracts can shrink the remaining \emph{No Theorem} gap in STARK proof-compression stacks. Third, extending exact reduced-rational DFR certificates beyond ML-KEM-768 to ML-KEM-512 and ML-KEM-1024, alongside compiler-verified dual-token masked publication for ML-DSA-65 and ML-DSA-87, will bring full post-quantum parameter coverage under the same machine-checked boundary standard.
+Three concrete engineering directions remain open. First, integrating Rules~1--15 natively into compiler-level verification pipelines (such as future \texttt{AXIOM} audit passes, refining legacy NTT substring heuristics to require explicit butterfly markers) will shift boundary checks from post-hoc review to build-time gates. Second, linking interactive Lean~4 modules such as \texttt{BaseFoldIOP.lean} and Liquid Haskell circuit generators such as PLINK directly to bit-vector LRAT contracts for Fiat-Shamir sponges and CSE wire sharing will shrink the remaining \emph{No Theorem} gap across STARK and zkVM stacks. Third, extending exact rational DFR certificates across ML-KEM-512 and ML-KEM-1024 alongside compiler-verified constant-time compression, masked NTTs, and dual-token signature release across all FIPS~203--205 parameter sets will unify post-quantum deployment assurance under one machine-checked standard.
 
 % ===========================================================================
 \appendix
-\section{Rule-ID Compatibility Map, KDF Test Vectors, and Bit-Vector LRAT Ledger}\label{app:compat-lrat}
+\section{39-Rule Compatibility Map, Advisory Ledger, KDF Vectors, and 21-Contract BV-LRAT Receipts}\label{app:compat-lrat}
 % ===========================================================================
 
-This appendix preserves exact machine-level identifiers, hexadecimal test vectors, cryptographic receipt digests, and verbatim bit-vector contracts so that every claim in Sections~\ref{sec:arch}--\ref{sec:diffo} can be cross-checked directly against \texttt{verify\_paper9.py} and \texttt{AXIOM~v12.2.0}.
+This appendix preserves all legacy rule identifiers (\texttt{A01}--\texttt{A15b}), exact \texttt{SCREAMING\_SNAKE\_CASE} diagnostic codes, raw GitHub Security Advisory IDs and canonical JSON digests, hexadecimal KDF test vectors, and the complete 21-contract \texttt{AXIOM~v12.2.0} bit-vector LRAT receipt ledger so that every claim in Sections~\ref{sec:arch}--\ref{sec:diffo} can be audited directly against \texttt{verify\_paper9.py}.
 
-\subsection{Rule-ID, Diagnostic-Code, and Taxonomy Compatibility Map}\label{app:rule-map}
+\subsection{Unified 39-Rule Architecture and Legacy \texttt{A01}--\texttt{A15b} Compatibility Map}\label{app:rule-map}
 
-Table~\ref{tab:rule-compat} maps the six descriptive rule names used throughout the main paper onto their legacy rule identifiers, Python entrypoints in \texttt{verify\_paper9.py}, and complete sets of fail-closed diagnostic finding codes.
+Table~\ref{tab:unified-39} summarizes the complete 39-rule defensive pack (excluding the reserved legacy identifier \texttt{A13}). Table~\ref{tab:rule-compat} maps Rules~1--15 in the main paper onto their exact legacy IDs, Python entrypoints in \texttt{verify\_paper9.py}, and fail-closed diagnostic finding codes.
 
 \begin{table}[htbp]
 \centering
-\caption{Complete compatibility mapping between the descriptive main-body rule names (Rules~1--6), legacy internal rule IDs, \texttt{verify\_paper9.py} entrypoints, and exact \texttt{SCREAMING\_SNAKE\_CASE} diagnostic finding codes.}\label{tab:rule-compat}
+\caption{Unified 39-rule defensive audit pack across legacy identifiers \texttt{A01}--\texttt{A15b} (zero reuse of reserved \texttt{A13}).}\label{tab:unified-39}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.45in}ll>{\raggedright\arraybackslash}p{2.95in}@{}}
+\begin{tabular}{@{}lcl>{\raggedright\arraybackslash}p{2.72in}@{}}
 \toprule
-Main-Body Name & Legacy ID & Script Entrypoint & Diagnostic Finding Codes \\
+Legacy Rule Family & Count & Deployment Tier & Defensive Scope (Zero Reuse of Reserved \texttt{A13}) \\
 \midrule
-Rule~1: KDF Key-Preprocessing & \texttt{A12} & \texttt{audit\_rule\_a12} &
+\texttt{A01}, \texttt{A01b}--\texttt{A01e} & 5 & \texttt{AXIOM~v12.2.0} built-in & ZK relation determinism, Dickson $D_5$, circulant MDS rank \\
+\texttt{A02}, \texttt{A02b}--\texttt{A02f} & 6 & \texttt{AXIOM~v12.2.0} built-in & Prime, binary, cyclotomic, and flowering-graph IOPP soundness \\
+\texttt{A03}--\texttt{A11} & 9 & \texttt{AXIOM~v12.2.0} built-in & DeFi/ERC-4626, differential, CRT, Fiat-Shamir, limbs, spec, MCP, MPC \\
+\texttt{A02g} & 1 & Protocol extension & Hotwire and Garcia--Stichtenoth algebraic-geometry tower IOPPs~\cite{GS96} \\
+\texttt{A11b}--\texttt{A11d} & 3 & Protocol extension & DataSeal and verifiable CKKS inference precursors~\cite{CCV26b} \\
+\texttt{A12}, \texttt{A02h}, \texttt{A11e}, \texttt{A14a}--\texttt{A14c} & 6 & This paper (Rules~1--6) & KDF collisions, Plonky3/BaseFold, CKKS reaction, FIPS~203/204 core \\
+\texttt{A02i}, \texttt{A14d}--\texttt{A14f}, \texttt{A15a} & 5 & This paper (Rules~7--11) & Tier-1 zkVM/Merkle, ML-DSA/SLH-DSA/HQC/FO, Proteus Wasm CFG \\
+\texttt{A02j}, \texttt{A14g}, \texttt{A14h}, \texttt{A15b} & 4 & This paper (Rules~12--15) & PLINK/Polocolo, ML-KEM Hertzbleed CT, even-RLWE, FerroLens/LLM-crypto \\
+\midrule
+\textbf{Total Unified Pack} & \textbf{39} & \textbf{20 built-in + 4 ext.\ + 15 eval.} & \textbf{Complete fail-closed cryptographic and systems audit architecture} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete compatibility mapping between main-body Rules~1--15, legacy internal rule IDs, \texttt{verify\_paper9.py} entrypoints, and exact \texttt{SCREAMING\_SNAKE\_CASE} diagnostic finding codes.}\label{tab:rule-compat}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.32in}ll>{\raggedright\arraybackslash}p{3.22in}@{}}
+\toprule
+Main-Body Name & Legacy & Entrypoint & Diagnostic Finding Codes \\
+\midrule
+Rule~1: KDF Key-Preproc. & \texttt{A12} & \texttt{audit\_rule\_a12} &
 \texttt{A12\_\allowbreak PBKDF2\_\allowbreak ZERO\_\allowbreak PADDING\_\allowbreak COLLISION\_\allowbreak RISK},
 \texttt{A12\_\allowbreak PBKDF2\_\allowbreak LONG\_\allowbreak KEY\_\allowbreak HASH\_\allowbreak ALIAS},
 \texttt{A12\_\allowbreak SCRYPT\_\allowbreak INHERITED\_\allowbreak HMAC\_\allowbreak COLLISION},
 \texttt{A12\_\allowbreak LUKS\_\allowbreak DIGEST\_\allowbreak MISSING\_\allowbreak KEY\_\allowbreak LEN\_\allowbreak CHECK},
 \texttt{A12\_\allowbreak HKDF\_\allowbreak VARIABLE\_\allowbreak SALT\_\allowbreak HMAC\_\allowbreak COLLISION},
-\texttt{A12\_\allowbreak UNKNOWN\_\allowbreak KDF\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[4pt]
-Rule~2: STARK Challenger \& FRI & \texttt{A02h} & \texttt{audit\_rule\_a02h} &
+\texttt{A12\_\allowbreak UNKNOWN\_\allowbreak KDF\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[2.5pt]
+Rule~2: STARK Challenger & \texttt{A02h} & \texttt{audit\_rule\_a02h} &
 \texttt{A02H\_\allowbreak MULTI\_\allowbreak FIELD\_\allowbreak PARTIAL\_\allowbreak CHUNK\_\allowbreak ALIAS},
 \texttt{A02H\_\allowbreak NON\_\allowbreak INJECTIVE\_\allowbreak SQUEEZE\_\allowbreak REDUCTION},
 \texttt{A02H\_\allowbreak DIGEST\_\allowbreak HIGH\_\allowbreak BIT\_\allowbreak TRUNCATION},
@@ -513,41 +627,134 @@ Rule~2: STARK Challenger \& FRI & \texttt{A02h} & \texttt{audit\_rule\_a02h} &
 \texttt{A02H\_\allowbreak FRI\_\allowbreak MISSING\_\allowbreak FINAL\_\allowbreak POLY\_\allowbreak DEGREE\_\allowbreak CHECK},
 \texttt{A02H\_\allowbreak FRI\_\allowbreak MISSING\_\allowbreak SIZE\_\allowbreak CHECKS},
 \texttt{A02H\_\allowbreak OPENED\_\allowbreak VALUES\_\allowbreak UNBOUND\_\allowbreak IN\_\allowbreak TRANSCRIPT},
-\texttt{A02H\_\allowbreak UNKNOWN\_\allowbreak MODE\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[4pt]
-Rule~3: CKKS Reaction-Oracle & \texttt{A11e} & \texttt{audit\_rule\_a11e} &
+\texttt{A02H\_\allowbreak UNKNOWN\_\allowbreak MODE\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[2.5pt]
+Rule~3: CKKS Reaction & \texttt{A11e} & \texttt{audit\_rule\_a11e} &
 \texttt{A11E\_\allowbreak CKKS\_\allowbreak C2S\_\allowbreak REACTION\_\allowbreak ORACLE\_\allowbreak EXPOSED},
 \texttt{A11E\_\allowbreak CKKS\_\allowbreak REACTION\_\allowbreak BUDGET\_\allowbreak UNBOUNDED},
 \texttt{A11E\_\allowbreak CKKS\_\allowbreak SLOT\_\allowbreak MARGIN\_\allowbreak ORACLE\_\allowbreak UNMITIGATED},
-\texttt{A11E\_\allowbreak A11D\_\allowbreak COMPAT\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[4pt]
-Rule~4: ML-KEM Canonical Modulus & \texttt{A14a} & \texttt{audit\_rule\_a14a} &
+\texttt{A11E\_\allowbreak A11D\_\allowbreak COMPAT\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[2.5pt]
+Rule~4: ML-KEM Modulus & \texttt{A14a} & \texttt{audit\_rule\_a14a} &
 \texttt{A14A\_\allowbreak FIPS203\_\allowbreak MISSING\_\allowbreak MODULUS\_\allowbreak CHECK},
 \texttt{A14A\_\allowbreak FIPS203\_\allowbreak SILENT\_\allowbreak MOD\_\allowbreak REDUCTION},
 \texttt{A14A\_\allowbreak FIPS203\_\allowbreak NONCANON\_\allowbreak BOUND\_\allowbreak MISMATCH},
-\texttt{A14A\_\allowbreak FIPS203\_\allowbreak INVALID\_\allowbreak PARAM\_\allowbreak OR\_\allowbreak TYPE} \\[4pt]
-Rule~5: ML-KEM Failure-Rate Scope & \texttt{A14b} & \texttt{audit\_rule\_a14b} &
+\texttt{A14A\_\allowbreak FIPS203\_\allowbreak INVALID\_\allowbreak PARAM\_\allowbreak OR\_\allowbreak TYPE} \\[2.5pt]
+Rule~5: ML-KEM DFR Scope & \texttt{A14b} & \texttt{audit\_rule\_a14b} &
 \texttt{A14B\_\allowbreak DT26\_\allowbreak UNCERTIFIED\_\allowbreak DFR\_\allowbreak EXPONENT},
 \texttt{A14B\_\allowbreak DT26\_\allowbreak SCOPE\_\allowbreak OVERCLAIM},
 \texttt{A14B\_\allowbreak DT26\_\allowbreak BIT\_\allowbreak SAFE\_\allowbreak REGION\_\allowbreak MISMATCH},
-\texttt{A14B\_\allowbreak DT26\_\allowbreak INVALID\_\allowbreak SCHEME\_\allowbreak OR\_\allowbreak TYPE} \\[4pt]
-Rule~6: ML-DSA Masked Release & \texttt{A14c} & \texttt{audit\_rule\_a14c} &
+\texttt{A14B\_\allowbreak DT26\_\allowbreak INVALID\_\allowbreak SCHEME\_\allowbreak OR\_\allowbreak TYPE} \\[2.5pt]
+Rule~6: ML-DSA Release & \texttt{A14c} & \texttt{audit\_rule\_a14c} &
 \texttt{A14C\_\allowbreak MLDSA\_\allowbreak NO\_\allowbreak PRIVATE\_\allowbreak STAGING},
 \texttt{A14C\_\allowbreak MLDSA\_\allowbreak SINGLE\_\allowbreak CHECK\_\allowbreak RELEASE\_\allowbreak DECISION},
 \texttt{A14C\_\allowbreak MLDSA\_\allowbreak UNMASKED\_\allowbreak COPY\_\allowbreak OR\_\allowbreak SENTINEL},
 \texttt{A14C\_\allowbreak MLDSA\_\allowbreak TOOLCHAIN\_\allowbreak DISASM\_\allowbreak UNVERIFIED},
-\texttt{A14C\_\allowbreak MLDSA\_\allowbreak INVALID\_\allowbreak SCHEME\_\allowbreak OR\_\allowbreak TYPE} \\
+\texttt{A14C\_\allowbreak MLDSA\_\allowbreak INVALID\_\allowbreak SCHEME\_\allowbreak OR\_\allowbreak TYPE} \\[2.5pt]
+Rule~7: zkVM \& Merkle & \texttt{A02i} & \texttt{audit\_rule\_a02i} &
+\texttt{A02I\_\allowbreak MERKLE\_\allowbreak MULTIPATH\_\allowbreak CACHE\_\allowbreak REUSE},
+\texttt{A02I\_\allowbreak PROOF\_\allowbreak TENSOR\_\allowbreak LEN\_\allowbreak SHAPE\_\allowbreak MISMATCH},
+\texttt{A02I\_\allowbreak JAGGED\_\allowbreak PCS\_\allowbreak TRACE\_\allowbreak ROW\_\allowbreak BINDING},
+\texttt{A02I\_\allowbreak NONCANON\_\allowbreak IOP\_\allowbreak LIMB\_\allowbreak REBINDING},
+\texttt{A02I\_\allowbreak BN254\_\allowbreak COMMIT\_\allowbreak CANON\_\allowbreak OR\_\allowbreak BELOW\_\allowbreak LEAF\_\allowbreak AIR},
+\texttt{A02I\_\allowbreak EMULATED\_\allowbreak GLV\_\allowbreak ONCURVE\_\allowbreak OR\_\allowbreak SUBGROUP},
+\texttt{A02I\_\allowbreak UNKNOWN\_\allowbreak MODE\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[2.5pt]
+Rule~8: ML-DSA Hint/CT & \texttt{A14d} & \texttt{audit\_rule\_a14d} &
+\texttt{A14D\_\allowbreak MLDSA\_\allowbreak USEHINT\_\allowbreak R0\_\allowbreak ZERO\_\allowbreak BOUNDARY},
+\texttt{A14D\_\allowbreak MLDSA\_\allowbreak DUPLICATE\_\allowbreak HINT\_\allowbreak INDICES},
+\texttt{A14D\_\allowbreak MLDSA\_\allowbreak VARTIME\_\allowbreak DIV\_\allowbreak DECOMPOSE},
+\texttt{A14D\_\allowbreak MLDSA\_\allowbreak ILWE\_\allowbreak NONCE\_\allowbreak LEAKAGE\_\allowbreak RISK},
+\texttt{A14D\_\allowbreak MLDSA\_\allowbreak INVALID\_\allowbreak PARAM\_\allowbreak OR\_\allowbreak TYPE} \\[2.5pt]
+Rule~9: SLH-DSA / ACVP & \texttt{A14e} & \texttt{audit\_rule\_a14e} &
+\texttt{A14E\_\allowbreak SLHDSA\_\allowbreak SIG\_\allowbreak LEN\_\allowbreak CHECK\_\allowbreak AFTER\_\allowbreak HMSG},
+\texttt{A14E\_\allowbreak PQC\_\allowbreak MISSING\_\allowbreak ACVP\_\allowbreak CONFORMANCE\_\allowbreak ORACLE},
+\texttt{A14E\_\allowbreak PQC\_\allowbreak MISSING\_\allowbreak REPO\_\allowbreak PR\_\allowbreak REGRESSION\_\allowbreak ORACLE},
+\texttt{A14E\_\allowbreak PQC\_\allowbreak MISSING\_\allowbreak INTERFACE\_\allowbreak SPEC\_\allowbreak GATE},
+\texttt{A14E\_\allowbreak INVALID\_\allowbreak PARAM\_\allowbreak OR\_\allowbreak TYPE} \\[2.5pt]
+Rule~10: FO \& HQC GFNI & \texttt{A14f} & \texttt{audit\_rule\_a14f} &
+\texttt{A14F\_\allowbreak MLKEM\_\allowbreak FO\_\allowbreak PARALLEL\_\allowbreak HW\_\allowbreak LEAKAGE},
+\texttt{A14F\_\allowbreak HQC\_\allowbreak GFNI\_\allowbreak POLY\_\allowbreak BASIS\_\allowbreak MISMATCH},
+\texttt{A14F\_\allowbreak HQC\_\allowbreak NON\_\allowbreak CT\_\allowbreak OR\_\allowbreak PARAM\_\allowbreak BOUNDS},
+\texttt{A14F\_\allowbreak INVALID\_\allowbreak SCHEME\_\allowbreak OR\_\allowbreak TYPE} \\[2.5pt]
+Rule~11: Proteus Wasm & \texttt{A15a} & \texttt{audit\_rule\_a15a} &
+\texttt{A15A\_\allowbreak WASM\_\allowbreak BRANCH\_\allowbreak STACK\_\allowbreak DISCARD\_\allowbreak ALIAS},
+\texttt{A15A\_\allowbreak WASM\_\allowbreak CALL\_\allowbreak UNMODELED\_\allowbreak GLOBAL\_\allowbreak MUTATION},
+\texttt{A15A\_\allowbreak WASM\_\allowbreak UNVERIFIED\_\allowbreak CFG\_\allowbreak CORRESPONDENCE},
+\texttt{A15A\_\allowbreak WASM\_\allowbreak UNCOVERED\_\allowbreak CONTAINMENT\_\allowbreak LEAK},
+\texttt{A15A\_\allowbreak INVALID\_\allowbreak ANALYZER\_\allowbreak CFG\_\allowbreak OR\_\allowbreak TYPE} \\[2.5pt]
+Rule~12: PLINK \& CICO & \texttt{A02j} & \texttt{audit\_rule\_a02j} &
+\texttt{A02J\_\allowbreak PLINK\_\allowbreak MISSING\_\allowbreak RANGE\_\allowbreak OR\_\allowbreak BOOL\_\allowbreak CHECK},
+\texttt{A02J\_\allowbreak PLINK\_\allowbreak UNVERIFIED\_\allowbreak CSE\_\allowbreak WIRE\_\allowbreak SHARING},
+\texttt{A02J\_\allowbreak PLINK\_\allowbreak UNSOUND\_\allowbreak ZERO\_\allowbreak MUL\_\allowbreak ELIM},
+\texttt{A02J\_\allowbreak PLINK\_\allowbreak INVALID\_\allowbreak SBOX\_\allowbreak DEGREE},
+\texttt{A02J\_\allowbreak POLOCOLO\_\allowbreak INSUFFICIENT\_\allowbreak ROUNDS\_\allowbreak OR\_\allowbreak TIGHT\_\allowbreak CICO},
+\texttt{A02J\_\allowbreak UNKNOWN\_\allowbreak MODE\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[2.5pt]
+Rule~13: Hertzbleed CT & \texttt{A14g} & \texttt{audit\_rule\_a14g} &
+\texttt{A14G\_\allowbreak MLKEM\_\allowbreak COMPRESS\_\allowbreak VARTIME\_\allowbreak DIV\_\allowbreak OR\_\allowbreak BRANCH},
+\texttt{A14G\_\allowbreak MLKEM\_\allowbreak COMPRESS\_\allowbreak BIASED\_\allowbreak ROUNDING},
+\texttt{A14G\_\allowbreak MLKEM\_\allowbreak INDCPA\_\allowbreak EXPOSED\_\allowbreak WITHOUT\_\allowbreak FO\_\allowbreak OR\_\allowbreak MASKING},
+\texttt{A14G\_\allowbreak MLKEM\_\allowbreak UNMASKED\_\allowbreak NTT\_\allowbreak HW\_\allowbreak CORRELATION},
+\texttt{A14G\_\allowbreak UNKNOWN\_\allowbreak MODE\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[2.5pt]
+Rule~14: Even RLWE & \texttt{A14h} & \texttt{audit\_rule\_a14h} &
+\texttt{A14H\_\allowbreak EVEN\_\allowbreak MODULUS\_\allowbreak RAMIFIED\_\allowbreak PARITY\_\allowbreak LEAK},
+\texttt{A14H\_\allowbreak KNOWN\_\allowbreak COVARIANCE\_\allowbreak EXPOSED},
+\texttt{A14H\_\allowbreak MODULUS\_\allowbreak NON\_\allowbreak COPRIME\_\allowbreak TO\_\allowbreak 2N},
+\texttt{A14H\_\allowbreak UNKNOWN\_\allowbreak MODE\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\[2.5pt]
+Rule~15: Rust/LLM Crypto & \texttt{A15b} & \texttt{audit\_rule\_a15b} &
+\texttt{A15B\_\allowbreak RUST\_\allowbreak MISSING\_\allowbreak OR\_\allowbreak INC\_\allowbreak SAFETY\_\allowbreak PRECOND},
+\texttt{A15B\_\allowbreak RUST\_\allowbreak WRONG\_\allowbreak OR\_\allowbreak STALE\_\allowbreak SAFETY\_\allowbreak ASSERT},
+\texttt{A15B\_\allowbreak RUST\_\allowbreak UNSAFE\_\allowbreak TRAIT\_\allowbreak OR\_\allowbreak LOCK\_\allowbreak SYNC\_\allowbreak GAP},
+\texttt{A15B\_\allowbreak RUST\_\allowbreak PUBLIC\_\allowbreak API\_\allowbreak UNCHECKED\_\allowbreak CALLER},
+\texttt{A15B\_\allowbreak HARNESS\_\allowbreak MISSING\_\allowbreak LEAKAGE\_\allowbreak OR\_\allowbreak TRANSITION\_\allowbreak SENSOR},
+\texttt{A15B\_\allowbreak SIG\_\allowbreak WITNESS\_\allowbreak OR\_\allowbreak NONCE\_\allowbreak REUSE\_\allowbreak UNBOUND},
+\texttt{A15B\_\allowbreak UNKNOWN\_\allowbreak MODE\_\allowbreak OR\_\allowbreak INVALID\_\allowbreak TYPE} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-For complete traceability against the companion software and cited artifacts, the prose terminology in the main body corresponds to exact runtime strings as follows. Contract status outputs $\{\mathsf{clean}, \mathsf{critical}\}$ serialize as \texttt{CLEAN} and \texttt{CRITICAL}. Directed downward and upward decimal rounding modes use Python's \texttt{decimal.\allowbreak ROUND\_\allowbreak FLOOR} and \texttt{decimal.\allowbreak ROUND\_\allowbreak CEILING} at \texttt{prec = 135}. Rule~3 accepted verifiable-integrity modes serialize as \texttt{piop\_\allowbreak ccv26b}, \texttt{vcca\_\allowbreak authenticated}, and \texttt{client\_\allowbreak mac}; Rule~6 publication-mode fields serialize under \texttt{publication\_\allowbreak mode}. Diffo's five failure classes correspond verbatim to \texttt{NO\_\allowbreak THEOREM}, \texttt{FALSE\_\allowbreak OF\_\allowbreak ORIGINAL}, \texttt{ANOTHER\_\allowbreak COPY}, \texttt{LEAVES\_\allowbreak X\_\allowbreak OUT}, and \texttt{TOO\_\allowbreak WEAK}~\cite{HZC26}. Under \texttt{AXIOM~v12.2.0}, zero-trust bit-vector LRAT certification runs in mode \texttt{Tier3BvLratZeroTrust} using SAT backend \texttt{cadical\_\allowbreak lrat} and Rust TCB \texttt{axiom-\allowbreak bv-\allowbreak lrat-\allowbreak tcb+\allowbreak axiom-\allowbreak lrat-\allowbreak tcb}, emitting status \texttt{VERIFIED\_\allowbreak LRAT} on success, \texttt{E0330\_\allowbreak TIER3\_\allowbreak PROOF\_\allowbreak REJECTED} on tampered postconditions, and \texttt{E0331\_\allowbreak LRAT\_\allowbreak HASH\_\allowbreak MISMATCH} on corrupted binary-wire digests.
+Exact runtime serialization strings correspond as follows: status flags serialize as \texttt{CLEAN} and \texttt{CRITICAL}; directed decimal rounding uses \texttt{decimal.\allowbreak ROUND\_\allowbreak FLOOR} and \texttt{decimal.\allowbreak ROUND\_\allowbreak CEILING} at \texttt{prec = 135}; Diffo's five failure classes correspond verbatim to \texttt{NO\_\allowbreak THEOREM}, \texttt{FALSE\_\allowbreak OF\_\allowbreak ORIGINAL}, \texttt{ANOTHER\_\allowbreak COPY}, \texttt{LEAVES\_\allowbreak X\_\allowbreak OUT}, and \texttt{TOO\_\allowbreak WEAK}~\cite{HZC26}. Under \texttt{AXIOM~v12.2.0}, zero-trust bit-vector LRAT verification runs in mode \texttt{Tier3BvLratZeroTrust} using SAT backend \texttt{cadical\_\allowbreak lrat} (plus \texttt{builtin\_\allowbreak trivial} on $\det_2$) and Rust TCB \texttt{axiom-\allowbreak bv-\allowbreak lrat-\allowbreak tcb+\allowbreak axiom-\allowbreak lrat-\allowbreak tcb}, emitting \texttt{VERIFIED\_\allowbreak LRAT} on pass, \texttt{E0330\_\allowbreak TIER3\_\allowbreak PROOF\_\allowbreak REJECTED} on tampered postconditions, and \texttt{E0331\_\allowbreak LRAT\_\allowbreak HASH\_\allowbreak MISMATCH} on binary-wire mismatches.
 
-\subsection{Reproduced PBKDF2 and \texttt{scrypt} Hexadecimal Test Vectors}\label{app:kdf-vectors}
+\subsection{Complete 17-Advisory Security Feed Ledger}\label{app:advisory-ledger}
 
-Table~\ref{tab:a12-vectors} records the exact 16-byte hexadecimal derived keys reproducing the OpenSSL vectors of Broz~\cite{Bro26} via Python \texttt{hashlib}, alongside the $B + 1$ divergence witnesses and the 27-point salt/iteration invariance sweep.
+Table~\ref{tab:all-advisories} archives all 17 published security advisories (5 \texttt{Plonky3}~\cite{Plonky3Adv}, 8 cross-ecosystem zkVM/Merkle~\cite{ZkVMAdv26}, and 4 post-quantum~\cite{PQCAdv26}) pinned offline by canonical JSON byte size and SHA-256 prefix. For the \texttt{Plonky3} API snapshot (27,918~B, SHA-256 \texttt{c051d34ce4e1a7c6}), patch commits are \texttt{e784f44924e12a5a} (\texttt{GHSA-f69f-5fx9-w9r9}), \texttt{367f76133c3e614f} (\texttt{GHSA-m23j-cj9m-ppg9}), and \texttt{b5ec4d96} (\texttt{GHSA-vrmm-4mm5-38vm}).
 
 \begin{table}[htbp]
 \centering
-\caption{Exact 16-byte derived keys reproducing the OpenSSL vectors of~\cite{Bro26} via Python \texttt{hashlib} (salt \texttt{000102030405060708090a0b0c0d0e0f}, $C = 1000$ for PBKDF2-HMAC-SHA256, and $N = 16384, r = 8, p = 1$ for \texttt{scrypt}). Salt variation changes nothing across 27/27 checks spanning SHA-1, SHA-256, and SHA-512.}\label{tab:a12-vectors}
+\caption{Complete 17-advisory security ledger across \texttt{Plonky3}, five Tier-1 zkVM/Merkle repositories, and two PQC libraries (14 advisories published in 2026).}\label{tab:all-advisories}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llll>{\raggedright\arraybackslash}p{1.65in}ll@{}}
+\toprule
+Rule & GHSA ID & CVE & Published & Repo / Crate (Patch) & Sev. & JSON Size / SHA-256 \\
+\midrule
+\texttt{A02h} & \texttt{GHSA-vj64-rjf3-w3v7} & \texttt{CVE-2026-46654} & 2026-05-15 & \texttt{Plonky3} / \texttt{p3-challenger} (\texttt{0.4.3; 0.5.3}) & high & Feed 27,918~B (\texttt{c051d34c}) \\
+\texttt{A02h} & \texttt{GHSA-3g92-f9ch-qjcm} & None & 2026-04-16 & \texttt{Plonky3} / \texttt{p3-symmetric} ($\ge\texttt{0.6}$) & low & Feed 27,918~B (\texttt{c051d34c}) \\
+\texttt{A02h} & \texttt{GHSA-f69f-5fx9-w9r9} & None & 2025-06-03 & \texttt{Plonky3} / \texttt{p3-fri} (\texttt{e784f449}) & high & Feed 27,918~B (\texttt{c051d34c}) \\
+\texttt{A02h} & \texttt{GHSA-m23j-cj9m-ppg9} & None & 2025-03-28 & \texttt{Plonky3} / \texttt{p3-fri} (\texttt{367f7613}) & high & Feed 27,918~B (\texttt{c051d34c}) \\
+\texttt{A02h} & \texttt{GHSA-vrmm-4mm5-38vm} & None & 2025-01-27 & \texttt{Plonky3} / \texttt{p3-pcs} (\texttt{b5ec4d96}) & high & Feed 27,918~B (\texttt{c051d34c}) \\
+\midrule
+\texttt{A02i} & \texttt{GHSA-h586-79f8-86p4} & None & 2026-12-09 & \texttt{arkworks} / \texttt{crypto-primitives} (\texttt{0.5.1; 0.6.1}) & high & 5,070~B (\texttt{49ec952870c969e6}) \\
+\texttt{A02i} & \texttt{GHSA-p7v2-jjv3-8p8f} & None & 2026-10-11 & \texttt{sp1} / \texttt{sp1\_hypercube} (\texttt{6.8.1}) & high & 5,523~B (\texttt{70d1e2cc04a45ddf}) \\
+\texttt{A02i} & \texttt{GHSA-63x8-x938-vx33} & \texttt{CVE-2026-40323} & 2026-04-11 & \texttt{sp1} / \texttt{sp1\_recursion\_circuit} (\texttt{6.1.0}) & high & 5,545~B (\texttt{536219f5afbb487f}) \\
+\texttt{A02i} & \texttt{GHSA-g6qg-9j8p-7j87} & None & 2026-11-11 & \texttt{risc0} / \texttt{risc0-zkvm} (\texttt{3.1.0; 3.0.6}) & crit. & 4,303~B (\texttt{adc5f27f96606b54}) \\
+\texttt{A02i} & \texttt{GHSA-w82q-w67c-67wv} & \texttt{CVE-2026-62335} & 2026-06-26 & \texttt{openvm} / \texttt{openvm-sdk} (\texttt{1.7.0}) & med. & 3,376~B (\texttt{70c578878d8b5653}) \\
+\texttt{A02i} & \texttt{GHSA-396x-v8w4-9x82} & \texttt{CVE-2026-62333} & 2026-06-26 & \texttt{openvm} / \texttt{openvm-circuit} (\texttt{1.7.0}) & crit. & 3,737~B (\texttt{bdd6deb847925fe7}) \\
+\texttt{A02i} & \texttt{GHSA-7fx8-hmgc-82jp} & None & 2026-10-07 & \texttt{gnark} / \texttt{sw\_emulated} (\texttt{v0.16.4}) & high & 9,198~B (\texttt{8fac6d5ca0ed6d5b}) \\
+\texttt{A02i} & \texttt{GHSA-4g5f-3gmm-9q87} & None & 2026-11-09 & \texttt{gnark} / \texttt{sw\_emulated} (\texttt{v0.16.5}) & high & 17,152~B (\texttt{4f1ef61646c48775}) \\
+\midrule
+\texttt{A14d} & \texttt{GHSA-h37v-hp6w-2pp8} & None & 2026-01-31 & \texttt{RustCrypto} / \texttt{ml-dsa} (\texttt{0.1.0-rc.5}) & med. & 5,921~B (\texttt{13fdd60daa1b4af2}) \\
+\texttt{A14d} & \texttt{GHSA-5x2r-hc65-25f9} & \texttt{CVE-2026-24850} & 2026-01-27 & \texttt{RustCrypto} / \texttt{ml-dsa} (\texttt{0.1.0-rc.4}) & med. & 9,335~B (\texttt{cc8a0b0ab89333b3}) \\
+\texttt{A14d} & \texttt{GHSA-hcp2-x6j4-29j7} & \texttt{CVE-2026-22705} & 2026-01-09 & \texttt{RustCrypto} / \texttt{ml-dsa} (\texttt{0.1.0-rc.3}) & med. & 8,183~B (\texttt{e48af80891318814}) \\
+\texttt{A14e} & \texttt{GHSA-4v62-6gqr-8xw7} & None & 2026-11-25 & \texttt{liboqs} / \texttt{slhdsa-c} (\texttt{0.17.0}) & med. & 4,592~B (\texttt{77e187e08c88f3c8}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproduced PBKDF2 and \texttt{scrypt} Hexadecimal Test Vectors}\label{app:kdf-vectors}
+
+Table~\ref{tab:a12-vectors} records the exact 16-byte hexadecimal derived keys reproducing the OpenSSL vectors of Broz~\cite{Bro26} via Python \texttt{hashlib}, alongside the $B + 1$ separation boundaries and 27-trial invariance grid.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact 16-byte derived keys reproducing the OpenSSL vectors of~\cite{Bro26} via Python \texttt{hashlib} (salt \texttt{000102030405060708090a0b0c0d0e0f}, $C = 1000$ for PBKDF2-HMAC-SHA256, and $N = 16384, r = 8, p = 1$ for \texttt{scrypt}).}\label{tab:a12-vectors}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{1.5in}@{}}
@@ -563,96 +770,134 @@ Invariance sweep & SHA-1/256/512, $3 \times 3$ grid & 27/27 exact collisions \& 
 \end{tabular}
 \end{table}
 
-\subsection{\texttt{AXIOM~v12.2.0} Bit-Vector LRAT Receipt Ledger and Contracts}\label{app:axiom-ledger}
+\subsection{Complete 21-Contract \texttt{AXIOM~v12.2.0} Bit-Vector LRAT Receipt Ledger}\label{app:axiom-ledger}
 
-Table~\ref{tab:axiom-lrat} pins the per-contract BLAKE3 receipts, level-0 LRAT proof hashes, shared binary-wire module hash (\texttt{binwire:59575ea4b8b49c12}), and source SHA-256 prefix (\texttt{242603552c55e47d}) certified in Theorem~\ref{thm:axiom-lrat}. Listing~\ref{lst:axiom-contracts} displays all five bit-vector contracts verbatim.
+Table~\ref{tab:axiom-lrat-all} pins every per-contract BLAKE3 receipt, Layer-0 LRAT proof hash, shared module binary-wire hash (\texttt{binwire:59575ea4b8b49c12}, \texttt{92582b66c89189c0}, \texttt{a6a745a078c6b1ce}), and canonical source SHA-256 prefix (\texttt{242603552c55e47d}, \texttt{1b52f9cf88067c80}, \texttt{7803c388336274f3}) certified in Theorem~\ref{thm:axiom-lrat}. All 21 contracts are embedded verbatim and checked by \texttt{verify\_paper9.py}; Listing~\ref{lst:axiom-rep} displays five representative contracts across the three modules.
 
 \begin{table}[htbp]
 \centering
-\caption{Complete \texttt{AXIOM~v12.2.0} bit-vector LRAT certificate ledger (module binary-wire prefix \texttt{59575ea4b8b49c12}, source SHA-256 prefix \texttt{242603552c55e47d}, TCB \texttt{axiom-\allowbreak bv-\allowbreak lrat-\allowbreak tcb+\allowbreak axiom-\allowbreak lrat-\allowbreak tcb}, solver \texttt{cadical\_\allowbreak lrat}). Zero RAT steps and zero SMT calls occur across all 10 obligations.}\label{tab:axiom-lrat}
+\caption{Complete 21-contract \texttt{AXIOM~v12.2.0} bit-vector LRAT certificate ledger across three hash-bound modules (34 obligations, 36,979 variables, 115,928 clauses, 95,085 RUP steps, 0 RAT, 0 SMT calls, 11/11 fail-closed tamper rejections).}\label{tab:axiom-lrat-all}
 \scriptsize
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{1.7pt}
 \begin{tabular}{@{}llrrrrrll@{}}
 \toprule
-Rule (Legacy) & Contract & Obl. & Vars & Clauses & RUP & RAT & Receipt BLAKE3 & L0 LRAT \\
+Rule (Leg.) & Contract Function & Obl. & Vars & Clauses & RUP & RAT & Receipt BLAKE3 & L0 LRAT \\
 \midrule
-Rule~2 (\texttt{A02h}) & \texttt{a02h\_reduce32\_alias} & 1 & 258 & 517 & 322 & 0 & \texttt{6c4c5f755ed24ed7} & \texttt{55a842fde581bec3} \\
-Rule~2 (\texttt{A02h}) & \texttt{a02h\_split32\_m31\_collapse} & 1 & 9,047 & 30,110 & 27,553 & 0 & \texttt{8605c0c4c87724ad} & \texttt{6987ec6541ecf258} \\
-Rule~2 (\texttt{A02h}) & \texttt{a02h\_bn254\_high62\_trunc} & 1 & 1,406 & 3,749 & 1,333 & 0 & \texttt{f9b5e09898e11916} & \texttt{b510d639d874eeaf} \\
+\multicolumn{9}{@{}l}{\textit{Module~1 (\texttt{binwire:59575ea4b8b49c12}, source SHA-256 \texttt{242603552c55e47d}, 3/3 tampers rejected)}} \\
+R2 (\texttt{A02h}) & \texttt{a02h\_reduce32\_alias} & 1 & 258 & 517 & 322 & 0 & \texttt{6c4c5f755ed24ed7} & \texttt{55a842fde581bec3} \\
+R2 (\texttt{A02h}) & \texttt{a02h\_split32\_m31\_collapse} & 1 & 9,047 & 30,110 & 27,553 & 0 & \texttt{8605c0c4c87724ad} & \texttt{6987ec6541ecf258} \\
+R2 (\texttt{A02h}) & \texttt{a02h\_bn254\_high62\_trunc} & 1 & 1,406 & 3,749 & 1,333 & 0 & \texttt{f9b5e09898e11916} & \texttt{b510d639d874eeaf} \\
+R4 (\texttt{A14a}) & \texttt{fips203\_canon\_u64} & 4 & 740 & 1,714 & 799 & 0 & \texttt{c2962d4feee88a4c} & \texttt{212b2b1366b89235} \\
+R4 (\texttt{A14a}) & \texttt{fips203\_reject\_noncanon} & 3 & 741 & 1,719 & 755 & 0 & \texttt{c19f935f10e03643} & \texttt{2541f6fac250167f} \\
 \midrule
-Rule~4 (\texttt{A14a}) & \texttt{fips203\_canon\_u64} & 4 & 740 & 1,714 & 799 & 0 & \texttt{c2962d4feee88a4c} & \texttt{212b2b1366b89235} \\
-Rule~4 (\texttt{A14a}) & \texttt{fips203\_reject\_noncanon} & 3 & 741 & 1,719 & 755 & 0 & \texttt{c19f935f10e03643} & \texttt{2541f6fac250167f} \\
+\multicolumn{9}{@{}l}{\textit{Module~2 (\texttt{binwire:92582b66c89189c0}, source SHA-256 \texttt{1b52f9cf88067c80}, 4/4 tampers rejected)}} \\
+R7 (\texttt{A02i}) & \texttt{a02i\_risc0\_babybear\_canon} & 4 & 1,721 & 5,536 & 2,275 & 0 & \texttt{4825c4fd54efe241} & \texttt{212b2b1366b89235} \\
+R7 (\texttt{A02i}) & \texttt{a02i\_openvm\_bn254\_canon\_hi64} & 2 & 449 & 1,150 & 450 & 0 & \texttt{86f1867c82bc9f06} & \texttt{212b2b1366b89235} \\
+R7 (\texttt{A02i}) & \texttt{a02i\_arkworks\_cache\_check} & 2 & 393 & 916 & 266 & 0 & \texttt{33dc76f7a4561f4d} & \texttt{212b2b1366b89235} \\
+R8 (\texttt{A14d}) & \texttt{a14d\_usehint\_r0\_zero} & 1 & 3,957 & 13,126 & 4,871 & 0 & \texttt{7cc7d5db7af269ab} & \texttt{0475af2254c32940} \\
+R11 (\texttt{A15a}) & \texttt{a15a\_proteus\_branch\_stack\_height} & 2 & 2,092 & 6,205 & 2,830 & 0 & \texttt{1cb3bfb8cd490023} & \texttt{212b2b1366b89235} \\
+App.\ (\texttt{Rag26}) & \texttt{rag26\_det2\_f2\_rank2} & 1 & 1 & 2 & 1 & 0 & \texttt{6647ab8563062425} & \texttt{212b2b1366b89235} \\
+App.\ (\texttt{Rag26}) & \texttt{rag26\_det3\_f2\_rank5} & 1 & 777 & 2,299 & 930 & 0 & \texttt{77163b88c0934266} & \texttt{82ae42b1ea742e74} \\
+App.\ (\texttt{Rag26}) & \texttt{rag26\_det4\_f2\_rank12} & 1 & 3,077 & 9,786 & 26,167 & 0 & \texttt{eb414bb6fdb4e645} & \texttt{da51f0bb2f34a7cd} \\
 \midrule
-\textbf{Total} & \textbf{5 contracts (3/3 tampers)} & \textbf{10} & \textbf{12,192} & \textbf{37,809} & \textbf{30,762} & \textbf{0} & \texttt{59575ea4b8b49c12} & \texttt{E0330}/\texttt{E0331} \\
+\multicolumn{9}{@{}l}{\textit{Module~3 (\texttt{binwire:a6a745a078c6b1ce}, source SHA-256 \texttt{7803c388336274f3}, 4/4 tampers rejected, audit \texttt{CLEAN})}} \\
+R12 (\texttt{A02j}) & \texttt{a02j\_plink\_addmod32\_range\_canon} & 1 & 687 & 1,920 & 707 & 0 & \texttt{b5c84c6d8bf11c88} & \texttt{5159b34abae58db9} \\
+R12 (\texttt{A02j}) & \texttt{a02j\_plink\_inlining\_and\_zero\_div} & 2 & 402 & 1,010 & 319 & 0 & \texttt{3735c14fb1e164bf} & \texttt{212b2b1366b89235} \\
+R12 (\texttt{A02j}) & \texttt{a02j\_plink\_bool\_wwf\_gates} & 1 & 548 & 1,650 & 667 & 0 & \texttt{86536f0d0a231a5c} & \texttt{25b8f11f61fa0b22} \\
+R13 (\texttt{A14g}) & \texttt{a14g\_kem\_compress1\_ct} & 1 & 1,686 & 5,363 & 1,708 & 0 & \texttt{f32a767483769e77} & \texttt{d93c7ed92bbf314a} \\
+R13 (\texttt{A14g}) & \texttt{a14g\_kem\_compress4\_ct} & 1 & 1,600 & 5,101 & 3,124 & 0 & \texttt{426cbb87e0e4bda9} & \texttt{db3b3082e4f276a4} \\
+R13 (\texttt{A14g}) & \texttt{a14g\_kem\_compress10\_ct} & 1 & 5,335 & 17,473 & 15,532 & 0 & \texttt{4eb9294314c6f569} & \texttt{7b32fa2c1cbedd3c} \\
+R14 (\texttt{A14h}) & \texttt{a14h\_even\_rlwe\_parity\_collapse} & 1 & 1,850 & 6,060 & 4,263 & 0 & \texttt{fe49cf33b1855a3c} & \texttt{0801f64724f5f9ce} \\
+R15 (\texttt{A15b}) & \texttt{a15b\_ferrolens\_safety\_and\_mask} & 2 & 212 & 522 & 213 & 0 & \texttt{36e085b6898d6a69} & \texttt{212b2b1366b89235} \\
+\midrule
+\textbf{Grand Total} & \textbf{21 contracts (11/11 tampers)} & \textbf{34} & \textbf{36,979} & \textbf{115,928} & \textbf{95,085} & \textbf{0} & \textbf{3 modules} & \texttt{E0330}/\texttt{E0331} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{lstlisting}[float=htbp,caption={Core \texttt{AXIOM~v12.2.0} bit-vector contracts certified in Theorem~\ref{thm:axiom-lrat} (compact display; the canonical module hashed at SHA-256 prefix \texttt{242603552c55e47d} is embedded verbatim in \texttt{verify\_paper9.py}). Subtotals: 29,208 RUP steps for Rule~2 (\texttt{A02h}) and 1,554 RUP steps for Rule~4 (\texttt{A14a}).},label={lst:axiom-contracts}]
-fn a02h_reduce32_alias(x: u64, y: u64) -> u64
-    req x < 4294967296
-    req y < 4294967296
-    ens (y == 0 && ret == 1) || (y != 0 && ret == 0)
-{ let pack1: u64 = x; let pack2: u64 = (y << 32) | x;
-  if pack1 == pack2 then { 1 } else { 0 } }
-fn a02h_split32_m31_collapse(r: u64, k: u64) -> u64
-    req r < 2147483647
-    req k >= 2 && k <= 255
-    ens ret == 1
-{ let p: u64 = 2147483647; let b: u64 = r + k * p;
-  let s1: u64 = (b & p) + (b >> 31);
-  let s2: u64 = (s1 & p) + (s1 >> 31);
-  let red_b: u64 = if s2 >= p then { s2 - p } else { s2 };
-  if b != r && (b >> 31) != 0 && red_b == r then { 1 } else { 0 } }
-fn a02h_bn254_high62_trunc(w0: u64, w1: u64, w2: u64, w3_a: u64, w3_b: u64) -> u64
-    req w3_a < 4611686018427387904
-    req w3_b < 4611686018427387904
-    req w3_a != w3_b
-    ens ret == 1
-{ let pf_bits: u64 = 254; let num_limbs: u64 = pf_bits >> 6;
-  let kept_bits: u64 = num_limbs << 6; let dropped_bits: u64 = pf_bits - kept_bits;
-  let mask3: u64 = if num_limbs > 3 then { 4611686018427387903 } else { 0 };
-  let obs_a: u64 = ((w0 ^ (w1 << 1)) ^ (w2 << 2)) ^ (w3_a & mask3);
-  let obs_b: u64 = ((w0 ^ (w1 << 1)) ^ (w2 << 2)) ^ (w3_b & mask3);
-  if num_limbs == 3 && kept_bits == 192 && dropped_bits == 62
-     && obs_a == obs_b && w3_a != w3_b then { 1 } else { 0 } }
-fn fips203_canon_u64(x: u64) -> u64
-    req x < 4096
+\begin{lstlisting}[float=htbp,caption={Representative \texttt{AXIOM~v12.2.0} bit-vector contracts spanning Rules~7, 8, 12, 13, and~15 (all 21 contracts across the three modules are embedded verbatim and SHA-256 verified inside \texttt{verify\_paper9.py}).},label={lst:axiom-rep}]
+fn a02i_risc0_babybear_canon(x: u64) -> u64
+    req x < 2147483648
     ens ret <= 1
-    ens (x < 3329 && ret == 1) || (x >= 3329 && ret == 0)
-    ens ret == 1 || (x - 3329) < 767
-{ let c: u64 = x & 4095; if c < 3329 then { 1 } else { 0 } }
-fn fips203_reject_noncanon(x: u64) -> u64
-    req x >= 3329 && x < 4096
-    ens ret == 0
-    ens (x - 3329) < 767
-{ let c: u64 = x & 4095; if c < 3329 then { 1 } else { 0 } }
+    ens (x < 2013265921 && ret == 1) || (x >= 2013265921 && ret == 0)
+    ens ret == 1 || (x - 2013265921) < 134217727
+{ let p: u64 = 2013265921; let red: u64 = if x >= p then { x - p } else { x };
+  if x < p && red == x then { 1 } else { 0 } }
+
+fn a14d_usehint_r0_zero(h: u64, r1: u64, r0_pos: u64, r0_zero: u64, m_sel: u64) -> u64
+    req h <= 1 && r0_pos <= 1 && r0_zero <= 1 && !(r0_pos == 1 && r0_zero == 1)
+    req m_sel <= 1 && ((m_sel == 0 && r1 < 16) || (m_sel == 1 && r1 < 44))
+    ens ret == 1
+{ let m: u64 = if m_sel == 0 then { 16 } else { 44 };
+  let inc: u64 = if r1 + 1 == m then { 0 } else { r1 + 1 };
+  let dec: u64 = if r1 == 0 then { m - 1 } else { r1 - 1 };
+  let spec_out: u64 = if h == 0 then { r1 } else { if r0_pos == 1 then { inc } else { dec } };
+  let buggy_out: u64 = if h == 0 then { r1 } else { if r0_pos == 1 || r0_zero == 1 then { inc } else { dec } };
+  let diff: u64 = if buggy_out >= spec_out then { buggy_out - spec_out } else { buggy_out + m - spec_out };
+  if h == 1 && r0_zero == 1 then { if spec_out == dec && buggy_out == inc && diff == 2 then { 1 } else { 0 } }
+  else { if spec_out == buggy_out then { 1 } else { 0 } } }
+
+fn a02j_plink_addmod32_range_canon(x: u32, y: u32, sum_w: u32, ovf_w: u32) -> u32
+    req x < 32 && y < 32 && sum_w < 32 && ovf_w <= 1 && x + y == (ovf_w << 5) + sum_w
+    ens ret == 1
+{ let tot: u32 = x + y;
+  if sum_w == (tot & 31) && ovf_w == (tot >> 5) then { 1 } else { 0 } }
+
+fn a14g_kem_compress10_ct(x: u64) -> u64
+    req x < 3329
+    ens ret == 1
+{ let num: u64 = (x << 10) + 1664; let q_out: u64 = (num * 161271) >> 29;
+  let q_times: u64 = (q_out << 11) + (q_out << 10) + (q_out << 8) + q_out;
+  if q_times <= num && num < q_times + 3329 && (q_out & 1023) < 1024 then { 1 } else { 0 } }
+
+fn a15b_ferrolens_safety_and_mask(req_mask: u16, doc_mask: u16, wrg_mask: u16, secret: u16, r_mask: u16) -> u16
+    req req_mask < 256 && doc_mask < 256 && wrg_mask < 256 && secret < 256 && r_mask < 256
+    ens ret <= 1
+    ens (((doc_mask & req_mask) == req_mask && wrg_mask == 0) && ret == 1)
+     || ((((doc_mask & req_mask) != req_mask) || wrg_mask != 0) && ret == 0)
+{ let sh0: u16 = secret ^ r_mask; let missing: u16 = req_mask & (255 ^ doc_mask);
+  if (sh0 ^ r_mask) == secret && missing == 0 && wrg_mask == 0 then { 1 } else { 0 } }
 \end{lstlisting}
 
 % ===========================================================================
-\section{Primary-Source Audit Ledger and Public Lean Corpus Inventory}\label{app:primary-ledger}
+\section{Primary-Source Telemetry, Public Lean Scope Audits, and Ragel \texorpdfstring{$\det_n$}{det\_n} Benchmark}\label{app:primary-ledger}
 % ===========================================================================
 
-This appendix records exact primary-source digests, advisory commit pins, DeepMind \texttt{PaperLib} cryptography and coding module telemetry, and our comparative scope audit of \texttt{openai/math} Family~379.
+This appendix archives exact cryptographic digests for every primary LaTeX tarball, ePrint metadata snapshot, and repository commit inspected in this study, together with our comparative Lean scope audit (\texttt{PaperLib} and \texttt{openai/math} Family~379) and the 3-contract binary-determinant LRAT stress benchmark (\texttt{Rag26}).
 
-\subsection{Primary-Source Archive and Security Advisory Ledger}
+\subsection{Primary-Source Archive and ePrint Telemetry Ledger}
 
-Table~\ref{tab:primary-ledger} consolidates the cryptographic SHA-256 digests and sizes of every primary arXiv source tarball, GitHub security advisory snapshot, and Lean~4 repository commit inspected in this study. For \texttt{DT26}~\cite{DT26}, the parenthesized prefix \texttt{46bcd82e} identifies the canonical ASCII rational string of \texttt{terminal\_fraction.json} (full 16-hex SHA-256 prefix \texttt{46bcd82e73b61b2d}). For the Plonky3 advisories~\cite{Plonky3Adv} (27,918-byte GitHub API snapshot, SHA-256 prefix \texttt{c051d34ce4e1a7c6}), the exact recorded patch commits are \texttt{e784f44924e12a5a} for \texttt{GHSA-f69f-5fx9-w9r9}, \texttt{367f76133c3e614f} for \texttt{GHSA-m23j-cj9m-ppg9}, and \texttt{b5ec4d96} for \texttt{GHSA-vrmm-4mm5-38vm}.
+Table~\ref{tab:primary-ledger} records all 13 full arXiv LaTeX tarballs, all 5 metadata-only IACR ePrint HTML snapshots (where PDF downloads returned HTTP~403 and every mathematical claim was independently proved from first principles), and the 3 repository/API anchors. For \texttt{DT26}~\cite{DT26}, the parenthesized digest \texttt{46bcd82e} identifies the canonical ASCII rational string of \texttt{terminal\_fraction.json} (full 16-hex SHA-256 prefix \texttt{46bcd82e73b61b2d}).
 
 \begin{table}[htbp]
 \centering
-\caption{Primary-source audit ledger pinning exact arXiv source tarballs, security advisory snapshots, and public Lean~4 repository commits verified in this study.}\label{tab:primary-ledger}
+\caption{Complete primary-source telemetry ledger pinning all 13 arXiv \texttt{.tex} tarballs, 5 metadata-only ePrint HTML snapshots, and 3 repository/API anchors.}\label{tab:primary-ledger}
 \scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}llll@{}}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.38in}l>{\raggedright\arraybackslash}p{2.10in}l@{}}
 \toprule
-Source / Repository & Identifier & Size / Commit / Lines & Primary SHA-256 Prefix \\
+Source / Repository & Identifier & Acquisition / Size / Telemetry & Primary SHA-256 Prefix \\
 \midrule
-Broz~\cite{Bro26} & \texttt{arXiv:2612.13554v1} & 9,992~B; \texttt{main.tex} 438~L & \texttt{dec0d0ec3c92c816} (\texttt{01fa26a6}) \\
-Bian et al.~\cite{BCKL26} & \texttt{arXiv:2610.21127v1} & 44,776~B; 9 \texttt{.tex}, 1,440~L & \texttt{322362a3dd7e7e57} (\texttt{65a5ea95}) \\
-Duriez--Tommasini~\cite{DT26} & \texttt{arXiv:2609.09983v1} & 3,344,704~B; 100 files, 1,933~L & \texttt{58a4151a78f77a96} (\texttt{46bcd82e}) \\
-Feretzakis--Papaspyridis~\cite{FP26} & \texttt{arXiv:2612.08803v1} & 79,708~B; 43 \texttt{.tex}, 1,030~L & \texttt{034ee68363b10ed3} (\texttt{3681a046}) \\
-He--Zhao--Chen~\cite{HZC26} & \texttt{arXiv:2612.15219v1} & 17,871,883~B; 28 \texttt{.tex}, 1,474~L & \texttt{26c04976c7d6af75} (\texttt{6f998249}) \\
+Broz~\cite{Bro26} & \texttt{arXiv:2612.13554v1} & Full \texttt{.tex} tarball 9,992~B; 438~L & \texttt{dec0d0ec3c92c816} (\texttt{01fa26a6}) \\
+Bian et al.~\cite{BCKL26} & \texttt{arXiv:2610.21127v1} & Full \texttt{.tex} tarball 44,776~B; 9 \texttt{.tex}, 1,440~L & \texttt{322362a3dd7e7e57} (\texttt{65a5ea95}) \\
+Duriez--Tommasini~\cite{DT26} & \texttt{arXiv:2609.09983v1} & Full \texttt{.tex} tarball 3,344,704~B; 100 files, 1,933~L & \texttt{58a4151a78f77a96} (\texttt{46bcd82e}) \\
+Feretzakis--Papaspyridis~\cite{FP26} & \texttt{arXiv:2612.08803v1} & Full \texttt{.tex} tarball 79,708~B; 43 \texttt{.tex}, 1,030~L & \texttt{034ee68363b10ed3} (\texttt{3681a046}) \\
+He--Zhao--Chen~\cite{HZC26} & \texttt{arXiv:2612.15219v1} & Full \texttt{.tex} tarball 17,871,883~B; 28 \texttt{.tex}, 1,474~L & \texttt{26c04976c7d6af75} (\texttt{6f998249}) \\
+Dip et al.~\cite{DFSF26} & \texttt{arXiv:2612.03088v1} & Full \texttt{.tex} tarball 98,161~B; 16 \texttt{.tex}, 427~L & \texttt{2ffe7b0e1f107fb0} (\texttt{ec9d5df8}) \\
+Zhang et al.~\cite{ZLC26} & \texttt{arXiv:2607.05921v3} & Full \texttt{.tex} tarball 579,340~B; 1 \texttt{.tex}, 618~L & \texttt{7373fef25b579969} (\texttt{d8ec1410}) \\
+Ranney et al.~\cite{RMD26} & \texttt{arXiv:2606.31681v1} & Full \texttt{.tex} tarball 736,181~B; 8 \texttt{.tex}, 517~L & \texttt{8506d8e711829e48} (\texttt{58b2bf72}) \\
+Jang et al.~\cite{JPK26} & \texttt{arXiv:2610.11107v2} & Full \texttt{.tex} tarball 440,740~B; 1 \texttt{.tex}, 826~L & \texttt{d2804537013c0718} (\texttt{e5ec506b}) \\
+Williams~\cite{Wil26} & \texttt{arXiv:2612.13519v1} & Full \texttt{.tex} tarball 27,254~B; 13 \texttt{.tex}, 1,714~L & \texttt{cf4f7ed112c9a9c7} (\texttt{650153bc}) \\
+Ragel~\cite{Rag26} & \texttt{arXiv:2612.14642v1} & Full \texttt{.tex} tarball 7,616~B; 1 \texttt{.tex}, 304~L & \texttt{56ce9ae0dd4a31ad} (\texttt{eb417ad3}) \\
+Castellanos Garc{\'i}a et al.~\cite{CCFV26} & \texttt{arXiv:2612.16964v1} & Full \texttt{.tex} tarball 109,595~B; 22 \texttt{.tex}, 2,573~L & \texttt{23ebe44d89223f9f} (\texttt{0f0ec9f1}) \\
+Govindasamy et al.~\cite{Fer26} & \texttt{arXiv:2612.15912v1} & Full \texttt{.tex} tarball 202,622~B; 27 \texttt{.tex}, 1,248~L & \texttt{d8f8b36273fa08f2} (\texttt{dcf5424f}) \\
+\midrule
+Xu et al.~\cite{Pol26} & \texttt{ePrint 2026/3278} & Metadata-only HTML 15,372~B (2026-12-12) & \texttt{942226cfb115af72} \\
+Yu et al.~\cite{YLL26} & \texttt{ePrint 2026/3259} & Metadata-only HTML 18,301~B (2026-12-12) & \texttt{c771d8f7fa28bdec} \\
+Sapalidis~\cite{Sap26} & \texttt{ePrint 2026/3290} & Metadata-only HTML 19,332~B (2026-12-13) & \texttt{9351ae35faffda9c} \\
+Kim--Eum--Seo~\cite{KES26} & \texttt{ePrint 2026/3281} & Metadata-only HTML 18,679~B (2026-12-13) & \texttt{858362c076bc8961} \\
+Feussner~\cite{Feu26} & \texttt{ePrint 2026/3284} & Metadata-only HTML 16,782~B (2026-12-13) & \texttt{dbede8610be9f44a} \\
+\midrule
 Plonky3 Advisories~\cite{Plonky3Adv} & GitHub API (5 GHSAs) & 27,918~B JSON snapshot & \texttt{c051d34ce4e1a7c6} \\
 DeepMind \texttt{PaperLib}~\cite{PaperLib26} & \texttt{6fbdced1be1cb115} & 61,094 entries; \texttt{BaseFold} 1,497~L & \texttt{449610c0fa39c492} \\
 OpenAI \texttt{math}~\cite{OpenAIMath26} & \texttt{0a7d702ba75db81b} & 55,054 entries; \texttt{379.md} 94~L & \texttt{46db2c1905f4687a} \\
@@ -660,24 +905,41 @@ OpenAI \texttt{math}~\cite{OpenAIMath26} & \texttt{0a7d702ba75db81b} & 55,054 en
 \end{tabular}
 \end{table}
 
-\subsection{DeepMind \texttt{PaperLib} Cryptography and Coding Modules}
+\subsection{DeepMind \texttt{PaperLib} Inventory and \texttt{openai/math} Family~379 Crossovers}\label{app:lean-scope}
 
-In Google DeepMind's Apache-2.0 repository \path{google-deepmind/formal-papers}~\cite{PaperLib26} at commit \texttt{6fbdced1be1cb115} (dated 2026-12-11, 61,094 tree entries), three cryptography- and coding-relevant Lean~4 modules stand out:
-\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
-  \item \path{PaperLib/InformationTheory/Coding/BaseFoldIOP.lean} (94,948~B, 1,497~L, 33 decls., SHA-256 \texttt{449610c0fa39c492}), analyzed in Theorem~\ref{thm:transfer-gap}, where verifier randomness enters exclusively via \texttt{PMF.uniformOfFintype};
-  \item \texttt{GarciaStichtenothTower.lean} (57,611~B, 1,111~L, 62 decls., SHA-256 \texttt{bb061e1f07dbb8aa}), formalizing the second Garcia--Stichtenoth Artin--Schreier tower~\cite{GS96} $x_{n+1}^r + x_{n+1} = x_n^r / (x_n^{r-1} + 1)$ over $|K| = r^2$;
-  \item \texttt{LiftedProduct.lean} (68,761~B, 1,293~L, 100 decls., SHA-256 \texttt{8227bd25a5ce4bbb}), formalizing lifted-product quantum LDPC CSS orthogonality with a $[[12, 4, d]]$ asymmetric witness and sharpness counterexample.
-\end{enumerate}
+In Google DeepMind's \path{google-deepmind/formal-papers}~\cite{PaperLib26} at commit \texttt{6fbdced1be1cb115} (61,094 tree entries), three Lean~4 cryptography and coding modules stand out: (a)~\texttt{BaseFoldIOP.\allowbreak lean} (94,948~B, 1,497~L, 33 decls., SHA-256 \texttt{449610c0fa39c492}), where verifier randomness enters strictly via \texttt{PMF.uniformOfFintype}; (b)~\texttt{GarciaStichtenothTower.lean} (57,611~B, 1,111~L, 62 decls., SHA-256 \texttt{bb061e1f07dbb8aa}), formalizing the second Garcia--Stichtenoth tower~\cite{GS96}; and (c)~\texttt{LiftedProduct.lean} (68,761~B, 1,293~L, 100 decls., SHA-256 \texttt{8227bd25a5ce4bbb}), formalizing quantum LDPC CSS orthogonality.
 
-\subsection{Comparative Scope Audit: \texttt{openai/math} Family~379}
-
-To illustrate the same formalized-versus-unformalized scope discipline outside interactive cryptographic protocols, we pin a snapshot of \path{openai/math}~\cite{OpenAIMath26} (commit \texttt{0a7d702ba75db81b}, dated 2026-12-12, 55,054 tree entries). Its Family~379 scope ledger \path{lean/docs/379.md} (9,679~bytes, 94 lines, SHA-256 prefix \texttt{46db2c1905f4687a}, spanning 7 preprints and 14 Comparator links) explicitly separates mechanized theorems from unformalized results. Both the square matrix-multiplication exponent $\omega(\F; 1, 1, 1) = 9/4$ (with dual exponent $\alpha(\F) = 1/2$) and the exact rectangular formula
+To illustrate the same formalized-versus-unformalized scope discipline outside interactive protocols, we audit \path{openai/math}~\cite{OpenAIMath26} (commit \texttt{0a7d702ba75db81b}, 55,054 entries, \path{lean/docs/379.md} 9,679~B, 94~L, SHA-256 \texttt{46db2c1905f4687a}; \texttt{MatrixExponent.lean} 4,504~B, 136~L, SHA-256 \texttt{a56cd2267e261903}). While \texttt{MatrixExponent.lean} formalizes $\omega(\F; 1, 1, 1) = 9/4$ and the exact rectangular exponent
 \begin{equation}\label{eq:oai379-rect}
   \omega(\F; a, b, c) \;=\; x + y + \frac{\bigl(\max(0,\, (x + y) z - x y)\bigr)^2}{4 x y z}, \qquad x \ge y \ge z > 0,
 \end{equation}
-where $(x, y, z)$ sorts $(a, b, c)$ in descending order, are Lean-formalized in \texttt{MatrixExponent.lean}. Replaying~\eqref{eq:oai379-rect} in exact rationals gives $\omega(\F; 1, 1, 1) = 9/4$, $\omega(\F; 1, 1, 1/2) = 2$, and $\omega(\F; 1, 1, 3/4) = 25/12$.
+giving $\omega(\F; 1, 1, 1) = 9/4$, $\omega(\F; 1, 1, 1/2) = 2$, and $\omega(\F; 1, 1, 3/4) = 25/12$, line~69 of \path{379.md} explicitly leaves the finite-size nonscalar multiplication/division gate bound $L_{\mathrm{ns}}(n) \ge \lceil n^{9/4} / 2 \rceil$ unformalized in Lean (alongside six other quantitative/infinite-dimensional items). Table~\ref{tab:oai379-small} compares $\lceil n^{9/4} / 2 \rceil$ and $\lceil n^{9/4} \rceil$ against classical bilinear rank records~\cite{Str69,Win71,Lad76,Bla99,Bla03,Faw22,MP25} via $L_{\mathrm{ns}} \ge \lceil R / 2 \rceil$.
 
-By contrast, seven items across the seven sections of \path{lean/docs/379.md} remain explicitly unformalized: six quantitative complexity or combinatorial bounds and one infinite-dimensional structural extension. The six quantitative items are: (1)~the explicit $n^{\Omega((\log n)^{1/12})}$ square-grid lower bound (line~29); (2)~the $\exp(c(\log N)^2 / (\log\log N)^2)$ circuit lower bound for degree-$N$ Hamiltonian-cycle and permanent approximations (line~37); (3)~the $\Omega(J n \sqrt{\log n})$ bound for $J \ge 1$ independent formal polynomial products (line~47); (4)~multitape Turing-machine upper and conditional lower bounds for exact integer division and square root (line~57); (5)~the finite-size matrix-multiplication nonscalar gate lower bound $\lceil n^{9/4} / 2 \rceil$ at each side length $n \ge 2$ (line~69); and (6)~the sunflower threshold $B_r^k$ with $\log B_r = O((\log r)^4 (\log\log 2r)^{5/2})$ (line~75). The seventh item is the infinite-dimensional real Hilbert-space extension of Euclidean tensor geometry (line~17). Recording this exact boundary prevents asymptotic Lean theorems (such as $\omega = 9/4$) from being misquoted as mechanized finite-size gate bounds.
+\begin{table}[htbp]
+\centering
+\caption{Exact pure-integer evaluation of \texttt{openai/math} Family~379~\cite{OpenAIMath26} finite-size bounds $\lceil n^{9/4}/2 \rceil$ and $\lceil n^{9/4} \rceil$ against classical bilinear rank lower and upper bounds for $n = 2..8$.}\label{tab:oai379-small}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}crrrl@{}}
+\toprule
+$n$ & $\lceil n^{9/4}/2 \rceil$ ($L_{\mathrm{ns}}$ LB) & $\lceil n^{9/4} \rceil$ ($R$ LB) & Classical Rank LB / UB & Audit Verdict ($L_{\mathrm{ns}} \ge \lceil R / 2 \rceil$) \\
+\midrule
+2 & 3 & 5 & 7 / 7~\cite{Str69,Win71} & $\lceil R/2 \rceil = 4 > 3$ \\
+3 & 6 & 12 & 19 / 23~\cite{Bla03,Lad76} & $\lceil R/2 \rceil \ge 10 > 6$ \\
+4 & 12 & 23 & 28 / 47~\cite{Bla99,Faw22} & $\lceil R/2 \rceil \ge 14 > 12$ \\
+5 & 19 & 38 & 48 / 93~\cite{Bla99,MP25} & $\lceil R/2 \rceil \ge 24 > 19$ \\
+6 & 29 & 57 & 72 / 153~\cite{Bla99,MP25} & $\lceil R/2 \rceil \ge 36 > 29$ \\
+7 & 40 & 80 & 102 / 250~\cite{Bla99} & $\lceil R/2 \rceil \ge 51 > 40$ \\
+8 & 54 & 108 & 136 / 329~\cite{Bla99,Faw22} & $\lceil R/2 \rceil \ge 68 > 54$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pure-integer comparisons (zero floating-point log-slip) pin every crossover against Bl{\"a}ser's $R \ge \frac{5}{2} n^2 - 3n$~\cite{Bla99} and Landsberg's leading $3n^2$~\cite{Lan14}: same-metric $n^{9/4} > \frac{5}{2} n^2 - 3n$ transitions permanently at $n = 33 \to 34$ ($2{,}611 \le 2{,}624$ versus $2{,}792 > 2{,}788$); leading $\frac{5}{2} n^2$ transitions at $n = 39 \to 40$; leading $3n^2$ reaches exact equality at $n = 81 = 3^4$ and dominates at $n = 81 \to 82$; cross-metric $n^{9/4}/2 > \frac{5}{2} n^2 - 3n$ transitions at $n = 620 \to 621$ ($959{,}073 \le 959{,}140$ versus $962{,}557 > 962{,}240$); and cross-metric leading $\frac{5}{2} n^2$ hits exact equality at $n = 625 = 5^4$ and dominates at $n = 625 \to 626$.
+
+\subsection{Ragel \texorpdfstring{$\det_n$}{det\_n} Tensor-Rank Audit and 16-Bit Wire LRAT Stress Benchmark}\label{app:ragel-bench}
+
+To stress-test \texttt{AXIOM~v12.2.0}'s bit-vector LRAT pipeline on high-fanout multilinear XOR circuits beyond cryptographic packing, we audit Ragel's exact proof that $\mathrm{Trank}_{\F_2}(\det_n) = 2^n - n$~\cite{Rag26} (closing the gap left by Houston--Goucher--Johnston~\cite{HGJ24}, which spent 357 core-hours at $n = 4$, and extending Krishna--Makam's $\det_3 = 5$~\cite{KM21}). Exhaustive bit-parallel evaluation confirms Corollary~13 of~\cite{HGJ24} with $0/16$ mismatches at $n = 2$ ($|\mathrm{GL}_2(\F_2)| = 6$, 2 terms), $0/512$ at $n = 3$ ($|\mathrm{GL}_3(\F_2)| = 168$, 5 terms), and $0/65{,}536$ at $n = 4$ ($|\mathrm{GL}_4(\F_2)| = 20{,}160$, 12 terms). Exact rational checks verify Ragel's Lemma~1 character formula $\chi_n(d) = (-1)^d / \prod_{j=0}^{d-1}(2^{n-j} - 1)$ on $\mathrm{GL}_2$ and $\mathrm{GL}_3$, and certify Lemma~2's strict support caps across all $n \in \{3, \dots, 20\}$: $34/21 < 2$ at $n = 3$, $422/315 < 16/11$ at $n = 4$, and sharp equality $\binom{5}{2} + 6 = 16 = 2^4$ with $3{,}866/3{,}255 < 16/13$ at $n = 5$. Lowering the 2-term, 5-term, and 12-term decompositions onto 16-bit 1-bit-wire contracts produces three live RUP-only LRAT proofs (Table~\ref{tab:axiom-lrat-all}: 1, 930, and 26,167 RUP steps; subtotal 3 obligations, 3,855 variables, 12,087 clauses, 27,098 RUP steps, 0 RAT), while dropping one rank-1 term from $\det_4$ triggers immediate \texttt{E0330\_TIER3\_PROOF\_REJECTED} rejection.
 
 {\small\raggedright
 \bibliographystyle{alpha}
