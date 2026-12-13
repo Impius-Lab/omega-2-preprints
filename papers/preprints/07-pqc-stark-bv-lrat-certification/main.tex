@@ -1,0 +1,693 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Zero-Trust Bit-Vector LRAT Certification of Bound-Aware Post-Quantum NTT and STARK Small-Field Kernels},
+  pdfauthor={Houssem Aguentil},
+  pdfkeywords={ML-KEM, ML-DSA, NTT, Plantard, Barrett, Montgomery, STARK, Mersenne31, BabyBear, GFNI, LRAT}
+}
+
+\emergencystretch=1.5em
+\raggedbottom
+\setlist{itemsep=2pt,topsep=4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{gray!70!black}\itshape,
+  columns=fullflexible,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{gray!50},
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.5em,
+  belowskip=0.5em,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\axiom}{\texttt{AXIOM}}
+\newcommand{\gfni}{\texttt{VGF2P8AFFINEQB}}
+\newcommand{\vptq}{\texttt{VPTERNLOGQ}}
+\newcommand{\mth}{\mathrm{M31}}
+\newcommand{\qmth}{\mathrm{QM31}}
+\newcommand{\bb}{\mathrm{BabyBear}}
+\newcommand{\bbf}{\mathrm{BabyBear}^4}
+
+\title{\textbf{Zero-Trust Bit-Vector LRAT Certification of Bound-Aware Post-Quantum NTT and STARK Small-Field Kernels}}
+
+\author{
+  Houssem Aguentil\\
+  \small Impius-Lab, Algiers, Algeria\\
+  \small \texttt{2aghous94@gmail.com}
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+High-throughput implementations of post-quantum lattice cryptography and transparent zero-knowledge proof systems rely on bound-aware modular arithmetic: deferred reductions inside fixed-width signed integers, Barrett, Montgomery, and Plantard reductions, and low-rank extension-field multipliers. Off-by-one domain slips or floor-shift rounding asymmetries can silently corrupt arithmetic safety, yet recent performance-portable compilers such as \texttt{pqc-mlir} leave formal verification out of scope. We prove exact, one-integer-sharp correctness boundaries and certify nineteen machine-level kernels end-to-end with reverse-unit-propagation (RUP) bit-vector LRAT proofs checked by an independent minimal verifier with zero SMT calls (204,833 variables, 657,644 clauses, 836,500 RUP steps, zero RAT steps, 5.04~seconds of checking time, and seven fail-closed boundary rejections). For NIST FIPS~203 ML-KEM ($q = 3{,}329$), we certify signed Barrett, Montgomery, and split-limb Plantard ($l = 16$, $\alpha = 3$) reductions, establishing both a 65,535-integer discrete extension of the Plantard safe domain to $[-1{,}527{,}254{,}272,\, 2{,}549{,}612{,}543]$ and an arithmetic floor asymmetry reaching $-1{,}665$, together with exact 7-layer NTT/INTT lazy bounds. For NIST FIPS~204 ML-DSA ($q = 8{,}380{,}417$), we prove the sharp Montgomery domain, identify $s = 53$ as the unique minimal full-\texttt{i32} centered Barrett shift, and certify 8-layer lazy tightness ($256q \le 2^{31}-1 < 257q$). Across STARK provers, we certify $\mth$ and $\bb$ signed-62 bounds, Rank-7 quartic multipliers cutting base products from nine to seven, and Plonky3's \gfni{} $\F_{2^{64}}$ repeated squaring, alongside independent modular linear-algebra verification of forward-NTT twiddle-perturbation rank ceilings.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Post-quantum cryptography, ML-KEM, ML-DSA, Number Theoretic Transform, STARKs, Mersenne31, BabyBear, GFNI, LRAT proof certification.
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+Modern cryptographic software extracts much of its speed from narrow-width structured finite-field arithmetic. In post-quantum public-key cryptography, NIST FIPS~203 (ML-KEM)~\cite{FIPS203} and NIST FIPS~204 (ML-DSA)~\cite{FIPS204} define key encapsulation and digital signatures over the negacyclic polynomial ring $\Z_q[X]/(X^{256}+1)$ with primes $q = 3{,}329$ and $q = 8{,}380{,}417$. Fast implementations evaluate polynomial products through the Number Theoretic Transform (NTT). To eliminate integer division and keep vector execution units full, they defer modular reductions across multiple layers of Cooley--Tukey and Gentleman--Sande butterflies.
+
+A matching design pattern governs transparent zero-knowledge proof systems (STARKs). Production provers operate over 31-bit prime fields that fit comfortably in vectorized 32-bit lanes, including Mersenne31 ($\mth$, $P = 2^{31}-1$) in Circle STARKs~\cite{HLP24} and StarkWare's \texttt{stwo} prover, and $\bb$ ($P = 2^{31} - 2^{27} + 1$) in Plonky3 and \texttt{TinyLRAT}~\cite{Katz26}. Degree-4 extensions ($\qmth$ and $\bbf$) lift soundness near 124~bits. Binary-field STARK provers similarly exploit Intel Galois Field New Instructions (\gfni)~\cite{IntelSDM} to accelerate Frobenius squaring and Itoh--Tsujii inversion~\cite{IT88} in $\F_{2^{64}}$.
+
+In both settings, throughput depends on tight integer headroom. Packing ML-KEM butterflies into signed 16-bit lanes (\texttt{i16}), ML-DSA transforms into signed 32-bit lanes (\texttt{i32}), and STARK dot products into signed 64-bit accumulators (\texttt{i64}) leaves almost no margin for loose bounds. A single off-by-one error in a safe domain, shift count, or rounding convention can introduce rare two's-complement wraparound defects that randomized testing practically never hits.
+
+\subsection{Motivation and Related Work}\label{sec:related}
+
+Modular reduction without division traces back to Montgomery~\cite{Montgomery85} and Barrett~\cite{Barrett86}, later extended to word-size arithmetic by Plantard~\cite{Plantard21}. For lattice-based schemes, Huang et al.~\cite{HZZ+22} introduced signed Plantard reduction with parameter $\alpha$ to widen the valid input domain inside 16-bit and 32-bit SIMD lanes. Yet continuous real-valued analyses of these reductions often stop short of exact machine-integer truth. On ML-KEM ($l = 16$, $\alpha = 3$), divisibility by $2^{16}$ actually extends the safe negative domain by 65,535 integers below the standard continuous bound, while two's-complement arithmetic right shift introduces an asymmetric output endpoint at $-1{,}665$ rather than the commonly quoted $-1{,}664$. Similar sharpness gaps appear in ML-DSA Montgomery reduction and in selecting the smallest centered Barrett shift that avoids both rounding slip and \texttt{i64} overflow across all 32-bit inputs.
+
+Recent compiler and fault-analysis work sharpens the case for machine-checked arithmetic bounds. Hung, Lee, and Su~\cite{Hung26} built \texttt{pqc-mlir}, a four-dialect MLIR compiler spanning 55 domain operations that emits portable vectorized ML-KEM and ML-DSA kernels across RISC-V, ARMv8, AVX2, and AVX-512. It outperforms \texttt{liboqs~0.16.0} on all 90 evaluated benchmarks and beats hand-tuned assembly on 86 of 90 cases, yet its authors explicitly place formal verification outside their scope. Above the arithmetic layer, Gupta~\cite{Gup26} proved exact algebraic rank ceilings over $\F_{3329}$ and $\F_{8380417}$ governing linear errors caused by perturbed forward-NTT twiddle factors. Those fault models rely on clean, overflow-free butterfly execution underneath.
+
+On the STARK side, Circle STARKs~\cite{HLP24} (implemented in StarkWare's \texttt{stwo}) and Plonky3 push 31-bit field arithmetic close to the 64-bit signed accumulator ceiling, where two squared elements satisfy $2P^2 < 2^{63} - 1$ while incrementing $P_{\mth}$ by one wraps \texttt{i64}. At the same time, bit-vector certification is converging with STARK proof systems themselves. Modern CDCL solvers such as CaDiCaL~\cite{BFF+24} emit checkable LRAT refutations~\cite{CHHKS17}. Chi~\cite{Chi26} recently proved that deletion-based DRAT without fresh variables is polynomially equivalent to Deletion Substitution Redundancy ($\mathrm{DRAT}^- \equiv_p \mathrm{DSR}^-$), showing that excluding RAT steps retains polynomial proof power while shrinking the trusted checker. Meanwhile, Katz's \texttt{TinyLRAT}~\cite{Katz26} compiles plain-text LRAT proofs into succinct STARK proofs over Plonky3's $\bb$ and $\bbf$ fields. Certifying those very $\bb$ and $\bbf$ kernels via RUP-only LRAT therefore closes an arithmetic trust loop beneath STARK-compressed SAT verification.
+
+\subsection{Contributions and Organization}\label{sec:contrib}
+
+This paper closes the arithmetic verification layer for bound-aware PQC and STARK kernels by pairing elementary integer proofs with zero-trust bit-vector LRAT certificates. Using \axiom{}~\texttt{v12.2.0}, CaDiCaL~\cite{BFF+24}, and an independent minimal RUP-only checker, we certify 19 machine-level bit-vector kernels across ML-KEM (8), ML-DSA (4), and STARK fields (7). Across all 19 proofs, the checker validates 204,833 variables, 657,644 clauses, and 836,500 RUP steps in 5.04~seconds with zero RAT steps and zero SMT solver calls. Sparse Non-Adjacent Form (NAF) shift-add rewriting and a compositional split-limb decomposition eliminate dense 64-bit multiplier blowups, while seven live negative controls confirm fail-closed rejection on single-integer boundary shifts and IR tampering.
+
+For NIST FIPS~203 ML-KEM ($q = 3{,}329$), we prove one-integer-sharp validity intervals for centered and truncated Barrett, signed Montgomery, and signed Plantard ($l = 16$, $\alpha = 3$) reductions. In particular, we establish the 65,535-integer discrete extension of the Plantard lower endpoint to $[-1{,}527{,}254{,}272,\, 2{,}549{,}612{,}543]$ and exhibit the explicit input $c = 2{,}357{,}137{,}410$ realizing the asymmetric floor-shift output $-1{,}665$. We also derive exact 7-layer lazy \texttt{i16} envelopes ($9q \le 32{,}767 < 10q$), proving that sum-only in-place Gentleman--Sande INTT from $[0, q-1]$ requires two Barrett layers rather than one.
+
+For NIST FIPS~204 ML-DSA ($q = 8{,}380{,}417$), we certify the sharp signed Montgomery domain $[-17{,}996{,}808{,}479{,}301{,}632,\, 17{,}996{,}808{,}470{,}921{,}215]$ extending FIPS~204's symmetric bound by $q - 1$ negative integers. Sweeping centered Barrett shifts $s \in \{46, \dots, 55\}$ proves that $s = 53$ ($m_{53} = 1{,}074{,}791{,}297$) is the unique minimal shift that covers all signed \texttt{i32} inputs without rounding slip or \texttt{i64} overflow. We pair these reduction theorems with exact 8-layer lazy \texttt{i32} tightness ($256q \le 2^{31}-1 < 257q$).
+
+For STARK provers, we certify signed-62 accumulator headroom for $\mth$ and $\bb$, prove the one-integer-sharp $\bb$ Montgomery limit $x < P(2^{32}+1)$, construct Rank-7 quartic multipliers for $\qmth$ and $\bbf$ (cutting base multiplications from nine to seven, a $22.22\%$ reduction), and prove bit-exactness of Plonky3's \gfni{} $\F_{2^{64}}$ repeated-squaring schedule ($K \in \{3, 6, 12, 24\}$) and Itoh--Tsujii inversion. Finally, we connect these kernels to the stated formal-verification gap in \texttt{pqc-mlir}~\cite{Hung26} and independently verify all forward-NTT twiddle-perturbation rank ceilings in~\cite{Gup26} by exact sparse modular Gaussian elimination.
+
+Section~\ref{sec:arch} presents the bit-vector LRAT certification pipeline, NAF and split-limb rewriting, and negative controls. Sections~\ref{sec:mlkem} and~\ref{sec:mldsa} prove the exact ML-KEM and ML-DSA reduction and lazy-envelope theorems. Section~\ref{sec:stark} certifies STARK base fields, Rank-7 extensions, and \gfni{} $\F_{2^{64}}$ squaring, ending with a compact summary of all 19 certified kernels. Section~\ref{sec:context} places these certificates alongside \texttt{pqc-mlir}~\cite{Hung26} and verifies~\cite{Gup26}. Section~\ref{sec:conclusion} summarizes the companion verification artifact and open directions, while Appendix~\ref{app:ledger} archives full cryptographic receipts, source fingerprints, and CLI replay details.
+
+% ===========================================================================
+\section{Zero-Trust Bit-Vector LRAT Certification Architecture}\label{sec:arch}
+% ===========================================================================
+
+Conventional SMT verification of cryptographic kernels places hundreds of thousands of lines of bit-vector rewriting, congruence closure, and algebraic simplification inside the trusted computing base (TCB). Any soundness bug across those passes can silently accept an invalid postcondition. Proof-carrying bit-vector certification removes the solver from the TCB entirely.
+
+In our \axiom{}~\texttt{v12.2.0} workflow, each kernel is written as a pure function with an explicit precondition \texttt{req} and postcondition \texttt{ens} over exact two's-complement machine types (\texttt{i32}, \texttt{i64}, \texttt{u32}, \texttt{u64}). Certification executes in four deterministic stages. First, the source lowers to a canonical binary intermediate representation (IR) hashed with BLAKE3 to bind the proof to the exact compiled function. Second, the negated verification condition $\mathrm{req}(x) \land \neg\mathrm{ens}(x, f(x))$ is hashed and Tseitin bit-blasted into a DIMACS CNF formula. Third, an untrusted CDCL solver, CaDiCaL~\cite{BFF+24}, refutes the CNF and emits a plain-text reverse-unit-propagation (RUP) LRAT proof~\cite{CHHKS17} citing antecedent clause identifiers at every step. Fourth, an independent minimal trusted verifier reconstructs the CNF directly from the canonical binary IR, checks every RUP addition and clause deletion with zero RAT steps and zero SMT calls, confirms derivation of the empty clause, and seals the IR, verification-condition, formula, and proof digests into one cryptographic receipt. Appendix~\ref{app:ledger} records the exact internal pipeline identifiers, receipt fields, and replay flags.
+
+Restricting the checker to RUP-only LRAT keeps the trusted verifier small and auditable. Because Chi's equivalence $\mathrm{DRAT}^- \equiv_p \mathrm{DSR}^-$~\cite{Chi26} eliminates fresh-variable introductions without sacrificing polynomial proof power, RUP-only proofs remain practical for bit-blasted arithmetic while avoiding complex RAT-check logic in the TCB. Pairing these proofs with STARK-compressed LRAT checking such as \texttt{TinyLRAT}~\cite{Katz26} is natural once the underlying $\bb$ and $\bbf$ field kernels are themselves certified.
+
+\subsection{NAF Shift-Add Rewriting and Split-Limb Decomposition}\label{sec:split-limb}
+
+Bit-blasting general 64-bit multipliers creates dense quadratic adder networks that stall CDCL search. Our 19 kernels bypass that bottleneck through two exact algebraic transformations.
+
+First, constant products with PQC or STARK moduli and inverses are rewritten into exact sparse Non-Adjacent Form (NAF) shift-add sums:
+\begin{align}
+  3{,}329 &= 2^{11} + 2^{10} + 2^8 + 1, &
+  3{,}327 &= 2^{11} + 2^{10} + 2^8 - 1, \label{eq:naf-kem}\\
+  8{,}380{,}417 &= 2^{23} - 2^{13} + 1, &
+  58{,}728{,}449 &= 2^{26} - 2^{23} + 2^{13} + 1, \label{eq:naf-dsa}\\
+  2{,}013{,}265{,}921 &= 2^{31} - 2^{27} + 1, &
+  2{,}013{,}265{,}919 &= 2^{31} - 2^{27} - 1. \label{eq:naf-bb}
+\end{align}
+Each identity holds over $\Z$ and compiles to at most four shifts and three additions. Montgomery shift-identity kernels therefore shrink to 1,467 variables for ML-KEM, 2,520 variables for ML-DSA, and 1,904 variables for $\bb$.
+
+Second, ML-KEM signed Plantard reduction multiplies by the 32-bit modular inverse $q_{\mathrm{inv},32} = q^{-1} \bmod 2^{32} = 1{,}806{,}234{,}369$. Bit-blasting $u = (c \cdot q_{\mathrm{inv},32}) \bmod 2^{32}$ monolithically couples all 32 input bits to a dense constant. Factoring the inverse into two 16-bit half-word lemmas and one 64-bit shift-identity lemma avoids that coupling completely.
+
+\begin{proposition}[Compositional split-limb Plantard decomposition]\label{prop:split-limb}
+Let $q = 3{,}329$ and decompose $q_{\mathrm{inv},32} = 1{,}806{,}234{,}369 = 27{,}560 \cdot 2^{16} + 62{,}209$. Write any integer $c$ in 16-bit limbs as $c \equiv c_{\mathrm{lo}} + 2^{16} c_{\mathrm{hi}} \pmod{2^{32}}$ with $c_{\mathrm{lo}}, c_{\mathrm{hi}} \in \{0, \dots, 65{,}535\}$, and set
+\begin{align*}
+  u_{\mathrm{lo}} &:= (62{,}209\, c_{\mathrm{lo}}) \bmod 2^{16}, &
+  \kappa &:= (q\, u_{\mathrm{lo}} - c_{\mathrm{lo}}) / 2^{16}, \\
+  u_{\mathrm{hi}}^{(0)} &:= \bigl(27{,}560\, c_{\mathrm{lo}} + \lfloor (62{,}209\, c_{\mathrm{lo}})/2^{16} \rfloor\bigr) \bmod 2^{16}.
+\end{align*}
+Suppose both half-word congruences hold for every $c_{\mathrm{lo}} \in \{0, \dots, 65{,}535\}$:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item $q\, u_{\mathrm{lo}} \equiv c_{\mathrm{lo}} \pmod{2^{16}}$, and
+  \item $q\, u_{\mathrm{hi}}^{(0)} + \kappa \equiv 0 \pmod{2^{16}}$.
+\end{enumerate}
+Then defining $u_{\mathrm{hi}} := (u_{\mathrm{hi}}^{(0)} + 62{,}209\, c_{\mathrm{hi}}) \bmod 2^{16}$ and $u := u_{\mathrm{lo}} + 2^{16} u_{\mathrm{hi}} \pmod{2^{32}}$ yields $q u \equiv c \pmod{2^{32}}$ for all $c \in \Z$.
+\end{proposition}
+
+\begin{proof}
+Direct expansion verifies the sparse NAF factorizations $62{,}209 = 2^{16} - 2^{11} - 2^{10} - 2^8 + 1$ and $27{,}560 = 2^{15} - 2^{12} - 2^{10} - 2^7 + 2^5 + 2^3$, satisfying
+\[
+  q \cdot 62{,}209 = 3{,}160 \cdot 2^{16} + 1, \qquad
+  q \cdot 27{,}560 + 3{,}160 = 1{,}400 \cdot 2^{16}, \qquad
+  q \cdot q_{\mathrm{inv},32} = 1 + 1{,}400 \cdot 2^{32}.
+\]
+By~(a), $q u_{\mathrm{lo}} = c_{\mathrm{lo}} + 2^{16}\kappa$ with $\kappa \in \Z$. Expanding $q u = q u_{\mathrm{lo}} + 2^{16} q u_{\mathrm{hi}}$ modulo $2^{32}$ gives
+\[
+  q u \;\equiv\; c_{\mathrm{lo}} + 2^{16}\bigl(\kappa + q u_{\mathrm{hi}}^{(0)} + q \cdot (62{,}209\, c_{\mathrm{hi}} \bmod 2^{16})\bigr) \pmod{2^{32}}.
+\]
+Hypothesis~(b) eliminates $\kappa + q u_{\mathrm{hi}}^{(0)} \equiv 0 \pmod{2^{16}}$, while~(a) applied to $c_{\mathrm{hi}}$ reduces $q \cdot (62{,}209\, c_{\mathrm{hi}} \bmod 2^{16}) \equiv c_{\mathrm{hi}} \pmod{2^{16}}$. Thus $q u \equiv c_{\mathrm{lo}} + 2^{16} c_{\mathrm{hi}} \equiv c \pmod{2^{32}}$.
+\end{proof}
+
+Proposition~\ref{prop:split-limb} splits the 32-bit inverse into two 16-bit kernels, \texttt{mlkem\_plantard\_inv\_lo16} (804 variables, 1,602 RUP steps) and \texttt{mlkem\_plantard\_inv\_carry16} (1,710 variables, 139,538 RUP steps). Together they discharge the congruence $q u \equiv c \pmod{2^{32}}$ assumed by the 64-bit contract \texttt{mlkem\_plantard\_shift\_id} (2,951 variables, Listing~\ref{lst:contracts}).
+
+\subsection{Fail-Closed Boundary and Tamper Controls}\label{sec:tampers}
+
+To confirm that our certified inequalities are tight rather than slack and that receipt verification enforces strict source binding, we ran seven live negative controls against \axiom{}~\texttt{v12.2.0}. Table~\ref{tab:tampers} summarizes each injected mutation and its mathematical cause. Six controls (\texttt{T1}--\texttt{T3} and \texttt{T5}--\texttt{T7}) perturb a certified endpoint by one integer or delete a necessary congruence disjunct; every one fails closed with a proof-obligation rejection. The seventh control (\texttt{T4}) rewrites \texttt{a + b} to \texttt{b + a} inside \texttt{mlkem\_add\_mod} and replays the original receipt against the modified IR; the trusted verifier aborts immediately on the IR digest mismatch. Exact error codes and replay flags appear in Appendix~\ref{app:ledger}.
+
+\begin{table}[t]
+\centering
+\caption{Live fail-closed negative controls executed against \axiom{}~\texttt{v12.2.0}. Controls \texttt{T1}--\texttt{T3} and \texttt{T5}--\texttt{T7} confirm one-integer sharpness of certified boundaries; \texttt{T4} confirms binary-IR digest binding during receipt replay (diagnostic codes in Appendix~\ref{app:ledger}).}\label{tab:tampers}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llllc@{}}
+\toprule
+ID & Kernel Function & Injected Mutation & Mathematical Cause & Outcome \\
+\midrule
+\texttt{T1} & \texttt{mlkem\_plantard\_shift\_id} & \texttt{ret >= -1665} $\to$ \texttt{-1664} & Floor shift hits $-1{,}665$ at $c = 2{,}357{,}137{,}410$ & Rejected \\
+\texttt{T2} & \texttt{mldsa\_mont\_shift\_id} & Upper bound $+1$ ($2^{31}q$) & Output escapes to $+q = 8{,}380{,}417$ & Rejected \\
+\texttt{T3} & \texttt{m31\_add\_branchless} & Drop \texttt{ret+2P == a+b} & Redundant input $a = b = P$ wraps to $0$ & Rejected \\
+\texttt{T4} & \texttt{mlkem\_add\_mod} & \texttt{a + b} $\to$ \texttt{b + a} & Modified IR fails digest check on replay & IR mismatch \\
+\texttt{T5} & \texttt{mlkem\_plantard\_shift\_id} & Lower bound $-1$ ($-1{,}527{,}254{,}273$) & Exact discrete lower endpoint violated & Rejected \\
+\texttt{T6} & \texttt{mldsa\_mont\_shift\_id} & Lower bound $-1$ ($-(2^{31}+1)q$) & Output escapes to $-q = -8{,}380{,}417$ & Rejected \\
+\texttt{T7} & \texttt{babybear\_mont\_step} & Upper bound $+1$ ($P(2^{32}+1)$) & Output attains $2P = 4{,}026{,}531{,}842$ & Rejected \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{NIST FIPS 203 ML-KEM Arithmetic and 7-Layer Envelopes}\label{sec:mlkem}
+% ===========================================================================
+
+NIST FIPS~203~\cite{FIPS203} builds ML-KEM over $R_q = \Z_q[X]/(X^{256}+1)$ with $q = 3{,}329 = 2^{11} + 2^{10} + 2^8 + 1$. Because $256 \mid (q-1)$ while $512 \nmid (q-1)$, the primitive 256th root $\zeta = 17$ satisfies $\zeta^{128} \equiv -1 \pmod{q}$ and factors $X^{256}+1$ into 128 degree-2 moduli $X^2 - \zeta^{2\,\mathrm{br}_7(i)+1}$ after seven NTT butterfly layers. Coefficients live in signed 16-bit integers (\texttt{i16}, $[-32{,}768,\, 32{,}767]$).
+
+\subsection{Exact Reduction Boundaries and Signed Plantard Asymmetry}
+
+We establish exact, one-integer-sharp validity intervals for all three ML-KEM reduction kernels: Barrett~\cite{Barrett86}, Montgomery~\cite{Montgomery85}, and CHES~2022 signed Plantard~\cite{Plantard21,HZZ+22}.
+
+\begin{theorem}[Exact ML-KEM modular reduction boundaries]\label{thm:mlkem-red}
+Let $q = 3{,}329$. The following exact bounds hold over $\Z$ and fixed-width two's-complement arithmetic:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Centered and truncated Barrett ($v = 20{,}159$, shift $26$).} The centered Barrett map
+  \[
+    \mathrm{Barrett}_{\mathrm{c}}(a) \;:=\; a - \left\lfloor \frac{20{,}159\,a + 2^{25}}{2^{26}} \right\rfloor q
+  \]
+  maps all 65,536 signed \texttt{i16} integers $[-32{,}768,\, 32{,}767]$ onto $[-1{,}664,\, 1{,}664]$, attaining both endpoints. In signed \texttt{i32}, the numerator $20{,}159\,a + 2^{25}$ avoids overflow up to $a = 104{,}862$ and overflows $2^{31}-1$ at $a = 104{,}863$. Over unbounded integers, centered range first slips at $a = 78{,}231$ (giving $-1{,}665$). Truncated Barrett $a - \lfloor 20{,}159\,a / 2^{26} \rfloor q$ maps $[0, 32{,}767]$ into $[0, 3{,}328]$ and first slips at $a = 153{,}133$ (giving $-1$).
+  \item \emph{Signed Montgomery ($R = 2^{16}$, $q_{\mathrm{inv}} = 3{,}327$).} With $q q_{\mathrm{inv}} \equiv -1 \pmod{2^{16}}$ and $R^{-1} \bmod q = 169$, let $t := (a q_{\mathrm{inv}}) \bmod^{\pm} 2^{16} \in [-32{,}768,\, 32{,}767]$ be the signed 16-bit residue and set $\mathrm{Mont}_{16}(a) := (a + t q)/2^{16}$. Then $\mathrm{Mont}_{16}(a) \equiv 169\,a \pmod{q}$ and $\mathrm{Mont}_{16}(a) \in [-3{,}328,\, 3{,}328]$ on the one-integer-sharp asymmetric interval
+  \[
+    a \in [-109{,}084{,}671,\, 109{,}088{,}000],
+  \]
+  failing immediately at $a = -109{,}084{,}672$ (output $-3{,}329$) and $a = 109{,}088{,}001$ (output $+3{,}329$). For centered twiddles $|z| \le 1{,}664$ and $|f| \le 32{,}768$, outputs satisfy $|\mathrm{Mont}_{16}(z f)| \le 2{,}496$.
+  \item \emph{Signed Plantard ($l = 16$, $\alpha = 3$, $q_{\mathrm{inv},32} = 1{,}806{,}234{,}369$).} With $-2^{-32} \bmod q = 1{,}400$ and $-2^{32} \bmod q = 1{,}976$, let $u := (c\,q_{\mathrm{inv},32}) \bmod^{\pm} 2^{32} \in [-2^{31}, 2^{31}-1]$ and define
+  \[
+    \mathrm{Plantard}_{16,3}(c) \;:=\; \left\lfloor \frac{(\lfloor u/2^{16} \rfloor + 8)\,q}{2^{16}} \right\rfloor.
+  \]
+  Then $2^{32}\mathrm{Plantard}_{16,3}(c) + c = u q$ (hence $\mathrm{Plantard}_{16,3}(c) \equiv 1{,}400\,c \pmod{q}$) holds on the one-integer-sharp discrete interval
+  \[
+    c \in [-1{,}527{,}254{,}272,\, 2{,}549{,}612{,}543],
+  \]
+  extending the continuous lower bound $-(7 \cdot 2^{16} + 1) q = -1{,}527{,}188{,}737$ by exactly $65{,}535$ integers, and failing immediately at $c = -1{,}527{,}254{,}273$ and $c = 2{,}549{,}612{,}544$. Its exact output image is $[-1{,}665,\, 1{,}664]$; the asymmetric lower endpoint $-1{,}665$ is attained at $c = 2{,}357{,}137{,}410$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), we have $v = \lfloor (2^{26} + \lfloor q/2 \rfloor) / q \rfloor = 20{,}159$. Direct enumeration across all 65,536 values $a \in [-32{,}768,\, 32{,}767]$ confirms congruence modulo $q$ together with exact attainment of both endpoints $-1{,}664$ and $1{,}664$. The signed \texttt{i32} product limit is $\lfloor (2^{31}-1-2^{25})/20{,}159 \rfloor = 104{,}862$, while direct evaluation at the discrete transition points verifies $(78{,}230 \mapsto 1{,}664,\; 78{,}231 \mapsto -1{,}665)$ for centered Barrett and $(153{,}132 \mapsto 3{,}328,\; 153{,}133 \mapsto -1)$ for truncated Barrett.
+
+For~(ii), congruence $q q_{\mathrm{inv}} \equiv -1 \pmod{2^{16}}$ guarantees $2^{16} \mid (a + t q)$, while multiplying $q = 3{,}329$ by $2^{15}$ and $2^{15}+1$ yields $32{,}768\,q = 109{,}084{,}672$ and $32{,}769\,q = 109{,}088{,}001$. Because $t \in [-32{,}768,\, 32{,}767]$, every integer $a \in [-32{,}768\,q + 1,\, 32{,}769\,q - 1]$ satisfies
+\[
+  -2^{16} q \;<\; -32{,}768\,q + 1 - 32{,}768\,q \;\le\; a + t q \;\le\; 32{,}769\,q - 1 + 32{,}767\,q \;<\; 2^{16} q.
+\]
+Dividing by $2^{16}$ yields $-q < \mathrm{Mont}_{16}(a) < q$, so $\mathrm{Mont}_{16}(a) \in [-3{,}328,\, 3{,}328]$. Both endpoints are sharp. Specifically, at $a = -32{,}768\,q = -109{,}084{,}672$, reducing $a q_{\mathrm{inv}} \equiv 32{,}768 \equiv -32{,}768 \pmod{2^{16}}$ forces $t = -32{,}768$ and $(a + t q)/2^{16} = -q$, whereas at $a = 32{,}769\,q = 109{,}088{,}001$, reducing $a q_{\mathrm{inv}} \equiv -32{,}769 \equiv 32{,}767 \pmod{2^{16}}$ forces $t = 32{,}767$ and $(a + t q)/2^{16} = +q$. When $|z| \le 1{,}664$ and $|f| \le 32{,}768$, the triangle inequality bounds $|\mathrm{Mont}_{16}(z f)| \le \lfloor (32{,}768 \cdot 1{,}664 + 32{,}768 \cdot 3{,}329)/65{,}536 \rfloor = 2{,}496$.
+
+For~(iii), write $u = 2^{16} u_{\mathrm{hi}} + u_{\mathrm{lo}}$ with $u_{\mathrm{hi}} = \lfloor u/2^{16} \rfloor \in [-32{,}768,\, 32{,}767]$ and $u_{\mathrm{lo}} \in \{0, \dots, 65{,}535\}$. Since $q u \equiv c \pmod{2^{32}}$, the integer $r := (u q - c)/2^{32}$ satisfies
+\begin{equation}\label{eq:plantard-delta}
+  r \;=\; \frac{(u_{\mathrm{hi}} + 8)\,q}{2^{16}} - \frac{\delta}{2^{32}},
+  \qquad \delta \;:=\; 8 \cdot 2^{16} q + c - u_{\mathrm{lo}} q.
+\end{equation}
+Thus $r = \mathrm{Plantard}_{16,3}(c) = \lfloor ((u_{\mathrm{hi}}+8)q)/2^{16} \rfloor$ holds if and only if $0 \le \delta < 2^{32}$. Because $u_{\mathrm{lo}} q \equiv u q \equiv c \pmod{2^{16}}$, the integer $\delta$ is always a multiple of $2^{16}$, which sharpens the lower endpoint relative to continuous real analysis.
+
+On the upper side, $u_{\mathrm{lo}} \ge 0$ implies $\delta \le 8 \cdot 2^{16} q + c$, so every $c \le 2^{32} - 8 \cdot 2^{16} q - 1 = 2{,}549{,}612{,}543$ satisfies $\delta \le 2^{32}-1 < 2^{32}$. At $c = 2^{32} - 8 \cdot 2^{16} q = 2{,}549{,}612{,}544$, divisibility $c \equiv 0 \pmod{2^{16}}$ forces $u_{\mathrm{lo}} = 0$ and $\delta = 2^{32}$, breaking the identity immediately.
+
+On the lower side, the continuous bound $u_{\mathrm{lo}} \le 2^{16}-1$ only covers $c \ge -(7 \cdot 2^{16} + 1) q = -1{,}527{,}188{,}737$. Because $2^{16} \mid \delta$, however, requiring $\delta \ge 0$ is equivalent to requiring $\delta > -2^{16}$. For every integer $c \ge -(7 \cdot 2^{16} + 1) q - 2^{16} + 1 = -1{,}527{,}254{,}272$, substituting $u_{\mathrm{lo}} \le 2^{16}-1$ yields
+\[
+  \delta \;\ge\; 8 \cdot 2^{16} q - (7 \cdot 2^{16} + 1) q - 2^{16} + 1 - (2^{16} - 1) q \;=\; -2^{16} + 1 \;>\; -2^{16}.
+\]
+Divisibility by $2^{16}$ forces $\delta \ge 0$ across all 65,535 extra integers down to $-1{,}527{,}254{,}272$. At $c = -(7 \cdot 2^{16} + 1) q - 2^{16} = -1{,}527{,}254{,}273$, congruence $c \equiv -q \pmod{2^{16}}$ gives $u_{\mathrm{lo}} = 65{,}535$ and $\delta = -65{,}536 < 0$, causing immediate failure.
+
+Finally, evaluating $\lfloor ((u_{\mathrm{hi}}+8)q)/2^{16} \rfloor$ over $u_{\mathrm{hi}} \in [-32{,}768,\, 32{,}767]$ gives minimum $\lfloor (-32{,}760 \cdot 3{,}329)/65{,}536 \rfloor = \lfloor -1{,}664.09375 \rfloor = -1{,}665$ and maximum $\lfloor (32{,}775 \cdot 3{,}329)/65{,}536 \rfloor = 1{,}664$. At $c = 2{,}357{,}137{,}410$, direct calculation yields $u = -2{,}147{,}420{,}670$, $u_{\mathrm{hi}} = -32{,}768$, and $\mathrm{Plantard}_{16,3}(c) = -1{,}665$. Both bounds are tight.
+\end{proof}
+
+\begin{remark}[Floor-shift asymmetry caught by bit-vector LRAT]
+Descriptions of signed Plantard arithmetic~\cite{HZZ+22} often write the reduced range symmetrically as $[-(q-1)/2,\, (q-1)/2] = [-1{,}664,\, 1{,}664]$. Theorem~\ref{thm:mlkem-red}(iii) shows that two's-complement arithmetic right shift (floor toward $-\infty$) dips one unit lower at $u_{\mathrm{hi}} = -32{,}768$. Trying to certify \texttt{ret >= -1664} in \axiom{}~\texttt{v12.2.0} fails immediately (\texttt{T1} in Table~\ref{tab:tampers}). Listing~\ref{lst:contracts} displays both the certified ML-KEM Plantard contract and the certified STARK \texttt{m31\_mul\_fold} contract.
+\end{remark}
+
+\begin{lstlisting}[float=htbp,caption={Representative zero-trust \axiom{}~\texttt{v12.2.0} contracts: ML-KEM signed Plantard shift identity (2,951 vars, 68,441 RUP steps; sharp endpoints verified by \texttt{T1}, \texttt{T5}) and full $31\times 31 \to 62$-bit Mersenne31 multiply-fold (26,263 vars, 213,545 RUP steps).},label={lst:contracts}]
+fn mlkem_plantard_shift_id(c: i64, u: i64) -> i64 with [pure]
+  req c >= -1527254272 && c <= 2549612543
+   && u >= -2147483648 && u <= 2147483647
+   && (((((u << 11) + (u << 10) + (u << 8) + u) - c) & 4294967295) == 0)
+  ens ret >= -1665 && ret <= 1664
+   && ((ret << 32) + c == ((u << 11) + (u << 10) + (u << 8) + u))
+{
+  let hi: i64 = u >> 16;
+  let hp: i64 = hi + 8;
+  ((hp << 11) + (hp << 10) + (hp << 8) + hp) >> 16
+}
+
+fn m31_mul_fold(a: u64, b: u64) -> u64 with [pure]
+  req a < 2147483647 && b < 2147483647
+  ens ret < 2147483647 && (((a * b) - ret) % 2147483647 == 0)
+{
+  let prod: u64 = a * b;
+  let lo: u64 = prod & 2147483647;
+  let hi: u64 = prod >> 31;
+  let s: u64 = lo + hi;
+  let r: u64 = (s & 2147483647) + (s >> 31);
+  if r >= 2147483647 then { r - 2147483647 } else { r }
+}
+\end{lstlisting}
+
+\subsection{7-Layer Lazy Envelopes and \texttt{BaseCaseMultiply}}
+
+We next determine exact signed \texttt{i16} growth bounds across all seven layers of forward Cooley--Tukey NTT and inverse Gentleman--Sande INTT.
+
+\begin{theorem}[ML-KEM 7-layer lazy-reduction envelopes]\label{thm:mlkem-ntt}
+For FIPS~203 ML-KEM ($q = 3{,}329$, $n = 256$, $\zeta = 17$):
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Exact \texttt{i16} capacity.} The maximum multiple of $q$ fitting in signed \texttt{i16} satisfies $9q = 29{,}961 \le 32{,}767 < 10q = 33{,}290$.
+  \item \emph{Forward 7-layer Cooley--Tukey NTT.} Starting from $[0, q-1]$ with centered Montgomery twiddles ($|z| \le 1{,}664$), the additive envelope reaches $8(q - 1) = 26{,}624 \le 8q = 26{,}632 < 32{,}767$. Tracking the exact Montgomery recurrence $M_{k+1} = M_k + \lfloor (1{,}664 M_k + 32{,}768 q)/65{,}536 \rfloor$ from $M_0 = 3{,}328$ lowers the 7-layer ceiling to $M_7 = 16{,}540$ (Table~\ref{tab:mlkem-layers}). Zero intermediate Barrett reductions are needed.
+  \item \emph{Inverse 7-layer Gentleman--Sande INTT.} Propagating worst-case bounds across all 256 lanes from $[0, q-1]$ inputs, a sum-only in-place Barrett schedule (reducing only the sum lane $f_j + f_{j+\ell}$) requires two Barrett layers: reducing at layers $(2, 5)$ bounds every sum by $26{,}624 \le 32{,}767$, whereas a single sum-only Barrett at layer $(2)$ peaks at $37{,}440 > 32{,}767$ and at layer $(3)$ hits $16(q - 1) = 53{,}248 > 32{,}767$, both overflowing signed \texttt{i16}. Pre-centering inputs to $[-1{,}664,\, 1{,}664]$ (sum-only Barrett at layer $(3)$) or reducing both butterfly outputs at layer $(2)$ fits in one Barrett layer at peak $26{,}624$.
+  \item \emph{Twiddles and \texttt{BaseCaseMultiply}.} All 128 bit-reversed twiddles $\zeta^{\mathrm{br}_7(k)} \bmod q$ (beginning $1{,}729,\, 2{,}580,\, 3{,}289$) and $128^{-1} \bmod q = 3{,}303$ (Montgomery constant $512$) satisfy exact round-trip $\mathrm{INTT}(\mathrm{NTT}(f)) = f$ and negacyclic multiplication
+  \[
+    \mathrm{INTT}\bigl(\mathrm{BaseCaseMul}(\mathrm{NTT}(a),\, \mathrm{NTT}(b))\bigr) \;\equiv\; a \cdot b \pmod{(X^{256}+1,\, q)}
+  \]
+  with zero \texttt{i16} overflow (observed deterministic test peaks: $6{,}636$ forward, $19{,}980$ inverse pre-Barrett).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(i) is immediate from $\lfloor 32{,}767 / 3{,}329 \rfloor = 9$. For~(ii), each Cooley--Tukey butterfly computes $(a + t,\, a - t)$ where $|t| \le q - 1 = 3{,}328$ by Theorem~\ref{thm:mlkem-red}(ii), giving $(k+1)(q-1)$ after $k$ layers ($26{,}624$ at $k = 7$). Substituting the sharper centered-twiddle bound $|t| \le \lfloor (1{,}664 M_k + 32{,}768 q)/65{,}536 \rfloor$ produces the sequence in Table~\ref{tab:mlkem-layers}, ending at $M_7 = 16{,}540$. For~(iii), each Gentleman--Sande butterfly computes $(a + b,\, \mathrm{Mont}_{16}(z(b - a)))$, doubling unreduced sum lanes while keeping difference lanes bounded by Montgomery output. Exact 256-lane propagation from $3{,}328$ gives peaks $26{,}624$ for sum-only $(2, 5)$, $37{,}440$ for sum-only $(2)$, $53{,}248$ for sum-only $(3)$, and $26{,}624$ for both full-array $(2)$ and pre-centered $(3)$. Part~(iv) follows by exact execution against schoolbook negacyclic multiplication.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Layer-by-layer ML-KEM forward NTT growth (additive vs.\ tight Montgomery recurrence) and 7-layer Gentleman--Sande INTT Barrett placement peaks compared against the signed \texttt{i16} limit $32{,}767$.}\label{tab:mlkem-layers}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Forward NTT Layer $k$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ \\
+\midrule
+Additive $(k+1)(q-1)$ & $3{,}328$ & $6{,}656$ & $9{,}984$ & $13{,}312$ & $16{,}640$ & $19{,}968$ & $23{,}296$ & $26{,}624$ \\
+Tight Montgomery $M_k$ & $3{,}328$ & $5{,}077$ & $6{,}870$ & $8{,}708$ & $10{,}593$ & $12{,}526$ & $14{,}508$ & $16{,}540$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5em}
+
+\begin{tabular}{@{}llccc@{}}
+\toprule
+7-Layer GS INTT Schedule & Input Domain & Barrett Layers & Worst-Case Peak & Signed \texttt{i16} Safe? \\
+\midrule
+Sum-only, 1 Barrett & $[0, 3{,}328]$ & $(2)$ & $37{,}440$ & No ($> 32{,}767$) \\
+Sum-only, 1 Barrett & $[0, 3{,}328]$ & $(3)$ & $53{,}248$ & No ($> 32{,}767$) \\
+Sum-only, 2 Barretts & $[0, 3{,}328]$ & $(2, 5)$ & $26{,}624$ & Yes ($\le 32{,}767$) \\
+Full-array, 1 Barrett & $[0, 3{,}328]$ & $(2)$ (both lanes) & $26{,}624$ & Yes ($\le 32{,}767$) \\
+Pre-centered, 1 Barrett & $[-1{,}664,\, 1{,}664]$ & $(3)$ (sum only) & $26{,}624$ & Yes ($\le 32{,}767$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{NIST FIPS 204 ML-DSA Arithmetic and Minimal Barrett Shift}\label{sec:mldsa}
+% ===========================================================================
+
+NIST FIPS~204~\cite{FIPS204} instantiates ML-DSA over $\Z_q[X]/(X^{256}+1)$ with $q = 8{,}380{,}417 = 2^{23} - 2^{13} + 1$. Since $512 \mid (q-1)$, the primitive 512th root $\zeta = 1{,}753$ ($\zeta^{256} \equiv -1 \pmod{q}$) splits $X^{256}+1$ completely into 256 linear factors over eight butterfly layers. Coefficients reside in signed \texttt{i32} registers while intermediate products use signed \texttt{i64}.
+
+\subsection{Asymmetric Montgomery Domain and Minimal Full-\texttt{i32} Barrett Shift}
+
+\begin{theorem}[ML-DSA Montgomery sharpness and minimal $s = 53$ Barrett shift]\label{thm:mldsa-red}
+Let $q = 8{,}380{,}417 = 2^{23} - 2^{13} + 1$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Signed Montgomery ($R = 2^{32}$, $q_{\mathrm{inv}} = 58{,}728{,}449$).} With $q q_{\mathrm{inv}} \equiv 1 \pmod{2^{32}}$ and $q_{\mathrm{inv}} = 2^{26} - 2^{23} + 2^{13} + 1$, let $t := (a q_{\mathrm{inv}}) \bmod^{\pm} 2^{32} \in [-2^{31}, 2^{31}-1]$ and set $\mathrm{Mont}_{32}(a) := (a - t q)/2^{32}$. Then $\mathrm{Mont}_{32}(a) \equiv 2^{-32} a \pmod{q}$ and $\mathrm{Mont}_{32}(a) \in [-8{,}380{,}416,\, 8{,}380{,}416]$ on the one-integer-sharp asymmetric domain
+  \[
+    a \in [-17{,}996{,}808{,}479{,}301{,}632,\, 17{,}996{,}808{,}470{,}921{,}215]
+      \;=\; \bigl[-(2^{31}+1)q + 1,\; 2^{31} q - 1\bigr].
+  \]
+  This domain extends FIPS~204's lower bound $-2^{31}q = -17{,}996{,}808{,}470{,}921{,}216$ (where $\mathrm{Mont}_{32}(-2^{31}q) = 0$) by $q - 1$ integers, while failing immediately outside both endpoints: $-(2^{31}+1)q = -17{,}996{,}808{,}479{,}301{,}633$ maps to $-q$, and $2^{31}q = 17{,}996{,}808{,}470{,}921{,}216$ maps to $+q$.
+  \item \emph{Minimal full-\texttt{i32} centered Barrett shift ($s = 53$).} For shifts $s \in \{46, \dots, 55\}$ and multiplier $m_s := \lfloor (2^s + \lfloor q/2 \rfloor)/q \rfloor$, consider signed \texttt{i64} centered Barrett reduction
+  \[
+    \mathrm{Barrett}_s(a) \;:=\; a - \left\lfloor \frac{m_s\, a + 2^{s-1}}{2^s} \right\rfloor q.
+  \]
+  A shift $s$ maps the entire signed \texttt{i32} range $[-2^{31}, 2^{31}-1]$ into $[-4{,}190{,}208,\, 4{,}190{,}208]$ without \texttt{i64} overflow if and only if $s \in \{53, 54\}$. Thus $s = 53$ ($m_{53} = 1{,}074{,}791{,}297$, error $\mathrm{err}_{53} = m_{53} q - 2^{53} = 2{,}089{,}857$) is the unique minimal safe shift: its \texttt{i64} non-overflow ceiling is $8{,}577{,}356{,}797$, its continuous exact ceiling is $2{,}154{,}979{,}803 > 2^{31}$, and its first unbounded slip occurs at $a = 2{,}157{,}957{,}377$ (output $-4{,}190{,}209$). Shifts $s \le 52$ slip inside \texttt{i32} (at $s = 52$, continuous ceiling $715{,}929{,}842 < 2^{31}$ and exact first discrete slip $716{,}525{,}654 \mapsto +4{,}190{,}209$), while $s = 55$ overflows \texttt{i64} inside \texttt{i32} (safe maximum $2{,}141{,}196{,}543$, first overflow $2{,}141{,}196{,}544 < 2^{31}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), $q q_{\mathrm{inv}} \equiv 1 \pmod{2^{32}}$ makes $2^{32} \mid (a - t q)$. Since $-t \in [-(2^{31}-1),\, 2^{31}]$, every $a \in [-(2^{31}+1)q + 1,\, 2^{31} q - 1]$ satisfies
+\[
+  -2^{32} q \;<\; -(2^{31}+1)q + 1 - (2^{31}-1)q \;\le\; a - t q \;\le\; 2^{31} q - 1 + 2^{31} q \;<\; 2^{32} q,
+\]
+forcing $|\mathrm{Mont}_{32}(a)| \le q - 1$. At $a = 2^{31} q$, $a q_{\mathrm{inv}} \equiv 2^{31} \pmod{2^{32}}$ gives $t = -2^{31}$ and $(a - t q)/2^{32} = +q$ (\texttt{T2}). At $a = -(2^{31}+1)q$, $a q_{\mathrm{inv}} \equiv 2^{31}-1 \pmod{2^{32}}$ gives $t = 2^{31}-1$ and $(a - t q)/2^{32} = -q$ (\texttt{T6}).
+
+For~(ii), let $e_s := m_s q - 2^s$. Avoiding signed \texttt{i64} overflow in $m_s a + 2^{s-1}$ requires $|a| \le A_{\mathrm{i64}}(s) := \lfloor (2^{63} - 1 - 2^{s-1}) / m_s \rfloor$, while continuous rounding exactness requires $|a| \le A_{\mathrm{exact}}(s) := \lfloor (2^{s-1} - 1) / |e_s| \rfloor$. Table~\ref{tab:mldsa-barrett-sweep} evaluates both exact integer floors across all ten shifts $s \in \{46, \dots, 55\}$. Because the binary expansion of $2^{46}/q$ has six consecutive zero bits after bit 46, $m_s$ merely doubles across $s = 46, \dots, 52$, holding $A_{\mathrm{exact}}(s) = 715{,}929{,}842 < 2^{31}$ flat. At $s = 53$, the next nonzero bit flips $e_{53}$ to $+2{,}089{,}857$, lifting $A_{\mathrm{exact}}(53) = 2{,}154{,}979{,}803 > 2^{31}$ while $A_{\mathrm{i64}}(53) = 8{,}577{,}356{,}797 > 2^{31}$. Shift $s = 54$ remains safe, whereas $s = 55$ drops $A_{\mathrm{i64}}(55)$ to $2{,}141{,}196{,}543 < 2^{31}$. Direct evaluation checks $s = 52$ at $715{,}929{,}842$ (safe), $716{,}525{,}653$ (safe), and $716{,}525{,}654 \mapsto +4{,}190{,}209$, plus $s = 53$ across all extremal \texttt{i32} multiples of $q$ and at $2{,}157{,}957{,}377 \mapsto -4{,}190{,}209$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Complete centered Barrett shift sweep $s \in \{46, \dots, 55\}$ for ML-DSA ($q = 8{,}380{,}417$) in signed \texttt{i64}. Only $s \in \{53, 54\}$ satisfy both $A_{\mathrm{i64}}(s) \ge 2^{31}$ and $A_{\mathrm{exact}}(s) \ge 2^{31}$ ($2^{31} = 2{,}147{,}483{,}648$).}\label{tab:mldsa-barrett-sweep}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrc@{}}
+\toprule
+Shift $s$ & Multiplier $m_s$ & Error $e_s = m_s q - 2^s$ & $A_{\mathrm{i64}}(s)$ & $A_{\mathrm{exact}}(s)$ & Full \texttt{i32} Safe? \\
+\midrule
+$46$ & $8{,}396{,}807$ & $-49{,}145$ & $1{,}098{,}433{,}827{,}582$ & $715{,}929{,}842$ & No ($A_{\mathrm{exact}} < 2^{31}$) \\
+$47$ & $16{,}793{,}614$ & $-98{,}290$ & $549{,}214{,}818{,}687$ & $715{,}929{,}842$ & No ($A_{\mathrm{exact}} < 2^{31}$) \\
+$48$ & $33{,}587{,}228$ & $-196{,}580$ & $274{,}605{,}314{,}239$ & $715{,}929{,}842$ & No ($A_{\mathrm{exact}} < 2^{31}$) \\
+$49$ & $67{,}174{,}456$ & $-393{,}160$ & $137{,}300{,}562{,}015$ & $715{,}929{,}842$ & No ($A_{\mathrm{exact}} < 2^{31}$) \\
+$50$ & $134{,}348{,}912$ & $-786{,}320$ & $68{,}648{,}185{,}903$ & $715{,}929{,}842$ & No ($A_{\mathrm{exact}} < 2^{31}$) \\
+$51$ & $268{,}697{,}824$ & $-1{,}572{,}640$ & $34{,}321{,}997{,}847$ & $715{,}929{,}842$ & No ($A_{\mathrm{exact}} < 2^{31}$) \\
+$52$ & $537{,}395{,}648$ & $-3{,}145{,}280$ & $17{,}158{,}903{,}819$ & $715{,}929{,}842$ & No (slips at $716{,}525{,}654$) \\
+\midrule
+$\mathbf{53}$ & $\mathbf{1{,}074{,}791{,}297}$ & $\mathbf{+2{,}089{,}857}$ & $\mathbf{8{,}577{,}356{,}797}$ & $\mathbf{2{,}154{,}979{,}803}$ & \textbf{Yes (unique min)} \\
+$54$ & $2{,}149{,}582{,}594$ & $+4{,}179{,}714$ & $4{,}286{,}583{,}294$ & $2{,}154{,}979{,}803$ & Yes \\
+\midrule
+$55$ & $4{,}299{,}165{,}187$ & $-20{,}989$ & $2{,}141{,}196{,}543$ & $858{,}278{,}074{,}681$ & No (\texttt{i64} ovf at $2{,}141{,}196{,}544$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{8-Layer \texttt{i32} Lazy Tightness}
+
+\begin{theorem}[ML-DSA 8-layer lazy-reduction tightness]\label{thm:mldsa-ntt}
+For FIPS~204 ML-DSA ($q = 8{,}380{,}417$, $n = 256$, $\zeta = 1{,}753$):
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Exact \texttt{i32} capacity.} Signed 32-bit capacity satisfies $256 q = 2{,}145{,}386{,}752 \le 2^{31}-1 = 2{,}147{,}483{,}647 < 257 q = 2{,}153{,}767{,}169$, with exact margin $2{,}096{,}895$.
+  \item \emph{Per-coefficient initial threshold.} Surviving eight unreduced doubling layers in signed \texttt{i32} requires $|b_0| \le 2^{23}-1 = 8{,}388{,}607$ ($256 \cdot 8{,}388{,}607 = 2{,}147{,}483{,}392 \le 2^{31}-1$, headroom $8{,}190$ above $q$), whereas $|b_0| = 2^{23} = 8{,}388{,}608$ reaches $2^{31}$ and wraps \texttt{i32}.
+  \item \emph{Zero intermediate reductions.} Forward 8-layer Cooley--Tukey NTT peaks at $9(q - 1) = 75{,}423{,}744$ (observed deterministic test peak $17{,}594{,}840$) and inverse 8-layer Gentleman--Sande INTT peaks at $256(q - 1) = 2{,}145{,}386{,}496$ (observed peak $1{,}061{,}701{,}337$). Both require zero intermediate reductions. All 256 bit-reversed twiddles (beginning $4{,}808{,}194,\, 3{,}765{,}607,\, 3{,}761{,}513$) and $256^{-1} \bmod q = 8{,}347{,}681$ (Montgomery constant $16{,}382$) reproduce schoolbook negacyclic multiplication identically.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Integer division confirms $\lfloor (2^{31}-1)/q \rfloor = 256$ and $\lfloor (2^{31}-1)/256 \rfloor = 8{,}388{,}607$. Across eight forward layers, each Cooley--Tukey butterfly adds at most $q - 1$ by Theorem~\ref{thm:mldsa-red}(i), giving $(1 + 8)(q - 1) = 75{,}423{,}744$. Across eight inverse layers, each Gentleman--Sande sum at most doubles while each difference reduces via Montgomery to $< q$, bounding layer-8 sums by $2^8(q - 1) = 256(q - 1) = 2{,}145{,}386{,}496 < 2^{31}-1$. Exact lazy \texttt{i32} execution matches schoolbook negacyclic multiplication across all 256 output coefficients.
+\end{proof}
+
+One specification subtlety arises in \texttt{mldsa\_layer\_bound} (Table~\ref{tab:summary-19}): operands are lifted to \texttt{i64} while asserting exact signed \texttt{i32} bounds $[-2^{31}, 2^{31}-1]$ on both $a + b$ and $a - b$. Lifting prevents silent two's-complement negation wraparound at $-2^{31}$ inside the contract itself.
+
+% ===========================================================================
+\section{STARK Small-Field Kernels and \gfni{} Extensions}\label{sec:stark}
+% ===========================================================================
+
+Transparent zero-knowledge provers pack 31-bit field elements into AVX-512 lanes and evaluate commitment polynomials over degree-4 extension fields. We now certify the arithmetic kernels underlying $\mth$~\cite{HLP24}, $\bb$~\cite{Katz26}, their Rank-7 quartic extensions ($\qmth$ and $\bbf$), and Plonky3's hardware-accelerated $\F_{2^{64}}$ Frobenius maps.
+
+\subsection{Signed-62 Non-Overflow and Sharp \texttt{BabyBear} Montgomery Bounds}
+
+\begin{theorem}[$\mth$ and $\bb$ signed-62 envelopes and sharp Montgomery limit]\label{thm:stark-base}
+Let $P_{\mth} = 2^{31} - 1 = 2{,}147{,}483{,}647$ and $P_{\bb} = 2^{31} - 2^{27} + 1 = 2{,}013{,}265{,}921$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{$\mth$ signed-62 headroom and redundant-input addition.} The peak canonical product satisfies $(P_{\mth} - 1)^2 = 4{,}611{,}686{,}009{,}837{,}453{,}316 < 2^{62}$ (62 bits). Summing two squared terms satisfies
+  \[
+    2 P_{\mth}^2 \;=\; 9{,}223{,}372{,}028{,}264{,}841{,}218 \;<\; 2^{63} - 1
+  \]
+  with exact signed-\texttt{i64} margin $8{,}589{,}934{,}589$, whereas incrementing $P_{\mth}$ by one hits $2(P_{\mth}+1)^2 = 9{,}223{,}372{,}036{,}854{,}775{,}808 = 2^{63}$ and wraps signed \texttt{i64}. On redundant inputs $a, b \in [0, P_{\mth}]$ (where both $0$ and $P_{\mth}$ represent zero), branchless folding \texttt{m31\_add\_branchless} hits $a = b = P_{\mth} \implies a + b = 2 P_{\mth} \mapsto 0$, requiring the explicit third postcondition disjunct $\mathrm{ret} + 4{,}294{,}967{,}294 = a + b$.
+  \item \emph{$\bb$ signed-62 headroom and one-integer-sharp Montgomery step.} For $P_{\bb}$ (2-adicity $2^{27}$), the peak product $(P_{\bb} - 1)^2 = 4{,}053{,}239{,}664{,}633{,}446{,}400$ fits in 62 bits and $2 P_{\bb}^2 = 8{,}106{,}479{,}337{,}319{,}956{,}482 < 2^{63} - 1$ with margin $1{,}116{,}892{,}699{,}534{,}819{,}325$. With $\mu := P_{\bb}^{-1} \bmod 2^{32} = 2{,}281{,}701{,}377$ and $\bar{\mu} := (-\mu) \bmod 2^{32} = 2{,}013{,}265{,}919$, the unsigned Montgomery step
+  \[
+    t := (x \bar{\mu}) \bmod 2^{32}, \qquad \mathrm{Mont}_{\bb}(x) := (x + t P_{\bb})/2^{32}
+  \]
+  satisfies $\mathrm{Mont}_{\bb}(x) < 2 P_{\bb} = 4{,}026{,}531{,}842$ for every nonnegative integer
+  \[
+    x \;<\; P_{\bb}(2^{32} + 1) \;=\; 8{,}646{,}911{,}290{,}859{,}585{,}537,
+  \]
+  strictly extending Plonky3's standard $P_{\bb} \cdot 2^{32} = 8{,}646{,}911{,}288{,}846{,}319{,}616$ precondition by $P_{\bb}$ integers, and attaining $2 P_{\bb}$ exactly at $x = P_{\bb}(2^{32} + 1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), expanding $2(2^{31}-1)^2 = 2^{63} - 2^{33} + 2$ yields margin $(2^{63}-1) - 2 P_{\mth}^2 = 2^{33} - 3 = 8{,}589{,}934{,}589$. When $a = b = P_{\mth}$, $s = 2 P_{\mth} = 2^{32}-2$ folds into $\mathrm{lo} = 2^{31}-2$, $\mathrm{hi} = 1$, $r = P_{\mth}$, and final conditional subtraction returns $0$, so $\mathrm{ret} + 2 P_{\mth} = a + b$ (\texttt{T3}).
+
+For~(ii), the NAF factorization $P_{\bb}\bar{\mu} = (2^{31}-2^{27}+1)(2^{31}-2^{27}-1) = (2^{31}-2^{27})^2 - 1 \equiv -1 \pmod{2^{32}}$ ensures $2^{32} \mid (x + t P_{\bb})$. Because $t \le 2^{32}-1$, every $x \le P_{\bb}(2^{32}+1) - 1$ satisfies
+\[
+  x + t P_{\bb} \;\le\; P_{\bb}(2^{32}+1) - 1 + (2^{32}-1)P_{\bb} \;=\; 2 \cdot 2^{32} P_{\bb} - 1 \;<\; 2^{32} \cdot 2 P_{\bb},
+\]
+forcing $\mathrm{Mont}_{\bb}(x) \le 2 P_{\bb} - 1$. At $x = P_{\bb}(2^{32}+1)$, we have $x \equiv P_{\bb} \pmod{2^{32}}$, so $t = (P_{\bb}\bar{\mu}) \bmod 2^{32} = 2^{32}-1$ and $(x + t P_{\bb})/2^{32} = 2 P_{\bb}$ (\texttt{T7}). Both endpoints are tight.
+\end{proof}
+
+\subsection{Rank-7 Quartic Extension Multipliers for \texorpdfstring{$\qmth$}{QM31} and \texorpdfstring{$\bbf$}{BabyBear4}}
+
+Schoolbook multiplication in a degree-4 extension field uses 16 base-field multiplications; two-level Karatsuba uses nine. By Toom--Cook evaluation at seven points (six finite points plus $\infty$), degree-4 multiplication over both $\qmth$ and $\bbf$ executes in seven base-field products, saving $2/9$ of all multiplications (conservative floor $-22.22\%$, outward interval $[-22.23, -22.22]\%$).
+
+\begin{theorem}[Certified Rank-7 quartic multiplication over $\qmth$ and $\bbf$]\label{thm:stark-rank7}
+Consider the symmetric bilinear evaluation-interpolation scheme
+\begin{align*}
+  m_r &\;=\; \Bigl(\sum_{k=0}^3 U_{r,k}\, a_k\Bigr)\Bigl(\sum_{k=0}^3 U_{r,k}\, b_k\Bigr) \pmod P && (0 \le r \le 6), \\
+  c_j &\;=\; D^{-1} \sum_{r=0}^6 W_{j,r}\, m_r \pmod P && (0 \le j \le 3).
+\end{align*}
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{$\qmth = \F_{P_{\mth}}[u]/(u^4 - 4u^2 + 5)$ in tower basis $(1, i, j, ij)$} ($i^2 = -1$, $j^2 = 2 + i$). With $D = 120$, $D^{-1} \bmod P_{\mth} = 304{,}226{,}850$, and integer matrices
+  {\footnotesize\setlength{\arraycolsep}{3pt}
+  \[
+    U_{\qmth}^\top = \begin{pmatrix}
+       1 &  1 &  1 &  1 & 1 &  1 & 0 \\
+       2 & -1 & -2 & -1 & 2 &  7 & 0 \\
+      -2 & -1 &  0 &  1 & 2 &  3 & 0 \\
+      -4 &  1 &  0 & -1 & 4 & 21 & 1
+    \end{pmatrix},\quad
+    W_{\qmth} = \begin{pmatrix}
+       5 & 100 & -90 & 100 &  5 &  0 & -600 \\
+      15 &   0 & -30 &   0 & 15 &  0 & -600 \\
+      -7 & -55 &  30 &  10 & 25 & -3 & 1080 \\
+      -9 &  15 &  10 & -30 & 15 & -1 &  360
+    \end{pmatrix},
+  \]}
+  the scheme reproduces direct tower multiplication on all 16/16 basis pairs $(e_\alpha, e_\beta)$. For canonical inputs $a_k, m_r \in [0, P_{\mth}-1]$, evaluation forms satisfy $\max |u_{\mathrm{acc}}| = 68{,}719{,}476{,}672$, and the widest reconstruction row ($W_{\qmth}$ row~2) lies in $[-139{,}586{,}436{,}990,\allowbreak\, 2{,}458{,}868{,}774{,}670]$, fitting cleanly inside signed \texttt{i64}.
+  \item \emph{$\bbf = \F_{P_{\bb}}[X]/(X^4 - 11)$.} With $D = 24$, $D^{-1} \bmod P_{\bb} = 1{,}929{,}379{,}841$, and integer matrices
+  {\footnotesize\setlength{\arraycolsep}{3pt}
+  \[
+    U_{\bbf}^\top = \begin{pmatrix}
+       1 &  1 & 1 & 1 & 1 &  1 & 0 \\
+      -2 & -1 & 0 & 1 & 2 &  3 & 0 \\
+       4 &  1 & 0 & 1 & 4 &  9 & 0 \\
+      -8 & -1 & 0 & 1 & 8 & 27 & 1
+    \end{pmatrix},\quad
+    W_{\bbf} = \begin{pmatrix}
+      11 & -44 &  90 & -44 & 11 &  0 & -1320 \\
+      -1 &  -1 & -30 &  46 & -17 & 3 & -1080 \\
+      -1 &  16 & -30 &  16 &  -1 & 0 &   360 \\
+      -1 &  -1 &  10 & -14 &   7 & -1 &   360
+    \end{pmatrix},
+  \]}
+  the scheme reproduces direct $\F_{P_{\bb}}[X]/(X^4-11)$ multiplication on all 16/16 basis pairs. For canonical inputs in $[0, P_{\bb}-1]$, evaluation forms satisfy $\max |u_{\mathrm{acc}}| = 80{,}530{,}636{,}800$, while the widest reconstruction row ($W_{\bbf}$ row~0) lies inside $[-2{,}834{,}678{,}415{,}360,\allowbreak\, 225{,}485{,}783{,}040]$, well inside signed \texttt{i64}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since both multiplication maps are $\F_P$-bilinear on $\F_P^4 \times \F_P^4$, exact agreement on all 16 basis pairs $(e_\alpha, e_\beta)$ implies identity everywhere. For signed \texttt{i64} bounds, maximizing positive and negative row sums over $[0, P-1]$ yields row~5 of $U_{\qmth}$: $(1+7+3+21)(P_{\mth}-1) = 32 \cdot 2{,}147{,}483{,}646 = 68{,}719{,}476{,}672$, and row~2 of $W_{\qmth}$: $(-7-55-3)(P_{\mth}-1) = -139{,}586{,}436{,}990$ to $(30+10+25+1080)(P_{\mth}-1) = 2{,}458{,}868{,}774{,}670$. For $\bbf$, row~5 of $U_{\bbf}$ gives $(1+3+9+27)(P_{\bb}-1) = 40 \cdot 2{,}013{,}265{,}920 = 80{,}530{,}636{,}800$, and row~0 of $W_{\bbf}$ gives $(-44-44-1320)(P_{\bb}-1) = -2{,}834{,}678{,}415{,}360$ to $(11+90+11)(P_{\bb}-1) = 225{,}485{,}783{,}040$. Both bit-vector contracts (\texttt{qm31\_rank7\_bound} and \texttt{babybear4\_rank7\_bound}) are certified via \axiom{}~\texttt{v12.2.0} in Table~\ref{tab:summary-19}.
+\end{proof}
+
+\subsection{Block-Diagonal \gfni{} Repeated Squaring in \texorpdfstring{$\F_{2^{64}}$}{GF(2\textasciicircum 64)}}
+
+In binary-field STARKs, Plonky3's \texttt{x86\_64/gfni.rs} accelerates repeated Frobenius squaring $x \mapsto x^{2^K}$ in $\F_{2^{64}} = \F_2[x]/(x^{64} + x^4 + x^3 + x + 1)$ (reduction tail $\mathtt{0x1b}$) for $K \in \{3, 6, 12, 24\}$, driving Itoh--Tsujii inversion~\cite{IT88}. Because $x \mapsto x^{2^K}$ is $\F_2$-linear, it acts on 64-bit words via a $64 \times 64$ binary matrix partitioned into $8 \times 8$ byte blocks $A_{q,j} \in \F_2^{8 \times 8}$ ($0 \le q, j \le 7$).
+
+Intel's \gfni{} instruction multiplies every byte of a 64-bit word simultaneously by an $8 \times 8$ binary matrix stored across eight packed bytes (with row $i$ in byte $7 - i$)~\cite{IntelSDM}. To compute all eight output bytes $\sum_{j=0}^7 A_{q,j} x_j$ in parallel, Plonky3 groups blocks by cyclic diagonal $t = (q - j) \bmod 8$: for each $t \in \{0, \dots, 7\}$, it rotates $x$ left by $8t$ bits so byte $j = (q - t) \bmod 8$ aligns with slot $q$, applies \gfni{} with $M_{t,q} = A_{q,(q-t)\bmod 8}$ across every byte lane, reduces the eight partial lanes through a two-level ternary XOR tree (\vptq{} immediate $\mathtt{0x96}$), and gathers output byte $q$ from lane $q$ via the diagonal shuffle \texttt{DIAGONAL} ($9q \mapsto q$).
+
+\begin{theorem}[Bit-exact \gfni{} block-diagonal equivalence in $\F_{2^{64}}$]\label{thm:gfni}
+Let $\F_{2^{64}} = \F_2[x]/(x^{64}+x^4+x^3+x+1)$. For every $K \in \{3, 6, 12, 24\}$, the eight-rotation \gfni{} block-diagonal schedule with \vptq{} immediate $\mathtt{0x96}$ and diagonal byte permutation matches $x \mapsto x^{2^K}$ identically across all $2^{64}$ elements of $\F_{2^{64}}$. The constant $\mathrm{ROOT\_X} = \mathtt{0xffffffff0000000a}$ satisfies $\mathrm{ROOT\_X}^2 = x$ (encoded as integer $2$), and the Itoh--Tsujii chain
+\[
+  1 \to 2 \to 3 \xrightarrow{K=3} 6 \xrightarrow{K=6} 12 \xrightarrow{K=12} 24 \xrightarrow{K=24} 48 \xrightarrow{K=12} 60 \xrightarrow{K=3} 63 \xrightarrow{\text{sq}} 2^{64} - 2
+\]
+evaluating repeated squarings through the \gfni{} schedule computes exact multiplicative inverses $x \cdot x^{-1} = 1$.
+\end{theorem}
+
+\begin{proof}
+Every stage in the schedule (cyclic byte rotation, \gfni{} byte-matrix product, XOR accumulation, and byte permutation) is $\F_2$-linear on $\F_2^{64}$. Exact agreement with schoolbook repeated squaring on all 64 standard basis vectors $e_c = 2^c$ ($0 \le c < 64$) for each $K \in \{3, 6, 12, 24\}$ therefore implies identity on all $2^{64}$ field elements. We cross-check 7 extremal corner words and 32 SplitMix64 words per $K$ (412 total evaluations, zero errors), confirm $\mathrm{ROOT\_X}^2 = 2$, and verify six full Itoh--Tsujii inversions including $1$, $2$, $\mathtt{0x1b}$, $2^{63}$, and $2^{64}-1$.
+\end{proof}
+
+\subsection{Summary of the 19 Certified Bit-Vector Kernels}
+
+Table~\ref{tab:summary-19} summarizes all 19 bit-vector kernels certified across ML-KEM, ML-DSA, and STARK fields. Each proof is a reverse-unit-propagation (RUP) LRAT refutation checked by an independent minimal verifier with zero RAT steps and zero SMT solver calls. Together the 19 proofs span 204,833 variables, 657,644 original clauses, and 836,500 RUP steps, and replay in 5.04~seconds (5,040,782~$\mu$s) of total trusted checking time. Full cryptographic receipt digests, per-kernel checking timings, and source-module fingerprints appear in Appendix~\ref{app:ledger}.
+
+\begin{table}[t]
+\centering
+\caption{Summary of all 19 certified bit-vector kernels across ML-KEM (8), ML-DSA (4), and STARK fields (7). Every proof uses RUP-only LRAT with zero RAT steps and zero SMT calls (5.04~s total trusted checking time; full receipt digests in Appendix~\ref{app:ledger}).}\label{tab:summary-19}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+Kernel Function & Field & Proved Contract Property & Vars & Clauses & RUP Steps \\
+\midrule
+\texttt{mlkem\_add\_mod} & $\Z_{3329}$ & Canonical sum in $[0, q-1]$ & $714$ & $2{,}261$ & $955$ \\
+\texttt{mlkem\_sub\_mod} & $\Z_{3329}$ & Canonical difference in $[0, q-1]$ & $659$ & $2{,}067$ & $651$ \\
+\texttt{mlkem\_barrett\_mod} & $\Z_{3329}$ & Centered Barrett: $\mathtt{i16} \to [-1{,}664, 1{,}664]$ & $3{,}898$ & $14{,}374$ & $6{,}494$ \\
+\texttt{mlkem\_mont\_shift\_id} & $\Z_{3329}$ & Sharp Mont.\ on $[-109{,}084{,}671,\, 109{,}088{,}000]$ & $1{,}467$ & $4{,}814$ & $65{,}219$ \\
+\texttt{mlkem\_plantard\_inv\_lo16} & $\Z_{3329}$ & Split-limb low inverse mod $2^{16}$ & $804$ & $2{,}624$ & $1{,}602$ \\
+\texttt{mlkem\_plantard\_inv\_carry16} & $\Z_{3329}$ & Split-limb high carry mod $2^{16}$ & $1{,}710$ & $5{,}718$ & $139{,}538$ \\
+\texttt{mlkem\_plantard\_shift\_id} & $\Z_{3329}$ & Sharp Plantard shift id; output $[-1{,}665, 1{,}664]$ & $2{,}951$ & $9{,}414$ & $68{,}441$ \\
+\texttt{mlkem\_butterfly\_bound} & $\Z_{3329}$ & 7-layer butterfly envelope $\le 26{,}624$ & $5{,}558$ & $15{,}342$ & $1{,}010$ \\
+\emph{ML-KEM Subtotal (8/8)} & & \emph{2.20~s trusted checking time} & \emph{17,761} & \emph{56,614} & \emph{283,910} \\
+\midrule
+\texttt{mldsa\_add\_mod} & $\Z_{8380417}$ & Canonical sum in $[0, q-1]$ & $749$ & $2{,}366$ & $829$ \\
+\texttt{mldsa\_sub\_mod} & $\Z_{8380417}$ & Canonical difference in $[0, q-1]$ & $701$ & $2{,}193$ & $655$ \\
+\texttt{mldsa\_layer\_bound} & $\Z_{8380417}$ & 8-layer $\mathtt{i32}$ sum/diff bound $\le 256(q-1)$ & $3{,}749$ & $10{,}626$ & $1{,}175$ \\
+\texttt{mldsa\_mont\_shift\_id} & $\Z_{8380417}$ & Sharp Mont.\ on $[-(2^{31}+1)q+1,\, 2^{31}q-1]$ & $2{,}520$ & $8{,}214$ & $45{,}495$ \\
+\emph{ML-DSA Subtotal (4/4)} & & \emph{0.16~s trusted checking time} & \emph{7,719} & \emph{23,399} & \emph{48,154} \\
+\midrule
+\texttt{m31\_add\_branchless} & $\mth$ & Redundant-$[0, P]$ branchless addition & $2{,}246$ & $7{,}449$ & $1{,}918$ \\
+\texttt{m31\_fold\_u64} & $\mth$ & Double fold on $x \le P^2$ & $14{,}007$ & $55{,}793$ & $196{,}654$ \\
+\texttt{m31\_mul\_fold} & $\mth$ & $31 \times 31 \to 62$-bit multiply-fold & $26{,}263$ & $96{,}274$ & $213{,}545$ \\
+\texttt{babybear\_add\_branchless} & $\bb$ & Canonical branchless addition & $1{,}420$ & $4{,}503$ & $1{,}735$ \\
+\texttt{babybear\_mont\_step} & $\bb$ & Sharp Mont.\ $x < P(2^{32}+1)$, $\mathrm{ret} < 2P$ & $1{,}904$ & $6{,}182$ & $19{,}779$ \\
+\texttt{qm31\_rank7\_bound} & $\qmth$ & Rank-7 $\mathtt{i64}$ eval/recon envelope & $62{,}063$ & $188{,}116$ & $36{,}050$ \\
+\texttt{babybear4\_rank7\_bound} & $\bbf$ & Rank-7 $\mathtt{i64}$ eval/recon envelope & $71{,}450$ & $219{,}314$ & $34{,}755$ \\
+\emph{STARK Subtotal (7/7)} & & \emph{2.68~s trusted checking time} & \emph{179,353} & \emph{577,631} & \emph{504,436} \\
+\midrule
+\textbf{Grand Total (19/19)} & & \textbf{0 RAT steps, 0 SMT calls, 5.04~s} & \textbf{204,833} & \textbf{657,644} & \textbf{836,500} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Compiler Assurance Context and Forward-NTT Fault Rank Ceilings}\label{sec:context}
+% ===========================================================================
+
+To connect our bit-vector certificates with current post-quantum compiler and fault-analysis research, we audited two 2026 preprints directly against their primary sources (archive fingerprints in Appendix~\ref{app:ledger}): the performance-portable PQC compiler \texttt{pqc-mlir}~\cite{Hung26} and Gupta's algebraic analysis of forward-NTT twiddle perturbations~\cite{Gup26}.
+
+\subsection{Closing the Formal-Assurance Gap in \texttt{pqc-mlir}}
+
+Hung, Lee, and Su~\cite{Hung26} build \texttt{pqc-mlir}, a four-dialect MLIR compiler spanning 55 domain operations: \texttt{pqc} (16 operations), \texttt{mlwe} (5), \texttt{polymod} (27), and \texttt{sha3} (7). Their benchmark matrix evaluates 90 cases (six FIPS~203/204 parameter sets $\times$ three cryptographic operations $\times$ five CPU architectures: SpacemiT~X60 RVV, ARM Cortex-A55, ARM Cortex-A76, Intel Xeon AVX2, and Intel Xeon AVX-512). Against \texttt{liboqs~0.16.0}, \texttt{pqc-mlir} is faster on all 90/90 cases ($0.25\times$--$0.97\times$ runtime). Against standalone assembly baselines (\texttt{mlkem-native} \texttt{v1.2.0} and \texttt{mldsa-native} \texttt{v1.0.0-beta2}), it wins on 86/90 cases ($95.55\%$ conservative floor, outward interval $[95.55, 95.56]\%$, with four slower cases at $1.01\times$--$1.06\times$). Relative to scalar lowering, vectorization reaches $2.04\times$--$4.91\times$ speedups. Functional assurance rests on 338 interoperability checks (228 valid and 110 invalid inputs) plus 1,032 guard-page memory safety calls.
+
+In their correctness discussion, the authors explicitly limit validation to functional correctness and interoperability, leaving side-channel resistance, constant-time guarantees, and formal verification of generated code outside their scope. Sections~\ref{sec:mlkem} and~\ref{sec:mldsa} directly close the modular-arithmetic and butterfly-envelope slice of that gap. Twelve PQC kernels backed by 332,064 zero-RAT RUP steps prove exact reduction identities and signed \texttt{i16}/\texttt{i32} headroom universally over all bit-vector inputs. They catch extremal corner witnesses such as Plantard's $c = 2{,}357{,}137{,}410 \mapsto -1{,}665$ that finite interoperability suites miss.
+
+\subsection{Independent Verification of Forward-NTT Fault Rank Ceilings}
+
+Even overflow-free NTT code can leak or corrupt state if hardware faults perturb twiddle factors. Gupta~\cite{Gup26} characterizes the rank of the linear difference matrix $D(\mathcal{K}, \tilde{\zeta}) := \mathrm{NTT} - \widetilde{\mathrm{NTT}} \in \F_q^{256 \times 256}$ under arbitrary perturbations on a twiddle subset $\mathcal{K}$.
+
+Because the forward NTT is $\F_q$-linear, we verify every rank ceiling in~\cite{Gup26} directly by evaluating both correct and faulted transforms on all 256 standard basis vectors and running exact sparse modular Gaussian elimination over $\F_{3329}$ and $\F_{8380417}$.
+
+\begin{theorem}[Independent exact verification of forward-NTT fault rank ceilings~\cite{Gup26}]\label{thm:gupta}
+Exact sparse modular Gaussian elimination over $\F_q$ ($n = 256$) confirms all forward Cooley--Tukey NTT twiddle-perturbation rank identities summarized in Table~\ref{tab:gupta}:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{ML-KEM ($\F_{3329}$, 7 layers) and ML-DSA ($\F_{8380417}$, 8 layers).} Singleton zeroing at layer $\ell$ gives exact rank $256 / 2^{\ell+1}$; one-per-layer perturbation saturates at rank $254$ with kernel $\mathrm{span}(b_0, b_1)$ (ML-KEM) and rank $255$ with kernel $\mathrm{span}(b_0)$ (ML-DSA) under both zeroing and nonzero shifts $\zeta_k + 1$. Same-layer pair $(2, 3)$ yields rank $128$. On $\mathcal{K} = \{1, 2, 3\}$, generic $(1, 1, 1)$ gives rank $192$, while exceptional cancellations $(1, 1, 1{,}049)$ (ML-KEM) and $(1, 1, 1{,}600{,}002)$ (ML-DSA) drop the single-matrix rank to $128$ while the stacked individual rowspaces retain rank $192$.
+  \item \emph{Power2Round erasure probability.} For ML-DSA's 13-bit low-order rounding, exact arbitrary-precision integer arithmetic establishes
+  \[
+    2^{-72} \;<\; \left(\frac{16{,}383}{8{,}380{,}417}\right)^8 \;<\; 2^{-71},
+  \]
+  equivalently $16{,}383^8 \cdot 2^{71} < 8{,}380{,}417^8 < 16{,}383^8 \cdot 2^{72}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Evaluating the forward NTT on each basis vector $e_0, \dots, e_{255}$ forms the exact $256 \times 256$ difference matrix $D$ without sampling error. Exact sparse Gaussian elimination with extended-GCD inversion modulo $q$ confirms every entry of Table~\ref{tab:gupta}, while exact integer comparison verifies both strict inequalities in~(ii).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact sparse modular Gaussian elimination verification of forward-NTT twiddle-perturbation rank ceilings~\cite{Gup26} over $\F_{3329}$ (ML-KEM) and $\F_{8380417}$ (ML-DSA).}\label{tab:gupta}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Forward-NTT Fault Configuration ($n = 256$) & ML-KEM ($\F_{3329}$, 7 layers) & ML-DSA ($\F_{8380417}$, 8 layers) \\
+\midrule
+Singleton layer ranks $\ell = 0, \dots, L-1$ & $[128, 64, 32, 16, 8, 4, 2]$ & $[128, 64, 32, 16, 8, 4, 2, 1]$ \\
+One-per-layer saturation (zeroing \& $\zeta_k+1$) & $254$ & $255$ \\
+Invariant kernel basis & $\mathrm{span}(b_0, b_1)$ & $\mathrm{span}(b_0)$ \\
+Same-layer pair $\mathcal{K} = \{2, 3\}$ & $128$ & $128$ \\
+Remark~1 generic $\mathcal{K} = \{1, 2, 3\} \mapsto (1, 1, 1)$ & $192$ & $192$ \\
+Remark~1 exceptional value $\tilde{\zeta}_3$ & $1{,}049 \implies \mathrm{rk} = 128$ & $1{,}600{,}002 \implies \mathrm{rk} = 128$ \\
+Stacked individual rowspace rank on $\mathcal{K} = \{1, 2, 3\}$ & $192$ & $192$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Verification Artifacts and Concluding Remarks}\label{sec:conclusion}
+% ===========================================================================
+
+A standalone, zero-dependency Python~3.12 verification script \texttt{verify\_paper7.py} accompanies this paper at \url{https://github.com/Impius-Lab/omega-2-preprints}, while the Rank-7 quartic bilinear extensions are also maintained at \url{https://github.com/Impius-Lab/zk-bilinear-opt}. Running \texttt{python3 verify\_paper7.py} (and its built-in mutation test mode) finishes in under five seconds. It checks all five verification layers independently: exhaustive ML-KEM Barrett, Montgomery, Plantard, and 7-layer NTT/INTT bounds; exact ML-DSA Montgomery sharpness, the ten-shift Barrett sweep $s \in \{46, \dots, 55\}$, and 8-layer tightness; $\mth$ and $\bb$ signed-62 bounds, Rank-7 $\qmth$/$\bbf$ 16/16 basis-pair identities, and bit-exact Plonky3 \gfni{} $\F_{2^{64}}$ emulation across 412 evaluations plus six Itoh--Tsujii inverses; sparse modular Gaussian elimination reproducing Theorem~\ref{thm:gupta} alongside~\cite{Hung26} benchmark arithmetic; and full schema integrity for the proof-receipt ledger in Appendix~\ref{app:ledger}.
+
+Three open directions naturally follow. First, composing single-butterfly and modular-reduction LRAT proofs into whole-loop certificates spanning all seven ML-KEM layers and eight ML-DSA layers without unrolling blowup would certify complete NTT routines end-to-end. Second, extending zero-trust bit-vector LRAT proofs to masked lattice arithmetic and threshold-protected Plantard gadgets would couple side-channel protection with exact integer safety. Third, emitting BV-LRAT proof obligations directly inside MLIR lowering passes such as \texttt{pqc-mlir}~\cite{Hung26} and compressing the resulting RUP-only certificates through STARK proof checkers such as \texttt{TinyLRAT}~\cite{Katz26} offers a practical path toward compact, machine-verifiable cryptographic binaries.
+
+{\small
+\bibliographystyle{alpha}
+\bibliography{references}
+}
+
+% ===========================================================================
+\appendix
+\section{Bit-Vector Proof Receipts and Reproducibility Ledger}\label{app:ledger}
+% ===========================================================================
+
+This appendix archives all exact compiler identifiers, cryptographic digests, file byte counts, diagnostic error codes, and audited source fingerprints omitted from the main text for readability.
+
+\subsection{Pipeline Identifiers, Receipt Schema, and Replay Controls}
+
+In \axiom{}~\texttt{v12.2.0}, the four certification stages described in Section~\ref{sec:arch} run under backend profile \texttt{Tier3BvLratZeroTrust} using CaDiCaL~\cite{BFF+24} (\texttt{cadical\_lrat}) as the untrusted solver and the paired checkers \texttt{axiom-bv-lrat-tcb} and \texttt{axiom-lrat-tcb} as the minimal trusted verifier. Each certified kernel obtains status \texttt{VERIFIED\_LRAT} and emits a deterministic JSON receipt containing five 256-bit BLAKE3 fields: \texttt{binwire\_fn\_hash} (canonical binary-IR digest), \texttt{vc\_hash} (verification-condition digest), \texttt{cnf\_hash} (Tseitin DIMACS CNF digest), \texttt{lrat\_hash} (plain-text RUP-only LRAT proof digest), and \texttt{receipt\_blake3} (overall receipt commitment).
+
+Table~\ref{tab:tampers} summarizes the seven live negative controls. Controls \texttt{T1}--\texttt{T3} and \texttt{T5}--\texttt{T7} fail closed with proof-rejection diagnostic code \texttt{E0330}. Control \texttt{T4} swaps \texttt{a + b} to \texttt{b + a} inside \texttt{mlkem\_add\_mod} and replays the original \texttt{--receipt} against \texttt{--expected-binwire-hash}, triggering binary-IR hash-mismatch diagnostic code \texttt{E0331}.
+
+\subsection{Complete 19-Kernel \axiom{}~\texttt{v12.2.0} Proof Receipt Ledger}
+
+Table~\ref{tab:all19-lrat} records all 19 live \texttt{VERIFIED\_LRAT} proofs across three source modules totaling 7,936~B: \texttt{pqc1\_mlkem} (3,021~B, source SHA-256 prefix \texttt{4cfe33671b6fc695}), \texttt{pqc1\_mldsa} (1,266~B, prefix \texttt{79d9b1cb3a795196}), and \texttt{pqc1\_stark} (3,649~B, prefix \texttt{71f30eeb053abca0}). Each subtotal row reports that module's 16-hex binary-IR BLAKE3 prefix (\texttt{binwire\_fn\_hash}). All 19 proofs verify with zero RAT steps and zero SMT calls in 5,040,782~$\mu$s (5.04~s).
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete ledger of all 19 live \axiom{}~\texttt{v12.2.0} \texttt{VERIFIED\_LRAT} proofs across ML-KEM (8), ML-DSA (4), and STARK (7) kernels (total source 7,936~B, zero RAT steps, zero SMT calls). Each subtotal row lists its module binary-IR BLAKE3 prefix.}\label{tab:all19-lrat}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+Kernel Function & Vars & Orig Clauses & RUP Steps & RAT & TCB ($\mu$s) & Receipt BLAKE3 \\
+\midrule
+\texttt{mlkem\_add\_mod} & $714$ & $2{,}261$ & $955$ & $0$ & $2{,}098$ & \texttt{eeafb5df32c9adb1} \\
+\texttt{mlkem\_sub\_mod} & $659$ & $2{,}067$ & $651$ & $0$ & $1{,}642$ & \texttt{b45d2f2cf1a5844e} \\
+\texttt{mlkem\_barrett\_mod} & $3{,}898$ & $14{,}374$ & $6{,}494$ & $0$ & $50{,}382$ & \texttt{efa40db1ac6039bd} \\
+\texttt{mlkem\_mont\_shift\_id} & $1{,}467$ & $4{,}814$ & $65{,}219$ & $0$ & $255{,}089$ & \texttt{d6d582a09c33b5dc} \\
+\texttt{mlkem\_plantard\_inv\_lo16} & $804$ & $2{,}624$ & $1{,}602$ & $0$ & $3{,}665$ & \texttt{d10f1a0b45a6f234} \\
+\texttt{mlkem\_plantard\_inv\_carry16} & $1{,}710$ & $5{,}718$ & $139{,}538$ & $0$ & $1{,}579{,}303$ & \texttt{cd637a26ace0028b} \\
+\texttt{mlkem\_plantard\_shift\_id} & $2{,}951$ & $9{,}414$ & $68{,}441$ & $0$ & $302{,}520$ & \texttt{dbc980d5ec4df111} \\
+\texttt{mlkem\_butterfly\_bound} & $5{,}558$ & $15{,}342$ & $1{,}010$ & $0$ & $9{,}338$ & \texttt{85f312e2e728f063} \\
+\emph{ML-KEM Subtotal (8/8)} & \emph{17,761} & \emph{56,614} & \emph{283,910} & \emph{0} & \emph{2,204,037} & \texttt{63fc83ccd94a403b} \\
+\midrule
+\texttt{mldsa\_add\_mod} & $749$ & $2{,}366$ & $829$ & $0$ & $2{,}469$ & \texttt{7cd5f2a6a5e1f0ee} \\
+\texttt{mldsa\_sub\_mod} & $701$ & $2{,}193$ & $655$ & $0$ & $1{,}788$ & \texttt{d00123de8c9b4fa9} \\
+\texttt{mldsa\_layer\_bound} & $3{,}749$ & $10{,}626$ & $1{,}175$ & $0$ & $6{,}690$ & \texttt{9c0fe9204ec02086} \\
+\texttt{mldsa\_mont\_shift\_id} & $2{,}520$ & $8{,}214$ & $45{,}495$ & $0$ & $147{,}827$ & \texttt{68d0667c69adf02d} \\
+\emph{ML-DSA Subtotal (4/4)} & \emph{7,719} & \emph{23,399} & \emph{48,154} & \emph{0} & \emph{158,774} & \texttt{e5436ec3054858ee} \\
+\midrule
+\texttt{m31\_add\_branchless} & $2{,}246$ & $7{,}449$ & $1{,}918$ & $0$ & $5{,}384$ & \texttt{cea22866fc6bffcb} \\
+\texttt{m31\_fold\_u64} & $14{,}007$ & $55{,}793$ & $196{,}654$ & $0$ & $1{,}156{,}793$ & \texttt{914b1d2287aad84d} \\
+\texttt{m31\_mul\_fold} & $26{,}263$ & $96{,}274$ & $213{,}545$ & $0$ & $1{,}190{,}736$ & \texttt{c29070a11c6f17d3} \\
+\texttt{babybear\_add\_branchless} & $1{,}420$ & $4{,}503$ & $1{,}735$ & $0$ & $4{,}359$ & \texttt{b1a78af537261256} \\
+\texttt{babybear\_mont\_step} & $1{,}904$ & $6{,}182$ & $19{,}779$ & $0$ & $35{,}945$ & \texttt{025ae1e59aac62db} \\
+\texttt{qm31\_rank7\_bound} & $62{,}063$ & $188{,}116$ & $36{,}050$ & $0$ & $136{,}817$ & \texttt{72edefaaeb39d38c} \\
+\texttt{babybear4\_rank7\_bound} & $71{,}450$ & $219{,}314$ & $34{,}755$ & $0$ & $147{,}937$ & \texttt{282d80af074cb36f} \\
+\emph{STARK Subtotal (7/7)} & \emph{179,353} & \emph{577,631} & \emph{504,436} & \emph{0} & \emph{2,677,971} & \texttt{6757d7be374fa85e} \\
+\midrule
+\textbf{Grand Total (19/19)} & \textbf{204,833} & \textbf{657,644} & \textbf{836,500} & \textbf{0} & \textbf{5,040,782} & 3 modules (7,936~B) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Witness Digests and Audited Primary-Source Fingerprints}
+
+Inside \texttt{verify\_paper7.py}, the canonical STARK witness tuple combining $(U_{\qmth}, W_{\qmth}, D_{\qmth})$, $(U_{\bbf}, W_{\bbf}, D_{\bbf})$, the square-root constant $\mathrm{ROOT\_X} = \mathtt{0xffffffff0000000a}$, and $\mathtt{0x96}$ hashes to SHA-256 prefix \texttt{fa81e40bcf0f1571}.
+
+For the contextual audits in Section~\ref{sec:context}, we pinned the exact primary arXiv source bundles inspected. The \texttt{pqc-mlir} preprint~\cite{Hung26} (\texttt{arXiv:2612.14665v1}) corresponds to a 65,333~B source archive with SHA-256 prefix \texttt{66b75be8534ecfed}, containing 14 \texttt{.tex} files totaling 2,051 lines; the verbatim scope boundary quoted in Section~\ref{sec:context} appears in \texttt{sections/correctness.tex}. Gupta's forward-NTT fault analysis~\cite{Gup26} (\texttt{arXiv:2610.30383v3}) corresponds to a 45,594~B source archive with SHA-256 prefix \texttt{9671232561d91b18}, comprising \texttt{main.tex} (82,479~B, 1,913 lines; four theorems, eight lemmas, three corollaries, and seven remarks) and an ancillary verification script (5,423~B, 158 lines).
+
+\end{document}

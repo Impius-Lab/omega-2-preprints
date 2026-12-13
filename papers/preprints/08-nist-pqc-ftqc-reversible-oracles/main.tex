@@ -1,0 +1,639 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Zero-Garbage Reversible Quantum Oracles for NIST Symmetric and Post-Quantum Primitives Under qLDPC Cultivation and MAXDEPTH Constraints},
+  pdfauthor={Houssem Aguentil},
+  pdfkeywords={fault-tolerant quantum computing, reversible circuits, NIST PQC, ML-KEM, FIPS 202, qLDPC, magic state cultivation, MAXDEPTH}
+}
+
+\emergencystretch=1.5em
+\raggedbottom
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\CX}{\mathrm{CX}}
+\newcommand{\CD}{\mathrm{CD}}
+\newcommand{\CCZ}{\mathrm{CCZ}}
+\newcommand{\CCX}{\mathrm{CCX}}
+\newcommand{\NTT}{\mathrm{NTT}_{3329}}
+\newcommand{\INTT}{\mathrm{INTT}_{3329}}
+\newcommand{\CBD}{\mathrm{CBD}}
+\newcommand{\HW}{\mathrm{HW}}
+\newcommand{\QAC}{\mathrm{QAC}}
+\newcommand{\MAXD}{\texttt{MAXDEPTH}}
+\newcommand{\ANDg}{\mathrm{AND}}
+\newcommand{\ANDu}{\mathrm{AND}_{\mathrm{u}}}
+
+\title{\textbf{Zero-Garbage Reversible Quantum Oracles for NIST Symmetric and Post-Quantum Primitives Under qLDPC Cultivation and MAXDEPTH Constraints}}
+
+\author{
+  Houssem Aguentil\\
+  \small Impius-Lab, Algiers, Algeria\\
+  \small \texttt{2aghous94@gmail.com}
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Concrete post-quantum security estimates for NIST symmetric and lattice standards depend on gate-exact reversible quantum oracles that leave zero ancilla garbage ($U^\dagger U = I$). Two recent developments alter these estimates qualitatively: magic-state cultivation in high-rate quantum LDPC (qLDPC) codes shifts spacetime volume away from non-Clifford gates toward logical CNOTs, while strict NIST \MAXD{} bounds amplify serial $T$-depth quadratically into parallel quantum processors. We construct an integrated suite of fifteen zero-garbage, known-answer-verified \texttt{OpenQASM 3.0} and \texttt{Qualtran} oracles covering the full NIST FIPS~197 AES triad, SHA-256, SHA-512, BLAKE3, ChaCha20, Ascon-$p^{12}$, Keccak-$f[1600]$, Poseidon2b, four full 24-round FIPS~202 sponges (SHA3-256, SHA3-512, SHAKE128, SHAKE256), and an open FIPS~203 ML-KEM reversible arithmetic core ($\NTT$, $\INTT$, $\CBD_2$, $\CBD_3$, and modular multiplication over $\Z_{3329}$). To curb Clifford overhead, we prove that uniform weight-3 diffusion matrices stall pure two-sided Xiang synthesis at step~0 and recover greedy progress via a single Markowitz minimum-fill pivot coupled with four-way linear duality, reaching zero-ancilla upper bounds of 17,652 CNOTs for Ascon-$p^{12}$, 152,136 linear CNOTs for Keccak-$f[1600]$, and 97 CNOTs (depth~26) for AES MixColumns. Re-pricing all fifteen oracles in exact rational arithmetic across six 2019--2026 FTQC cost models shows up to 14 of 15 oracles turning CNOT-dominated under parallel qLDPC magic embedding, and exact integer \MAXD{} evaluation quantifies the $3.24\times$ parallel-instance blowup omitted by forward-S-box-only AES models.
+\end{abstract}
+
+\noindent\textbf{Keywords:} fault-tolerant quantum cryptanalysis, reversible circuits, NIST FIPS~202, ML-KEM, CNOT synthesis, qLDPC cultivation, \MAXD.
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+Evaluating the post-quantum security of standardized cryptography requires translating classical specifications into concrete fault-tolerant quantum circuits. Under Grover search~\cite{Grover96} and Zalka's parallelization bound~\cite{Zalka99}, every oracle call inside an amplitude-amplification loop must act coherently on superpositions without entangling work ancillas. Omitting inverse uncomputation leaves classical garbage entangled with the search register and destroys interference. Yet published resource estimates frequently price only forward S-box layers, truncate sponge round counts, or omit Clifford gates altogether.
+
+Two developments from 2024--2026 invalidate those shortcuts. First, magic-state cultivation~\cite{GSJ24,CAL26} and its 2026 extensions to direct logical $\CCZ$ cultivation~\cite{HL26}, addressable high-rate cultivation~\cite{YCCZ26}, parallel escape into bivariate-bicycle (BB) codes~\cite{LXD26}, and parallel qLDPC embedding~\cite{BSB+26} cut non-Clifford spacetime volume by one to three orders of magnitude relative to surface-code distillation~\cite{Lit19b}. Once a $\CCZ$ state costs only a few thousand qubit-cycles, logical CNOT gates dominate total spacetime volume across most symmetric and lattice primitives. Second, machine-checked \MAXD{} analyses~\cite{Kara26} show that under NIST depth caps $D \in \{2^{40}, 2^{64}, 2^{96}\}$, the required number of parallel quantum processors $m^* = \lceil (S \tau / D)^2 \rceil$ grows quadratically in the oracle's serial $T$-depth $\tau$. Dropping state uncomputation therefore understates hardware parallelism by nearly an order of magnitude.
+
+Linear-layer CNOT count also faces structural complexity barriers. Recent circuit lower bounds establish that $\mathrm{Parity} \notin \QAC^0/\mathrm{qpoly}$~\cite{GM26b}, and stronger separations show $\mathrm{Parity} \notin \QAC/\infty\bigl(o(\log\log\log n),\,\allowbreak \mathrm{poly}(n)\bigr)$ even with unbounded quantum advice~\cite{GJ26}. Constant-depth quantum circuits cannot implement multi-bit parity diffusion cleanly. Minimizing CNOT count and CNOT depth directly inside zero-ancilla linear synthesis remains essential for every sponge and block cipher.
+
+\subsection{Contributions}
+
+This paper constructs, verifies, and re-prices a unified benchmark of fifteen zero-garbage cryptographic quantum oracles across modern qLDPC architectures and NIST \MAXD{} depth budgets. All numerical bounds are derived in exact integer or rational arithmetic with directed outward rounding.
+
+\paragraph{Hybrid Markowitz--Xiang synthesis and four-way linear duality (Section~\ref{sec:cnot}).}
+We prove that every invertible binary matrix whose rows and columns have uniform Hamming weight~3 and pairwise overlap at most~1 forces pure two-sided Xiang synthesis~\cite{Xiang20} to stall at step~0 with maximum gain $-1$. This family includes all five $64 \times 64$ Ascon diffusion circulants~\cite{NIST25} and the $320 \times 320$ slice-major Keccak parity matrix~\cite{FIPS202}. Applying a single Markowitz minimum-fill pivot~\cite{Markowitz57} of score~4 introduces $+2$ fill-in, creates a unit column, and raises the maximum Xiang gain to $+1$. Coupling this pivot with four-way linear duality yields thirteen zero-ancilla, zero-SWAP, zero-DAG-cancellation circuits totaling 3,663 CNOTs: Ascon-$p^{12}$ in 17,652 CNOTs (free output wire permutation $P \neq I$) and 18,468 CNOTs (strict physical order $P = I$), Keccak-$f[1600]$ in 152,136 linear CNOTs via a 1,219-CNOT $M_\theta$ circuit (depth~231), and AES MixColumns in 97 CNOTs ($P \neq I$, depth~26) and 105 CNOTs ($P = I$, depth~24).
+
+\paragraph{Fifteen zero-garbage symmetric and FIPS~202 sponge oracles (Section~\ref{sec:oracles}).}
+Working in the uniform Gidney temporary logical-AND basis~\cite{Gid18} ($4$ $T$ gates and $6$ internal CNOTs per $\CCZ$), we construct single-object reversible \texttt{OpenQASM 3.0}~\cite{Cro+22} and \texttt{Qualtran}~\cite{Har+24} oracles for AES-128/192/256~\cite{FIPS197}, SHA-256 and SHA-512~\cite{FIPS1804}, BLAKE3~\cite{BLAKE3}, ChaCha20~\cite{RFC8439}, Ascon-$p^{12}$~\cite{NIST25}, Keccak-$f[1600]$, Poseidon2b-$T_{10}$~\cite{Pos2b25}, and four full 24-round FIPS~202 sponges (SHA3-256, SHA3-512, SHAKE128, SHAKE256) with exact \texttt{pad10*1} multi-block absorb and squeeze. Against a recent 3-round Qiskit Keccak baseline~\cite{Gil25} (3,200 qubits, 3,200 Toffolis per round), our full 24-round in-place sponge executes $8\times$ more rounds in 1,601 qubits ($-49.97\%$, or 1,600 raw-$\CCX$ qubits for $-50.00\%$ exact) and 2,240 $\CCZ$/round ($-30.00\%$ exact).
+
+\paragraph{Open FIPS~203 ML-KEM reversible arithmetic core (Section~\ref{sec:mlkem}).}
+We build a zero-garbage reversible arithmetic library over $\Z_{3329}$~\cite{FIPS203}: domain-restricted \texttt{AddMod3329} and \texttt{SubMod3329} (39 qubits, 47 $\CCZ$), total-domain \texttt{AddMod3329Total} and \texttt{SubMod3329Total} (66 qubits, 116 $\CCZ$), parity-reduced \texttt{DblMod3329} (27 qubits, 23 $\CCZ$, saving 12 $\CCZ$ via an odd-modulus parity identity), exhaustive $\CBD_2$ (21 qubits, 5 $\CCZ$) and $\CBD_3$ (25 qubits, 6 $\CCZ$), canonical NAF constant multipliers across all 128 bit-reversed twiddles (94,979 $\CCZ$ total), \texttt{BaseCaseMultiply} (99 qubits, 4,813 $\CCZ$ at $\gamma_0 = 17$) and \texttt{MultiplyNTTs} (641,420 $\CCZ$), and a full 7-layer, 256-coefficient Cooley--Tukey $\NTT$ with exact adjoint $\INTT$ (3,099 qubits, 758,964 $\CCZ$, 6,939,456 CNOTs). Assembling the FIPS~203 \texttt{K-PKE.KeyGen} arithmetic core gives 6,784,768 / 12,270,372 / 19,601,504 $\CCZ$ for ML-KEM-512/768/1024. Live SMT reversibility auditing in \texttt{AXIOM~v12.2.0} exposes a register-tagging pitfall where flat qubit arrays hide CNOT-only carry ancillas; switching to explicit split data and ancilla registers immediately surfaces the out-of-range counterexample $a = b = 4095$ on \texttt{AddMod3329} and certifies \texttt{AddMod3329Total} garbage-free across all $2^{24}$ states.
+
+\paragraph{Exact qLDPC re-pricing and integer NIST \MAXD{} frontier (Section~\ref{sec:repricing}).}
+Re-pricing all fifteen uniform oracles across six 2019--2026 cost models~\cite{Lit19b,CAL26,GSJ24,HL26,YCCZ26,LXD26} documents a sharp transition to CNOT dominance. Under parallel qLDPC embedding~\cite{BSB+26} ($8\times$ magic-volume reduction), \texttt{liu26-parallel-escape-bb} moves from $1/15$ to $9/15$ CNOT-dominated oracles, reaching $14/15$ at direct BB48/BB72 cultivation (6,200 qubit-layers per $\CCZ$). Exact integer \MAXD{} evaluation reproduces Karagiannis's Lean anchor~\cite{Kara26} verbatim and closes its forward-S-box-only AES limitation: full zero-garbage AES-128 incurs an exact $9/5 = 1.80\times$ forward $T$-count factor ($81/25 = 3.24\times$ parallel-instance $m^*$ blowup) and a $144/47 \in [3.06, 3.07]\times$ serial $T$-depth ratio ($[9.38, 9.39]\times$ $m^*$ blowup relative to $\tau = 15{,}040$).
+
+\subsection{Related Work and Organization}
+
+Three research threads converge in this study. In reversible linear-layer synthesis, block-elimination algorithms such as Patel--Markov--Hayes~\cite{PMH08} achieve asymptotic optimality over $\F_2$ but yield high gate counts on structured cryptographic diffusion layers, whereas greedy two-sided Hamming-weight reduction~\cite{Xiang20} performs well on dense MDS matrices yet stalls immediately on sparse weight-3 circulants; our hybrid combines sparse minimum-fill pivoting~\cite{Markowitz57} with exact algebraic duality to close that gap. In reversible oracle construction, Gidney's measurement-assisted temporary logical-AND~\cite{Gid18} halves non-Clifford addition cost relative to bare Toffoli networks, Boyar--Peralta multiplicative-complexity minimization~\cite{BP10} underpins compact AES S-boxes, binary-field algebraic hashes such as Poseidon2b over Garcia--Stichtenoth towers~\cite{Pos2b25,GS96} exhibit extreme Clifford-to-non-Clifford ratios, low-round Keccak analyses~\cite{Gil25} illustrate the qubit inflation of out-of-place round designs, and recent Module-LWE resource estimates~\cite{Kha26} target quantum 3- and 4-sieving sub-oracles rather than direct FIPS~203 seed-recovery circuits. Finally, fault-tolerant resource models have progressed rapidly from Litinski's surface-code distillation~\cite{Lit19b} to surface-code and high-rate qLDPC cultivation~\cite{GSJ24,CAL26,HL26,YCCZ26,LXD26,BSB+26}, supported by Pauli-based qLDPC compilers~\cite{ADP+26}, extensive magic lower bounds for controlled-Clifford gates~\cite{LHC+26}, and machine-checked \MAXD{} budgets~\cite{Kara26}.
+
+The rest of the paper proceeds as follows. Section~\ref{sec:model} formalizes our reversible gate basis, cyclotomic temporary-AND unitarity, and wire-permutation conventions. Section~\ref{sec:cnot} proves the step-0 Xiang stall and four-way duality results and tabulates all thirteen zero-ancilla CNOT records. Section~\ref{sec:oracles} constructs the symmetric primitives and four 24-round FIPS~202 sponges. Section~\ref{sec:mlkem} builds the FIPS~203 ML-KEM reversible arithmetic core and analyzes the SMT reversibility audit. Section~\ref{sec:repricing} evaluates the six-architecture qLDPC spacetime-volume matrix and exact integer NIST \MAXD{} frontier. Section~\ref{sec:conclusion} summarizes our verification software and open directions. Appendix~\ref{app:ledger} archives the schedule digests, explicit 97-CNOT MixColumns witness, and verbatim SMT audit receipts.
+
+% ===========================================================================
+\section{Gate Model and Zero-Garbage Verification}\label{sec:model}
+% ===========================================================================
+
+Every oracle in this study is specified over the Clifford plus temporary logical-AND gate set~\cite{Gid18} and verified at both the classical reversible level and the coherent quantum phase level. Fixing a single uniform gate basis across all fifteen primitives prevents apples-to-oranges comparisons between bare Toffoli counts and measurement-assisted decompositions.
+
+\begin{definition}[Zero-garbage reversible oracle]\label{def:oracle}
+Let $f : \F_2^m \to \F_2^m$ be a bijection (or an out-of-place map $(x, y) \mapsto (x, y \oplus g(x))$ on $m$ data qubits). A quantum circuit $U$ acting on $m$ data qubits and $a$ work ancillas is a \emph{zero-garbage reversible realization} of $f$ on a domain $\mathcal{D} \subseteq \F_2^m$ if, for every computational basis state $|x\rangle |0^a\rangle$ with $x \in \mathcal{D}$,
+\[
+  U\,|x\rangle |0^a\rangle \;=\; |f(x)\rangle |0^a\rangle
+  \qquad\text{and}\qquad
+  U^\dagger U\,|x\rangle |0^a\rangle \;=\; |x\rangle |0^a\rangle,
+\]
+with identical global phase $+1$ across all $x \in \mathcal{D}$ and all intermediate measurement outcomes. When $\mathcal{D} = \F_2^m$, we call $U$ \emph{total-domain zero-garbage}.
+\end{definition}
+
+In Gidney's temporary logical-AND decomposition~\cite{Gid18}, computing $|a, b, 0\rangle \mapsto |a, b, a \land b\rangle$ ($\ANDg$) uses $4$ $T$/$T^\dagger$ gates, $6$ internal CNOTs, $2$ Hadamards, and $1$ $S^\dagger$ gate. Measurement-based uncomputation ($\ANDu$) applies $1$ Hadamard, measures the target qubit into a classical bit $m_a$, applies a conditional $\mathrm{CZ}(a, b)$ gate when $m_a = 1$, and resets the target to $|0\rangle$. Every balanced pair $(\ANDg, \ANDu)$ therefore costs exactly $1$ $\CCZ$ ($4$ $T$ gates), $6$ internal CNOTs, $3$ Hadamards, $1$ $S^\dagger$, $1$ conditional $\mathrm{CZ}$, and $1$ reset.
+
+\begin{lemma}[{Exact $\Z[\zeta_8, 1/2]$ temporary-AND unitarity}]\label{lem:z8}
+Let $\zeta_8 = e^{i\pi/4}$, represented exactly as a 4-tuple $(c_0, c_1, c_2, c_3) \in \Z^4$ denoting $c_0 + c_1 \zeta_8 + c_2 \zeta_8^2 + c_3 \zeta_8^3$ with $\sqrt{2} = \zeta_8 - \zeta_8^3$. Direct algebraic simulation of the 13-gate \texttt{OpenQASM 3.0} compute block and 4-statement measurement-fixup uncompute block over $\Z[\zeta_8, 1/2]^8$ verifies that for every $(a, b) \in \F_2^2$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item the compute block maps $|a, b, 0\rangle$ to $|a, b, a \land b\rangle$ with exact phase $+1$ (zero relative phase);
+  \item both measurement branches $m_a = 0$ and $m_a = 1$ (after the conditional $\mathrm{CZ}$ fixup) restore $|a, b, 0\rangle$ with exact phase $+1$;
+  \item omitting either the final $S^\dagger$ gate or the conditional $\mathrm{CZ}$ fixup introduces a phase error on $(a, b) = (1, 1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every Clifford+$T$ gate on three qubits preserves the ring $\Z[\zeta_8, 1/\sqrt{2}]$. Scaling each Hadamard by $\sqrt{2}$ keeps all amplitudes inside $\Z[\zeta_8]^8$ under exact integer arithmetic. Evaluating all four basis inputs $|000\rangle, |010\rangle, |100\rangle, |110\rangle$ confirms uniform amplitude $+4$ after the two compute Hadamards and $+4\sqrt{2}$ on both $m_a \in \{0, 1\}$ post-measurement branches. Dropping $S^\dagger$ leaves amplitude $-i$ on $|111\rangle$; dropping $\mathrm{CZ}$ leaves amplitude $-1$ on the $m_a = 1$ branch of $|110\rangle$.
+\end{proof}
+
+Classical bit simulation alone cannot detect a missing conditional $\mathrm{CZ}$ fixup because $\mathrm{CZ}$ is diagonal in the computational basis. Our verification harness therefore pairs classical Known-Answer Tests (KATs) and explicit adjoint replay $U^\dagger(U)$ with two coherent checks. First, streamed \texttt{OpenQASM 3.0} validation checks exact gate histograms alongside Lemma~\ref{lem:z8}. Second, executable \texttt{Qualtran} \texttt{Bloq} simulation tracks measurement-conditioned phase kickback and asserts that suppressing a single firing $\mathrm{CZ}$ fixup flips the accumulated phase bit from $0$ to $1$.
+
+For linear circuits $L \in \GL(N, \F_2)$ implemented solely by CNOT gates, we distinguish two wire-ordering conventions. Under \emph{strict physical identity} ($P = I$), wire $k$ outputs row $k$ of $L$ with zero relabeling. Under \emph{free wire permutation} ($P \neq I$), the circuit implements either $P_{\mathrm{out}} L$ (post-permutation) or $L P_{\mathrm{in}}$ (pre-permutation); inside an iterated round function such as AES, Ascon, or Keccak, the classical compiler tracks wire labels across rounds at zero SWAP and zero ancilla cost. We also record \emph{wire-level CNOT depth} ($\CD$) and verify \emph{zero commutation-DAG cancellations}: two CNOTs $(c_1, t_1)$ and $(c_2, t_2)$ fail to commute if and only if $c_1 = t_2$ or $t_1 = c_2$, and identical gates $i < j$ cancel if and only if no directed path $i \to^* j$ exists in the resulting non-commutation DAG.
+
+% ===========================================================================
+\section{Hybrid Markowitz--Xiang Synthesis and Linear Duality}\label{sec:cnot}
+% ===========================================================================
+
+Standard CNOT synthesis methods for large invertible binary matrices divide into two families. Block-elimination schemes such as Patel--Markov--Hayes~\cite{PMH08} guarantee asymptotic efficiency yet emit large concrete gate counts on cryptographic diffusion layers. Greedy Hamming-weight reducers such as two-sided Xiang synthesis~\cite{Xiang20} select row or column XOR moves maximizing immediate weight reduction, but on sparse regular diffusion matrices they stall before emitting a single gate.
+
+\subsection{Step-0 Xiang Stall and Markowitz Minimum-Fill Recovery}
+
+Let $M \in \GL(N, \F_2)$ be a binary matrix with row bitmasks $R_0, \dots, R_{N-1}$ and column bitmasks $C_0, \dots, C_{N-1}$. Define the total Hamming weight $\HW(M) := \sum_{i=0}^{N-1} \mathrm{popcnt}(R_i)$. Adding row $c$ into row $t \neq c$ replaces $R_t$ with $R_t \oplus R_c$, producing a net Hamming-weight reduction (the \emph{Xiang gain}) of
+\begin{equation}\label{eq:xiang-gain}
+  g_{\mathrm{row}}(c, t) \;=\; 2\,\mathrm{popcnt}(R_c \land R_t) - \mathrm{popcnt}(R_c),
+\end{equation}
+and analogously $g_{\mathrm{col}}(c, t) = 2\,\mathrm{popcnt}(C_c \land C_t) - \mathrm{popcnt}(C_c)$ for column operations. Pure greedy Xiang requires $g \ge 1$ (or $g \ge 0$ with tie-breaking) to make progress.
+
+\begin{proposition}[Step-0 Xiang stall and Markowitz pivot recovery]\label{prop:markowitz}
+Let $M \in \GL(N, \F_2)$ be any matrix in which every row and every column has Hamming weight exactly $3$ and every distinct pair of rows or columns shares at most one nonzero coordinate. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item At step~$0$, every two-sided Xiang move satisfies $g(c, t) \le -1 < 0$, so pure greedy Xiang stalls immediately.
+  \item Selecting any nonzero pivot $(r, c)$ (Markowitz minimum-fill score $(w_r - 1)(w_c - 1) = 4$) and eliminating the two other ones in column~$c$ increases $\HW(M)$ by exactly $+2$ (from $3N$ to $3N + 2$), reduces column~$c$ to weight~$1$, permits zero-fill unit cleanup of row~$r$ to $e_c$, and raises the maximum two-sided Xiang gain on the residual submatrix to $+1$.
+\end{enumerate}
+Both hypotheses hold on all five $64 \times 64$ Ascon diffusion circulants $\Sigma_0, \dots, \Sigma_4$ ($\HW_0 = 192$) and on the $320 \times 320$ slice-major Keccak parity matrix $M_\theta$ ($\HW_0 = 960$).
+\end{proposition}
+
+\begin{proof}
+For~(i), every distinct pair of rows satisfies $\mathrm{popcnt}(R_c \land R_t) \le 1$ while $\mathrm{popcnt}(R_c) = 3$, so~\eqref{eq:xiang-gain} gives $g_{\mathrm{row}}(c, t) \le 2(1) - 3 = -1$. The same inequality holds on columns, proving an immediate step-0 stall.
+
+For~(ii), pick a nonzero entry $(r, c)$. Row $r$ has two additional ones at columns $c_1, c_2 \neq c$, and column $c$ has two additional ones at rows $r_1, r_2 \neq r$. Because $\mathrm{popcnt}(R_r \land R_{r_1}) = 1$ (already accounted for by column $c$), adding $R_r$ into $R_{r_1}$ clears entry $(r_1, c)$ and introduces two new ones at $(r_1, c_1)$ and $(r_1, c_2)$, raising the weight of $R_{r_1}$ from $3$ to $4$ ($+1$ fill-in). Doing the same for $R_{r_2}$ raises its weight to $4$ ($+1$ fill-in, total $+2$: $\HW_1 = 3N + 2$). Column $c$ now contains a single one at row $r$, so column operations clear $(r, c_1)$ and $(r, c_2)$ with zero fill-in. In turn, the updated rows $R'_{r_1}$ and $R'_{r_2}$ now both carry ones at columns $c_1$ and $c_2$, while columns $c_1, c_2$ each share rows $r_1, r_2$ along with their original neighbors. Any untouched row $r_3$ that shares entry $c_1$ or $c_2$ with $R'_{r_1}$ and another original entry with $R_{r_1}$ creates an overlap of size $2$ against a weight-3 row, giving $g = 2(2) - 3 = +1$. Direct inspection on all five Ascon circulants $\Sigma_i(x) = x \oplus (x \ggg r_{i,1}) \oplus (x \ggg r_{i,2})$ with shifts $(19,28), (61,39), (1,6), (10,17), (7,41)$ and on Keccak $M_\theta$ confirms $\HW_0 \in \{192, 960\}$, $g_0 = -1$, $\HW_1 = \HW_0 + 2$, and $g_1 = +1$ in every case.
+\end{proof}
+
+\subsection{Four-Way Linear Duality}
+
+Greedy pivoting is asymmetric between rows and columns and between forward and backward elimination. For any target $M \in \GL(N, \F_2)$, four algebraically dual synthesis targets yield valid circuits for $M$ at identical CNOT count.
+
+\begin{proposition}[Four-way linear duality]\label{prop:duality}
+Let $\mathcal{C} = ((c_1, t_1), \dots, (c_L, t_L))$ be a CNOT circuit realizing $U(\mathcal{C}) = E_{t_L, c_L} \cdots E_{t_1, c_1} \in \GL(N, \F_2)$, where $E_{t, c} = I + e_t e_c^\mathsf{T}$. Write $\mathrm{swap}(\mathcal{C}) := ((t_1, c_1), \dots, (t_L, c_L))$ and $\mathrm{rev}(\mathcal{C}) := ((c_L, t_L), \dots, (c_1, t_1))$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item $U(\mathcal{C}) = P M$ implements $M$ directly with post-permutation $P$;
+  \item $U(\mathcal{C}) = P^{-\mathsf{T}} M^{-\mathsf{T}}$ implies $U(\mathrm{swap}(\mathcal{C})) = P M$ (post-permutation $P$);
+  \item $U(\mathcal{C}) = P M^{-1}$ implies $U(\mathrm{rev}(\mathcal{C})) = M P^{-1}$ (pre-permutation $P^{-1}$);
+  \item $U(\mathcal{C}) = P M^{\mathsf{T}}$ implies $U(\mathrm{rev}(\mathrm{swap}(\mathcal{C}))) = M P^{\mathsf{T}}$ (pre-permutation $P^{\mathsf{T}}$).
+\end{enumerate}
+For strict physical identity ($P = I$), all four dual targets realize $M$ directly with zero wire relabeling.
+\end{proposition}
+
+\begin{proof}
+Because $E_{t, c}^{-1} = E_{t, c}$ and $E_{t, c}^{\mathsf{T}} = E_{c, t}$, we have $(E_{t, c})^{-\mathsf{T}} = E_{c, t}$. Taking the inverse-transpose reverses matrix order twice and therefore preserves gate order: $U(\mathrm{swap}(\mathcal{C})) = U(\mathcal{C})^{-\mathsf{T}}$. Taking the plain inverse reverses gate order: $U(\mathrm{rev}(\mathcal{C})) = U(\mathcal{C})^{-1}$. Composing both operations gives $U(\mathrm{rev}(\mathrm{swap}(\mathcal{C}))) = U(\mathcal{C})^{\mathsf{T}}$. Substituting the four targets yields~(a)--(d).
+\end{proof}
+
+Running hybrid Markowitz--Xiang synthesis (unit cleanup, two-sided Xiang $g \ge 1$, Markowitz minimum-fill pivot fallback when $g \le 0$, and full commutation-DAG cancellation) across all four duality targets yields thirteen zero-ancilla CNOT records. Even a deterministic single-pass pure-Python implementation without randomized restarts synthesizes AES MixColumns in 124 CNOTs (17 pivots) and Ascon $\Sigma_0$ in 262 CNOTs (57 pivots), improving substantially over generic Gaussian and PMH baselines.
+
+\begin{theorem}[Zero-ancilla CNOT upper bounds for Ascon, Keccak, and AES]\label{thm:cnot13}
+The thirteen explicit CNOT schedules summarized in Table~\ref{tab:cnot13} (3,663 gates total) execute with zero ancillas, zero SWAPs, and zero commutation-DAG cancellations, and satisfy exact $\F_2$ matrix equality against their specifications. Substituting these linear layers into full reversible permutations establishes:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Ascon $p_L$ and Ascon-$p^{12}$:} $p_L$ requires at most $1{,}087$ CNOTs/round ($P \neq I$, saving $402/1489 \in [26.99\%, 27.00\%]$ vs.\ \texttt{AXIOM~v12.2.0}'s $1{,}489$ CNOTs/round) and $1{,}155$ CNOTs/round ($P = I$, beating \texttt{AXIOM~v12.2.0} on all five lanes by $334/1489 \in [22.43\%, 22.44\%]$ overall). Full 12-round Ascon-$p^{12}$ requires $17{,}652$ CNOTs ($P \neq I$) and $18{,}468$ CNOTs ($P = I$) alongside $5{,}376$ $\CCX$ gates in $320$ qubits.
+  \item \emph{Keccak $M_\theta$ and Keccak-$f[1600]$:} The $320 \times 320$ parity plane $M_\theta$ requires at most $1{,}219$ CNOTs ($\CD = 231$, $P \neq I$). Fusing its output wire permutation freely into $\rho$ and $\pi$ gives full 24-round Keccak-$f[1600]$ in $152{,}136$ linear CNOTs ($6{,}339$ CNOTs/round, saving $9{,}120$ CNOTs, or $380/6719 \in [5.65\%, 5.66\%]$, against a $161{,}256$-CNOT LUP-PMH baseline) with $53{,}760$ $\CCX$ gates and zero ancillas.
+  \item \emph{AES MixColumns:} The $32 \times 32$ MixColumns matrix requires at most $97$ CNOTs ($P \neq I$, $\CD = 26$, saving $114/211 \in [54.02\%, 54.03\%]$ vs.\ \texttt{AXIOM~v12.2.0}'s $211$ CNOTs at $\CD = 80$) and $105$ CNOTs ($P = I$, $\CD = 24$, cutting CNOT depth by $-70.00\%$ exact vs.\ $\CD = 80$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{All thirteen verified zero-ancilla, zero-SWAP, zero-DAG-cancellation CNOT schedules (3,663 gates total). Wire order distinguishes strict physical identity ($P = I$), post-permutation ($P \neq I$, post), and pre-permutation ($P \neq I$, pre); Dual lists the winning target from Proposition~\ref{prop:duality}. Schedule digests and encoding tables appear in Appendix~\ref{app:ledger}.}\label{tab:cnot13}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccrrrr@{}}
+\toprule
+Target Matrix ($N$ wires) & Wire Order & Dual & $\CX$ & $\CD$ & Cancels & Ref.\ Baseline \\
+\midrule
+Ascon $\Sigma_0(19, 28)$ (64) & $P \neq I$ (post) & $M$ & $215$ & $78$ & $0$ & $230$ / $331$ \\
+Ascon $\Sigma_1(61, 39)$ (64) & $P \neq I$ (post) & $M$ & $219$ & $58$ & $0$ & $344$ / $412$ \\
+Ascon $\Sigma_2(1, 6)$ (64) & $P \neq I$ (post) & $M$ & $220$ & $65$ & $0$ & $281$ / $292$ \\
+Ascon $\Sigma_3(10, 17)$ (64) & $P \neq I$ (post) & $M$ & $215$ & $80$ & $0$ & $283$ / $333$ \\
+Ascon $\Sigma_4(7, 41)$ (64) & $P \neq I$ (pre) & $M^{\mathsf{T}}$ & $218$ & $73$ & $0$ & $351$ / $486$ \\
+\midrule
+Ascon $\Sigma_0(19, 28)$ (64) & $P = I$ & $M^{\mathsf{T}}$ & $229$ & $73$ & $0$ & $230$ ($\CD\;94$) \\
+Ascon $\Sigma_1(61, 39)$ (64) & $P = I$ & $M$ & $220$ & $72$ & $0$ & $344$ ($\CD\;63$) \\
+Ascon $\Sigma_2(1, 6)$ (64) & $P = I$ & $M^{\mathsf{T}}$ & $235$ & $113$ & $0$ & $281$ ($\CD\;127$) \\
+Ascon $\Sigma_3(10, 17)$ (64) & $P = I$ & $M^{\mathsf{T}}$ & $240$ & $119$ & $0$ & $283$ ($\CD\;82$) \\
+Ascon $\Sigma_4(7, 41)$ (64) & $P = I$ & $M^{\mathsf{T}}$ & $231$ & $77$ & $0$ & $351$ ($\CD\;75$) \\
+\midrule
+Keccak $M_\theta$ (320) & $P \neq I$ (post) & $M$ & $1{,}219$ & $231$ & $0$ & $1{,}599$ / $1{,}722$ \\
+AES MixColumns (32) & $P \neq I$ (post) & $M$ & $97$ & $26$ & $0$ & $98$ / $211$ \\
+AES MixColumns (32) & $P = I$ & $M$ & $105$ & $24$ & $0$ & $105$ ($\CD\;29$) / $211$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Each of the thirteen schedules is verified directly by propagating the $N$ unit basis vectors over $\F_2$ through the CNOT list, checking exact equality against $M$ (strict identity), $P_{\mathrm{out}} M$ (post-permutation), or $M P_{\mathrm{in}}$ (pre-permutation), and computing the transitive closure of the non-commutation DAG to confirm zero cancellations and exact $\CD$. The transpose dual $M^{\mathsf{T}}$ wins Ascon $\Sigma_4$ ($P \neq I$) at $218$ CNOTs and four of the five strict-$P = I$ Ascon lanes. For full Ascon-$p^{12}$, each round applies $384$ S-box CNOTs plus $p_L$, giving $12(384 + 1{,}087) = 17{,}652$ CNOTs ($P \neq I$) and $12(384 + 1{,}155) = 18{,}468$ CNOTs ($P = I$). Both realizations reproduce the official NIST SP~800-232 empty-string \texttt{Ascon-Hash256} test vector (recorded in Appendix~\ref{app:ledger}) and satisfy $U^\dagger U = I$. For Keccak-$f[1600]$, each round applies $4 \times 1{,}280 = 5{,}120$ column-parity CNOTs across the four non-zero sheets plus $1{,}219$ CNOTs for $M_\theta$, yielding $24(5{,}120 + 1{,}219) = 152{,}136$ linear CNOTs. Forward simulation matches NIST FIPS~202 \texttt{SHA3-256("")} and \texttt{SHA3-256("abc")} bit-for-bit.
+\end{proof}
+
+Inside AES, tracking the 16 logical byte lists absorbs the 32-wire output permutation $P_{\mathrm{MC97}}$ of the 97-CNOT ($\CD = 26$) MixColumns circuit at zero gate cost. The complete 32-wire permutation and all 97 ordered CNOT pairs appear verbatim in Appendix~\ref{app:mc97} for direct inspection.
+
+\begin{remark}[Live reversibility audit of linear circuits]
+We also audited all thirteen \texttt{OpenQASM 3.0} schedules in Table~\ref{tab:cnot13} live under the SMT reversibility checker of \texttt{AXIOM~v12.2.0}; every circuit was certified garbage-free reversible with zero violations across all 3,663 CNOT gates. Relative to \texttt{AXIOM~v12.2.0}'s built-in zero-ancilla linear synthesis (1,489 CNOTs/round for Ascon $p_L$ and 211 CNOTs at $\CD = 80$ for MixColumns), our Markowitz--Xiang schedules reduce strict-$P = I$ CNOT counts by $334/1489 \in [22.43\%, 22.44\%]$ on Ascon and $106/211 \in [50.23\%, 50.24\%]$ on MixColumns.
+\end{remark}
+
+% ===========================================================================
+\section{Fifteen Zero-Garbage Symmetric and FIPS~202 Oracles}\label{sec:oracles}
+% ===========================================================================
+
+Combining Theorem~\ref{thm:cnot13} with balanced Gidney temporary-AND arithmetic yields a uniform 15-oracle benchmark suite. Every oracle is generated from a single constructive circuit object, passes official KATs and exact adjoint replay $U^\dagger U = I$, emits valid \texttt{OpenQASM 3.0} and \texttt{Qualtran} \texttt{Bloq} decompositions, and fails loudly whenever an active $\mathrm{CZ}$ fixup is suppressed.
+
+\subsection{Symmetric Block, Stream, Hash, and Algebraic Oracles}
+
+\paragraph{Full NIST FIPS~197 AES triad (AES-128, AES-192, AES-256).}
+Each AES oracle allocates $128$ state qubits, $k \in \{128, 192, 256\}$ rolling key qubits, and $42$ reusable ancillas ($8$ temporary output bits, $32$ Boyar--Peralta tower intermediates~\cite{BP10}, and $2$ AND-input buffers). State bytes update in place via paired $S$ and $S^{-1}$ evaluations ($64$ $\CCZ$ per state byte), while key-schedule \texttt{SubWord} calls evaluate out of place directly into the target key word ($32$ $\CCZ$ per key byte). For AES-192 (12 rounds, 362 qubits), 192 state bytes plus 32 direct key S-boxes total $192 \cdot 64 + 32 \cdot 32 = 13{,}312$ $\CCZ$ ($53{,}248$ $T$, saving $1{,}024$ $\CCZ$ or exact $1/14 \approx 7.14\%$ vs.\ uniform in-place S-boxes) and $764{,}652$ CNOTs with 97-CNOT MixColumns (or $765{,}004$ CNOTs with 105-CNOT strict-$P = I$ MixColumns) plus $2{,}440$ $X$ gates. Substituting the 97-CNOT MixColumns schedule lowers AES-128 (298 qubits, 11,520 $\CCZ$) to $660{,}740$ CNOTs ($591{,}620$ external + $69{,}120$ internal) and AES-256 (426 qubits, 16,000 $\CCZ$, $-9.42\%$ vs.\ uniform 17,664 $\CCZ$) to $917{,}956$ CNOTs ($821{,}956$ external + $96{,}000$ internal). All three ciphers pass NIST FIPS~197 Appendices~B and C.1--C.3.
+
+\paragraph{ARX stream and hash primitives (ChaCha20, BLAKE3, SHA-256, SHA-512).}
+In-place $w$-bit Gidney addition~\cite{Gid18} costs $w - 1$ $\CCZ$, $6w - 9$ external CNOTs, and $6(w - 1)$ internal CNOTs using $w - 1$ carry ancillas, while logical word rotations cost zero gates via wire tracking. For ChaCha20~\cite{RFC8439} (20 rounds, 80 quarter-rounds), the 543-qubit core permutation uses $9{,}920$ $\CCZ$ ($39{,}680$ $T$) and $128{,}320$ CNOTs ($0$ $X$ gates); adding the 512-CNOT initial state copy and 16 feed-forward additions gives the full 1,055-qubit block oracle in $10{,}416$ $\CCZ$ ($41{,}664$ $T$) and $134{,}736$ CNOTs ($72{,}240$ external + $62{,}496$ internal), verified against RFC~8439 Section~2.3.2. For BLAKE3~\cite{BLAKE3} (7 rounds, 56 $G$-calls), summing 336 additions, 7,168 XOR CNOTs, zero-cost message permutations, and 256 final state XORs yields the 1,055-qubit general-chaining compression oracle in $10{,}416$ $\CCZ$ ($41{,}664$ $T$) and $131{,}408$ CNOTs ($68{,}912$ external + $62{,}496$ internal, $0$ $X$ gates). Relative to SHA-256, BLAKE3 cuts $\CCZ$ count by $53.83\%$ (outward $[-53.84\%, -53.83\%]$) and total CNOTs by $57.43\%$ ($[-57.44\%, -57.43\%]$); both official \texttt{""} and \texttt{"abc"} digests match bit-for-bit.
+
+For SHA-256 and SHA-512~\cite{FIPS1804}, gate-exact classical-constant addition \texttt{ConstAdd}$_w(C)$ costs $w - 2 - \mathrm{tz}(C)$ $\CCZ$ and $w - 1 - \mathrm{tz}(C)$ external CNOTs via carry aliasing on the lowest nonzero bit $\mathrm{tz}(C)$. Fixed-IV 64-round SHA-256 (831 qubits, 63 ancillas) requires $22{,}561$ $\CCZ$ ($90{,}244$ $T$), $308{,}687$ CNOTs ($173{,}321$ external + $135{,}366$ internal), and $9{,}449$ $X$ gates; general quantum chaining $H_{\mathrm{in}}$ takes 1,087 qubits and $22{,}573$ $\CCZ$, while full $W$-schedule uncomputation requires $27{,}025$ $\CCZ$. Fixed-IV 80-round SHA-512 (1,663 qubits, 127 ancillas) keeps $f \oplus g$ and $(a \oplus b, a \oplus c)$ live across disjoint \texttt{Add64} calls to save $30{,}720$ external CNOTs. It lands at $57{,}936$ $\CCZ$ ($231{,}744$ $T$), $765{,}192$ CNOTs ($417{,}576$ external + $347{,}616$ internal), and $24{,}729$ $X$ gates (general $H_{\mathrm{in}}$: 2,175 qubits / $57{,}947$ $\CCZ$; full $W$-uncompute: $70{,}032$ $\CCZ$).
+
+\paragraph{Permutations and binary-field algebra (Ascon-$p^{12}$, Keccak-$f[1600]$, Poseidon2b-$T_{10}$).}
+Expanding each Toffoli in Ascon-$p^{12}$ and Keccak-$f[1600]$ via one reusable temporary-AND ancilla ($\ANDg$, copy $\CX$, $\ANDu$) maps Ascon-$p^{12}$ to $321$ qubits, $5{,}376$ $\CCZ$, and $17{,}652 + 5{,}376 + 32{,}256 = 55{,}284$ total CNOTs. The same expansion maps Keccak-$f[1600]$ to $1{,}601$ qubits, $53{,}760$ $\CCZ$, and $152{,}136 + 53{,}760 + 322{,}560 = 528{,}456$ total CNOTs. For Poseidon2b~\cite{Pos2b25}, our 1,024-bit $x^7$ S-box over the Garcia--Stichtenoth $F_2$ tower~\cite{GS96} ($6{,}630$ bilinear ANDs) uses quadratic-Clifford measurement-based uncomputation to cut $\CCZ$ cost by $33.33\%$ relative to Bennett's $19{,}890$ $\CCZ$, reaching $3{,}075$ qubits ($1{,}027$ ancillas), $13{,}260$ $\CCZ$, and $34{,}007{,}376$ total CNOTs ($33{,}927{,}816$ external + $79{,}560$ internal).
+
+\subsection{Full 24-Round NIST FIPS~202 Sponge Oracles}
+
+Wrapping the 1,219-CNOT $M_\theta$ Keccak-$f[1600]$ permutation in exact NIST FIPS~202 \texttt{pad10*1} domain separation (\texttt{0x06} for SHA3, \texttt{0x1F} for SHAKE) with multi-block absorb and multi-block squeeze schedules produces four zero-garbage sponge oracles.
+
+\begin{theorem}[Zero-garbage 24-round FIPS~202 sponges and baseline comparison]\label{thm:fips202}
+All four NIST FIPS~202 sponge constructions below satisfy Definition~\ref{def:oracle} with $1$ clean ancilla, zero garbage, exact $U^\dagger U = I$ adjoints, verified \texttt{OpenQASM 3.0} Clifford+$T$ histograms ($N_T = 4 N_{\CCZ}$, $N_H = 3 N_{\CCZ}$, $N_{\mathrm{CZ}} = N_{\CCZ}$), and official NIST digest KATs:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{SHA3-256} ($r = 1088, c = 512$): $1{,}857$ qubits, $53{,}760$ $\CCZ$, $528{,}712$ CNOTs, and $107{,}609$ $X$ gates for a 256-bit preimage ($2$-block 139-byte absorb: $2{,}713$ qubits, $107{,}520$ $\CCZ$).
+  \item \emph{SHA3-512} ($r = 576, c = 1024$): $2{,}113$ qubits, $53{,}760$ $\CCZ$, $528{,}968$ CNOTs, and $107{,}609$ $X$ gates for a 512-bit preimage ($2$-block 75-byte absorb: $2{,}201$ qubits, $107{,}520$ $\CCZ$).
+  \item \emph{SHAKE128} ($r = 1344, c = 256$): $3{,}201$ qubits, $107{,}520$ $\CCZ$, $1{,}058{,}512$ CNOTs, and $215{,}218$ $X$ gates for a 256-bit seed with 2-block squeeze (336 bytes out; 1-block 168-byte mode uses $1{,}857$ qubits and $53{,}760$ $\CCZ$).
+  \item \emph{SHAKE256} ($r = 1088, c = 512$): $1{,}857$ qubits, $53{,}760$ $\CCZ$, $528{,}712$ CNOTs, and $107{,}612$ $X$ gates for a 256-bit seed with 1-block squeeze (136 bytes out; 2-block 272-byte squeeze uses $2{,}945$ qubits and $107{,}520$ $\CCZ$).
+\end{enumerate}
+Compared against the 3-round Qiskit Keccak-256 oracle of Gilkolaei~\cite{Gil25} ($3{,}200$ logical qubits, $9{,}600$ Toffolis $= 3{,}200$ $\CCX$/round), our full 24-round in-place permutation achieves $8\times$ more rounds while cutting logical qubits by $-1599/32\% \in [-49.97\%, -49.96\%]$ in temporary-AND mode ($1{,}601$ qubits) or $-50.00\%$ exact in raw-$\CCX$ mode ($1{,}600$ qubits), and reducing non-Clifford gates per round from $3{,}200$ to $2{,}240$ $\CCZ$ ($-30.00\%$ exact).
+\end{theorem}
+
+\begin{proof}
+Each permutation consumes $53{,}760 = 24 \times 2{,}240$ balanced temporary-AND gates ($7$ Toffolis per 5-bit $\chi_5$ row across $320$ rows per round) and $528{,}456$ total CNOTs. Absorbing a $b_m$-bit message via $b_m$ CNOTs into the zero-initialized 1,600-qubit state adds $b_m$ external CNOTs ($256$ for SHA3-256 and SHAKE256, giving $528{,}712$; $512$ for SHA3-512, giving $528{,}968$). For 2-block SHAKE128 squeezing, copying the $1{,}344$-bit rate register into a clean output register adds $1{,}344$ CNOTs between the two permutations, giving $2 \cdot 528{,}456 + 256 + 1{,}344 = 1{,}058{,}512$ CNOTs and $1{,}600 + 256 + 1{,}344 + 1 = 3{,}201$ qubits. Gate-level forward simulation reproduces Python \texttt{hashlib} digests on empty, \texttt{"abc"}, 32-byte, 64-byte, and multi-block vectors, and exact reverse execution restores every qubit to its initial value. The reductions against~\cite{Gil25} follow directly from $(1601 - 3200)/3200 = -1599/3200$, $(1600 - 3200)/3200 = -1/2$, and $(2240 - 3200)/3200 = -3/10$.
+\end{proof}
+
+Table~\ref{tab:15oracles} consolidates all fifteen zero-garbage oracles in the uniform Gidney temporary-AND basis, including the compact single-polynomial \texttt{ML-KEM-768-Core} oracle constructed in Section~\ref{sec:mlkem}.
+
+\begin{table}[t]
+\centering
+\caption{Complete 15-oracle zero-garbage benchmark suite in the uniform Gidney temporary-AND basis ($N_T = 4 N_{\CCZ}$, $N_{\CX} = N_{\CX,\mathrm{ext}} + 6 N_{\CCZ}$). Column $b$ gives the cryptographic security level used in Section~\ref{sec:repricing} \MAXD{} analysis. Every oracle satisfies $U^\dagger U = I$ with zero ancilla garbage.}\label{tab:15oracles}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+Oracle & Standard & $b$ & Qubits (Anc) & $\CCZ$ & $T$ Count & $\CX_{\mathrm{total}}$ & $\CX / \CCZ$ \\
+\midrule
+AES-128 (10rd, 97-CX MC) & FIPS~197~\cite{FIPS197} & $128$ & $298$ ($42$) & $11{,}520$ & $46{,}080$ & $660{,}740$ & $57.36$ \\
+AES-192 (12rd, 97-CX MC) & FIPS~197~\cite{FIPS197} & $192$ & $362$ ($42$) & $13{,}312$ & $53{,}248$ & $764{,}652$ & $57.44$ \\
+AES-256 (14rd, 97-CX MC) & FIPS~197~\cite{FIPS197} & $256$ & $426$ ($42$) & $16{,}000$ & $64{,}000$ & $917{,}956$ & $57.37$ \\
+SHA-256 (64rd, fixed-IV) & FIPS~180-4~\cite{FIPS1804} & $256$ & $831$ ($63$) & $22{,}561$ & $90{,}244$ & $308{,}687$ & $13.68$ \\
+SHA-512 (80rd, fixed-IV) & FIPS~180-4~\cite{FIPS1804} & $512$ & $1{,}663$ ($127$) & $57{,}936$ & $231{,}744$ & $765{,}192$ & $13.21$ \\
+BLAKE3 (7rd, gen-chain) & BLAKE3~\cite{BLAKE3} & $256$ & $1{,}055$ ($31$) & $10{,}416$ & $41{,}664$ & $131{,}408$ & $12.62$ \\
+ChaCha20 (20rd + FF) & RFC~8439~\cite{RFC8439} & $256$ & $1{,}055$ ($31$) & $10{,}416$ & $41{,}664$ & $134{,}736$ & $12.94$ \\
+Ascon-$p^{12}$ (12rd, $P \neq I$) & SP~800-232~\cite{NIST25} & $128$ & $321$ ($1$) & $5{,}376$ & $21{,}504$ & $55{,}284$ & $10.28$ \\
+Keccak-$f[1600]$ (24rd) & FIPS~202~\cite{FIPS202} & $256$ & $1{,}601$ ($1$) & $53{,}760$ & $215{,}040$ & $528{,}456$ & $9.83$ \\
+Poseidon2b-$T_{10}$ ($x^7$ MBU) & ePrint~25/1893~\cite{Pos2b25} & $128$ & $3{,}075$ ($1{,}027$) & $13{,}260$ & $53{,}040$ & $34{,}007{,}376$ & $2564.66$ \\
+SHA3-256 (256b, 1-blk) & FIPS~202~\cite{FIPS202} & $256$ & $1{,}857$ ($1$) & $53{,}760$ & $215{,}040$ & $528{,}712$ & $9.83$ \\
+SHA3-512 (512b, 1-blk) & FIPS~202~\cite{FIPS202} & $512$ & $2{,}113$ ($1$) & $53{,}760$ & $215{,}040$ & $528{,}968$ & $9.84$ \\
+SHAKE128 (256b, 2-sq) & FIPS~202~\cite{FIPS202} & $128$ & $3{,}201$ ($1$) & $107{,}520$ & $430{,}080$ & $1{,}058{,}512$ & $9.84$ \\
+SHAKE256 (256b, 1-sq) & FIPS~202~\cite{FIPS202} & $256$ & $1{,}857$ ($1$) & $53{,}760$ & $215{,}040$ & $528{,}712$ & $9.83$ \\
+ML-KEM-768-Core & FIPS~203~\cite{FIPS203} & $192$ & $4{,}956$ ($28$) & $814{,}004$ & $3{,}256{,}016$ & $7{,}484{,}552$ & $9.19$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Reversible NIST FIPS~203 ML-KEM Core and Audit Study}\label{sec:mlkem}
+% ===========================================================================
+
+Quantum cryptanalysis of lattice schemes frequently concentrates on shortest-vector sieving~\cite{Kha26}. Direct Grover attacks on encapsulation seeds and Fujisaki--Okamoto (FO) re-encryption oracles require a different primitive: gate-exact reversible implementations of NIST FIPS~203 ML-KEM~\cite{FIPS203} over $\Z_q[X]/(X^{256} + 1)$ with prime modulus $q = 3329 = 2^{11} + 2^{10} + 2^8 + 1$ (12~bits). We construct this entire arithmetic stack from scratch with zero garbage and zero SWAP gates.
+
+\subsection{Modular Primitives, Parity Uncomputation, and CBD Samplers}
+
+Every reversible block below uses balanced Gidney temporary-AND pairs plus one clean reusable target ancilla $t_{\mathrm{anc}}$ so carry-out and borrow-out XORs leave zero residue.
+
+\paragraph{Modular addition and subtraction (\texttt{AddMod3329}, \texttt{SubMod3329}).}
+For $a, b \in [0, 3328]$, computing $(a, b) \mapsto (a, (b + a) \bmod 3329)$ executes four reversible stages: (1)~12-bit Gidney addition with XOR carry-out $c_{\mathrm{out}}$ ($12$ $\CCZ$); (2)~13-bit constant subtraction of $3329$ with XOR borrow $u$ ($12$ $\CCZ$), followed by $\mathrm{CX}(u, c_{\mathrm{out}})$ which clears $c_{\mathrm{out}}$ because $a + b < 2q$; (3)~controlled 12-bit constant addition of $3329$ gated on $u$ ($11$ $\CCZ$); and (4)~12-bit comparison $b < a$ to uncompute $u$ ($12$ $\CCZ$). The total cost is $39$ qubits ($24$ data + $15$ ancillas), $47$ $\CCZ$ ($188$ $T$), $498$ total CNOTs ($216$ external + $282$ internal), and $105$ $X$ gates. Reversing the gate list (swapping $\ANDg$ and $\ANDu$) yields \texttt{SubMod3329} at identical cost.
+
+\begin{proposition}[Parity uncomputation for \texttt{DblMod3329}]\label{prop:dblmod}
+For every $x \in [0, 3328]$, let $y = (2x) \bmod 3329$. Then $2x \ge 3329$ if and only if $y$ is odd. Consequently, the borrow flag $u = \mathbf{1}[2x < 3329]$ satisfies $u = 1 \oplus y_0$, uncomputing $u$ in $1$ $X$ gate and $1$ CNOT gate ($0$ $\CCZ$) instead of a 12-$\CCZ$ comparator.
+\end{proposition}
+
+\begin{proof}
+If $2x < 3329$, then $y = 2x$ is even ($y_0 = 0$) and $u = 1 = 1 \oplus y_0$. If $2x \ge 3329$, then since $2x \le 6656 < 2 \cdot 3329$, we have $y = 2x - 3329$. Because $3329$ is odd, $y$ is odd ($y_0 = 1$) and $u = 0 = 1 \oplus y_0$. Shifting $x$ left by prepending a clean wire $a_0$ costs zero gates via wire tracking, so \texttt{DblMod3329} requires only constant subtraction ($12$ $\CCZ$) plus controlled constant addition ($11$ $\CCZ$), totaling $23$ $\CCZ$ ($92$ $T$), $182$ CNOTs, and $59$ $X$ gates in $27$ qubits. Exhaustive simulation over all $3{,}329$ inputs confirms exact agreement.
+\end{proof}
+
+\paragraph{Exhaustive zero-garbage centered binomial samplers ($\CBD_2$ and $\CBD_3$).}
+FIPS~203 Algorithm~8 maps $2\eta$ uniform bits $(b_0, \dots, b_{2\eta - 1})$ to $d = \sum_{i=0}^{\eta-1} b_i - \sum_{i=0}^{\eta-1} b_{\eta+i} \bmod 3329$. Rather than instantiating modular subtraction, we derive low-$\CCZ$ Boolean indicators directly into the 12-bit encoding of $\{-3, \dots, 3\} \bmod 3329$.
+
+For $\CBD_2$ ($21$ qubits, $5$ ancillas, $5$ $\CCZ$, $64$ CNOTs, $10$ $X$ gates), set $a_0 = b_0 b_1$, $a_1 = b_2 b_3$, $s_{01} = b_0 \oplus b_1$, $s_{23} = b_2 \oplus b_3$, $z_{01} = 1 \oplus s_{01} \oplus a_0$, and $z_{23} = 1 \oplus s_{23} \oplus a_1$. Then $\mathbf{1}[d = 2] = a_0 z_{23}$, $\mathbf{1}[d = -2] = z_{01} a_1$, and $\mathbf{1}[d = -1] = (z_{01} \oplus a_1)(s_{01} \oplus s_{23})$, while $\mathbf{1}[d = 1] = (s_{01} \oplus s_{23}) \oplus \mathbf{1}[d = -1]$ requires zero additional $\CCZ$ gates. All 12 output bits follow by pure CNOT fan-out, followed by exact reverse uncomputation. Exhaustive simulation verifies all $16/16$ inputs.
+
+For $\CBD_3$ ($25$ qubits, $7$ ancillas, $6$ $\CCZ$, $93$ CNOTs, $8$ $X$ gates), two 1-$\CCZ$ full adders compute the 2-bit Hamming weights $x = (x_1, x_0)$ and $y = (y_1, y_0)$. A 2-$\CCZ$ 2-bit subtractor forms the 3-bit two's-complement difference $(\mathrm{sgn}, d_1, d_0)$. Two final products $p = \mathrm{sgn} \land d_0$ and $m_1 = p \land d_1 = \mathbf{1}[d = -1]$ express every output bit modulo~3329 via CNOTs ($y_0 = d_0 \oplus \mathrm{sgn}$, $y_1 = d_1 \oplus p$, $y_{2..7} = \mathrm{sgn} \oplus m_1$, $y_8 = m_1$, $y_9 = 0$, $y_{10,11} = \mathrm{sgn}$). Exhaustive simulation verifies all $64/64$ inputs.
+
+\subsection{Full 256-Coefficient \texorpdfstring{$\NTT$}{NTT\_3329}, \texttt{MultiplyNTTs}, and ML-KEM Suite Totals}
+
+For any invertible constant $\zeta \in \Z_{3329}^\times$, our out-of-place accumulator \texttt{MulConstAcc}$(\zeta)$ applies a minimum-$\CCZ$ canonical Non-Adjacent Form (NAF) chain choosing the cheaper of $+\zeta$ and $-(3329 - \zeta)$, alternating \texttt{DblMod3329} ($23$ $\CCZ$) and \texttt{AddMod3329}/\texttt{SubMod3329} ($47$ $\CCZ$) with zero SWAPs via logical wire tracking. Making constant multiplication in place ($v \mapsto \zeta v$) computes $t \leftarrow \zeta v$ into a clean 12-bit register $t$ and then executes the exact adjoint of \texttt{MulConstAcc}$(\zeta^{-1})$ from $t$ onto $v$, clearing $v$ to $0$ without garbage. Across all 128 FIPS~203 bit-reversed twiddles $\zeta_k = 17^{\mathrm{BitRev}_7(k)} \bmod 3329$ ($k = 0, \dots, 127$), $\zeta_0 = 1$ costs $0$ $\CCZ$, while $k = 1, \dots, 127$ span $[510, 953]$ $\CCZ$ and sum to $94{,}979$ $\CCZ$ ($856{,}722$ CNOTs).
+
+\begin{theorem}[Zero-garbage FIPS~203 $\NTT$, \texttt{MultiplyNTTs}, and ML-KEM core]\label{thm:mlkem}
+Table~\ref{tab:mlkem-prims} lists exact gate counts for all ten ML-KEM reversible primitives. Specifically:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Each in-place Cooley--Tukey butterfly $(u, v) \mapsto (u + \zeta v, u - \zeta v)$ executes \texttt{MulConstInplace}$(\zeta)$, \texttt{SubMod3329} ($u \leftarrow u - \zeta v$), \texttt{DblMod3329} ($v \leftarrow 2\zeta v$), \texttt{AddMod3329} ($v \leftarrow u + \zeta v$), and a zero-cost wire swap. Across all $7$ layers and $896$ butterflies, full 256-coefficient $\NTT$ (and its exact adjoint $\INTT$) requires $3{,}099$ qubits ($3{,}072$ data + $27$ ancillas), $758{,}964$ $\CCZ$ ($3{,}035{,}856$ $T$), $6{,}939{,}456$ CNOTs ($2{,}385{,}672$ external + $4{,}553{,}784$ internal), and $1{,}833{,}624$ $X$ gates.
+  \item FIPS~203 Algorithm~12 \texttt{BaseCaseMultiply} at $\gamma_0 = 17$ requires $99$ qubits ($27$ ancillas), $4{,}813$ $\CCZ$ ($19{,}252$ $T$), $43{,}462$ CNOTs, and $10{,}075$ $X$ gates. Summing over all $128$ quadratic moduli $\gamma_i = 17^{2\,\mathrm{BitRev}_7(i) + 1} \bmod 3329$ yields \texttt{MultiplyNTTs} in $641{,}420$ $\CCZ$ ($5{,}787{,}376$ CNOTs).
+  \item Assembling the FIPS~203 \texttt{K-PKE.KeyGen} arithmetic core ($1$ SHA3-512 + $3k^2$ SHAKE128 [3-block \texttt{SampleNTT} schedule] + $2k \lceil 64\eta_1 / 136 \rceil$ SHAKE256 + $512k\,\CBD_{\eta_1}$ + $2k\,\NTT$ + $k^2\,\texttt{MultiplyNTTs}$ + $256k^2\,\texttt{AddMod3329}$) yields the exact parameter-set totals in Table~\ref{tab:mlkem-suites}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), trace the butterfly algebra directly: starting from $(u, v)$, scaling $v$ gives $(u, \zeta v)$; subtracting into $u$ gives $(u - \zeta v, \zeta v)$; doubling the second slot gives $(u - \zeta v, 2\zeta v)$; adding the first slot into the second gives $(u - \zeta v, u + \zeta v)$; swapping the two logical labels yields $(u + \zeta v, u - \zeta v)$ with zero extra ancillas beyond the 27-qubit multiplier workspace. Gate-level simulation over a non-trivial 256-coefficient polynomial matches FIPS~203 Algorithm~9 bit-for-bit, and reverse replay satisfies $\INTT(\NTT(f)) = f$. For~(ii), two zero-initialized modular multiplications ($914$ $\CCZ$ each), two accumulate-mode multiplications ($1{,}214$ $\CCZ$ each via in-place doubling and exact adjoint restoration of $a$), and one in-place $\gamma_i$-scaling ($557$ $\CCZ$ at $\gamma_0 = 17$) sum to $2(914) + 2(1{,}214) + 557 = 4{,}813$ $\CCZ$ and $641{,}420$ $\CCZ$ across all 128 gammas. Part~(iii) sums the verified primitive counts directly; pricing each 256-bit-absorb sponge permutation at $53{,}760$ $\CCZ$ and $528{,}712$ CNOTs yields Table~\ref{tab:mlkem-suites}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact gate counts for the open NIST FIPS~203 ML-KEM reversible arithmetic library over $\Z_{3329}$. All ten circuits pass streamed \texttt{OpenQASM 3.0}, $\Z[\zeta_8, 1/2]$ temporary-AND unitarity, exact adjoint replay, and AST-validated executable \texttt{Qualtran} simulation with active phase-leak detection.}\label{tab:mlkem-prims}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+Primitive ($q = 3329$) & $Q$ & Anc & $\CCZ$ & $T$ & $\CX_{\mathrm{total}}$ & $X$ & Verification Scope \\
+\midrule
+\texttt{AddMod3329} & $39$ & $15$ & $47$ & $188$ & $498$ & $105$ & 525 pairs in $[0, 3328]^2$, adjoint \\
+\texttt{SubMod3329} & $39$ & $15$ & $47$ & $188$ & $498$ & $105$ & Exact adjoint of \texttt{AddMod3329} \\
+\texttt{AddMod3329Total} & $66$ & $42$ & $116$ & $464$ & $948$ & $313$ & All $2^{24}$ states; SMT-verified clean \\
+\texttt{SubMod3329Total} & $66$ & $42$ & $116$ & $464$ & $948$ & $313$ & Exact adjoint; SMT-verified clean \\
+\texttt{DblMod3329} & $27$ & $15$ & $23$ & $92$ & $182$ & $59$ & $3{,}329 / 3{,}329$ exhaustive \\
+$\CBD_2$ & $21$ & $5$ & $5$ & $20$ & $64$ & $10$ & $16 / 16$ exhaustive; SMT-verified clean \\
+$\CBD_3$ & $25$ & $7$ & $6$ & $24$ & $93$ & $8$ & $64 / 64$ exhaustive; SMT-verified clean \\
+\texttt{MulConst(1729)} & $39$ & $27$ & $741$ & $2{,}964$ & $6{,}518$ & $1{,}823$ & All $128/128$ twiddles checked \\
+\texttt{BaseCaseMul(17)} & $99$ & $27$ & $4{,}813$ & $19{,}252$ & $43{,}462$ & $10{,}075$ & FIPS~203 Alg.~12; 128 gammas \\
+$\NTT$ / $\INTT$ & $3{,}099$ & $27$ & $758{,}964$ & $3{,}035{,}856$ & $6{,}939{,}456$ & $1{,}833{,}624$ & 7 layers, 896 butterflies, Alg.~9--10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Exact NIST FIPS~203 \texttt{K-PKE.KeyGen} reversible arithmetic core totals (plus the compact single-polynomial \texttt{ML-KEM-768-Core} benchmark oracle used in Table~\ref{tab:15oracles}). Full Fujisaki--Okamoto \texttt{K-PKE.Encrypt} adds $k$ calls to \texttt{MultiplyNTTs}, $k+1$ calls to $\INTT$, $\CBD$, and \texttt{SampleNTT} rejection comparators.}\label{tab:mlkem-suites}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Parameter Set / Core & $(k, \eta_1)$ & Keccak Perms & Streaming $Q$ & $\CCZ$ & $T$ Count & $\CX_{\mathrm{total}}$ \\
+\midrule
+\texttt{ML-KEM-768-Core} (1-poly) & $(-, 2)$ & $1$ & $4{,}956$ & $814{,}004$ & $3{,}256{,}016$ & $7{,}484{,}552$ \\
+\midrule
+ML-KEM-512 KeyGen core & $(2, 3)$ & $21$ & $14{,}172$ & $6{,}784{,}768$ & $27{,}139{,}072$ & $62{,}615{,}464$ \\
+ML-KEM-768 KeyGen core & $(3, 2)$ & $34$ & $17{,}244$ & $12{,}270{,}372$ & $49{,}081{,}488$ & $112{,}945{,}024$ \\
+ML-KEM-1024 KeyGen core & $(4, 2)$ & $57$ & $20{,}316$ & $19{,}601{,}504$ & $78{,}406{,}016$ & $180{,}421{,}128$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Scope relative to lattice-sieving oracles]
+Our ML-KEM circuits price exact reversible seed-recovery and FO re-encryption oracles directly against NIST FIPS~203. This direction is complementary to quantum lattice sieving: from public bibliographic metadata, Khajeian~\cite{Kha26} studies quantum 3- and 4-sieving sub-oracles targeting the underlying Module-LWE shortest-vector problem (reporting $9.4$--$14\times$ $T$-count reductions on the Nguyen--Vidick 2-sieve oracle). We cite~\cite{Kha26} solely at the metadata level to delineate these two cryptanalytic axes.
+\end{remark}
+
+\subsection{Reversibility Audit: Domain-Restricted vs.\ Total-Domain \texttt{AddMod3329}}
+
+Formal reversibility verification of modular arithmetic exposes a critical soundness boundary between \emph{domain-restricted} and \emph{total-domain} zero-garbage circuits. During live SMT auditing of our \texttt{OpenQASM 3.0} kernels using the reversibility auditor of \texttt{AXIOM~v12.2.0}, declaring all qubits in a single flat array \texttt{qubit[39] q;} caused heuristic ancilla tagging (which identifies ancillas from \texttt{ccx} targets) to miss ancillas written exclusively by \texttt{cx} gates. In \texttt{AddMod3329}, the carry-out qubit $c_{\mathrm{out}}$ (\texttt{anc[0]}) is driven solely by \texttt{cx} from $t_{\mathrm{anc}}$ and $u$. Under a flat register declaration, an SMT checker can misclassify $c_{\mathrm{out}}$ as a data output rather than a clean ancilla.
+
+Emitting explicit split registers (\texttt{qubit[n\_data] d; qubit[n\_anc] anc;}) removes that ambiguity completely. On the 39-qubit, 47-$\CCZ$ domain-restricted \texttt{AddMod3329} (which is zero-garbage for all $a, b \in [0, 3328]$), \texttt{AXIOM~v12.2.0} immediately reports an uncomputation garbage violation on out-of-range inputs with the concrete counterexample $a = b = 4095$ leaving \texttt{anc[0]} (qubit~24) dirty: for $a + b = 8190 \ge 2 \cdot 3329$, subtracting $3329$ once still leaves a carry bit in $c_{\mathrm{out}}$.
+
+To obtain a total-domain oracle that remains clean across all $2^{24}$ 12-bit input states (acting as the identity whenever $a \ge 3329$ or $b \ge 3329$), we wrap \texttt{AddMod3329} in reversible range guards. Two 12-bit comparators compute $v_a = \mathbf{1}[a < 3329]$ and $v_b = \mathbf{1}[b < 3329]$, set $\mathrm{valid} = v_a \land v_b$, mask $a$ into $a_{\mathrm{eff}}$ when $\mathrm{valid} = 1$, and temporarily stash $b$ into $b_{\mathrm{save}}$ when $\mathrm{valid} = 0$ (clearing $b$ so the inner adder receives $(0, 0)$). After executing the 47-$\CCZ$ inner adder, the guard restores $b$ on invalid inputs and uncomputes $a_{\mathrm{eff}}$, $\mathrm{valid}$, $v_b$, and $v_a$. This construction, \texttt{AddMod3329Total} (and its adjoint \texttt{SubMod3329Total}), uses $66$ qubits ($24$ data + $42$ ancillas), $116$ $\CCZ$ ($464$ $T$), $948$ CNOTs, and $313$ $X$ gates. Table~\ref{tab:axiom-q01} summarizes all thirteen live SMT reversibility audits in \texttt{AXIOM~v12.2.0}: all ten total-domain kernels are certified garbage-free reversible over all $2^{n_{\mathrm{data}}}$ inputs, while the unguarded 47-$\CCZ$ adder and both deliberate tamper controls fail closed. Verbatim command flags, status tokens, and circuit digests are archived in Appendix~\ref{app:ledger}.
+
+\begin{table}[t]
+\centering
+\caption{Live SMT reversibility audit summary in \texttt{AXIOM~v12.2.0} over explicit split-register (\texttt{d[]}, \texttt{anc[]}) \texttt{OpenQASM 3.0} circuits. All ten total-domain kernels certify clean across $2^{n_{\mathrm{data}}}$ states; the unguarded 47-$\CCZ$ adder and both tamper controls are rejected with exact dirty-ancilla witnesses. Raw status tokens and circuit digests appear in Appendix~\ref{app:ledger}.}\label{tab:axiom-q01}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+Split-Register Circuit Kernel & $Q$ & Gates & SMT Reversibility Outcome & Dirty Ancilla \\
+\midrule
+\texttt{AddMod3329Total} & $66$ & $797$ & Verified garbage-free & none \\
+\texttt{SubMod3329Total} & $66$ & $797$ & Verified garbage-free & none \\
+$\CBD_2$ sampler & $21$ & $54$ & Verified garbage-free & none \\
+$\CBD_3$ sampler & $25$ & $77$ & Verified garbage-free & none \\
+12-bit carry adder & $37$ & $91$ & Verified garbage-free & none \\
+13-bit constant subtraction ($3329$) & $27$ & $97$ & Verified garbage-free & none \\
+Controlled 12-bit constant addition ($3329$) & $24$ & $49$ & Verified garbage-free & none \\
+12-bit less-than comparator & $25$ & $76$ & Verified garbage-free & none \\
+SHA3 \texttt{pad10*1} + $\chi_5$ kernel & $11$ & $42$ & Verified garbage-free & none \\
+SHAKE \texttt{pad10*1} + $\chi_5$ kernel & $11$ & $45$ & Verified garbage-free & none \\
+\midrule
+\texttt{AddMod3329} (unguarded $47$-$\CCZ$) & $39$ & $415$ & Garbage violation (out-of-range) & \texttt{anc[0]} ($q_{24}$) \\
+$\CBD_2$ (tampered uncomputation) & $21$ & $53$ & Garbage violation (tamper) & \texttt{anc[0]} ($q_{16}$) \\
+SHA3 \texttt{pad10*1} + $\chi_5$ (tampered) & $11$ & $10$ & Garbage violation (tamper) & \texttt{anc[0]} ($q_{10}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{qLDPC Re-Pricing and NIST MAXDEPTH Frontier}\label{sec:repricing}
+% ===========================================================================
+
+With all fifteen zero-garbage oracles pinned in one uniform gate basis (Table~\ref{tab:15oracles}), we evaluate both their logical spacetime volume across modern fault-tolerant architectures and their parallel-processor requirements under NIST depth limits.
+
+\subsection{Six-Architecture Spacetime-Volume Re-Pricing}
+
+For an oracle $O$ with gate counts $(N_{\CCZ}, N_{\CX})$ and a fault-tolerant architecture $A$ parameterized by logical spacetime volumes $(V_{\CCZ}, c_{\mathrm{CNOT}})$ (in qubit-cycles or qubit-layers), define the total spacetime volume and CNOT share by
+\begin{equation}\label{eq:spacetime}
+  V_{\mathrm{tot}}(O, A) \;=\; N_{\CCZ}\, V_{\CCZ} + N_{\CX}\, c_{\mathrm{CNOT}},
+  \qquad
+  \sigma_{\CX}(O, A) \;=\; \frac{N_{\CX}\, c_{\mathrm{CNOT}}}{V_{\mathrm{tot}}(O, A)}.
+\end{equation}
+An oracle is \emph{CNOT-dominated} on architecture $A$ if and only if $\sigma_{\CX}(O, A) > 1/2$, equivalently $N_{\CX} / N_{\CCZ} > V_{\CCZ} / c_{\mathrm{CNOT}}$. We evaluate~\eqref{eq:spacetime} in exact rational arithmetic (\texttt{Fraction}) and bracket percentages outward to two decimal places via 135-digit directed \texttt{Decimal} intervals across six canonical 2019--2026 cost models:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \texttt{surface-lit19}~\cite{Lit19b}: $(V_{\CCZ}, c_{\mathrm{CNOT}}) = (2{,}820{,}000,\; 3{,}844)$ (legacy surface-code distillation, crossover $N_{\CX}/N_{\CCZ} \approx 733.6$);
+  \item \texttt{caliper-realistic}~\cite{CAL26}: $(100{,}000,\; 4{,}500)$ (realistic surface-code cultivation with routing overhead, crossover $22.22$);
+  \item \texttt{gsj24-cult}~\cite{GSJ24}: $(32{,}400,\; 8{,}100)$ (original surface-code $T$ cultivation, crossover $4.00$);
+  \item \texttt{hirasaki26-ccz}~\cite{HL26}: $(14{,}800,\; 1{,}200)$ (direct logical $\CCZ$ cultivation, crossover $12.33$);
+  \item \texttt{yu26-bicycle-chain}~\cite{YCCZ26}: $(860,\; 320)$ (addressable high-rate bicycle-chain cultivation, crossover $2.69$);
+  \item \texttt{liu26-parallel-escape-bb}~\cite{LXD26}: $(54{,}400,\; 672)$ (parallel escape into self-dual BB56, where $V_T = 13{,}600 \implies V_{\CCZ} = 4 V_T = 54{,}400$ and $c_{\mathrm{CNOT}} = 2 \cdot 56 \cdot 6 = 672$, crossover $80.95$).
+\end{enumerate}
+
+\begin{theorem}[CNOT-dominance phase transition across 2026 qLDPC cultivation]\label{thm:repricing}
+Table~\ref{tab:arch6} reports exact CNOT-domination counts and outward-rounded CNOT volume shares across all fifteen zero-garbage oracles in Table~\ref{tab:15oracles}. Specifically:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item Under legacy surface-code distillation (\texttt{surface-lit19}), only Poseidon2b-$T_{10}$ ($1/15$) is CNOT-dominated. Under \texttt{caliper-realistic}, all three AES oracles plus Poseidon2b-$T_{10}$ ($4/15$) cross $50\%$ CNOT share (AES-128 reaches $[72.07\%, 72.08\%]$). Under \texttt{hirasaki26-ccz}, eight oracles ($8/15$: AES-128/192/256, SHA-256/512, BLAKE3, ChaCha20, and Poseidon2b-$T_{10}$) are CNOT-dominated. Under \texttt{gsj24-cult} and \texttt{yu26-bicycle-chain}, all $15/15$ oracles are CNOT-dominated, with CNOT shares exceeding $69.68\%$ and $77.38\%$ respectively.
+  \item Incorporating the $8\times$ magic-state spacetime-volume reduction of parallel qLDPC embedding~\cite{BSB+26} ($V_{\CCZ} \mapsto V_{\CCZ}/8$) shifts \texttt{caliper-realistic} and \texttt{hirasaki26-ccz} to $15/15$ CNOT-dominated and moves \texttt{liu26-parallel-escape-bb} from $1/15$ to $9/15$ (adding AES-128/192/256, SHA-256/512, BLAKE3, ChaCha20, and Ascon-$p^{12}$).
+  \item At Butt et al.'s direct BB48/BB72 $\CCZ$ cultivation volume of $6{,}200$ qubit-layers~\cite{BSB+26} paired with $c_{\mathrm{CNOT}} = 672$ (exact threshold $6200 / 672 = 775 / 84 \approx 9.226$), $14/15$ zero-garbage oracles become CNOT-dominated; only \texttt{ML-KEM-768-Core} ($7{,}484{,}552 / 814{,}004 \approx 9.195 < 775/84$) remains marginally magic-dominated.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Exact six-architecture spacetime-volume re-pricing across all fifteen zero-garbage oracles. Columns report the number of CNOT-dominated oracles ($\sigma_{\CX} > 1/2$) at baseline and under the $8\times$ magic-volume reduction of parallel qLDPC embedding~\cite{BSB+26}, plus strict outward 2-decimal-place ranges of baseline CNOT share (from \texttt{ML-KEM-768-Core} at the low end to \texttt{Poseidon2b-$T_{10}$} at the high end).}\label{tab:arch6}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Architecture & $(V_{\CCZ}, c_{\mathrm{CNOT}})$ & Ref. & $\CX$-Dom & $\CX$-Dom ($8\times$) & Min $\sigma_{\CX}$ & Max $\sigma_{\CX}$ \\
+\midrule
+\texttt{surface-lit19} & $(2{,}820{,}000,\; 3{,}844)$ & \cite{Lit19b} & $1/15$ & $1/15$ & $[1.23\%, 1.24\%]$ & $[77.75\%, 77.76\%]$ \\
+\texttt{caliper-realistic} & $(100{,}000,\; 4{,}500)$ & \cite{CAL26} & $4/15$ & $15/15$ & $[29.26\%, 29.27\%]$ & $[99.14\%, 99.15\%]$ \\
+\texttt{gsj24-cult} & $(32{,}400,\; 8{,}100)$ & \cite{GSJ24} & $15/15$ & $15/15$ & $[69.68\%, 69.69\%]$ & $[99.84\%, 99.85\%]$ \\
+\texttt{hirasaki26-ccz} & $(14{,}800,\; 1{,}200)$ & \cite{HL26} & $8/15$ & $15/15$ & $[42.71\%, 42.72\%]$ & $[99.52\%, 99.53\%]$ \\
+\texttt{yu26-bicycle-chain} & $(860,\; 320)$ & \cite{YCCZ26} & $15/15$ & $15/15$ & $[77.38\%, 77.39\%]$ & $[99.89\%, 99.90\%]$ \\
+\texttt{liu26-parallel-escape-bb} & $(54{,}400,\; 672)$ & \cite{LXD26} & $1/15$ & $9/15$ & $[10.19\%, 10.20\%]$ & $[96.94\%, 96.95\%]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Each entry in Table~\ref{tab:arch6} is evaluated directly from Table~\ref{tab:15oracles} using exact rational comparison $N_{\CX} c_{\mathrm{CNOT}} > N_{\CCZ} V_{\CCZ}$. Because \texttt{ML-KEM-768-Core} attains the minimum ratio $N_{\CX}/N_{\CCZ} = 7{,}484{,}552 / 814{,}004 \approx 9.195$ and \texttt{Poseidon2b-$T_{10}$} attains the maximum $34{,}007{,}376 / 13{,}260 \approx 2{,}564.66$, monotonicity of $x \mapsto x / (x + r)$ guarantees that these two oracles form the exact endpoints on every architecture. At the BB48/BB72 direct $\CCZ$ threshold $6200 / 672 = 775 / 84 \approx 9.226$, Keccak-$f[1600]$ ($9.830$) and all four FIPS~202 sponges ($9.835$--$9.845$) exceed $775/84$, leaving only \texttt{ML-KEM-768-Core} below the crossover.
+\end{proof}
+
+Two companion 2026 compilation results reinforce Table~\ref{tab:arch6}. Pauli-based qLDPC compilers~\cite{ADP+26} achieve $30$--$70\%$ logical depth reductions and $18.6$--$25.0\%$ space savings across benchmark suites (we note a minor bookkeeping duplication in the primary source of~\cite{ADP+26}, where \texttt{sat\_n11} appears in both small and medium size tiers, yielding 74 unique circuits across 75 printed table rows). At the gate-complexity level, Liu et al.~\cite{LHC+26} establish extensive $\Theta(n)$ magic lower bounds for controlled-Clifford gates such as $\mathrm{CSWAP}_n$ and $\mathrm{CH}_n$. Replacing controlled swaps with uncontrolled CNOT layers and classical wire tracking therefore avoids asymptotically expensive magic overhead.
+
+\subsection{Exact Integer NIST \texorpdfstring{\MAXD}{MAXDEPTH} Frontier (\texorpdfstring{$D \in \{2^{40}, 2^{64}, 2^{96}\}$}{D in \{2\textasciicircum 40, 2\textasciicircum 64, 2\textasciicircum 96\}})}
+
+Under Zalka's optimal parallelization of Grover search~\cite{Zalka99} subject to a circuit-depth cap $D \in \{2^{40}, 2^{64}, 2^{96}\}$, searching a $2^b$-element key or preimage space requires $S_b = \mathrm{round}((\pi / 4)\,2^{b/2})$ serial iterations. If a single Grover iteration $U + U^\dagger$ has serial $T$-depth $\tau$ and $T$-gate count $G_{T,\mathrm{iter}}$, then fitting within depth $D$ requires at least
+\begin{equation}\label{eq:maxdepth}
+  m^*(S_b, \tau, D) \;=\; \max\!\left(1,\; \left\lceil \left(\frac{S_b\, \tau}{D}\right)^2 \right\rceil\right)
+\end{equation}
+parallel quantum instances, with total $T$-gate work $G_{T,\mathrm{tot}} = m^* \lceil S_b / \lfloor \sqrt{m^*} \rfloor \rceil \, G_{T,\mathrm{iter}}$. We certify $S_b$ using exact rational Machin bounds $\pi/4 = 4 \arctan(1/5) - \arctan(1/239)$ to $\ge 320$ bits of precision (verifying that lower and upper rounded integers agree identically) and bracket every $\log_2$ value outward via pure integer comparisons $2^k \le n^{100} < 2^{k+1}$.
+
+\begin{theorem}[Closing the forward-S-box-only AES gap and 15-oracle \MAXD{} frontier]\label{thm:maxdepth}
+Exact integer evaluation of~\eqref{eq:maxdepth} establishes two results:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Exact anchor reproduction and AES-128 uncomputation gap.} For $b = 128$, Machin bounds certify $S_{128} = 14{,}488{,}038{,}916{,}154{,}245{,}685$. At Karagiannis's Lean parameter $\tau = 15{,}040$~\cite{Kara26}, equation~\eqref{eq:maxdepth} reproduces verbatim $m^* = 39{,}274{,}912{,}586{,}806{,}358{,}558{,}454$ at $D = 2^{40}$, $m^* = 139{,}532{,}520$ at $D = 2^{64}$, and $m^* = 1$ at $D = 2^{96}$. However, the AES circuit formalized in~\cite{Kara26} counts only $25{,}600$ forward Boyar--Peralta S-box $T$ gates and omits inverse-S-box state uncomputation. Our full zero-garbage AES-128 oracle ($11{,}520$ $\CCZ = 46{,}080$ forward $T$ gates) increases forward $T$-count by an exact factor $46{,}080 / 25{,}600 = 9/5 = 1.80\times$, producing an exact $81/25 = 3.24\times$ increase in $m^*$. Relative to the external depth $\tau = 15{,}040$, the serial temporary-AND depth $\tau_{\mathrm{seq}} = 4 N_{\CCZ} = 46{,}080$ (depth~2 per temporary-AND across $U$ and $U^\dagger$) gives a ratio $46{,}080 / 15{,}040 = 144/47 \in [3.06, 3.07]\times$ and an exact $20{,}736 / 2{,}209 \in [9.38, 9.39]\times$ blowup in $m^*$.
+  \item \emph{Complete 15-oracle \MAXD{} frontier.} Setting $\tau_{\mathrm{seq}} = 4 N_{\CCZ}$ and $G_{T,\mathrm{iter}} = 8 N_{\CCZ}$ across $U + U^\dagger$ yields the certified outward 2-decimal-place \MAXD{} frontier in Table~\ref{tab:maxdepth}.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Exact pure-integer NIST \MAXD{} frontier ($D \in \{2^{40}, 2^{64}, 2^{96}\}$) across all fifteen full zero-garbage oracles using serial temporary-AND iteration depth $\tau_{\mathrm{seq}} = 4 N_{\CCZ}$ and iteration work $G_{T,\mathrm{iter}} = 8 N_{\CCZ}$. All $\log_2$ entries are strict outward 2-decimal-place integer brackets.}\label{tab:maxdepth}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+Oracle & $b$ & $\CCZ$ & $\tau_{\mathrm{seq}}$ & $\log_2 m^*$ ($2^{64}$) & $\log_2 m^*$ ($2^{40}$) & $\log_2 m^*$ ($2^{96}$) & $\log_2 G_{T,\mathrm{tot}}$ ($2^{64}$) \\
+\midrule
+AES-128 & $128$ & $11{,}520$ & $46{,}080$ & $[30.28, 30.29]$ & $[78.28, 78.29]$ & $0.00$ & $[95.28, 95.29]$ \\
+AES-192 & $192$ & $13{,}312$ & $53{,}248$ & $[94.70, 94.71]$ & $[142.70, 142.71]$ & $[30.70, 30.71]$ & $[159.70, 159.71]$ \\
+AES-256 & $256$ & $16{,}000$ & $64{,}000$ & $[159.23, 159.24]$ & $[207.23, 207.24]$ & $[95.23, 95.24]$ & $[224.23, 224.24]$ \\
+SHA-256 & $256$ & $22{,}561$ & $90{,}244$ & $[160.22, 160.23]$ & $[208.22, 208.23]$ & $[96.22, 96.23]$ & $[225.22, 225.23]$ \\
+SHA-512 & $512$ & $57{,}936$ & $231{,}744$ & $[418.94, 418.95]$ & $[466.94, 466.95]$ & $[354.94, 354.95]$ & $[483.94, 483.95]$ \\
+BLAKE3 & $256$ & $10{,}416$ & $41{,}664$ & $[157.99, 158.00]$ & $[205.99, 206.00]$ & $[93.99, 94.00]$ & $[222.99, 223.00]$ \\
+ChaCha20 & $256$ & $10{,}416$ & $41{,}664$ & $[157.99, 158.00]$ & $[205.99, 206.00]$ & $[93.99, 94.00]$ & $[222.99, 223.00]$ \\
+Ascon-$p^{12}$ & $128$ & $5{,}376$ & $21{,}504$ & $[28.08, 28.09]$ & $[76.08, 76.09]$ & $0.00$ & $[93.08, 93.09]$ \\
+Keccak-$f[1600]$ & $256$ & $53{,}760$ & $215{,}040$ & $[162.73, 162.74]$ & $[210.73, 210.74]$ & $[98.73, 98.74]$ & $[227.73, 227.74]$ \\
+Poseidon2b-$T_{10}$ & $128$ & $13{,}260$ & $53{,}040$ & $[30.69, 30.70]$ & $[78.69, 78.70]$ & $0.00$ & $[95.69, 95.70]$ \\
+SHA3-256 & $256$ & $53{,}760$ & $215{,}040$ & $[162.73, 162.74]$ & $[210.73, 210.74]$ & $[98.73, 98.74]$ & $[227.73, 227.74]$ \\
+SHA3-512 & $512$ & $53{,}760$ & $215{,}040$ & $[418.73, 418.74]$ & $[466.73, 466.74]$ & $[354.73, 354.74]$ & $[483.73, 483.74]$ \\
+SHAKE128 & $128$ & $107{,}520$ & $430{,}080$ & $[36.73, 36.74]$ & $[84.73, 84.74]$ & $0.00$ & $[101.73, 101.74]$ \\
+SHAKE256 & $256$ & $53{,}760$ & $215{,}040$ & $[162.73, 162.74]$ & $[210.73, 210.74]$ & $[98.73, 98.74]$ & $[227.73, 227.74]$ \\
+ML-KEM-768-Core & $192$ & $814{,}004$ & $3{,}256{,}016$ & $[106.57, 106.58]$ & $[154.57, 154.58]$ & $[42.57, 42.58]$ & $[171.57, 171.58]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Because $S_b \tau / D$ is computed in exact integer numerator-denominator form $(S_b \tau)^2 / 2^{2 d}$ with integer ceiling division $(N + D^2 - 1) \mathbin{//} D^2$, no floating-point rounding enters $m^*$ or $G_{T,\mathrm{tot}}$. At $D = 2^{96}$, all four 128-bit primitives (AES-128, Ascon-$p^{12}$, Poseidon2b-$T_{10}$, and SHAKE128) satisfy $S_{128} \tau_{\mathrm{seq}} < 2^{96}$ and therefore execute on a single instance ($m^* = 1$, $\log_2 m^* = 0.00$). At $D = 2^{64}$, serial zero-garbage AES-128 requires $m^* \in [2^{30.28}, 2^{30.29}]$ parallel instances and $G_{T,\mathrm{tot}} \in [2^{95.28}, 2^{95.29}]$ total $T$ gates. Over the same cap, single-polynomial \texttt{ML-KEM-768-Core} already demands $m^* \in [2^{106.57}, 2^{106.58}]$ instances and $G_{T,\mathrm{tot}} \in [2^{171.57}, 2^{171.58}]$ total $T$ gates.
+\end{proof}
+
+% ===========================================================================
+\section{Software Artifacts and Concluding Remarks}\label{sec:conclusion}
+% ===========================================================================
+
+A standalone, MIT-licensed, zero-dependency Python~3.12 verification script \texttt{verify\_paper8.py} is archived in our public repository (\url{https://github.com/Impius-Lab/omega-2-preprints}). Running \texttt{python3 verify\_paper8.py} reproduces every quantitative claim in pure standard-library Python. It verifies the step-0 Xiang stall proof, Markowitz minimum-fill recovery, exact $\F_2$ equality and zero-DAG-cancellation checks across all thirteen CNOT schedules (3,663 gates), and full Ascon-$p^{12}$ and Keccak-$f[1600]$ KATs. It further executes all four 24-round FIPS~202 sponges with official \texttt{hashlib} KATs, exact adjoints, $\Z[\zeta_8, 1/2]$ temporary-AND unitarity, streamed \texttt{OpenQASM 3.0} gate counts, and firing phase-leak controls; builds and simulates the complete FIPS~203 ML-KEM reversible arithmetic library (\texttt{AddMod3329}, \texttt{AddMod3329Total}, out-of-range $a = b = 4095$ trap, exhaustive \texttt{DblMod3329}, $\CBD_2$, $\CBD_3$, all 128 twiddles, \texttt{BaseCaseMultiply}, \texttt{MultiplyNTTs}, and 256-coefficient $\NTT$/$\INTT$); and re-computes the six-architecture qLDPC volume matrix and exact integer NIST \MAXD{} bounds.
+
+Two verification-tier clarifications apply. First, \texttt{Qualtran} \texttt{Bloq} decompositions are checked via AST validation and pure-Python executable simulation rather than an external \texttt{qualtran} package installation. Second, all thirteen SMT reversibility verdicts in Table~\ref{tab:axiom-q01} were obtained by live binary execution against \texttt{AXIOM~v12.2.0}; exact CLI flags, raw status codes, and cryptographic circuit digests are collected in Appendix~\ref{app:ledger}.
+
+Three concrete research directions remain open. First, Table~\ref{tab:maxdepth} prices serial temporary-AND depth $\tau_{\mathrm{seq}} = 4 N_{\CCZ}$; designing parallel-depth schedulers for our 896-butterfly $\NTT$ and 16-byte AES layers with explicit ancilla-vs-depth Pareto curves would tighten concrete \MAXD{} estimates without compromising zero-garbage guarantees. Second, extending our FIPS~203 arithmetic core to full Fujisaki--Okamoto \texttt{K-PKE.Encrypt} with reversible \texttt{SampleNTT} rejection comparators will enable end-to-end CCA-secure ML-KEM Grover pricing. Third, co-designing Markowitz--Xiang CNOT synthesis directly against the automorphism permutation groups of bivariate-bicycle qLDPC codes~\cite{LXD26,BSB+26} could eliminate logical routing stalls when executing cryptographic linear layers natively on high-rate quantum memories.
+
+% ===========================================================================
+\appendix
+\section[Circuit Schedule Digests, Reversibility Audit Receipts, and Reproducibility Ledger]{Circuit Schedule Digests, Reversibility Audit Receipts,\\ and Reproducibility Ledger}\label{app:ledger}
+% ===========================================================================
+
+This appendix archives all machine-checkable schedule digests, explicit witness circuits, exact tool flags, and verbatim SMT audit receipts referenced in Sections~\ref{sec:cnot}--\ref{sec:conclusion}.
+
+\subsection{Zero-Ancilla CNOT Schedule Digests and Duality Encoding}
+
+Table~\ref{tab:app-cnot-digests} records the exact encoding parameters and 16-hex SHA-256 prefixes for all thirteen zero-ancilla CNOT schedules embedded in \texttt{verify\_paper8.py}. The permutation mode encodes \texttt{pm=0} for strict physical identity ($P = I$), \texttt{pm=1} for post-permutation ($P_{\mathrm{out}} M$), and \texttt{pm=2} for pre-permutation ($M P_{\mathrm{in}}$). The duality index encodes \texttt{var=0} ($M$), \texttt{var=1} ($M^{-\mathsf{T}}$), \texttt{var=2} ($M^{-1}$), and \texttt{var=3} ($M^{\mathsf{T}}$) from Proposition~\ref{prop:duality}. All thirteen schedules were audited live under \texttt{AXIOM~v12.2.0} (\texttt{audit --mode q01}), certifying \texttt{VERIFIED\_Q01\_REVERSIBLE} across all 3,663 gates; baseline comparisons in Theorem~\ref{thm:cnot13} correspond to \texttt{AXIOM~v12.2.0}'s \texttt{zero-ancilla-gl} synthesizer (1,489 CNOTs/round on Ascon $p_L$, 211 CNOTs at $\CD = 80$ on AES MixColumns).
+
+\begin{table}[ht]
+\centering
+\caption{Machine-checkable SHA-256 prefixes and duality encoding (\texttt{pm}, \texttt{var}) for the thirteen verified zero-ancilla CNOT schedules (3,663 gates total), verified live in \texttt{verify\_paper8.py}.}\label{tab:app-cnot-digests}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcrrl@{}}
+\toprule
+Target Matrix ($N$ wires) & Mode (\texttt{pm}, \texttt{var}) & $\CX$ & $\CD$ & Schedule SHA-256 Prefix \\
+\midrule
+Ascon $\Sigma_0(19, 28)$ (64) & $P \neq I$ (1, 0) & $215$ & $78$ & \texttt{c1ed135604cbbf37} \\
+Ascon $\Sigma_1(61, 39)$ (64) & $P \neq I$ (1, 0) & $219$ & $58$ & \texttt{0bb639e23f60e22c} \\
+Ascon $\Sigma_2(1, 6)$ (64) & $P \neq I$ (1, 0) & $220$ & $65$ & \texttt{d5f772a23a07bcc2} \\
+Ascon $\Sigma_3(10, 17)$ (64) & $P \neq I$ (1, 0) & $215$ & $80$ & \texttt{279134065898ddf2} \\
+Ascon $\Sigma_4(7, 41)$ (64) & $P \neq I$ (2, 3) & $218$ & $73$ & \texttt{16261a79a169bd24} \\
+\midrule
+Ascon $\Sigma_0(19, 28)$ (64) & $P = I$ (0, 3) & $229$ & $73$ & \texttt{83579fff1b66f0cb} \\
+Ascon $\Sigma_1(61, 39)$ (64) & $P = I$ (0, 0) & $220$ & $72$ & \texttt{e5a1c382cc48a50e} \\
+Ascon $\Sigma_2(1, 6)$ (64) & $P = I$ (0, 3) & $235$ & $113$ & \texttt{f8f23970ce2f79a3} \\
+Ascon $\Sigma_3(10, 17)$ (64) & $P = I$ (0, 3) & $240$ & $119$ & \texttt{3f1753253442312b} \\
+Ascon $\Sigma_4(7, 41)$ (64) & $P = I$ (0, 3) & $231$ & $77$ & \texttt{511269a715ba5a54} \\
+\midrule
+Keccak $M_\theta$ (320) & $P \neq I$ (1, 0) & $1{,}219$ & $231$ & \texttt{c6f017b04ccd5427} \\
+AES MixColumns (32) & $P \neq I$ (1, 0) & $97$ & $26$ & \texttt{06b3dc75244bbcd4} \\
+AES MixColumns (32) & $P = I$ (0, 0) & $105$ & $24$ & \texttt{55a3d6f6ddf170bd} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both the $17{,}652$-CNOT ($P \neq I$) and $18{,}468$-CNOT ($P = I$) full 12-round Ascon-$p^{12}$ circuits reproduce the official NIST SP~800-232 empty-string \texttt{Ascon-Hash256("")} digest verbatim:
+\begin{center}
+  \small\texttt{0b3be5850f2f6b98caf29f8fdea89b64a1fa70aa249b8f839bd53baa304d92b2}
+\end{center}
+
+\subsection{Explicit 97-CNOT AES MixColumns Circuit Witness}\label{app:mc97}
+
+The explicit 97-CNOT ($P \neq I$, $\CD = 26$, SHA-256 prefix \texttt{06b3dc75244bbcd4}) AES MixColumns circuit consists of the 32-wire output permutation
+\begin{align*}
+  P_{\mathrm{MC97}} = [&8,25,10,11,12,29,30,15,0,17,2,3,4,21,22,7,\\
+                       &24,9,26,19,28,14,13,31,16,1,18,27,20,5,6,23]
+\end{align*}
+together with the following 97 ordered CNOT pairs $(c, t)$:
+$(6,30)$, $(23,31)$, $(16,24)$, $(0,16)$, $(8,16)$, $(15,0)$, $(23,0)$, $(24,0)$, $(7,23)$, $(15,7)$, $(28,20)$, $(2,10)$, $(18,2)$, $(29,5)$, $(12,28)$, $(19,27)$, $(3,19)$, $(7,3)$, $(22,6)$, $(1,25)$, $(17,1)$, $(13,29)$, $(14,22)$, $(4,12)$, $(27,11)$, $(27,4)$, $(2,27)$, $(23,27)$, $(9,2)$, $(17,2)$, $(26,2)$, $(16,17)$, $(31,16)$, $(14,13)$, $(5,14)$, $(28,5)$, $(4,28)$, $(31,28)$, $(3,4)$, $(11,4)$, $(10,3)$, $(10,11)$, $(10,18)$, $(1,10)$, $(8,1)$, $(9,1)$, $(23,1)$, $(7,8)$, $(24,8)$, $(31,9)$, $(22,15)$, $(30,22)$, $(29,30)$, $(12,29)$, $(21,29)$, $(20,12)$, $(21,13)$, $(20,21)$, $(19,20)$, $(11,19)$, $(31,19)$, $(7,11)$, $(6,31)$, $(6,7)$, $(14,6)$, $(21,14)$, $(13,14)$, $(18,19)$, $(26,19)$, $(25,18)$, $(25,26)$, $(24,25)$, $(16,24)$, $(23,20)$, $(23,16)$, $(22,23)$, $(15,23)$, $(4,12)$, $(13,22)$, $(30,13)$, $(10,26)$, $(31,15)$, $(5,21)$, $(2,10)$, $(15,7)$, $(29,5)$, $(20,4)$, $(27,3)$, $(19,27)$, $(28,20)$, $(25,9)$, $(0,25)$, $(25,17)$, $(1,25)$, $(24,1)$, $(23,31)$, $(6,30)$.
+
+\subsection{Live \texttt{AXIOM v12.2.0} Split-Register Audit Receipts}
+
+Table~\ref{tab:app-axiom-q01} archives the verbatim machine-checkable receipts from live execution of \texttt{axiom audit --mode q01 --json} (binary version \texttt{axiom --version = 12.2.0}) across all thirteen explicit split-register (\texttt{qubit[n\_data] d; qubit[n\_anc] anc;}) \texttt{OpenQASM 3.0} files corresponding to Table~\ref{tab:axiom-q01}. The five core ML-KEM circuit digests are re-computed directly from the constructive generators inside \texttt{verify\_paper8.py}.
+
+\begin{table}[ht]
+\centering
+\caption{Verbatim \texttt{AXIOM v12.2.0} (\texttt{audit --mode q01 --json}) split-register audit ledger, pinning exact \texttt{OpenQASM 3.0} SHA-256 prefixes and raw status tokens.}\label{tab:app-axiom-q01}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrcll@{}}
+\toprule
+Split-Register Circuit (\texttt{d[]}/\texttt{anc[]}) & $Q$ & Gates & QASM3 SHA-256 & \texttt{AXIOM v12.2.0} Status Token & Dirty Ancilla \\
+\midrule
+\texttt{mlkem\_addmod3329\_total} & $66$ & $797$ & \texttt{42c4d2731fe9188c} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\texttt{mlkem\_submod3329\_total} & $66$ & $797$ & \texttt{57618d18c86a3e4e} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\texttt{mlkem\_cbd2} & $21$ & $54$ & \texttt{33dcb9ea10875cd9} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\texttt{mlkem\_cbd3} & $25$ & $77$ & \texttt{2fa8e079910412a1} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\texttt{add12\_carry} & $37$ & $91$ & \texttt{5dabb2473b32d62e} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\texttt{subconst13\_3329} & $27$ & $97$ & \texttt{b3740d74ee68506d} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\texttt{ctrl\_addconst12\_3329} & $24$ & $49$ & \texttt{a02fb8c12326b903} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\texttt{compare\_lt12} & $25$ & $76$ & \texttt{e7b2ecb9d23fafb7} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\texttt{fips202\_sha3\_pad\_chi5} & $11$ & $42$ & \texttt{7883c3b81266bd01} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\texttt{fips202\_shake\_pad\_chi5} & $11$ & $45$ & \texttt{36a3890b1d19c29c} & \texttt{VERIFIED\_Q01\_REVERSIBLE} & none \\
+\midrule
+\texttt{mlkem\_addmod3329\_47ccz\_ood} & $39$ & $415$ & \texttt{4d8bd2d36e8faded} & \texttt{Q01\_UNCOMPUTATION\_GARBAGE} & \texttt{anc[0]} ($q_{24}$) \\
+\texttt{mlkem\_cbd2\_tamper} & $21$ & $53$ & \texttt{efde527e8f03c407} & \texttt{Q01\_UNCOMPUTATION\_GARBAGE} & \texttt{anc[0]} ($q_{16}$) \\
+\texttt{fips202\_sha3\_tamper} & $11$ & $10$ & \texttt{24d09a488f908f46} & \texttt{Q01\_UNCOMPUTATION\_GARBAGE} & \texttt{anc[0]} ($q_{10}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibility Summary}
+
+All constructive oracle checks, $\Z[\zeta_8, 1/2]$ temporary-AND unitarity proofs, Markowitz--Xiang schedule checks, exact \texttt{Fraction} and 135-digit outward \texttt{Decimal} qLDPC tables, and pure-integer Machin \MAXD{} bounds execute via \texttt{python3 verify\_paper8.py} with zero third-party packages. The script also bundles a 27-mutant validation mode confirming fail-closed rejection of gate drops, phase-fixup omissions, out-of-range traps, digest drift, and rounding inversions.
+
+{\small
+\raggedright
+\bibliographystyle{alpha}
+\bibliography{references}
+}
+
+\end{document}

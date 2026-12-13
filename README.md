@@ -1,8 +1,8 @@
-# `omega-2-preprints` — Algebraic Complexity & Matrix Multiplication Preprints (With Zero-Dependency Exact Verifiers)
+# `omega-2-preprints` — Algebraic Complexity, PQC, FTQC & Formal Verification Preprints (With Zero-Dependency Exact Verifiers)
 
 **Author:** Houssem Aguentil (`Aguentil H.`) — Impius-Lab (`2aghous94@gmail.com`)
 
-This public repository mirrors the self-contained LaTeX sources (`amsart` / IACR ePrint), compiled PDFs, deterministic `arXiv` / ePrint source bundles, C99/AVX-512 kernels, compressed certificate artifacts, and **zero-dependency Python 3.12+ standard-library verification & mutation-testing suites** (`0` third-party packages) for six companion preprints spanning algebraic complexity, exact exponential algorithms, and symmetric cryptographic engineering:
+This public repository mirrors the self-contained LaTeX sources (`amsart` / IACR ePrint), compiled PDFs, deterministic `arXiv` / ePrint source bundles, C99/AVX-512 kernels, compressed certificate artifacts, and **zero-dependency Python 3.12+ standard-library verification & mutation-testing suites** (`0` third-party packages) for nine companion preprints spanning algebraic complexity, exact exponential algorithms, symmetric and post-quantum cryptographic engineering, fault-tolerant quantum oracles, and formal verification:
 
 ---
 
@@ -16,6 +16,9 @@ This public repository mirrors the self-contained LaTeX sources (`amsart` / IACR
 | **4** | **Orbit-Equivariant Vertex Switching, Unpooled Wreath-Orbit Eighth- and Sixteenth-Power Laser Certificates ($`\omega \le 2.371193407`$, $`\omega_{\ell^*=5} \le 2.371196091`$), and Rectangular Border-Apolarity Barriers for Coppersmith–Winograd Core Tensors** | `35` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24637856.svg)](https://doi.org/10.5281/zenodo.24637856) | [`papers/preprints/04-combination-loss-compression-and-eq-barriers/`](./papers/preprints/04-combination-loss-compression-and-eq-barriers/) · [PDF](./papers/preprints/04-combination-loss-compression-and-eq-barriers/combination_loss_eq_barriers.pdf) · [`verify_paper4.py`](./papers/preprints/04-combination-loss-compression-and-eq-barriers/verify_paper4.py) · [`l4_q5_dyadic.bin.zlib`](./papers/preprints/04-combination-loss-compression-and-eq-barriers/l4_q5_dyadic.bin.zlib) |
 | **5** | **Polynomial-Space Exact Max-Cut in $`O^*(1.9716^n)`$ Time via Multi-Tip $`k`$-Clique** | `12` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25010892.svg)](https://doi.org/10.5281/zenodo.25010892) | [`papers/preprints/05-woeginger-maxcut-polyspace/`](./papers/preprints/05-woeginger-maxcut-polyspace/) · [PDF](./papers/preprints/05-woeginger-maxcut-polyspace/woeginger_maxcut_polyspace.pdf) · [`verify_paper5.py`](./papers/preprints/05-woeginger-maxcut-polyspace/verify_paper5.py) |
 | **6** | **Exact Ternary-Logic Gate Complexity of the Ascon and Lightweight 4-Bit Cryptographic S-Boxes** | `14` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25010994.svg)](https://doi.org/10.5281/zenodo.25010994) | [`papers/preprints/06-ascon-vpternlogd-sbox-optimality/`](./papers/preprints/06-ascon-vpternlogd-sbox-optimality/) · [PDF](./papers/preprints/06-ascon-vpternlogd-sbox-optimality/ascon_vpternlogd_sbox_optimality.pdf) · [`ascon_vpternlogd9.h`](./papers/preprints/06-ascon-vpternlogd-sbox-optimality/ascon_vpternlogd9.h) · [`verify_paper6.py`](./papers/preprints/06-ascon-vpternlogd-sbox-optimality/verify_paper6.py) |
+| **7** | **Zero-Trust Bit-Vector LRAT Certification of Bound-Aware Post-Quantum NTT and STARK Small-Field Kernels** | `18` | *Zenodo DOI pending* | [`papers/preprints/07-pqc-stark-bv-lrat-certification/`](./papers/preprints/07-pqc-stark-bv-lrat-certification/) · [PDF](./papers/preprints/07-pqc-stark-bv-lrat-certification/pqc_stark_bv_lrat.pdf) · [`verify_paper7.py`](./papers/preprints/07-pqc-stark-bv-lrat-certification/verify_paper7.py) |
+| **8** | **Zero-Garbage Reversible Quantum Oracles for NIST Symmetric and Post-Quantum Primitives Under qLDPC Cultivation and MAXDEPTH Constraints** | `20` | *Zenodo DOI pending* | [`papers/preprints/08-nist-pqc-ftqc-reversible-oracles/`](./papers/preprints/08-nist-pqc-ftqc-reversible-oracles/) · [PDF](./papers/preprints/08-nist-pqc-ftqc-reversible-oracles/nist_pqc_ftqc_oracles.pdf) · [`verify_paper8.py`](./papers/preprints/08-nist-pqc-ftqc-reversible-oracles/verify_paper8.py) |
+| **9** | **Closing the Formal-Model-to-Implementation Transfer Gap: Fail-Closed Audit Rules and Bit-Vector LRAT Certificates for KDF, STARK, FHE, and PQC Specifications** | `19` | *Zenodo DOI pending* | [`papers/preprints/09-defensive-crypto-zk-transfer-audit/`](./papers/preprints/09-defensive-crypto-zk-transfer-audit/) · [PDF](./papers/preprints/09-defensive-crypto-zk-transfer-audit/defensive_crypto_zk_transfer_audit.pdf) · [`verify_paper9.py`](./papers/preprints/09-defensive-crypto-zk-transfer-audit/verify_paper9.py) |
 
 ---
 
@@ -45,6 +48,18 @@ This public repository mirrors the self-contained LaTeX sources (`amsart` / IACR
    - Establishes exact $`\mathrm{VPT}(\mathrm{Ascon}) = 9`$ for the NIST SP 800-232 5-bit S-box via a depth-`3` strictly unchained `3 + 3 + 3` parallel witness (`-47.06%` vs `17` bit-ops; drop-in C99/AVX-512 header `ascon_vpternlogd9.h` compiles under GCC `14.2.0` to `9` `vpternlogd` insns, `8` `zmm` registers, `0` spills) and a zero-gap `36`-shard canonical DAG refutation at $`r = 8`$ (`22,488,128` RUP additions, `6.56 GB` LRAT, `75.02 s` independent RUP checking).
    - Certifies exact ternary gate counts across six flagship 4-bit S-boxes and Keccak $`\chi_5`$: `SKINNY-4 = 4` (depth `2`), `GIFT = 6` (depth `3`), `Midori S_b0 = 6` (depth `2`), `PRESENT = 7` (depth `3`), `PRINCE = 7` (depth `5`), `Serpent S_0 = 7` (depth `6`; functional depth `4`), and $`\chi_5 = 5`$ (depth `1`), with all `5/5` nontrivial $`r - 1`$ lower bounds backed by RUP-only LRAT proofs (`338,572` additions, `72.92 MB`, `1.06 s` checking).
 
+7. **[Paper 7 — Zero-Trust Bit-Vector LRAT Certification of Post-Quantum NTT & STARK Small-Field Kernels (DOI pending)](./papers/preprints/07-pqc-stark-bv-lrat-certification/README.md)** (`cs.CR`, `cs.LO`):
+   - Certifies `19` machine-level kernels across NIST FIPS 203 `ML-KEM` (`8`), FIPS 204 `ML-DSA` (`4`), and STARK fields (`7`: `M31`, `BabyBear`, `QM31`, `BabyBear^4`) via `AXIOM v12.2.0` RUP-only bit-vector LRAT (`204,833` variables, `657,644` clauses, `836,500` RUP steps, `0` RAT steps, `0` SMT calls, `5.04 s` checking, plus `7/7` fail-closed tamper controls).
+   - Proves one-integer-sharp validity intervals for Barrett, Montgomery, and split-limb signed Plantard reductions (including the `65,535`-integer Plantard lower-bound extension to `[-1,527,254,272, 2,549,612,543]`, exact `7`-layer ML-KEM and `8`-layer ML-DSA lazy NTT/INTT envelopes, unique minimal full-`i32` ML-DSA Barrett shift `s = 53`), verifies Rank-`7` `QM31`/`BabyBear^4` and Plonky3 `VGF2P8AFFINEQB` $`\mathbb{F}_{2^{64}}`$ squaring/inversion, and audits `pqc-mlir` and Gupta's forward-NTT twiddle-perturbation ranks.
+
+8. **[Paper 8 — Zero-Garbage Reversible Quantum Oracles for NIST Symmetric & PQC Primitives Under qLDPC & MAXDEPTH (DOI pending)](./papers/preprints/08-nist-pqc-ftqc-reversible-oracles/README.md)** (`quant-ph`, `cs.CR`):
+   - Proves the Step-`0` Markowitz–Xiang stall theorem for overlap-`<= 1` weight-`3` diffusion matrices and synthesizes `13` zero-ancilla CNOT records (`17,652`/`18,468` CNOTs for `Ascon-p^{12}`, `152,136` linear CNOTs for `Keccak-f[1600]`, `97`/`105` CNOTs for `AES MixColumns`) alongside a unified `15`-oracle zero-garbage Gidney temporary-AND suite (`AES-128/192/256`, `SHA-256/512`, `BLAKE3`, `ChaCha20`, `Ascon-p^{12}`, `Keccak-f[1600]`, `Poseidon2b-T_{10}`, four full 24-round FIPS 202 sponges in `1,601` qubits / `2,240` CCZ per round, and `ML-KEM-768-Core`).
+   - Builds the open FIPS 203 `ML-KEM` reversible arithmetic core (total-domain `AddMod3329Total`/`SubMod3329Total` at `66` qubits / `116` CCZ certified clean across all $`2^{24}`$ states; full `NTT_3329`/`INTT_3329` at `3,099` qubits / `758,964` CCZ), re-prices all `15` oracles across `6` 2019–2026 architectures (`14/15` CNOT-dominated under `6,200` ql/CCZ BB48/BB72 cultivation), and evaluates exact integer NIST `MAXDEPTH` frontiers (`9/5` forward $`T`$-count gap, `81/25` parallel $`m^*`$ blowup).
+
+9. **[Paper 9 — Closing the Formal-Model-to-Implementation Transfer Gap for KDF, STARK, FHE, and PQC Specifications (DOI pending)](./papers/preprints/09-defensive-crypto-zk-transfer-audit/README.md)** (`cs.CR`):
+   - Establishes six fail-closed executable audit rules spanning KDF key preprocessing, STARK challenger/FRI transcripts, CKKS reaction oracles, FIPS 203 canonical modulus/DFR scoping, and FIPS 204 masked release (`72` contracts, `37/37` true positives, `0/35` false positives), backed by `5` `AXIOM v12.2.0` RUP-only bit-vector LRAT certificates (`30,762` RUP steps, `0` RAT, `3/3` tamper rejections) covering `Plonky3` `CVE-2026-46654` and `FIPS 203` Sec. 7.2 `[0, 3328]` decoding.
+   - Replays DeepMind's `BaseFoldIOP.lean` in exact rationals and outward `Decimal(135)` arithmetic to formalize the interactive-to-Fiat-Shamir transfer gap, certifies outward bounds for CKKS (`2 / \log_2 3 \in [1.261859, 1.261860]`) and the exact `7,735`/`7,785`-digit `ML-KEM-768` rational failure probability (`-\log_2 P_* \in [164.810716, 164.810717]`), and verifies all `16` truth-table states of `Diffo`'s `5`-class Lean transfer-failure taxonomy.
+
 ---
 
 ## Standalone Verification (Zero Third-Party Packages Required)
@@ -69,6 +84,15 @@ python3 papers/preprints/05-woeginger-maxcut-polyspace/verify_paper5.py --selfte
 
 python3 papers/preprints/06-ascon-vpternlogd-sbox-optimality/verify_paper6.py
 python3 papers/preprints/06-ascon-vpternlogd-sbox-optimality/verify_paper6.py --selftest
+
+python3 papers/preprints/07-pqc-stark-bv-lrat-certification/verify_paper7.py
+python3 papers/preprints/07-pqc-stark-bv-lrat-certification/verify_paper7.py --selftest
+
+python3 papers/preprints/08-nist-pqc-ftqc-reversible-oracles/verify_paper8.py
+python3 papers/preprints/08-nist-pqc-ftqc-reversible-oracles/verify_paper8.py --selftest
+
+python3 papers/preprints/09-defensive-crypto-zk-transfer-audit/verify_paper9.py
+python3 papers/preprints/09-defensive-crypto-zk-transfer-audit/verify_paper9.py --selftest
 ```
 
 ---
