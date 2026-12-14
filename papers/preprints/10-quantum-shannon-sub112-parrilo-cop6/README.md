@@ -1,6 +1,6 @@
 # Paper 10 — Breaking the 112-Vertex Barrier for Entanglement-Assisted Shannon Capacity, Constructive Strongly Regular Separators, and a Genuinely Six-Dimensional Non-Horn Matrix in $`\operatorname{int}\mathcal{K}_6^{(2)} \setminus \mathcal{K}_6^{(1)}`$
 
-![Zenodo DOI](https://img.shields.io/badge/Zenodo%20DOI-pending-lightgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25174131.svg)](https://doi.org/10.5281/zenodo.25174131)
 
 **Author:** Houssem Aguentil (Impius-Lab, Algiers, Algeria — `2aghous94@gmail.com`)
 **Classification:** Quantum Information / Algebraic Combinatorics / Conic Optimization (`quant-ph`, `math.CO`, `math.OC`; MSC 2020 `81P45`, `05E30`, `90C22`, `05C50`, `51E12`, `14P10`)
